@@ -32,3 +32,20 @@ Tree hashes after: apps/site 77566d43055fc2b3 (core, apps/full, apps/night untou
   one row from 1100 px. `tools/site-images.mjs --only light`: the card picture from `apps/light/` (19 KB WebP, 38 KB JPG).
 - Register: `site-pictures` + light-card.*, `link-site-apps` + play.handsong.app. Checks: site-pages current, site-check PASS (5 controls caught),
   licences PASS. Captures: tools/.out/site4-shots/.
+
+# SITE-5 (SITE track, 2026-11-28): new visitors to Handsong (Light) first; the numbers made current
+Tree hashes after: apps/site 36ed9e2809b039e1 (no «before» hash taken); core, full, night untouched.
+- The founder asked how the four sites should be organised; answer: one repository, four Vercel projects, every address under handsong.app —
+  already in order. New visitors go to Light first: the home page's intro gains a large «Play now» / «Играть сейчас» button → play.handsong.app
+  (`home.play` in both languages; `.intro .btns` in `site.css`). The demo stays as it is (Full's old public version on `main`, its Night card kept).
+- Handsong's card and page: 17 sounds (pads added to the list), 19 scales (were 14 and 31 — stale since LIGHT-13), EN and RU.
+- Checks: `node tools/site-pages.mjs --write` (13 files); site-check PASS, 5 controls caught; captures tools/.out/light16/shots/. Fix rounds: 0.
+
+# SITE-6 (SITE track, 2026-11-28): the social accounts' pictures
+No shipped file changed (core, apps untouched).
+- The founder: the YouTube, TikTok and Instagram accounts (@handsongapp) are empty — at least their pictures. New dev tool
+  `node tools/social-images.mjs` → `tools/design/social/`: `avatar-1024.png` (the five-dot emblem on the site's dark ground, sized for the round
+  crop; one picture for all three), `youtube-banner.jpg` 2560 × 1440 (the night forest from `tools/.site-src/forest-raw.png`, the emblem, the
+  wordmark and «Music with your hands in the air» inside YouTube's safe area 1546 × 423), `youtube-banner-ru.jpg` (the Russian line),
+  `youtube-watermark.png` 150 × 150, `preview.jpg` (the crops marked, the avatar at 160 and 64 px). Our own work; the site's OFL fonts.
+- TikTok and Instagram have no banner — only the avatar. Uploading is the founder's (the accounts are theirs).

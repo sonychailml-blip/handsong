@@ -70,6 +70,10 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   resize, a field change; the video every frame before the first one): on the runner 24 draws in 63 screen frames instead of 63. The main REV bar's
   glow lights again (its line had slipped into a comment); four unused «How to play» texts removed; stale comments fixed. Kept as it is (the
   founder): the field is not cached; fullscreen / sw / update stay Light's own copies.
+- `LIGHT-15` (2026-11-28): hold with several fingers — a finger pinched after the hand moved takes the note of the hand's NEW rectangle
+  (or row); the held fingers keep theirs (was: every new finger took the first rectangle). Lead mode and core's comparison keep the frozen hold.
+- `LIGHT-16` (2026-11-28): the start card links back to handsong.app. With SITE-5: new visitors go to Light first (the site's top «Play now»
+  button and first card); handsong.app is the shop window for all four; the demo stays as it is.
 
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared

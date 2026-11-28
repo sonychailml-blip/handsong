@@ -74,6 +74,7 @@ i{font-style:italic}
 /* home: the app cards */
 .hero-home{padding-top:40px;padding-bottom:88px;display:flex;flex-direction:column;gap:40px;align-items:center}
 .intro{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.intro .btns{margin-top:14px;justify-content:center}
 .apps{width:100%;display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:stretch}
 .app{flex:1 1 300px;max-width:370px;min-width:0;display:flex;flex-direction:column;gap:18px}
 @media (min-width:1100px){ .app{flex-basis:230px} }   /* SITE-4: four cards in one row on a wide screen (two by two in between, one column on a phone) */

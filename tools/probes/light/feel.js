@@ -5,13 +5,15 @@
    0.79; Light's three pads release within 0.7 s (CONTROL: core's own records still release over 2.5–2.8 s — Full unchanged); the profile offers 19
    scales, harmonic and melodic major among them, none of the twelve dropped. (4) LIGHT-14: the canvas is drawn only when something is new — over
    1.2 s of the running page, draws ≤ processed frames + 2 and at least one while frames come; CONTROL: the old way (lightDrawAlwaysDbg) draws
-   at every screen frame, exactly. Everything is put back. */
+   at every screen frame, exactly. (5) LIGHT-15, the hold: a finger pinched after the hand moved takes the note of the hand's NEW rectangle / row,
+   the held finger keeps its note, in both fields; CONTROL: core's frozen hold (setLightCoreLaws) gives the first place again. Everything is put back. */
 import * as ST from '../../../core/state.js';
 import { CAM_MARGIN } from '../../../core/config.js';
 import { leadAllOff } from '../../../core/audio.js';
 import { ctx } from '../../../core/vision.js';
 import { pose } from '../../../core/gestures/pose.js';
 import { pinchRatios } from '../../../core/gestures/features.js';
+import { rectLayout } from '../../../core/scales.js';
 import { profileOf } from '../../../core/profile.js';
 import { lightHandsProbe, lightProcessHandsProbe, lightHandsView, lightHandsReset, setLightCoreLaws, LIGHT_PINCH } from '../../../apps/light/gestures.js';
 import { setHand } from '../../../apps/light/controls.js';
@@ -77,6 +79,25 @@ export async function checkLightFeel(){
       lightDrawAlwaysDbg(true); let c; try{ c=await span(600); } finally { lightDrawAlwaysDbg(false); }
       if(c.dr!==c.tk) miss(`CONTROL: the old way drew ${c.dr} of ${c.tk} screen frames`); else notes.push(`CONTROL: the old way ${c.dr} of ${c.tk}`);
     }
+    /* (5) LIGHT-15 */
+    const holdRun=()=>{ const clk={ t:30000, W, H }, P=(y,gaps)=>({ landmarks:[pose({ x:0.6, y, s:0.2, gaps })], handednesses:[[{ categoryName:'Right' }]] }), go=r=>{ clk.t+=1000/FPS; lightProcessHandsProbe(r); };
+      lightHandsReset(); lightHandsProbe(clk); let first=null, v=[];
+      try{ for(let i=0;i<6;i++) go(P(0.75,[0.05,1,1,1])); first={ ...(lightHandsView().find(x=>x.key==='Right')||{}).fing };
+        for(let i=1;i<=10;i++) go(P(0.75-0.05*i,[0.05,1,1,1]));
+        for(let i=0;i<6;i++) go(P(0.25,[0.05,0.05,1,1])); v=lightHandsView(); }
+      finally { lightHandsProbe(null); leadAllOff(); }
+      const h=v.find(x=>x.key==='Right'); return { a:first[0], b:h && h.fing[0], c:h && h.fing[1] }; };
+    const kHold={ fn:ST.handFn.ld.R, rp:ST.rectPref, vm:ST.voiceMode.ld };
+    try{ setHand('R','hold'); ST.setVoiceMode('ld','poly');
+      if(ST.pinchFingers<2) miss('the hold test needs several fingers (pinchFingers '+ST.pinchFingers+')');
+      for(const field of ['rect','rows']){ ST.setRectPref(field); const k=field==='rect' ? rectLayout().k : 1, place=n=> n ? (field==='rect' ? Math.floor(n.slot/k) : n.deg) : null;
+        const L=holdRun(); setLightCoreLaws(true); const C=holdRun(); setLightCoreLaws(false);
+        notes.push(`hold (${field}): held ${place(L.a)}→${place(L.b)}, new finger ${place(L.c)}; core's hold ${place(C.c)}`);
+        if(!L.a || !L.b || !L.c) miss(`hold (${field}): the fingers did not sound (${JSON.stringify(L)})`);
+        else { if(place(L.b)!==place(L.a) || L.b.slot!==L.a.slot || L.b.deg!==L.a.deg) miss(`hold (${field}): the held note moved with the hand`);
+          if(place(L.c)===place(L.a)) miss(`hold (${field}): the finger pinched later took the first place again (${place(L.c)}), not the hand's new one`); }
+        if(!C.c || place(C.c)!==place(C.a)) miss(`CONTROL hold (${field}): core's frozen hold did not keep the first place (${place(C.a)} → ${place(C.c)})`); }
+    } finally { setHand('R', kHold.fn); ST.setRectPref(kHold.rp); ST.setVoiceMode('ld', kHold.vm); }
   } finally { lightHandsReset(); setLightCoreLaws(false); setHand('L', keep.hand.L); setHand('R', keep.hand.R); ST.setViewRect(keep.vr); }
   return { pass:!diffs.length, diffs, note:notes.join(' · ') };
 }

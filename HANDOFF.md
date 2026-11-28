@@ -8,7 +8,7 @@ Two apps, one engine. Rules: `CLAUDE.md`. Every run belongs to one track: `CORE-
 | **FULL** | `apps/full/` | `docs/full/HANDOFF.md`, `BACKLOG.md`, `WORK-LOG.md`, `UI-MAP.md`, `UX-INVENTORY.md` | Waits for the first release. Next: stage 5 (saving, export, audio take, mixer) and the calibration screen. |
 | **NIGHT** | `apps/night/` | `docs/night/HANDOFF.md`, `BACKLOG.md`, `WORK-LOG.md`, `STAGE4-NIGHT-plan.md`, `QUALITY.md` | ✅ **Released** (`RELEASE-1`, 2026-11): the forest and the rain are live at https://night.handsong.app. Next: the founder picks from `docs/ROADMAP.md` «After release». |
 | **SITE** | `apps/site/` | `docs/site/HANDOFF.md`, `WORK-LOG.md` | ✅ handsong.app is live (`SITE-1`…`SITE-3`; the demo at demo.handsong.app). |
-| **LIGHT** | `apps/light/` | `docs/light/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | `LIGHT-0` plan (2026-11-27); next the drawings. |
+| **LIGHT** | `apps/light/` | `docs/light/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | ✅ Live at https://play.handsong.app (`light-release`); `LIGHT-1`…`LIGHT-16`. |
 
 Product roadmap: docs/ROADMAP.md — read it before proposing work.
 
@@ -16,7 +16,7 @@ Product roadmap: docs/ROADMAP.md — read it before proposing work.
 
 **Who does what:** the user commits; Claude Code never runs git, not even read-only. Since RELEASE-1 the founder talks to Claude Code directly (simple Russian reports).
 
-**Deploy** (`CLAUDE.md` «Build and deploy»): Vercel projects per app; `dev` gives previews (with `?probe`). Production: Full builds `main`, Night `night-release` (https://night.handsong.app), the site `dev` (handsong.app, only when `apps/site/` changes). Build: `tools/build.mjs`.
+**Deploy** (`CLAUDE.md` «Build and deploy»): Vercel projects per app; `dev` gives previews (with `?probe`). Production: Full builds `main` (the tech demo, https://demo.handsong.app), Night `night-release` (https://night.handsong.app), Light `light-release` (https://play.handsong.app), the site `dev` (handsong.app, only when `apps/site/` changes — a `dev` push publishes it). Build: `tools/build.mjs`.
 
 **Local addresses (Live Server):** `http://127.0.0.1:5500/apps/full/`, `http://127.0.0.1:5500/apps/night/`; add `?probe` for `window.P`.
 

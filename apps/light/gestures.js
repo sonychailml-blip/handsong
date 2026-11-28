@@ -42,7 +42,8 @@ export const setLightMirrorVolume=on=>{ mirrorVol=!!on; };
 /* LIGHT-11: a timbre per hand — side ('L'|'R') → the engine's timbre position; none set: the live solo timbre, exactly core's payload */
 /* LIGHT-13 (the founder: «hard to bring all four fingers to the thumb — one ends a little too far»): Light's own pinch distances — wider than core's
    PINCH_ON 0.20 / PINCH_OFF 0.25 (thumb tip → finger tip over wrist → index base), wider still for the ring and little fingers; core's law
-   otherwise (in strictly below `on`, out above `off`). Probe only: setLightCoreLaws(true) = core's distances (row «LIGHT hands = core hands»). */
+   otherwise (in strictly below `on`, out above `off`). Probe only: setLightCoreLaws(true) = core's distances and core's frozen hold (row «LIGHT hands = core hands»).
+   LIGHT-15 (the founder): in hold, a finger pinched later takes the note under the hand NOW, the held fingers keep theirs. */
 export const LIGHT_PINCH=Object.freeze({ on:Object.freeze([0.25, 0.25, 0.27, 0.29]), off:Object.freeze([0.31, 0.31, 0.33, 0.35]) });
 let corePinch=false;
 export const setLightCoreLaws=v=>{ corePinch=!!v; };
@@ -176,7 +177,7 @@ export function lightProcessHands(res){
         const idle = poly ? act.length===0 : (rectPlay && !thereminOn && S.oct>=RL.k);
         if(idle){ S.deg=-1; S.slot=-1; }
         else if(thereminOn){ const th=thereminHz(y,H,base); S.deg=th.deg; S.regOct=th.oct; S.slot=rectPlay?th.slot:-1; S.hz=th.hz; }
-        else if(holdOn && S.deg>=0){ /* the hold: degree and octave frozen from the first frame */ }
+        else if(holdOn && S.deg>=0 && (corePinch || !poly)){ /* core's hold: the place frozen from the first frame */ }   // LIGHT-15: poly hold follows the hand; each held finger keeps its note (S.fing)
         else if(rectPlay){
           S.rect=degHyst(y,RL.bands,H,S.rect==null?-1:S.rect);
           const rr=clamp(S.rect-RL.regBands,0,RL.rects-1), g=clamp(rr*RL.k+S.oct, 0, RL.notes-1), n=rectNoteAt(g,base);

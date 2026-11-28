@@ -111,7 +111,7 @@ function home(lang){
 </header>
 <main>
 <section id="apps" class="wrap hero-home">
-<div class="intro"><h1 class="h1">${h1(H.h1)}</h1><p class="sub">${esc(H.sub)}</p></div>
+<div class="intro"><h1 class="h1">${h1(H.h1)}</h1><p class="sub">${esc(H.sub)}</p><div class="btns"><a class="btn btn-l" href="${LINKS.light}">${esc(H.play)}</a></div></div>
 <div class="apps">
 ${card('light', `<span class="screen">${pic('light-card',740,1151,'')}</span>`, C.light.go, LINKS.light, C.light.more, p('light'))}
 ${card('night', pic('night-card',740,1151,''), C.night.go, LINKS.night, C.night.more, p('night'))}

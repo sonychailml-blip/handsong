@@ -361,3 +361,22 @@ Trees before: core 5485fc132477fc57 · full 0148bb454440c3e3 · night 30d8f7b3c7
   (measured 24 draws / 63 screen frames / 24 camera frames); CONTROL the old way draws every screen frame exactly (33 of 33).
 - Checks: static PASSED; probe-data PASS 109/0 (NAME-INDEX regenerated); rows start, bars, hands = core, texts, rings — pass, twice; CSP, network,
   storage PASS. Fix rounds: 0.
+
+# LIGHT-15 (LIGHT track, 2026-11-28): the hold follows the hand for new fingers
+Trees before: core 5485fc132477fc57 · full 0148bb454440c3e3 · night 30d8f7b3c797de9e · light 37ffcbe4a98225c3. After: core, full, night unchanged · light d29f700b2aaf7372.
+- The founder: in «hold», one finger held in one rectangle, the hand moved to another, a second finger still took a note of the FIRST rectangle
+  (both fields: 4 notes a rectangle and one note a row). Cause: `gestures.js` froze the hand's place (degree, slot) at the first frame of the
+  pinch, and new fingers read their note from that place.
+- Now (poly hold, Light's laws): the place follows the hand every frame as in «note»; each finger keeps the note it took when it pinched
+  (`S.fing`, already kept in hold); a finger let go and pinched again takes the note under the hand then. Lead mode (one note) and core's laws
+  (`setLightCoreLaws(true)`, the «hands = core» row) keep core's frozen hold.
+- Row «LIGHT rings, pinch, pads, scales» part (5): index held low, the hand moved up, middle pinched — in the rect field the held note stays
+  (rect 2 → 2), the new finger in rect 5; rows: 1 → 1, new row 4. CONTROL core's frozen hold gives the first place again (2; 1).
+- Checks: static PASSED; probe-data PASS 109/0; rows «hands = core» and «rings, pinch, pads, scales» pass; CSP, network, storage PASS. Fix rounds: 0.
+
+# LIGHT-16 (LIGHT track, 2026-11-28): the way back to handsong.app
+Trees before: core 5485fc132477fc57 · full 0148bb454440c3e3 · night 30d8f7b3c797de9e · light d29f700b2aaf7372. After: core, full, night unchanged · light c148c9f62a7f31e4.
+- The start card's foot gains a link «handsong.app» (new tab, `rel=noopener`; register entry site-own-origin, no new host, nothing fetched) beside
+  «Write to us»; the foot wraps on a narrow card (`flex-wrap`). The domain is the same word in every language (no new text key).
+- Measured in the runner (start card shown by the eval): default card all three in one row inside it; at 300 px the link wraps to a second row.
+- With SITE-5 (the site's top button to Light, its numbers 17 / 19) and the index / CLAUDE.md lines on the four addresses.
