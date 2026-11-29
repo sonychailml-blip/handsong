@@ -209,6 +209,7 @@ export function arm(){   // the run begins when the clip begins recording (after
   window.__perfHands=ts=>{ if(T0==null){ if(window.__norec || lightClipDbg().mode==='rec') T0=performance.now(); else return { landmarks:[], handednesses:[], handedness:[], worldLandmarks:[] }; } fstat.push([ts, performance.now()]); while(evQ.length && ts-T0>=evQ[0].t) applyChange(evQ.shift().e); if(fstat.length%40===0) revLog.push([Math.round(ts-T0), ...lightHandsView().filter(v=>v.pinch).map(v=>v.key[0]+':'+v.rev.toFixed(2)+'/'+plannedRev(v.key[0],ts-T0))]); return handsAt(ts-T0, ts); };
 }
 export const started=()=>T0;
+export const planDbg=()=>plan.notes.map(n=>[n.side, n.midi, Math.round(n.on), Math.round(n.off), n.finger, n.octLabel]);   // diagnostics: the planned notes (side, midi, on, off ms, finger, band label)
 let vid=0; const lastIns=new Map(); export const voiceLog=[];   // diagnostics: which pooled voice took each fresh note, its timbre before, its volume gain at the attack
 export function voiceWatch(){ voiceLog.length=0; const seen=new Set(); lightNoteTapSet((kind,args)=>{ const own=args[0]; if(kind!=='leadOn'){ seen.delete(own); return; } if(seen.has(own)) return; seen.add(own);
   const before=Object.values(leadHold); queueMicrotask(()=>{ const v=leadHold[own]; if(!v) return; if(v.__id==null) v.__id=++vid; const was=lastIns.get(v.__id); lastIns.set(v.__id, v.ins); voiceLog.push([Math.round(performance.now()-(T0||0)), own.slice(-3), v.__id, (was!=null&&was!==v.ins? was+'>' : '')+v.ins, +v.vol.gain.value.toFixed(3), +args[1].vol.toFixed(3)]); }); }); }

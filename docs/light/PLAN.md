@@ -209,3 +209,10 @@ decisions they led to are written here in words).
   clip's onsets). tools/perform: `--voices` and the note calls of `--norec` runs; measuring piece `_bells`.
 - Until it is fixed: no kalimba in the clips (Carol now rings on the electric piano; «Nocturne» has a kalimba melody — re-record or keep).
   Night and Full share the engine: check Night's modal sounds (handpan, bowl) when this is solved.
+
+## Later (the founder, 2026-11-29): a check of every sound, and the kalimba
+- A sound check of all 17 timbres: each plays an even figure with both hands (and the hand switching sounds), every note measured (level and
+  onset, as tools/perform and tools/.out/perform/kal-lab.mjs do). So far measured note by note: kalimba (uneven), electric piano, guitar,
+  organ, brass, strings, SuperSaw, flute; not yet: soft lead, reed, the four pads, the three basses. Ideally a probe row that would have caught
+  the kalimba. The founder: later; the sounds and the kalimba stay in the menu as they are for now.
+- Fix the kalimba's uneven strikes (the section «the kalimba's uneven strikes» above: what is measured and ruled out).

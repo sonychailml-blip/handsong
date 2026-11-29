@@ -162,6 +162,7 @@ Note names are scientific (C4 = middle C, A4 = 440 Hz); the tool finds each note
 | nocturne | our own | hold: strings chords built finger by finger while moving; kalimba melody | 2026-11-29, both formats, post |
 | echoes | our own | one note a row (finger = octave, octave chord), SuperSaw, echo on the eighths, tremolo, tone | 2026-11-29, both formats, post |
 | carol | Leontovych, «Shchedryk» / Carol of the Bells (1916) | the bell figure on the electric piano in one band (first on the kalimba — uneven, replaced) (octave +1), the falling bass in hold on strings (pairs), a long crescendo, the bells drifting away | 2026-11-29, both formats, post |
+| jingle | Pierpont, «Jingle Bells» (1857), the chorus | both hands: round-bass «boom-chick» + electric-piano melody (the founder chose both), the echo on every quarter (171 bpm = 0.35 s), the second chorus an octave up and louder, the end into a big hall | 2026-11-29, both formats 167/167, post |
 
 Lessons: Light reads the note (and the theremin's pitch) at the pinching finger's TIP — the tool places the tip at the planned height (the
 theremin had played ~0.5 semitone sharp). In note mode a person takes the nearest band — the «free finger» choice is for hold only.

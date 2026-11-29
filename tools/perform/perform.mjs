@@ -101,6 +101,7 @@ try{
     for(const w of prep.warn) log('  WARN '+w);
     for(const c of prep.check) log('  PINCH CHECK '+JSON.stringify(c));
     if(prep.warn.length || prep.check.length) failed=true;
+    if(argv.includes('--plan')) await writeFile(path.join(PW, `${fmt}-plan.json`), JSON.stringify(await page.evaluate(()=>window.__P.planDbg())));
     if(prep.durMs>59000){ log('  the piece is longer than Light\'s 60 s clip'); failed=true; }
     if(fmt===(FMT==='both' ? 'land' : FMT) && !PIECE.startsWith('_')){ const D=await page.evaluate(()=>window.__P.describeNow()), piece=(await import(`./pieces/${PIECE}.mjs`)).default;
       const md=postOf(piece, D); await writeFile(path.join(OUT,'post.md'), md.text); log(`  post.md written (caption ${md.len.en} characters)`); for(const w of md.warn){ log('  POST '+w); failed=true; } }

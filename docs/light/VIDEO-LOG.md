@@ -21,3 +21,7 @@ One row per post. Clips and their posts: `tools/.out/videos/<piece>/`; the rules
 | 2026-11-29 17:08 | echoes | YouTube | Video (land) | https://youtu.be/7PWKsMO_6w0 |
 | 2026-11-29 17:03 | echoes | TikTok | Video (port) | https://www.tiktok.com/@handsongapp/video/7713577965992299777 |
 | 2026-11-29 17:03 | echoes | Instagram | Reels (port) | https://www.instagram.com/reel/DgU5IOgO5XU/ |
+| 2026-11-29 21:16 | carol | YouTube | Shorts (port) | https://youtube.com/shorts/8RFrc7gcLNg |
+| 2026-11-29 21:15 | carol | YouTube | Video (land) | https://youtu.be/fXC11ugZ1cc |
+| 2026-11-29 21:17 | carol | TikTok | Video (port) | https://www.tiktok.com/@handsongapp/video/7713643805181857076 |
+| 2026-11-29 21:19 | carol | Instagram | Reels (port) | https://www.instagram.com/reel/DgVWeYSORXw/ |
