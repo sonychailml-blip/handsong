@@ -49,25 +49,30 @@ export async function checkLightTimbres(){
     setLightOctShift('R', 0); setTimbre('light/bass-round','R'); if(lightOctShift('R')!==-1) miss('a bass did not take the hand an octave lower ('+lightOctShift('R')+')');
     setTimbre('solo.organ','R'); if(lightOctShift('R')!==0) miss('leaving the bass did not give the octave back');
     setLightOctShift('R', 1); setTimbre('light/bass-synth','R'); if(lightOctShift('R')!==1) miss('a hand the person moved lost its octave to the bass');
-    /* (6) CORE-31: a fresh note never starts at the previous owner's level. The electric piano (+14 dB trim) loud, released; a quiet strings note
-       right after: the voice it gets must stand at the strings' own level within 15 ms (CONTROL: the old 40-ms glide is still far off then) */
-    if(!AC) notes.push('fresh level: not checked (no audio)');
+    /* (6) CORE-31, two checks, each with a CONTROL (the old behaviour, setFreshLevel(false), must fail it):
+       (a) a fresh note never starts at the last owner's level: the whole pool held (12 voices), one let go, the electric piano (+14 dB) loud on
+           it and let go, then a soft strings note — the only free voice: its level must stand at the strings' own value within 15 ms;
+       (b) a new note takes a silent voice, not the one just let go: two voices played and left 1.7 s, one note played and let go, the next must
+           take another voice (the old order takes the first free one with the bank — the same voice). */
+    if(!AC) notes.push('fresh level / silent voice: not checked (no audio)');
     else { const wait=ms=>new Promise(r=>setTimeout(r,ms)), fIdx=timbreIdx('ld','solo.firefly'), sIdx=timbreIdx('ld','light/strings');
+      const on=(k,inst,vol,oct)=>lightNoteOn(k, { deg:0, oct:oct??1, vol, fx:null, inst }, null), off=k=>lightNoteOff(k);
       const want=volAmp(0.3)*Math.pow(10, (timbreEntry('light/strings').dB||0)/20);
-      const trial=async ()=>{ leadAllOff(); await wait(60);
-        lightNoteOn('probe:loud', { deg:0, oct:1, vol:0.95, fx:null, inst:fIdx }, null); await wait(80); lightNoteOff('probe:loud');
-        let best=null;   // the strings note on every free voice in turn would need the pool; instead: retry until the voice it takes starts far from its level
-        for(let k=0;k<4 && !best;k++){ lightNoteOn('probe:soft', { deg:0, oct:0, vol:0.3, fx:null, inst:sIdx }, null); const v=leadHold['probe:soft'], before=v ? v.vol.gain.value : NaN;
-          await wait(15); const after=v ? v.vol.gain.value : NaN; lightNoteOff('probe:soft');
-          if(Math.abs(before/want-1)>1) best={ before, after }; else { lightNoteOn('probe:loud', { deg:0, oct:1, vol:0.95, fx:null, inst:fIdx }, null); await wait(60); lightNoteOff('probe:loud'); } }
-        leadAllOff(); return best; };
-      const on=await trial();
-      if(!on) notes.push('fresh level: not checked (no voice started far from its level in 4 tries)');
-      else { const err=Math.abs(on.after/want-1); notes.push(`fresh level: ${on.before.toFixed(2)} → ${on.after.toFixed(3)} in 15 ms (want ${want.toFixed(3)})`);
-        if(err>0.15) miss(`a fresh strings note on a reused voice stands at ${on.after.toFixed(3)} after 15 ms, not ${want.toFixed(3)} (it inherited the last owner's level)`);
-        setFreshLevel(false); try{ const off=await trial();
-          if(off && Math.abs(off.after/want-1)<=0.25) miss('CONTROL: with the old glide the level is right after 15 ms too — the check proves nothing');
-          else notes.push(off ? `CONTROL (old glide): ${off.after.toFixed(3)} after 15 ms` : 'CONTROL: not reached'); } finally { setFreshLevel(true); } } }
+      const reused=async ()=>{ leadAllOff(); await wait(60); const H=[]; for(let i=0;i<12;i++){ H.push('probe:h'+i); on(H[i], fIdx, 0.02); }
+        off('probe:h11'); on('probe:loud', fIdx, 0.95); await wait(60); const x=leadHold['probe:loud']; off('probe:loud');
+        on('probe:soft', sIdx, 0.3, 0); const v=leadHold['probe:soft'], before=v.vol.gain.value; await wait(15); const after=v.vol.gain.value;
+        off('probe:soft'); for(const k of H) off(k); leadAllOff(); return { before, after, same:v===x }; };
+      const silent=async ()=>{ leadAllOff(); await wait(60); on('probe:q1', fIdx, 0.02); on('probe:q2', fIdx, 0.02); await wait(40); off('probe:q1'); off('probe:q2'); await wait(1700);
+        on('probe:a', fIdx, 0.02); await wait(40); const va=leadHold['probe:a']; off('probe:a'); on('probe:b', fIdx, 0.02); const vb=leadHold['probe:b']; await wait(20); off('probe:b'); leadAllOff(); return va!==vb; };
+      const A=await reused(), B=await silent();
+      notes.push(`fresh level: ${A.before.toFixed(2)} → ${A.after.toFixed(3)} in 15 ms (want ${want.toFixed(3)}; the same voice: ${A.same})`, `silent voice taken: ${B}`);
+      if(!A.same) miss('fresh level: the soft note did not get the voice just used (the pool was not full)');
+      else if(Math.abs(A.after/want-1)>0.15) miss(`a fresh strings note on a reused voice stands at ${A.after.toFixed(3)} after 15 ms, not ${want.toFixed(3)} (the last owner's level)`);
+      if(!B) miss('a new note took the voice just let go although a silent one was free');
+      setFreshLevel(false); try{ const A0=await reused(), B0=await silent();
+        if(A0.same && Math.abs(A0.after/want-1)<=0.25) miss('CONTROL: with the old glide the level is right after 15 ms too — the check proves nothing');
+        if(B0) miss('CONTROL: with the old order the next note took another voice too — the check proves nothing');
+        notes.push(`CONTROL (old): level ${A0.after.toFixed(3)} after 15 ms, another voice ${B0}`); } finally { setFreshLevel(true); } }
   } finally {
     setLang(keep.lang); setHand('L', keep.hand.L); setHand('R', keep.hand.R); setTimbre(keep.L,'L'); setTimbre(keep.R,'R');
     setLightOctShift('L', keep.oL); setLightOctShift('R', keep.oR); ST.setViewRect(keep.vr); lightControlsOpenDbg(null);

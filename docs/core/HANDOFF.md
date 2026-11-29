@@ -67,6 +67,12 @@ Check real code first; diagnose before building · the ear beats the maths, list
   still glides; the render copy resets it off. Light turns it on (`apps/light/timbres.js`). Full and Night unchanged (option absent).
 - Check: row «LIGHT timbres» (6): a loud electric-piano note, then a soft strings note on the reused voice — 4.52 → 0.128 in 15 ms (want 0.127);
   CONTROL (old glide) 2.512 — caught. Night and Full may turn it on in their own runs (both share voices between timbres less often).
+- CORE-31b (same day; the founder heard odd sounds at 29 s and in the first note): with the level fixed, a reused voice's OLD sound became audible
+  at the new level — another timbre's bank still fading (20 ms) and a struck tail revived by the new attack. Under the same option: a fresh
+  attack switches banks in ~2 ms; `quietAlloc` gives a new note a silent voice first (released ≥ 1.5 s, this timbre's bank), then the free
+  one on this timbre released longest ago, then a silent one of another timbre, then a ringing one with the bank, a new voice only when none is
+  free (a first try that grew the pool to 12 starved the laptop: every sustained bank keeps running, rule #3); the tine and modal banks gain
+  `damp(t, tc)`, called at a fresh attack. Row (6): (a) level on the only free voice of a full pool, (b) a silent voice taken — both CONTROLS caught.
 ### CORE-30 (2026-11-27): a profile's own solo chain as data, and Light's pinned profile id (opt-in; for LIGHT-2). Log: `docs/core/WORK-LOG.md`
 - `core/pure/profile.js`: `profile.light` pinned (rule #37); optional field `chain` (Volume first, each effect once, fixed or driven by the playing hand
   / the effects hand's finger 0…3 on x / y / z; an effect the profile offers), 3 CONTROLS. `core/profile.js target()`: a record's `chain` is applied;

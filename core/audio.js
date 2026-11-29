@@ -1800,7 +1800,7 @@ function applyVoiceFx(v,p,t,fresh){
    осциллятор, однажды запущенный, живёт до конца контекста (правило #3) — «выбросить» банк нельзя, его
    можно только заглушить гейтом, ровно как делал прежний глобальный набор. Практический потолок: число
    РЕАЛЬНО сыгранных инструментов × число РЕАЛЬНО занятых голосов (обычно 1–2 × 1–2), против 23 сегодня. */
-function leadVoiceBank(v,ins,when){
+function leadVoiceBank(v,ins,quick,when){   // CORE-31: quick — a fresh attack (freshLevel on): the old bank leaves in a few ms, never sounding at the new note's level
   let b=v.banks[ins];
   if(b&&b.parked) bankPark(v,ins,false);   // CORE-3: back in the graph before this attack is scheduled
   if(!b){ b=v.banks[ins]=buildLeadBank(E, LEAD_REC[ins],v.pre,v.hum,v.vibDep,v.shim); b.gain.gain.value=0; }   // TIM3b: from the record   // vibDep — глубина вибрато ЭТОГО голоса: mkOsc цепляет её в detune осцилляторов банка
@@ -1809,13 +1809,23 @@ function leadVoiceBank(v,ins,when){
        ещё до первой ноты. Через 20мс-рампу гейта первая атака вышла бы смазанной, и «одна нота звучит
        как раньше» сломалось бы на самой первой. Смена банка ПОЗЖЕ — прежним кроссфейдом setLeadInstr. */
     if(v.ins<0) b.gain.gain.value=1;
-    else { const t=when!=null?when:AC.currentTime; for(const k in v.banks) v.banks[k].gain.gain.setTargetAtTime(+k===ins?1:0,t,0.02); }   // when — явное время (слайс S2): кроссфейд банков обязан ехать в то же время, что и сама атака, иначе при офлайн-рендере он лёг бы в «сейчас», а нота — в будущее
+    else { const t=when!=null?when:AC.currentTime, tc=quick?FRESH_LEVEL_TC:0.02; for(const k in v.banks) v.banks[k].gain.gain.setTargetAtTime(+k===ins?1:0,t,tc); }   // when — явное время (слайс S2): кроссфейд банков обязан ехать в то же время, что и сама атака, иначе при офлайн-рендере он лёг бы в «сейчас», а нота — в будущее
     if(LEAN.park) v.swAt=when!=null?when:AC.currentTime;   // CORE-3
     v.ins=ins;
   }
   return b;
 }
 const leadCap=ins=> leadIsKs(ins) ? LEAD_POOL_KS : LEAD_POOL_N;   // KS дороже (ворклет на голос) → свой потолок
+/* CORE-31 (freshLevel on): which free voice a new note takes. A silent one (released ≥ SILENT_S ago) with this timbre's bank; else a free one now
+   on this timbre, released longest ago (a struck tail it still rings is damped at the attack — leadOn); then a silent voice of another timbre
+   (a quick bank switch); then a free one with the bank (still ringing its other timbre: switched in ~2 ms); a new voice only when none is free. No voice is created and no bank built that today's order would not (every built bank of
+   a sustained timbre keeps running — rule #3 — so more voices cost CPU on every frame: measured, a 12-voice pool starved the laptop). */
+const SILENT_S=1.5;
+function quietAlloc(ins,cap){
+  const now=AC.currentTime, at=x=>x.relAt==null?-1e9:x.relAt, lru=arr=>arr.length?arr.reduce((a,b)=>at(a)<=at(b)?a:b):null;
+  const free=lv.filter(x=>!x.owner), quiet=free.filter(x=>now-at(x)>=SILENT_S);
+  return lru(quiet.filter(x=>x.banks[ins])) || lru(free.filter(x=>x.ins===ins)) || lru(quiet) || lru(free.filter(x=>x.banks[ins])) || (lv.length<cap ? newLeadVoice() : null) || lru(free);
+}
 /* Выдача голоса. Порядок: свой (тот же владелец — ведение ноты, НЕ переаллокация) → свободный с УЖЕ
    построенным нужным банком (сродство: иначе слой на Ситаре и живая рука на Органе строили бы банк на
    каждой атаке) → любой свободный → новый (лениво, пока не упёрлись в потолок) → КРАЖА.
@@ -1831,7 +1841,7 @@ function leadAlloc(owner,ins,when){
     if(!v) v=newLeadVoice();
     v.owner=owner; v.freeAt=Infinity; v.handed=true; leadHold[owner]=v; return v; }
   const cap=leadCap(ins);
-  let v=lv.find(x=>!x.owner&&x.banks[ins]) || lv.find(x=>!x.owner);
+  let v= freshLevel ? quietAlloc(ins,cap) : (lv.find(x=>!x.owner&&x.banks[ins]) || lv.find(x=>!x.owner));
   if(!v&&lv.length<cap) v=newLeadVoice();
   if(!v){ const free=lv.filter(x=>!x.on); v=(free.length?free:lv).reduce((a,b)=>a.tOn<b.tOn?a:b);
     if(v.owner) delete leadHold[v.owner]; leadRelease(v,true); }
@@ -1850,6 +1860,7 @@ function leadRelease(v,hard,when){
   v.env.gain.cancelScheduledValues(t);
   v.env.gain.setTargetAtTime(0,t,tc);
   if(LEAN.park) v.parkAt=t+PARK_TCS*tc;   // CORE-3
+  v.relAt=t;   // CORE-31: when its last note was let go (quietAlloc)
   if(v.owner) v.last=v.owner;   // AF2: см. cvRelease
   v.on=false; v.owner=null;
   if(offline) v.freeAt=freeAfter(t);   // свободен с мига отпускания, как живьём (см. freeAfter)
@@ -1886,7 +1897,7 @@ function leadOn(owner,freq,vol,ins,deg,oct,glide,tie,when){   // V2: tie ПЕР�
      равен undefined, ветка offline не берётся, и AC.currentTime по-прежнему читается ПОСЛЕ выдачи
      голоса — переставь мы это местами, живой путь перестал бы быть байт-в-байт (чтение часов могло
      бы попасть в другой квант рендера). */
-  const v=leadAlloc(owner,ins,when), t=when!=null?when:AC.currentTime, b=leadVoiceBank(v,ins,t);
+  const v=leadAlloc(owner,ins,when), t=when!=null?when:AC.currentTime, quick=freshLevel&&!v.on, b=leadVoiceBank(v,ins,quick,t);
   /* ⛳ S5: ГОЛОС, ВЫДАННЫЙ НОВОМУ ВЛАДЕЛЬЦУ, НАЧИНАЕТ БЕЗ РАСПИСАННОЙ КРИВОЙ — чей бы он ни был. scheduleBend расписывает точки бенда в
      банк голоса НАПЕРЁД; если нота прежнего владельца отпущена раньше конца своей кривой (стоп, пауза, паника, шов скобы, кража), её
      хвост точек остаётся в параметрах частоты — и прежде перестраивал СЛЕДУЮЩУЮ ноту, взявшую этот голос: ENG.leadOn звал leadCancel
@@ -1898,6 +1909,7 @@ function leadOn(owner,freq,vol,ins,deg,oct,glide,tie,when){   // V2: tie ПЕР�
      сама (setFreq, strike, бенд ENG), ставится ПОСЛЕ отмены. Меняется ровно нота, которая унаследовала бы чужую кривую.
      leadCancel в ENG остаётся для своего случая — повторной атаки того же владельца на ещё удержанном голосе. */
   if(v.handed){ v.handed=false; for(const k in v.banks){ const x=v.banks[k]; if(x&&x.cancel) x.cancel(t); } }
+  if(quick) for(const k in v.banks){ const x=v.banks[k]; if(x&&x.damp) x.damp(t, FRESH_LEVEL_TC); }   // CORE-31: a struck bank's ringing strikes end before this note (a voice taken while still ringing)
   /* fresh СНИМАЕМ ДО применения эффектов и ДО гейта `if(v.on)return` ниже: этот гейт и ЕСТЬ граница
      «атака / уже звучит», второй такой границы заводить не надо. leadOn зовётся КАЖДЫЙ КАДР зажатой
      рукой — там fresh=false, и величины подъезжают плавно, как и должны при ведении. */
@@ -1946,7 +1958,7 @@ function leadOn(owner,freq,vol,ins,deg,oct,glide,tie,when){   // V2: tie ПЕР�
    Ведение терменвокса (hold, freq==null) частоты не несёт — скольжению там применяться не к чему. Перед when — довод у leadOn. */
 function leadSet(owner,freq,vol,deg,oct,ins,glide,when){           // ведение без атаки (leadSet из лупера; freq==null — идёт бенд, частоту не сбиваем). when — явное время (S2), по умолчанию «сейчас»
   const v=leadHold[owner]; if(!v)return; const t=when!=null?when:AC.currentTime;
-  if(ins!=null && freq!=null && ins!==v.ins) leadVoiceBank(v,ins,t);
+  if(ins!=null && freq!=null && ins!==v.ins) leadVoiceBank(v,ins,false,t);
   const b=v.banks[v.ins];
   applyVoiceFx(v,pendFx,t,false);                           // ВЕДЕНИЕ эффектов зажатой ноты — в её собственный голос (прежде это была запись в общие узлы шины). fresh=false ВСЕГДА: leadSet по определению не атака
   if(freq!=null&&b)b.setFreq(freq,glide==null?undefined:glide,t);   // V1: glide не задан (undefined ИЛИ null) — умолчание банка (20 мс), как было

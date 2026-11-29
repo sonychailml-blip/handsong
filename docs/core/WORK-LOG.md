@@ -15,6 +15,14 @@ Tree hashes before: core 5485fc132477fc57 · apps/full 0148bb454440c3e3 · apps/
 - Checks (the founder: no full check): check-static PASSED; `--app light` PASS (every Light row; CSP, network, storage); probe-data PASS. Full and
   Night suites not run (the option is absent there: every node and value as before).
 - The Carol clip re-recorded with it: the left hand's first notes now start at the level of its later ones (−25 / −24 dB, were 13 dB louder).
+- CORE-31b (the founder: odd sounds at 29 s in both clips and in the first note). Measured (--voices, now with the timbre before each note): at
+  29.4–30 s three voices changed between strings and the electric piano within half a second; the old bank faded over 20 ms at the new note's
+  level (now set at once). `core/audio.js`: `leadVoiceBank(v,ins,quick,when)` (quick = a fresh attack with freshLevel: 2-ms switch; the held
+  path passes false), `quietAlloc` + `v.relAt` (set in leadRelease), `damp` called at a fresh attack; `core/modules/timbres/tine.js`, `modal.js`:
+  `damp(t, tc)` (each strike's own gain(s) fade from t). A first order that preferred new voices grew the pool to 12 (camera frames 150–400 in
+  48 s while recording) — replaced by the order above (Carol: 4 voices, 1 timbre change, on a silent voice). Row (6) rebuilt deterministic.
+  Carol re-recorded, both 162/162: low band (< 250 Hz) in the first 30 ms of the right hand's notes at 29.5 / 29.8 s −31 / −34 dB (were −21 /
+  −18; portrait −30 / −32, were −17 / −16); the first note as loud as the next ones. Kalimba doubling: still there (kal-lab), a separate item.
 
 # CORE-30 (2026-11-27): a profile's own solo chain as data, and Light's pinned profile id — for LIGHT-2 (opt-in)
 Tree hashes before (the published state): core cfe3a3d190bef9ae · apps/full 0148bb454440c3e3 · apps/night 30d8f7b3c797de9e. After: core 5fb17bed147d3b99 · apps/full and apps/night unchanged.

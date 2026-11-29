@@ -26,7 +26,7 @@ function buildModalBank(E, preBus, R, id){
   function strike(t, vel, _symp, o){
     if(vel!=null) lastVel=vel; if(o) opt=o;
     const now=ac.currentTime; for(let i=live.length-1;i>=0;i--) if(live[i].end<now) live.splice(i,1);
-    const v=Math.max(0.05, Math.min(1, lastVel)), nyq=ac.sampleRate*0.45, scale=Math.pow(220/f0, R.dk||0), srcs=[]; let end=t;
+    const v=Math.max(0.05, Math.min(1, lastVel)), nyq=ac.sampleRate*0.45, scale=Math.pow(220/f0, R.dk||0), srcs=[], gs=[]; let end=t;
     const lean=E.nightLean, tail= lean ? 7/6 : 4/3;   // −70 dB (Night) / −80 dB (Full, RUN 7)
     let to=sum, rec=null; if(lean){ rec=strikeAdmit(E, id, t); to=ac.createGain(); to.connect(sum); rec.out=to; }   // Night: this strike's own gain (the cap fades it)
     const mod= lean && (!opt || opt.mod); if(mod && !dt){ dt=ac.createGain(); for(const p of taps) p.connect(dt); }
@@ -38,7 +38,7 @@ function buildModalBank(E, preBus, R, id){
       o.type=m.w||'sine'; o.frequency.value=f; try{ o.detune.automationRate='k-rate'; }catch(e){}   // cost: the taps move slowly (block rate is inaudible)
       g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(pk,t+a); g.gain.setTargetAtTime(0,t+a,d/LN1000);
       if(!lean) for(const p of taps) p.connect(o.detune); else if(mod) dt.connect(o.detune); else o.detune.value=opt.hum;
-      o.connect(g); g.connect(to); o.start(t); o.stop(stop); end=Math.max(end, stop);
+      o.connect(g); g.connect(to); o.start(t); o.stop(stop); end=Math.max(end, stop); gs.push(g);
       o.onended= !lean ? ()=>{ for(const p of taps) try{ p.disconnect(o.detune); }catch(e){} } : ()=>{ if(mod) try{ dt.disconnect(o.detune); }catch(e){} };   // the taps would keep an ended mode alive
       srcs.push(o);
     }
@@ -46,17 +46,19 @@ function buildModalBank(E, preBus, R, id){
       const s=ac.createBufferSource(), bp=ac.createBiquadFilter(), g=ac.createGain(), stop=t+0.001+N.d*tail+0.02;
       s.buffer=E.buf.noise; bp.type='bandpass'; bp.frequency.value=Math.min(nyq, N.hz*Math.pow(f0/220, N.t||0)); bp.Q.value=N.q;
       g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(N.g*v,t+0.001); g.gain.setTargetAtTime(0,t+0.001,N.d/LN1000);
-      s.connect(bp); bp.connect(g); g.connect(to);
+      s.connect(bp); bp.connect(g); g.connect(to); gs.push(g);
       if(B){ const bf=ac.createBiquadFilter(), bg=ac.createGain(); bf.type='bandpass'; bf.frequency.value=B.hz; bf.Q.value=B.q; bg.gain.value=B.g; g.connect(bf); bf.connect(bg); bg.connect(to); }
       s.start(t, E.rnd()*0.8); s.stop(stop); end=Math.max(end, stop); srcs.push(s);
     }
-    if(rec){ rec.end=end; rec.srcs=srcs; } live.push({ t, end, srcs, rec }); sounding=true;
+    if(rec){ rec.end=end; rec.srcs=srcs; } live.push({ t, end, srcs, rec, gs }); sounding=true;
   }
   const bank={ gain:ig, hum: R.hum===0 ? 0 : 1,
     /* the pitch for the next strike; a sounding note moved to another pitch strikes there (tc 0 = a fresh attack: leadOn strikes itself) */
     setFreq:(f,tc,t)=>{ const moved=Math.abs(f/f0-1)>1e-4; f0=f; if(moved && sounding && tc!==0) strike(t!=null?t:ac.currentTime); },
     strike:(t, vel, symp, o)=>strike(t, vel, symp, o),
-    cancel:t=>{ for(const s of live) if(s.t>=t){ for(const o of s.srcs) try{ o.stop(t); }catch(e){} if(s.rec) s.rec.end=t; } sounding=false; } };
+    cancel:t=>{ for(const s of live) if(s.t>=t){ for(const o of s.srcs) try{ o.stop(t); }catch(e){} if(s.rec) s.rec.end=t; } sounding=false; },
+    /* CORE-31: the strikes already ringing fade out from t (τ tc) — a voice taken for a new note while its last one still rings */
+    damp:(t,tc)=>{ for(const s of live) if(s.t<t && s.end>t) for(const g of s.gs){ g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0,t,tc); } } };
   E.build.banks.push(bank);
 }
 export { buildModalBank };

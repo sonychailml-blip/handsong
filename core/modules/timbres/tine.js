@@ -35,13 +35,15 @@ function buildTineBank(E, preBus, R, id){
       o.onended= !lean ? ()=>{ for(const p of taps) try{ p.disconnect(o.detune); }catch(e){} } : ()=>{ if(mod) try{ dt.disconnect(o.detune); }catch(e){} };   // the taps would keep an ended partial alive
       oscs.push(o);
     }
-    if(rec){ rec.end=end; rec.srcs=oscs; } live.push({ t, end, oscs, rec }); sounding=true;
+    if(rec){ rec.end=end; rec.srcs=oscs; } live.push({ t, end, oscs, rec, g }); sounding=true;
   }
   const bank={ gain:ig, hum:1,
     /* the pitch for the next strike; a sounding note moved to another pitch strikes there (tc / glide: a tine has none) */
     setFreq:(f,tc,t)=>{ const moved=Math.abs(f/f0-1)>1e-4; f0=f; if(moved && sounding && tc!==0) strike(t!=null?t:E.ac.currentTime); },
     strike:(t, vel, symp, o)=>strike(t, vel, symp, o),
-    cancel:t=>{ for(const s of live) if(s.t>=t){ for(const o of s.oscs) try{ o.stop(t); }catch(e){} if(s.rec) s.rec.end=t; } sounding=false; } };
+    cancel:t=>{ for(const s of live) if(s.t>=t){ for(const o of s.oscs) try{ o.stop(t); }catch(e){} if(s.rec) s.rec.end=t; } sounding=false; },
+    /* CORE-31: the strikes already ringing fade out from t (τ tc) — a voice taken for a new note while its last one still rings */
+    damp:(t,tc)=>{ for(const s of live) if(s.t<t && s.end>t){ s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0,t,tc); } } };
   E.build.banks.push(bank);
 }
 export { buildTineBank };
