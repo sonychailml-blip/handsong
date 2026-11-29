@@ -1,12 +1,13 @@
 /* SOCIAL-1 — the social accounts' pictures (dev tool; nothing here ships). Writes into tools/design/social/:
-     avatar-1024.png          the profile picture for YouTube, TikTok and Instagram: the five-dot emblem (apps/site/favicon.svg's drawing) on the
-                              site's dark ground, sized to survive the platforms' round crop
-     youtube-banner.jpg       2560 × 1440 channel banner: the night forest (tools/.site-src/forest-raw.png, made by tools/site-images.mjs) with the
-                              emblem, the hand·song wordmark and the line, all inside YouTube's safe area 1546 × 423 (seen on every device)
+     avatar-1024.png          the profile picture for YouTube, TikTok and Instagram: the app's five-dot emblem (core/icons.js) on Light's warm
+                              dark ground, sized to survive the platforms' round crop
+     youtube-banner.jpg       2560 × 1440 channel banner: Light's ground with faint rings, the emblem, the hand·song wordmark and the line, all
+                              inside YouTube's safe area 1546 × 423 (seen on every device)
      youtube-banner-ru.jpg    the same with the Russian line
      youtube-watermark.png    150 × 150 video watermark (the emblem, transparent)
      preview.jpg              the banner with the safe area and the phone/desktop crops marked + the avatar in a circle (for the founder's look)
-   Our own work (the forest is our scene's render; the fonts are the site's own Literata and Inter, OFL). Headless Chrome, own static server.
+   SITE-7 (the founder): the emblem exactly as the app draws it, in Light's amber; a neutral ground, no forest. Our own work (the fonts are the
+   site's own Literata and Inter, OFL). Headless Chrome, own static server.
      node tools/social-images.mjs */
 import http from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -35,35 +36,38 @@ try{
   await p.evaluate(async ()=>{ for(const [fam,file,w] of [['Literata','literata-latin','300 400'],['Inter','inter-latin','400 600'],['Inter','inter-cyrillic','400 600']]){
     const f=new FontFace(fam, `url(/apps/site/fonts/${file}.woff2)`, { weight:w }); await f.load(); document.fonts.add(f); } });
   const res=await p.evaluate(async ()=>{
-    const img=await new Promise((r,j)=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=j; i.src='/tools/.site-src/forest-raw.png'; });
-    const W0=img.width, H0=img.height, BG='#0f1012', GREY='#7d828a';
-    /* the emblem (favicon.svg's drawing, 64-unit box): five notes in an arc, the centre one white and glowing; (cx, cy) = the arc's centre, u = px per unit */
-    const emblem=(g,cx,cy,u,glow=true)=>{ const D=[[10,42,4.5],[21,33,4.5],[32,22,6],[43,33,4.5],[54,42,4.5]], ox=cx-32*u, oy=cy-32*u;
-      if(glow){ const gr=g.createRadialGradient(ox+32*u,oy+22*u,0,ox+32*u,oy+22*u,14*u); gr.addColorStop(0,'rgba(255,255,255,0.5)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.beginPath(); g.arc(ox+32*u,oy+22*u,14*u,0,7); g.fill(); }
-      for(const [x,y,r] of D){ g.fillStyle= r===6 ? '#ffffff' : GREY; g.beginPath(); g.arc(ox+x*u,oy+y*u,r*u,0,7); g.fill(); } };
+    /* SITE-7 (the founder): the emblem exactly as the app draws it (core/icons.js EMBLEM_DOTS / EMBLEM_GLOW, viewBox 150 x 30) in Light's colours
+       (light.css: quiet dots --light-emblem-dot, the centre --light-acc-hi with --light-glow-f); a neutral ground (Light's start), no forest */
+    const BASE='#0f0d0b', WARM='#2a221a', DOT='rgba(246,241,232,0.78)', ACC='#ffc46a', ACC_RGB='255,180,74', INK='#f6f1e8', INK_DIM='rgba(246,241,232,0.66)';
+    const DOTS=[[15,24,3],[45,12,3],[105,12,3],[135,24,3]], GLOW=[75,6,4.2], MID=[75,15];   // MID: the viewBox's centre
+    const emblem=(g,cx,cy,u)=>{ const ox=cx-MID[0]*u, oy=cy-MID[1]*u;
+      for(const [x,y,r] of DOTS){ g.fillStyle=DOT; g.beginPath(); g.arc(ox+x*u,oy+y*u,r*u,0,7); g.fill(); }
+      const [x,y,r]=GLOW; g.save(); g.shadowColor=`rgba(${ACC_RGB},0.75)`; g.shadowBlur=7*u*1.6; g.fillStyle=ACC;   // drop-shadow 7px at the card's 130 px = 0.87 u
+      for(let i=0;i<2;i++){ g.beginPath(); g.arc(ox+x*u,oy+y*u,r*u,0,7); g.fill(); } g.restore(); };
+    const ground=(g,w,h,cx,cy,rad)=>{ g.fillStyle=BASE; g.fillRect(0,0,w,h); const v=g.createRadialGradient(cx,cy,0,cx,cy,rad); v.addColorStop(0,WARM); v.addColorStop(1,BASE); g.fillStyle=v; g.fillRect(0,0,w,h); };
     const can=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; return { c, g:c.getContext('2d') }; };
     const out={}; let AV=null;
-    /* the avatar: the arc spans units 5.5…58.5, height 16…46.5 — centred on its own middle (y 31) so the round crop cuts nothing */
-    { const N=1024, { c, g }=can(N,N); g.fillStyle=BG; g.fillRect(0,0,N,N);
-      const v=g.createRadialGradient(N/2,N*0.45,0,N/2,N*0.45,N*0.62); v.addColorStop(0,'rgba(60,70,80,0.35)'); v.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=v; g.fillRect(0,0,N,N);
-      const u=N*0.62/53; emblem(g, N/2, N/2+(32-31)*u, u); out.avatar=c.toDataURL('image/png'); AV=c; }
+    /* the avatar: the emblem's dots span x 12…138, y 1.8…27 — centred on that box so the round crop cuts nothing */
+    { const N=1024, { c, g }=can(N,N); ground(g,N,N,N/2,N*0.42,N*0.7);
+      const u=N*0.74/126; emblem(g, N/2, N/2+(15-14.4)*u, u); out.avatar=c.toDataURL('image/png'); AV=c; }
     /* the watermark: the emblem alone on transparency */
-    { const N=150, { c, g }=can(N,N), u=N*0.9/53; emblem(g, N/2, N/2+u, u, false); out.mark=c.toDataURL('image/png'); }
-    /* the banner: the forest over the whole TV area, darkened toward the edges; the text in the safe area (507…2053 × 508…931) */
-    const banner=(line)=>{ const W=2560, H=1440, { c, g }=can(W,H), sh=H0, sw=sh*W/H, sx=Math.max(0,Math.min(W0-sw, W0*0.47-sw/2));
-      g.filter='brightness(1.35) contrast(1.04) saturate(1.08)'; g.drawImage(img, sx, 0, sw, sh, 0, 0, W, H); g.filter='none';
-      const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(8,10,12,0.6)'); gr.addColorStop(0.5,'rgba(8,10,12,0.25)'); gr.addColorStop(1,'rgba(8,10,12,0.6)'); g.fillStyle=gr; g.fillRect(0,0,W,H);
-      const band=g.createRadialGradient(W/2,H/2,0,W/2,H/2,900); band.addColorStop(0,'rgba(8,10,12,0.35)'); band.addColorStop(1,'rgba(8,10,12,0)'); g.fillStyle=band; g.fillRect(0,0,W,H);
-      emblem(g, W/2, 578, 3.1);
-      g.shadowBlur=24; g.shadowColor='rgba(0,0,0,0.65)'; g.fillStyle='#f3f4f6'; g.textAlign='center'; g.textBaseline='alphabetic';
-      g.font='300 168px Literata'; g.letterSpacing='6px'; g.fillText('hand·song', W/2, 790);
-      g.font='400 50px Inter'; g.letterSpacing='1px'; g.fillStyle='#d6d8dc'; g.fillText(line, W/2, 880);
+    { const N=150, { c, g }=can(N,N), u=N*0.86/126; emblem(g, N/2, N/2, u); out.mark=c.toDataURL('image/png'); }
+    /* the banner: Light's start ground over the whole TV area + faint rings around the glowing note (Light's rings when a finger plays);
+       the emblem, the wordmark (its dot amber, as on the start card) and the line inside the safe area (507…2053 x 508…931) */
+    const banner=(line)=>{ const W=2560, H=1440, { c, g }=can(W,H), u=3.64, ey=590, gx=W/2, gy=ey+(GLOW[1]-MID[1])*u;
+      ground(g,W,H,W/2,620,1250);
+      g.save(); g.strokeStyle=`rgba(${ACC_RGB},1)`; g.lineWidth=2; for(let i=1;i<=9;i++){ g.globalAlpha=0.075*(1-i/10); g.beginPath(); g.arc(gx,gy,140*i**1.08,0,7); g.stroke(); } g.restore();
+      emblem(g, W/2, ey, u);
+      g.textBaseline='alphabetic'; g.textAlign='left'; g.shadowBlur=20; g.shadowColor='rgba(0,0,0,0.5)';
+      g.font='300 168px Literata'; g.letterSpacing='7px'; const parts=[['hand',INK],['·',ACC],['song',INK]], wd=parts.map(([t])=>g.measureText(t).width), tw=wd.reduce((a,b)=>a+b,0);
+      let x=W/2-tw/2; parts.forEach(([t,col],i)=>{ g.fillStyle=col; g.fillText(t,x,800); x+=wd[i]; });
+      g.textAlign='center'; g.font='400 50px Inter'; g.letterSpacing='1px'; g.fillStyle=INK_DIM; g.fillText(line, W/2, 885);
       return c; };
     const en=banner('Music with your hands in the air'), ru=banner('Музыка руками в воздухе');
     const jpg=c=>{ for(let q=0.92;q>0.5;q-=0.04){ const u=c.toDataURL('image/jpeg',q); if(u.length*0.75<5.5e6) return u; } return null; };
     out.en=jpg(en); out.ru=jpg(ru);
     /* the founder's preview: the banner with its crops marked, the avatar round */
-    { const { c, g }=can(2560+80+700, 1440); g.fillStyle='#202226'; g.fillRect(0,0,c.width,c.height); g.drawImage(en,0,0);
+    { const { c, g }=can(2560+80+700, 1440); g.fillStyle='#2b2d31'; g.fillRect(0,0,c.width,c.height); g.drawImage(en,0,0);
       const box=(x,y,w,h,col,t)=>{ g.strokeStyle=col; g.lineWidth=6; g.setLineDash([24,14]); g.strokeRect(x,y,w,h); g.setLineDash([]); g.fillStyle=col; g.font='600 34px Inter'; g.textAlign='left'; g.fillText(t,x+14,y-16); };
       box(0,508,2560,423,'#ffb347','desktop (2560 × 423)'); box(507,508,1546,423,'#7cf08a','every device, phones too (1546 × 423)');
       const N=640, ax=2560+80+30, ay=200; g.save(); g.beginPath(); g.arc(ax+N/2,ay+N/2,N/2,0,7); g.clip(); const a=AV; /* the canvas itself: the page's CSP refuses data: images */ g.drawImage(a,ax,ay,N,N); g.restore();

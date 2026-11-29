@@ -49,3 +49,15 @@ No shipped file changed (core, apps untouched).
   wordmark and «Music with your hands in the air» inside YouTube's safe area 1546 × 423), `youtube-banner-ru.jpg` (the Russian line),
   `youtube-watermark.png` 150 × 150, `preview.jpg` (the crops marked, the avatar at 160 and 64 px). Our own work; the site's OFL fonts.
 - TikTok and Instagram have no banner — only the avatar. Uploading is the founder's (the accounts are theirs).
+
+# SITE-7 (SITE track, 2026-11-29): the app's emblem on the social pictures; the home cards aligned
+Trees: apps/site 36ed9e2809b039e1 -> 30ebe25d032f41f7; core 5485fc132477fc57, apps/full 0148bb454440c3e3, apps/night 30d8f7b3c797de9e, apps/light c148c9f62a7f31e4 unchanged.
+- The founder: the covers' emblem was not the app's (a steep triangle of dots, from favicon.svg) and the banner should not show Night.
+  `tools/social-images.mjs` now draws core/icons.js's emblem exactly (dots 15/45/105/135, glow 75; viewBox 150 x 30) in Light's colours
+  (quiet dots rgba(246,241,232,.78), the centre #ffc46a with its glow); the banner: Light's start ground (#2a221a -> #0f0d0b) with faint amber
+  rings around the glowing note, the wordmark's dot amber as on Light's card. Avatar, banner EN/RU, watermark and preview re-rendered.
+- The founder: the texts under the home cards looked uneven. `site.css`: `--card-in` 18 px — badge, name, text and buttons on one left line;
+  `.app-text` flex 1 so the buttons of a row stand level; card buttons 15 px, padding 16, gap 8 so both fit one line in a four-card row;
+  RU Space «Написать нам» -> «Написать» (texts.mjs). Pages regenerated (13 files).
+- Checks: static PASSED; probe-data PASS 109/0; site-check PASS (5 controls); captures tools/.out/site7/shots/. Fix rounds: 1 (RU buttons wrapped after the first inset).
+- Seen, not changed: the Light app icon (icons/icon-*.png), the site's favicon and header emblem still use the steep variant.

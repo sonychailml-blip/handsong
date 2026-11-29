@@ -11,7 +11,7 @@
   --rule:#1f2125; --line:#24262b; --edge:#2f3238; --panel:#17181b; --dot:#5d6169;
   --night:#c8f56a; --demo:#a9bbe8;--light:#ffb44a; --space:#f0d2a2;
   --serif:Literata, Georgia, 'Times New Roman', serif; --sans:Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  --wrap:1200px; --gut:24px; --r-card:30px; --r-panel:18px; --r-band:24px;
+  --wrap:1200px; --gut:24px; --r-card:30px; --card-in:18px; --r-panel:18px; --r-band:24px;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -82,10 +82,11 @@ i{font-style:italic}
 .app-pic:hover{transform:translateY(-3px)}
 .app-pic picture,.app-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .app-pic::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);pointer-events:none}
-.app-cap{position:absolute;left:0;right:0;bottom:0;padding:48px 22px 22px;display:flex;flex-direction:column;gap:4px;z-index:2}
+.app-cap{position:absolute;left:0;right:0;bottom:0;padding:48px var(--card-in) 22px;display:flex;flex-direction:column;gap:4px;z-index:2}
 .app-name{font-family:var(--serif);font-weight:400;font-size:28px;color:var(--white);line-height:1.25}
-.app-text{margin:0;color:var(--muted);padding:0 6px}
-.app-btns{padding:0 6px}
+.app-text{margin:0;color:var(--muted);padding:0 var(--card-in);flex:1 1 auto}   /* SITE-7: one left line with the caption; the text takes the spare height */
+.app-btns{padding:0 var(--card-in);gap:8px}
+.app-btns .btn{padding:0 16px;font-size:15px}   /* SITE-7: two buttons fit one line in a four-card row, both languages */
 .app-night .app-pic{background:#070a0e;box-shadow:0 30px 80px -30px rgba(160,230,110,.35)}
 .app-night .app-cap{background:linear-gradient(transparent, rgba(5,7,10,.88) 55%)}
 .app-night .badge,.hero-night~.hero-text .label{color:var(--night)}
