@@ -61,3 +61,19 @@ Trees: apps/site 36ed9e2809b039e1 -> 30ebe25d032f41f7; core 5485fc132477fc57, ap
   RU Space «Написать нам» -> «Написать» (texts.mjs). Pages regenerated (13 files).
 - Checks: static PASSED; probe-data PASS 109/0; site-check PASS (5 controls); captures tools/.out/site7/shots/. Fix rounds: 1 (RU buttons wrapped after the first inset).
 - Seen, not changed: the Light app icon (icons/icon-*.png), the site's favicon and header emblem still use the steep variant.
+
+# SITE-8 (SITE track, 2026-11-29): the site for visitors from the clips
+Trees: apps/site 30ebe25d032f41f7 -> a7d7feeb5f4aa24a; core 5485fc132477fc57, apps/light 5a7fde58023f6803 and the other apps unchanged.
+- The founder: more visitors after the clips; check every text, the home page spoke mostly of Night. Languages: EN at /, RU at /ru/; the English
+  home sends a Russian-first browser to /ru/ once, the switch remembers the choice (unchanged).
+- Home (EN + RU, tools/site/texts.mjs): subtitle «Play music with your hands in front of your camera. Free, in your browser.»; Handsong's card
+  «Melodies and chords with both hands, a theremin, 17 sounds, 19 scales — and a clip in one tap.»; the list: «In tune» (it is hard, not
+  impossible, to play a wrong note — the chromatic scale), «Many ways to play», «See what you play» (rings; Night's forest), «Record and share»
+  replace «Always in tune», «Living music, not a track», «Worlds that answer» (Night's). New «See it played»: the Canon clip (1280×720, 6 MB,
+  preload none, poster from the clip at 40 s) from our own origin — no third-party player (rule #33) — and YouTube / TikTok / Instagram.
+- Handsong's page: «More ways to play» (7 lines, checked against Light: both hands, hold, theremin, two fields, effects hand and reverb by
+  distance, any key and A4 380–480 Hz, octaves per hand, hand setup, offline, Home Screen, 8 languages); the band «Watch how it's played» with
+  the channels and the address. The tech demo page unchanged (the founder: no «Studio» there). Night and Space unchanged.
+- tools/site-images.mjs `--only video` (copies the clip from tools/perform's output, takes the poster by playing to 40 s); tools/licences.json
+  entry «site-video» (own work; Pachelbel public domain); THIRD-PARTY-LICENSES.md regenerated.
+- Checks: site-check PASS (every page, both languages, phone and laptop; home 405 / 489 KB of 600); check-licences PASS.

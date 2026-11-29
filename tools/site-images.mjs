@@ -8,9 +8,10 @@
      icon-32.png, apple-touch-icon.png (180), ../favicon.ico (PNG inside), from apps/site/favicon.svg (the five-dot emblem)
    Headless Chrome (channel chrome), own static server over the repo. Register entries «site-pictures» and «site-icons» (tools/licences.json).
      node tools/site-images.mjs                 everything (the forest from the cache when present)
-     node tools/site-images.mjs --only demo     one group: forest | demo | light | icons (SITE-4: light = Handsong's start screen, light-card.*) */
+     node tools/site-images.mjs --only demo     one group: forest | demo | light | icons | video (SITE-4: light = Handsong's start screen, light-card.*;
+                                                SITE-8: video = the home page's clip and its poster, apps/site/video/) */
 import http from 'node:http';
-import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, stat, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -21,7 +22,7 @@ const ONLY=val('--only'), FRESH=argv.includes('--fresh'), want=g=>!ONLY || ONLY=
 const OUT=path.join(ROOT,'apps/site/img'), SRC=path.join(ROOT,'tools/.site-src'), RAW=path.join(SRC,'forest-raw.png');
 const CARD_BUDGET=150*1024;
 const MIME={ '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.css':'text/css; charset=utf-8',
-  '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.woff2':'font/woff2', '.wasm':'application/wasm', '.ktx2':'application/octet-stream' };
+  '.png':'image/png', '.mp4':'video/mp4', '.webp':'image/webp', '.jpg':'image/jpeg', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.woff2':'font/woff2', '.wasm':'application/wasm', '.ktx2':'application/octet-stream' };
 function serve(){
   const srv=http.createServer(async (q,r)=>{ try{ const u=new URL(q.url,'http://x'); let p=decodeURIComponent(u.pathname); if(p.endsWith('/')) p+='index.html';
     const f=path.join(ROOT,p); if(!f.startsWith(ROOT)){ r.writeHead(403); r.end(); return; }
@@ -99,6 +100,21 @@ async function compose(){
    from this repository's apps/light/ (the same page the build ships) */
 const demo=()=>capture('demo', 'https://demo.handsong.app/');
 const light=()=>capture('light', `${base}/apps/light/`, '#startBtn');
+/* SITE-8: the home page's clip — a Handsong clip made by tools/perform (docs/light/VIDEOS.md) copied to apps/site/video/<piece>.mp4, and its poster
+   taken from the clip itself at VIDEO.at seconds (played up to there, not sought: the recorder's MP4 does not seek reliably) */
+const VIDEO={ piece:'canon', at:40 };
+async function video(){
+  const src=path.join(ROOT,`tools/.out/videos/${VIDEO.piece}/handsong-${VIDEO.piece}-land.mp4`), dir=path.join(ROOT,'apps/site/video'), dst=path.join(dir,`${VIDEO.piece}.mp4`);
+  await mkdir(dir,{ recursive:true }); await copyFile(src, dst);
+  const ctx=await browser.newContext({ viewport:{ width:1280, height:720 } }), p=await ctx.newPage();
+  await p.goto(`${base}/apps/site/video/${VIDEO.piece}.mp4`);
+  const r=await p.evaluate(async at=>{ const v=document.querySelector('video'); v.muted=true; v.playbackRate=4; await v.play();
+    await new Promise((res,rej)=>{ const t0=performance.now(), f=()=>{ if(v.currentTime>=at){ v.pause(); res(); } else if(performance.now()-t0>60000) rej(new Error(`the clip did not reach ${at} s within 60 s`)); else v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); });
+    const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0);
+    return { jpg:c.toDataURL('image/jpeg',0.82), w:v.videoWidth, h:v.videoHeight, t:+v.currentTime.toFixed(2) }; }, VIDEO.at);
+  const jpg=dataBuf(r.jpg); await writeFile(path.join(dir,`${VIDEO.piece}-poster.jpg`), jpg);
+  log(`video: ${VIDEO.piece}.mp4 ${((await stat(dst)).size/1e6).toFixed(1)} MB (${r.w}×${r.h}), poster at ${r.t} s: ${Math.round(jpg.length/1024)} KB`); await ctx.close();
+}
 async function capture(name, url, ready){
   const ctx=await browser.newContext({ viewport:{ width:390, height:607 }, deviceScaleFactor:2, locale:'en-US', isMobile:true, hasTouch:true });
   const p=await ctx.newPage(); await p.goto(url, { waitUntil:'networkidle', timeout:90e3 }); if(ready) await p.waitForSelector(ready, { state:'visible', timeout:60e3 }); await p.waitForTimeout(2500);
@@ -130,4 +146,5 @@ try{
   if(want('demo')) await demo();
   if(want('light')) await light();   // SITE-4
   if(want('icons')) await icons();
+  if(ONLY==='video') await video();   // SITE-8: only when asked (it needs the clip from tools/perform)
 } finally { await browser.close().catch(()=>{}); srv.close(); }

@@ -559,6 +559,20 @@
       "replace": "kept — our own generated material (regenerate: node tools/site-images.mjs when the forest or the demo changes)"
     },
     {
+      "id": "site-video",
+      "name": "The brand site's home-page clip: Pachelbel's Canon played in Handsong (Light), recorded by Light's own clip button, and its poster",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "our own recording: Light's page played by planned hands (tools/perform, docs/light/VIDEOS.md) and recorded by its clip button; the music is Johann Pachelbel's Canon in D (c. 1680, public domain), our arrangement; copied and the poster taken from the clip by tools/site-images.mjs --only video",
+      "files": [
+        "apps/site/video/canon.mp4",
+        "apps/site/video/canon-poster.jpg"
+      ],
+      "replace": "kept — our own recording (renew: tools/perform, then node tools/site-images.mjs --only video)"
+    },
+    {
       "id": "site-icons",
       "name": "The brand site's favicons — the Handsong emblem: five notes in an arc, the centre one glowing",
       "class": "image",

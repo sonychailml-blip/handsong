@@ -95,9 +95,14 @@ function appHeader(lang,page){
 }
 const h1=(a)=>`${esc(a[0])}<i>${esc(a[1])}</i>`;
 /* a video block is left out until the video exists: pass { src, poster } in a page's text (videoSrc) and the layout's slot takes it */
-const video=(h,v)=>{ if(!v) return ''; const el=`<video class="video" src="${v.src}" poster="${v.poster}" controls preload="none" playsinline></video>`;
+const video=(h,v,label)=>{ if(!v) return ''; const el=`<video class="video" src="${v.src}" poster="${v.poster}" controls preload="none" playsinline${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}></video>`;
   return h ? `<div class="col"><h2 class="h2">${esc(h)}</h2>${el}</div>` : el; };
 
+const socials=cls=>`<div class="btns${cls?' '+cls:''}">
+<a class="btn btn-ghost" href="${LINKS.youtube}" rel="me noopener">YouTube</a>
+<a class="btn btn-ghost" href="${LINKS.tiktok}" rel="me noopener">TikTok</a>
+<a class="btn btn-ghost" href="${LINKS.instagram}" rel="me noopener">Instagram</a>
+</div>`;   // SITE-8: the clips' channels
 function home(lang){
   const t=T[lang], H=t.home, C=H.cards, p=l=>pathOf(lang,l);
   const card=(k,picHtml,go,goHref,more,moreHref)=>`<article class="app app-${k}">
@@ -119,6 +124,10 @@ ${card('demo', `<span class="screen">${pic('demo-card',740,1151,'',true)}</span>
 ${card('space', wall('',true), C.space.go, p('space'), C.space.more, p('space')+'#contact')}
 </div>
 </section>
+${H.watch ? `<section id="watch" class="rule"><div class="wrap watch">
+<div class="col"><h2 class="h2">${esc(H.watch.h)}</h2><p class="body">${esc(H.watch.p)}</p>${socials()}</div>
+${video('',H.watch.video,H.watch.label)}
+</div></section>` : ''}
 <section id="about" class="rule">
 <div class="wrap about">
 <div class="col"><h2 class="h2">${esc(H.aboutH)}</h2><p class="body">${esc(H.aboutP)}</p>${video('',H.videoSrc)}</div>
@@ -157,8 +166,15 @@ ${P.feats.map(s=>`<li>${esc(s)}</li>`).join('\n')}
 </div></section>
 <section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(P.band)}</p><a class="btn btn-l" href="${LINKS.night}">${esc(P.go)}</a></div></section>
 `;
-  if(page==='demo' || page==='light') body+=`<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(P.band)}</p><span class="email email-l">${LINKS.email}</span></div></section>
-`;   // SITE-4: Handsong's page too
+  if(page==='light' && P.feats) body+=`<section class="rule"><div class="wrap split">
+<div class="col"><h2 class="h2">${esc(P.featH)}</h2></div><div class="col col-feats"><ul class="list">
+${P.feats.map(s=>`<li>${esc(s)}</li>`).join('\n')}
+</ul></div>
+</div></section>
+<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(P.band)}</p>${socials()}<p class="fine band-mail">${esc(P.mail)} <span class="email">${LINKS.email}</span></p></div></section>
+`;   // SITE-8: Handsong's features, its clips' channels and the address
+  if(page==='demo') body+=`<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(P.band)}</p><span class="email email-l">${LINKS.email}</span></div></section>
+`;
   if(page==='space') body+=`<section class="rule"><div class="wrap stack">
 <h2 class="h2">${esc(P.spacesH)}</h2>
 <div class="tiles">

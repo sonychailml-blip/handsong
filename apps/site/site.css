@@ -142,6 +142,9 @@ i{font-style:italic}
 .hero-text .btns{margin-top:6px}
 .cols{padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:40px}
 .cols .col{gap:10px}
+.watch{padding-top:72px;padding-bottom:72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:48px;align-items:center}   /* SITE-8: the home page's clip */
+.watch .btns{margin-top:18px}
+.band-mail{flex-basis:100%;margin:0}
 .split{padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:48px}
 .split .col{flex-basis:380px}
 .col-feats{max-width:720px}
@@ -169,7 +172,8 @@ i{font-style:italic}
   .hero-home{padding-top:16px;padding-bottom:64px;gap:32px}
   .hero{padding-bottom:64px;gap:36px}
   .hero-pic{flex-basis:100%}
-  .about,.cols,.split,.stack{padding-top:56px;padding-bottom:56px}
+  .about,.cols,.split,.stack,.watch{padding-top:56px;padding-bottom:56px}
+  .watch{grid-template-columns:1fr;gap:28px}
   .band{padding:28px 24px}
   .band-h{font-size:23px}
   .lead{font-size:18px}
