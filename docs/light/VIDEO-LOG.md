@@ -13,3 +13,11 @@ One row per post. Clips and their posts: `tools/.out/videos/<piece>/`; the rules
 | 2026-11-29 14:33 | grace | YouTube | Video (land) | https://youtu.be/YoCGjA9i81Y |
 | 2026-11-29 14:35 | grace | TikTok | Video (port) | https://www.tiktok.com/@handsongapp/video/7713538954473065734 |
 | 2026-11-29 14:38 | grace | Instagram | Reels (port) | https://www.instagram.com/reel/DgUoXKfuBGA/ |
+| 2026-11-29 17:02 | nocturne | YouTube | Shorts (port) | https://youtube.com/shorts/HNL_kV1XXOo |
+| 2026-11-29 17:02 | nocturne | YouTube | Video (land) | https://youtu.be/ETObqDkvmLo |
+| 2026-11-29 17:02 | nocturne | TikTok | Video (port) | https://www.tiktok.com/@handsongapp/video/7713577845817232692 |
+| 2026-11-29 17:03 | nocturne | Instagram | Reels (port) | https://www.instagram.com/reel/DgU5IIPOD3x/ |
+| 2026-11-29 17:02 | echoes | YouTube | Shorts (port) | https://youtube.com/shorts/X7Vc3FrhGZs |
+| 2026-11-29 17:08 | echoes | YouTube | Video (land) | https://youtu.be/7PWKsMO_6w0 |
+| 2026-11-29 17:03 | echoes | TikTok | Video (port) | https://www.tiktok.com/@handsongapp/video/7713577965992299777 |
+| 2026-11-29 17:03 | echoes | Instagram | Reels (port) | https://www.instagram.com/reel/DgU5IOgO5XU/ |

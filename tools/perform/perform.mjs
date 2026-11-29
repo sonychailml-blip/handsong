@@ -107,8 +107,10 @@ try{
     if(argv.includes('--post-only')){ await ctx.close(); continue; }
     if(UNTIL) prep.durMs=Math.min(prep.durMs, UNTIL*1000);
     if(DRY){ if(errs.length) log('  PAGE '+[...new Set(errs)].slice(0,8).join(' | ')); await ctx.close(); continue; }
+    if(argv.includes('--voices')){ await page.evaluate(()=>{ window.__norec=true; window.__P.arm(); window.__P.voiceWatch(); }); await page.waitForTimeout(prep.durMs);   // diagnostics: the pooled voice behind each fresh note (no verification)
+      await writeFile(path.join(PW, `${fmt}-voices.json`), JSON.stringify(await page.evaluate(()=>window.__P.voiceLog))); log('  voices written'); await ctx.close(); continue; }
     if(argv.includes('--norec')){ await page.evaluate(()=>{ window.__norec=true; window.__P.arm(); }); await page.waitForTimeout(prep.durMs);
-      const v=await page.evaluate(cut=>window.__P.verify(cut), UNTIL ? UNTIL*1000-3000 : 0); log('  rev (got/planned) '+JSON.stringify(v.rev)); log(`  NO RECORDING — notes ${v.matched}/${v.planned}, onset ${v.maxEarly}…+${v.maxLate} ms, extra ${v.extra}; camera frames ${JSON.stringify(v.frames)}`); await ctx.close(); continue; }
+      const v=await page.evaluate(cut=>window.__P.verify(cut), UNTIL ? UNTIL*1000-3000 : 0); await writeFile(path.join(PW, `${fmt}-norec-taps.json`), JSON.stringify(await page.evaluate(()=>window.__P.tapLog()))); log('  rev (got/planned) '+JSON.stringify(v.rev)); log(`  NO RECORDING — notes ${v.matched}/${v.planned}, onset ${v.maxEarly}…+${v.maxLate} ms, extra ${v.extra}; camera frames ${JSON.stringify(v.frames)}`); if(v.missing.length) log('    late or missing '+JSON.stringify(v.missing.slice(0,6))); if(v.extra) log('    extra '+JSON.stringify(v.extraSample.slice(0,4))); await ctx.close(); continue; }
     /* takes, as in a studio: a take passes when every note sounds on pitch and in time; the best take is kept */
     const TAKES=+(opt('--takes')||3); let best=null;
     for(let k=1;k<=TAKES;k++){
@@ -126,6 +128,7 @@ try{
       const v=await page.evaluate(cut=>window.__P.verify(cut), UNTIL ? UNTIL*1000-3000 : 0);
       log(`  take ${k}: ${v.matched}/${v.planned} notes on pitch and time (glides ${v.glides}); onset ${v.maxEarly}…+${v.maxLate} ms; extra ${v.extra}; camera ${v.frames.n} frames, gaps over 50 ms ${v.frames.over50}, longest ${v.frames.gapMax} ms`);
       if(v.missing.length) log('    late or missing '+JSON.stringify(v.missing.slice(0,6)));
+      if(v.extra) log('    extra '+JSON.stringify(v.extraSample.slice(0,4)));
       const score=v.matched*1000-v.maxLate;
       if(!best || score>best.score){ if(best) await unlink(best.tf).catch(()=>{}); best={ score, tf, v, k }; } else await unlink(tf).catch(()=>{});
       if(!v.missing.length) break;

@@ -7,11 +7,12 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { T, LINKS, ORIGIN } from './site/texts.mjs';
+import { GUIDE } from './site/guide.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE=path.join(ROOT,'apps/site');
 export const CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
-export const PAGES=['home','light','night','demo','space'];   // SITE-4: + Handsong (play.handsong.app), first   // SITE-2: «Install» renamed «Space» (/install redirects: apps/site/vercel.json)
-const SLUG={ home:'/', light:'/play/', night:'/night/', demo:'/demo/', space:'/space/' };
+export const PAGES=['home','light','night','demo','space','guide'];   // SITE-10: + the guide to Handsong   // SITE-4: + Handsong (play.handsong.app), first   // SITE-2: «Install» renamed «Space» (/install redirects: apps/site/vercel.json)
+const SLUG={ home:'/', light:'/play/', night:'/night/', demo:'/demo/', space:'/space/', guide:'/guide/' };
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 export const pathOf=(lang,page)=>T[lang].prefix+SLUG[page];
 const other=l=>l==='en'?'ru':'en';
@@ -152,7 +153,7 @@ ${heroPic}
 <span class="label">${esc(P.label)}</span>
 <h1 class="h1 h1-app">${h1(P.h1)}</h1>
 <p class="lead">${esc(P.lead)}</p>
-<div class="btns"><a class="btn btn-l" href="${goHref}">${esc(P.go)}</a></div>
+<div class="btns"><a class="btn btn-l" href="${goHref}">${esc(P.go)}</a>${page==='light' ? `<a class="btn btn-l btn-ghost" href="${pathOf(lang,'guide')}">${esc(GUIDE[lang].guideLink)}</a>` : ''}</div>
 ${P.small?`<p class="fine">${esc(P.small)}</p>`:''}
 </div>
 </section>
@@ -195,6 +196,40 @@ ${P.easy.map(([b,s])=>`<li><b>${esc(b)}</b> <span>${esc(s)}</span></li>`).join('
 `;
   return head(lang,page,P.title,P.desc)+appHeader(lang,page)+`<main>\n${body}</main>\n`+footer(lang);
 }
+/* SITE-10: the guide — a contents list, then a section per topic: its words on the left, a screenshot of Handsong on the right */
+const gpic=(lang,name,alt)=>`<picture><source type="image/webp" srcset="/img/guide/${lang}-${name}.webp"><img src="/img/guide/${lang}-${name}.jpg" alt="${esc(alt)}" width="960" height="540" decoding="async" loading="lazy"></picture>`;
+const NL='\n';
+const gli=x=>Array.isArray(x) ? `<li><b>${esc(x[0])}</b> <span>${esc(x[1])}</span></li>` : `<li>${esc(x)}</li>`;
+function guidePage(lang){
+  const G=GUIDE[lang];
+  const sec=s=>`<section id="${s.id}" class="rule"><div class="wrap gsec${s.shot?'':' gsec-text'}">
+<div class="col gtext"><h2 class="h2">${esc(s.h)}</h2>
+${(s.p||[]).map(x=>`<p class="body">${esc(x)}</p>`).join(NL)}${s.li ? `
+<ul class="list list-diff">
+${s.li.map(gli).join(NL)}
+</ul>` : ''}${(s.after||[]).map(x=>`
+<p class="body">${esc(x)}</p>`).join('')}
+</div>${s.shot ? `
+<figure class="shot">${gpic(lang,s.shot,s.cap)}<figcaption class="fine">${esc(s.cap)}</figcaption></figure>` : ''}
+</div></section>`;
+  const body=`<section class="wrap hero guide-hero">
+<div class="hero-text">
+<span class="label">${esc(G.label)}</span>
+<h1 class="h1 h1-app">${h1(G.h1)}</h1>
+<p class="lead">${esc(G.lead)}</p>
+<div class="btns"><a class="btn btn-l" href="${LINKS.light}">${esc(G.go)}</a></div>
+</div>
+<nav class="toc" aria-label="${esc(G.tocH)}"><span class="kicker">${esc(G.tocH)}</span><ol>
+${G.sections.map(s=>`<li><a href="#${s.id}">${esc(s.h)}</a></li>`).join(NL)}
+</ol></nav>
+</section>
+${G.sections.map(sec).join(NL)}
+<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(G.band)}</p><a class="btn btn-l" href="${LINKS.light}">${esc(G.go)}</a><p class="fine band-mail">${esc(G.mail)} <span class="email">${LINKS.email}</span></p></div></section>
+`;
+  return head(lang,'guide',G.title,G.desc)+appHeader(lang,'guide')+`<main>
+${body}</main>
+`+footer(lang);
+}
 function page404(){
   const e=T.en.e404, r=T.ru.e404;
   return `<!doctype html>
@@ -228,7 +263,7 @@ function sitemap(){
 /* every generated file: repo path → text */
 export function build(){
   const out={};
-  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : appPage(l,pg); }
+  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : pg==='guide' ? guidePage(l) : appPage(l,pg); }
   out['apps/site/404.html']=page404();
   out['apps/site/sitemap.xml']=sitemap();
   out['apps/site/robots.txt']=`User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;

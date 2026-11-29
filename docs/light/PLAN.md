@@ -180,3 +180,12 @@ decisions they led to are written here in words).
 - **Timbres (LIGHT-11, 2026-11-28):** fourteen — lead (SuperSaw, soft lead), keys (electric piano, organ), winds (flute, reed, brass), strings
   (strings, guitar), bass (round, synth, plucked — the founder: 2–3 basses), more (kalimba, warm pad); Light's own records stay in the app (session
   installs), Full never sees them. A timbre per hand, two columns only when both hands play notes.
+
+## Later (the founder, 2026-11-29): what only Handsong can play
+- Light plays the 12 notes of the piano: nothing in it is music another instrument cannot play — its strength is ease (no wrong notes). What
+  no piano or guitar can play is in Full's data: maqams with quarter tones (Rast, Bayati, Saba, Sikah), ragas on 22 shruti, just intonation,
+  19 and 31 equal, slendro and pelog, and tunings with NO octave (Bohlen–Pierce, repeating at 3:1; Carlos alpha / beta / gamma).
+- Proposed: (A, recommended) a group «World tunings» of 3–5 such scales in Light, so the uniqueness lives in the main app and the video tool
+  records it as it is — it changes Light's «12 notes only» decision; or (B) teach the video tool Full (demo.handsong.app). Then a clip: our
+  own piece in Bohlen–Pierce («music from a world without octaves»), or a traditional maqam melody (notes checked first).
+- The founder: not now, later. Nothing built.

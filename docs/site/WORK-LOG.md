@@ -85,3 +85,13 @@ Trees: apps/site a7d7feeb5f4aa24a -> d7ee91354364eb00; core and the apps unchang
   Web Analytics, same origin, cookieless; register «vercel-web-analytics», Q14). CSP unchanged. site-check: the counter on every page (after its
   stub), a stand-in for the script locally; CONTROL a page without it — caught. The founder enables Analytics in the Vercel project.
 - Checks: site-check PASS, check-licences PASS, probe-data PASS 109/0 (NAME-INDEX regenerated).
+
+# SITE-10 (SITE track, 2026-11-29): the guide to Handsong
+Trees: apps/site d7ee91354364eb00 (after SITE-9) -> 37fbf575ebf89faf; core, apps/full, apps/night, apps/light unchanged (5485fc132477fc57, 0148bb454440c3e3, 30d8f7b3c797de9e, 5a7fde58023f6803).
+- The founder: a detailed manual — what Handsong is, the light it needs (no camera or computer advice), every function, with pictures.
+- `tools/site/guide.mjs` (EN + RU texts: what it is, light, first start, playing notes, two fields, volume and reverb, each hand's four choices, held
+  notes, theremin, effects hand, the buttons, key / A4 / scale, the 17 sounds, octaves, hand setup and sensitivity, camera, clip, full screen /
+  offline / Home Screen / languages, troubleshooting, privacy) checked against Light's code (the volume law, the 19 scales, the 17 sounds).
+- `tools/site-pages.mjs`: page «guide» (contents panel, sections with a screenshot each), a «Guide» button on Handsong's page; `apps/site/site.css` the guide's styles.
+- `tools/site-guide-shots.mjs`: Light's page with a fake camera, hands by tools/perform/live.js, menus by Light's own buttons → 22 pictures (960 × 540, webp 8–17 KB, jpg 17–53 KB).
+- Checks: site-check PASS (15 page loads per view, the guide included; 5 controls caught), check-licences PASS, check-static PASSED, probe-data PASS 109/0.

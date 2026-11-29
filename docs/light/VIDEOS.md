@@ -161,9 +161,13 @@ Note names are scientific (C4 = middle C, A4 = 440 Hz); the tool finds each note
 | grace | «Amazing Grace», tune New Britain (1829) | theremin (glides, vibrato), effects hand (echo, tone, vibrato) | 2026-11-29, both formats, post |
 | nocturne | our own | hold: strings chords built finger by finger while moving; kalimba melody | 2026-11-29, both formats, post |
 | echoes | our own | one note a row (finger = octave, octave chord), SuperSaw, echo on the eighths, tremolo, tone | 2026-11-29, both formats, post |
+| carol | Leontovych, «Shchedryk» / Carol of the Bells (1916) | the bell figure on the kalimba in one band (octave +1), the falling bass in hold on strings (pairs), a long crescendo, the bells drifting away | 2026-11-29, both formats, post |
 
 Lessons: Light reads the note (and the theremin's pitch) at the pinching finger's TIP — the tool places the tip at the planned height (the
 theremin had played ~0.5 semitone sharp). In note mode a person takes the nearest band — the «free finger» choice is for hold only.
+Carol (2026-11-29): when a held chord moves to another band, let every finger go at least ~250 ms before the next chord (at 120 bpm 0.15 beat =
+75 ms was too short: the left hand's notes went missing in every take); a long-tailed sound (strings) hides the gap. On a busy computer the
+camera frames stall (gaps of seconds) — record again later.
 
 ## 9. Ideas for the next clips (2026-11-29, to be chosen with the founder)
 Public domain, searched for, suited to a feature. «Sure» = notes and rhythm known for certain; «check» = verify before playing.
