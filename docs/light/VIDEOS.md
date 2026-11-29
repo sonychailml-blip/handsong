@@ -75,7 +75,7 @@ high-pass stages at 280 Hz) beside the plain loudness.
 | light/soft-lead | −28.3 | 1.2 s | melodies |
 | solo.organ | −28.5 | 0.95 s | melodies, clear lines (Canon) |
 | solo.breath-flute | −28.6 | 1.25 s | theremin, slow melodies |
-| solo.kalimba | −28.6 … −32.6 | 0.25–0.7 s | bright quick melodies |
+| solo.kalimba | −28.6 … −32.6 | 0.25–0.7 s | bright quick melodies — ⛔ not until its uneven strikes are fixed (PLAN.md «Later»); the electric piano rings evenly instead |
 | solo.pad | −28.8 … −31.4 | 1.3–1.6 s | soft chords |
 | solo.reed | −30.1 | 0.95 s | melodies |
 | light/pad-warm / glass / breath | −30 … −37 | > 2 s | slow chords only — **heavy for this laptop** (camera frames drop while recording) |
@@ -161,7 +161,7 @@ Note names are scientific (C4 = middle C, A4 = 440 Hz); the tool finds each note
 | grace | «Amazing Grace», tune New Britain (1829) | theremin (glides, vibrato), effects hand (echo, tone, vibrato) | 2026-11-29, both formats, post |
 | nocturne | our own | hold: strings chords built finger by finger while moving; kalimba melody | 2026-11-29, both formats, post |
 | echoes | our own | one note a row (finger = octave, octave chord), SuperSaw, echo on the eighths, tremolo, tone | 2026-11-29, both formats, post |
-| carol | Leontovych, «Shchedryk» / Carol of the Bells (1916) | the bell figure on the kalimba in one band (octave +1), the falling bass in hold on strings (pairs), a long crescendo, the bells drifting away | 2026-11-29, both formats, post |
+| carol | Leontovych, «Shchedryk» / Carol of the Bells (1916) | the bell figure on the electric piano in one band (first on the kalimba — uneven, replaced) (octave +1), the falling bass in hold on strings (pairs), a long crescendo, the bells drifting away | 2026-11-29, both formats, post |
 
 Lessons: Light reads the note (and the theremin's pitch) at the pinching finger's TIP — the tool places the tip at the planned height (the
 theremin had played ~0.5 semitone sharp). In note mode a person takes the nearest band — the «free finger» choice is for hold only.

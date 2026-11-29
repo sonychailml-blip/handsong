@@ -189,3 +189,23 @@ decisions they led to are written here in words).
   records it as it is — it changes Light's «12 notes only» decision; or (B) teach the video tool Full (demo.handsong.app). Then a clip: our
   own piece in Bohlen–Pierce («music from a world without octaves»), or a traditional maqam melody (notes checked first).
 - The founder: not now, later. Nothing built.
+
+## Later (the founder, 2026-11-29): the kalimba's uneven strikes — to be solved (a CORE run)
+- Symptom (the founder, Carol clips): in the right hand some kalimba notes are swallowed, others come out sharp and loud.
+- Measured: about 1 note in 20 comes out exactly twice as loud (+6 dB on the fundamental; the extra part decays within ~0.3 s), and a
+  neighbouring note is often nearly silent. Only `solo.kalimba` (engine `modal`); the electric piano (`tine`) and the guitar: 96/96 even.
+- Ruled out, each by a run: vibrato, echo, reverb mix, brightness, tremolo, drive (all at 0 — still there); the hands and Light's gestures
+  (notes called straight through `apps/light/engine.js`, once per note); leadOn's per-attack automation (strikes sent straight to the voice's
+  bank with the voice held); the expression stage and the lean voice/roles/closed-fx paths; audio-thread glitches (the capture reported none);
+  one strike call per note, no extra strikes in any bank (wrapped and counted); every voice gain normal at the odd notes (env, vol, track
+  gain, routers, tremolo, drive).
+- NOT reproduced: the same modal bank built alone (core/modules/timbres/modal.js with a bare engine context) — offline (480 notes) and in a
+  real-time AudioContext with detune taps (96 notes): even. So it lives where the bank sits inside the running engine (its voice graph,
+  the engine's own taps / noise buffer / context), not in the strike's arithmetic.
+- My earlier guesses, both wrong: «vibrato causes it» (a lucky clean run), «voices passed between the hands» (real but small: a reused voice's
+  volume glides from its last note's level for ~40 ms; a separate, minor point).
+- Tools (scratch, not in git): tools/.out/perform/kal-lab.mjs (Light's engine, notes through Light's adapter or straight to the bank, the
+  master captured: odd onsets, pitch per onset, gains, strike log), kal-offline.mjs and kal-rt.mjs (the bank alone), onsets.mjs / env.mjs (a
+  clip's onsets). tools/perform: `--voices` and the note calls of `--norec` runs; measuring piece `_bells`.
+- Until it is fixed: no kalimba in the clips (Carol now rings on the electric piano; «Nocturne» has a kalimba melody — re-record or keep).
+  Night and Full share the engine: check Night's modal sounds (handpan, bowl) when this is solved.
