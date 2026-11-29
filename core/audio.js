@@ -420,7 +420,7 @@ function renderReset(){
   timbreSync();   // TIM3d: the render copy learns the records added since its start (a song's own timbres)
   trackGainOf=()=>1; trackPanOf=()=>0; trackRouteOf=()=>false; hitOwnerKey=null; hitBus=null; voiceFirstOsc=true;   // AF5: the render copy never splits
   pendFx.vib=0; pendFx.drv=0; pendFx.trm=0; pendFx.bri=null; pendSymp=null; dView=null; dUp=false;   // TF2: the note's key and the drone's view
-  DBG.noHum=false; DBG.noStrikeCap=false; DBG.strikeCut=false; offline=false; rnd=Math.random; timbreTrim.clear(); lowPower=false; strikeCaps.clear(); nightLean=false; for(const k in LEAN) LEAN[k]=false; partialFloor=0;   // CORE-3, CORE-4: a render copy starts on the old path
+  DBG.noHum=false; DBG.noStrikeCap=false; DBG.strikeCut=false; offline=false; rnd=Math.random; timbreTrim.clear(); lowPower=false; strikeCaps.clear(); nightLean=false; for(const k in LEAN) LEAN[k]=false; partialFloor=0; freshLevel=false;   // CORE-3, CORE-4: a render copy starts on the old path
 }
 /* Снимок тех же переключателей — для стража P.all (между строками копия обязана быть в сбросе). Только чтение. */
 const renderStateOf=()=>({ offline, noHum:DBG.noHum, noStrikeCap:DBG.noStrikeCap, strikeCut:DBG.strikeCut, seeded: rnd!==Math.random, gain:ownerGain('loop:0'), pan:ownerPan('loop:0'),
@@ -1262,6 +1262,13 @@ function leadParkTick(now){ if(!LEAN.park) return; const t=now!=null?now:AC.curr
    volume, so a hand raising the volume can't reveal a stopped partial; the room and echo are downstream and keep their own tails. null = off. */
 let partialFloor=0;
 const setPartialFloor=db=>{ partialFloor= db==null ? 0 : Math.pow(10,db/20)/LEAD_OUT_G; };
+/* CORE-31 (the founder: «fix it in principle»): A FRESH ATTACK NEVER INHERITS THE PREVIOUS OWNER'S LEVEL. A pooled voice keeps its last note's
+   volume stage (× that timbre's trim); with the old 40/30-ms glide a reused voice began its note far too loud or too quiet (measured in Light:
+   strings on a voice the +14-dB electric piano had just used began ~20× too loud). On: at a fresh attack the level stage reaches the new
+   note's value within a few ms (τ FRESH_LEVEL_TC); a held note still glides. Off by default (Full and Night exactly as before); Light turns it on. */
+let freshLevel=false; const FRESH_LEVEL_TC=0.002;
+const setFreshLevel=on=>{ freshLevel=!!on; };
+const levelAt=(prm,val,t,tc,fresh)=>{ if(fresh && freshLevel){ prm.cancelScheduledValues(t); prm.setTargetAtTime(val,t,FRESH_LEVEL_TC); } else prm.setTargetAtTime(val,t,tc); };
 const leanInfo=()=>({ ...LEAN, parked:lv.reduce((n,v)=>n+Object.values(v.banks).filter(b=>b.parked).length,0) });   // probes read
 const ffInfo=()=>ffLive.map(x=>({ owner:x.owner, t:x.t, route:x.route, cancelled:!!x.cancelled }));   // probes only
 /* strikes of `owner` that begin at or after `when` never sound */
@@ -1905,7 +1912,7 @@ function leadOn(owner,freq,vol,ins,deg,oct,glide,tie,when){   // V2: tie ПЕР�
      после атаки и точки бенда (scheduleBend) сюда не относятся и не тронуты. */
   if(freq!=null)b.setFreq(freq, fresh ? 0 : (glide==null?undefined:glide), t);   // null тоже «нет»: умолчание параметра ловит только undefined, а null дал бы τ=0 — скачок   // V1: скольжение — только легато-переезд звучащего голоса; свежая атака — умолчание банка (20 мс), как было. Время — последним (правило #15)
   const a=volAmp(vol);                        // VOL-2b: ОДНА кривая громкости — амплитуда v² (прежде у соло линейная: гейн = vol)
-  v.vol.gain.setTargetAtTime(a*trimOf(ins),t,0.04);   // RUN 8: × the profile's level trim of this timbre (1 when none — Full, renders)
+  levelAt(v.vol.gain,a*trimOf(ins),t,0.04,fresh);   // RUN 8: × the profile's level trim of this timbre (1 when none — Full, renders); CORE-31: a fresh attack sets it, not glides
   if(deg!=null){ v.deg=deg; v.oct=oct||0; }   // ЧТО звучит — для подсветки; пишем КАЖДЫЙ кадр, поэтому ведение ноты (смена ступени под пальцем) отражается сразу
   if(v.on)return;
   v.on=true; v.tOn=t;
@@ -2033,6 +2040,7 @@ function setBassInstr(i){
 function bassOn(owner,freq,vol,ins,deg,oct,glide,bri,when){
   if(!AC)return; const t=when!=null?when:AC.currentTime;
   let v=bassHold[owner]; if(!v){ v=bvAlloc(when); v.owner=owner; bassHold[owner]=v; }
+  const fresh=!v.on;   // CORE-31: read before the attack block sets v.on
   if(deg!=null){ v.deg=deg; v.oct=oct||0; }   // пишем КАЖДЫЙ вызов: ведение живой руки (новая ступень под пальцем) отражается сразу
   briStage(v.bri, 'bs', bri, t, !v.on);       // ЯРКОСТЬ: атака (голос не звучал) — точно, ведение — подъездом
   const gtc = !v.on ? 0 : (glide!=null?glide:BASS_GLIDE_TC);   // ⛳ A: СВЕЖАЯ АТАКА — постоянная 0, скачок на свою высоту (довод — у leadOn); прежде шла BASS_GLIDE_TC и подъезжала от прежней ноты / от 440 Гц нового голоса. Легато звучащего голоса — glide или BASS_GLIDE_TC, как было. «Звучал ДО этого вызова» (атака ниже переставит v.on)
@@ -2049,7 +2057,7 @@ function bassOn(owner,freq,vol,ins,deg,oct,glide,bri,when){
   }
   v.tOn=t;
   v.o1.frequency.setTargetAtTime(freq,t,gtc); v.o2.frequency.setTargetAtTime(freq*v.ins.ratio,t,gtc);
-  v.vol.gain.setTargetAtTime(v.ins.lvl*volAmp(vol),t,0.03);   // lvl — как у аккордов, чтобы бас не жёг лимитер. VOL-2b: одна кривая v² (прежде 0.3+0.7·vol — ноль не был тишиной)
+  levelAt(v.vol.gain,v.ins.lvl*volAmp(vol),t,0.03,fresh);   // CORE-31: a fresh attack sets it, not glides. lvl — как у аккордов, чтобы бас не жёг лимитер. VOL-2b: одна кривая v² (прежде 0.3+0.7·vol — ноль не был тишиной)
 }
 /* glide (V1) — как у bassOn; ведение всегда легато. Нет — BASS_GLIDE_TC (⛳ прежде здесь стояло 0.03 — см. BASS_GLIDE_TC). */
 function bassSet(owner,freq,vol,deg,oct,glide,bri,when){   // deg/oct (P1) — ступень едет вместе с частотой, как у leadSet; glide (V1), bri — перед when
@@ -2232,7 +2240,7 @@ const E=Object.freeze({
 });
 const engineCtx=()=>E;
 export {
-  outputFade, outputFadeLevel, setTimbreTrim, setLowPower, setNightStrikes, setLeanPath, leadParkTick, leanInfo, setPartialFloor, ambienceOn, ambienceRetune, ambienceTick, ambienceInfo,
+  outputFade, outputFadeLevel, setTimbreTrim, setLowPower, setNightStrikes, setLeanPath, leadParkTick, leanInfo, setPartialFloor, setFreshLevel, ambienceOn, ambienceRetune, ambienceTick, ambienceInfo,
   initAudio, AC, setLeadInstr, applyFx, applyExpr, scheduleBend, bendTapSet, leadCancel, metroClick,
   leadOn, leadSet, leadOff, leadAllOff, leadHold,   // соло — пул с владельцами (было: моно noteOn/noteOff/applyParams)
   chordOn, chordGlide, chordOff, chordHold,

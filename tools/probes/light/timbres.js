@@ -5,13 +5,14 @@
    it gives the octave back; a hand whose octave the person moved keeps it. Everything is put back at the end. */
 import * as ST from '../../../core/state.js';
 import { CAM_MARGIN } from '../../../core/config.js';
-import { timbreIdx, leadAllOff } from '../../../core/audio.js';
+import { timbreIdx, leadAllOff, leadHold, setFreshLevel, AC } from '../../../core/audio.js';
+import { volAmp } from '../../../core/config.js';
 import { lang, setLang } from '../../../core/i18n.js';
 import { pose } from '../../../core/gestures/pose.js';
-import { LIGHT_RECORDS, LIGHT_GROUPS, lightTimbresInstall, lightTimbresAvailable, timbreName, timbreGroupName } from '../../../apps/light/timbres.js';
+import { LIGHT_RECORDS, LIGHT_GROUPS, lightTimbresInstall, lightTimbresAvailable, timbreName, timbreGroupName, timbreEntry } from '../../../apps/light/timbres.js';
 import { setTimbre, lightTimbreOf, setHand, lightControlsOpenDbg } from '../../../apps/light/controls.js';
 import { lightHandsProbe, lightProcessHandsProbe, lightOctShift, setLightOctShift, setLightInstOf } from '../../../apps/light/gestures.js';
-import { lightNoteTapSet } from '../../../apps/light/engine.js';
+import { lightNoteTapSet, lightNoteOn, lightNoteOff } from '../../../apps/light/engine.js';
 
 const LANGS=['en','ru','es','pt','de','fr','it','ka'], W=1000, H=600, FPS=30;
 export async function checkLightTimbres(){
@@ -48,6 +49,25 @@ export async function checkLightTimbres(){
     setLightOctShift('R', 0); setTimbre('light/bass-round','R'); if(lightOctShift('R')!==-1) miss('a bass did not take the hand an octave lower ('+lightOctShift('R')+')');
     setTimbre('solo.organ','R'); if(lightOctShift('R')!==0) miss('leaving the bass did not give the octave back');
     setLightOctShift('R', 1); setTimbre('light/bass-synth','R'); if(lightOctShift('R')!==1) miss('a hand the person moved lost its octave to the bass');
+    /* (6) CORE-31: a fresh note never starts at the previous owner's level. The electric piano (+14 dB trim) loud, released; a quiet strings note
+       right after: the voice it gets must stand at the strings' own level within 15 ms (CONTROL: the old 40-ms glide is still far off then) */
+    if(!AC) notes.push('fresh level: not checked (no audio)');
+    else { const wait=ms=>new Promise(r=>setTimeout(r,ms)), fIdx=timbreIdx('ld','solo.firefly'), sIdx=timbreIdx('ld','light/strings');
+      const want=volAmp(0.3)*Math.pow(10, (timbreEntry('light/strings').dB||0)/20);
+      const trial=async ()=>{ leadAllOff(); await wait(60);
+        lightNoteOn('probe:loud', { deg:0, oct:1, vol:0.95, fx:null, inst:fIdx }, null); await wait(80); lightNoteOff('probe:loud');
+        let best=null;   // the strings note on every free voice in turn would need the pool; instead: retry until the voice it takes starts far from its level
+        for(let k=0;k<4 && !best;k++){ lightNoteOn('probe:soft', { deg:0, oct:0, vol:0.3, fx:null, inst:sIdx }, null); const v=leadHold['probe:soft'], before=v ? v.vol.gain.value : NaN;
+          await wait(15); const after=v ? v.vol.gain.value : NaN; lightNoteOff('probe:soft');
+          if(Math.abs(before/want-1)>1) best={ before, after }; else { lightNoteOn('probe:loud', { deg:0, oct:1, vol:0.95, fx:null, inst:fIdx }, null); await wait(60); lightNoteOff('probe:loud'); } }
+        leadAllOff(); return best; };
+      const on=await trial();
+      if(!on) notes.push('fresh level: not checked (no voice started far from its level in 4 tries)');
+      else { const err=Math.abs(on.after/want-1); notes.push(`fresh level: ${on.before.toFixed(2)} → ${on.after.toFixed(3)} in 15 ms (want ${want.toFixed(3)})`);
+        if(err>0.15) miss(`a fresh strings note on a reused voice stands at ${on.after.toFixed(3)} after 15 ms, not ${want.toFixed(3)} (it inherited the last owner's level)`);
+        setFreshLevel(false); try{ const off=await trial();
+          if(off && Math.abs(off.after/want-1)<=0.25) miss('CONTROL: with the old glide the level is right after 15 ms too — the check proves nothing');
+          else notes.push(off ? `CONTROL (old glide): ${off.after.toFixed(3)} after 15 ms` : 'CONTROL: not reached'); } finally { setFreshLevel(true); } } }
   } finally {
     setLang(keep.lang); setHand('L', keep.hand.L); setHand('R', keep.hand.R); setTimbre(keep.L,'L'); setTimbre(keep.R,'R');
     setLightOctShift('L', keep.oL); setLightOctShift('R', keep.oR); ST.setViewRect(keep.vr); lightControlsOpenDbg(null);

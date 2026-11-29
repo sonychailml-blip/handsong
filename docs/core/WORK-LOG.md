@@ -4,6 +4,18 @@
 
 Each entry starts: track, number, date, tree hashes before and after (`node tools/tree-hash.mjs core apps/full apps/night`). History: `archive/WORK-LOG-before-split.md`. Checkpoints A–E of SPLIT-2 are its last sections.
 
+# CORE-31 (2026-11-29): a fresh attack never inherits the previous owner's level — opt-in, Light turns it on
+Tree hashes before: core 5485fc132477fc57 · apps/full 0148bb454440c3e3 · apps/night 30d8f7b3c797de9e · apps/light 5a7fde58023f6803. After: core 84b0355245ae2f2c · apps/light 1b1af15a7e477fc7 · apps/full and apps/night unchanged.
+- Found by measuring a Light clip (tools/perform --voices: the voice and its level at each fresh note): strings notes started at vol 2.9–4.4 for a
+  target of 0.13 — the voice had just played the electric piano (trim +14 dB) and `leadOn` glided the level (τ 40 ms) from there.
+- `core/audio.js`: `freshLevel` (default off), `setFreshLevel`, `levelAt` — on a fresh attack (lead: `fresh`; bass: `!v.on` read before the attack
+  block) the volume stage is cancelled and set with τ 2 ms; otherwise the old glide (40 / 30 ms) exactly. `renderReset` sets it off.
+  `core/engine/surface.js`: the new export and its callers. `apps/light/timbres.js`: `setFreshLevel(true)` beside the level trims.
+- `tools/probes/light/timbres.js` row «LIGHT timbres» (6) with its CONTROL. NAME-INDEX regenerated.
+- Checks (the founder: no full check): check-static PASSED; `--app light` PASS (every Light row; CSP, network, storage); probe-data PASS. Full and
+  Night suites not run (the option is absent there: every node and value as before).
+- The Carol clip re-recorded with it: the left hand's first notes now start at the level of its later ones (−25 / −24 dB, were 13 dB louder).
+
 # CORE-30 (2026-11-27): a profile's own solo chain as data, and Light's pinned profile id — for LIGHT-2 (opt-in)
 Tree hashes before (the published state): core cfe3a3d190bef9ae · apps/full 0148bb454440c3e3 · apps/night 30d8f7b3c797de9e. After: core 5fb17bed147d3b99 · apps/full and apps/night unchanged.
 - Why: Light (the third app, `apps/light/`) needs its own effect fingers and depth → reverb. Instead of a third hard-coded chain beside Night's

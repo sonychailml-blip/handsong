@@ -9078,3 +9078,13 @@ Old step texts use the old address and `src/…`; these are the current forms. L
 ## docs/night/HANDOFF.md record replaced at SHARE-3 (2026-11-26), verbatim
 
 ### SHARE-1 (2026-11-26): way A (film while playing) built for testing — `apps/night/pure/mp4.js` (our MP4 writer + reader, data row «SHARE mp4 writer (app)»), `apps/night/film.js` (the room canvas after each draw through `scene/host.js sceneFrameTap` + the corner mark → H.264; the heard sound → AAC; 60 s max), `apps/night/filmlab.js` (Settings → «Video clip test (development)»). SHARE-1b (the founder's test): the sound is read on the audio thread (`worklets/film-worklet.js`; the main thread's long tasks had dropped most of it) and the hands' 2D canvas is blended in as on screen (never with the camera on). SHARE-2: the depth and effects bars in the clip (`filmbars.js`); three trial qualities A / B / C in the panel for the founder to compare. Waiting: the founder's Chrome / Poco / iPhone and the messengers. Log: `docs/night/WORK-LOG.md`.
+
+
+## Moved from docs/core/HANDOFF.md at CORE-31 (2026-11-29; the file over ~20 KB)
+### CORE-22 (2026-11-13): MediaPipe from our own origin. Log: `docs/core/WORK-LOG.md`
+- Files: npm `@mediapipe/tasks-vision@0.10.35` (`vision_bundle.mjs`, `wasm/`) and the Google-storage model, each compared byte for byte with what the apps loaded (jsDelivr's library differs only by its header comment); hashes pinned in the folder's README.md (data row «CORE-22 MediaPipe from our origin (core)»). Apache-2.0 LICENSE from the MediaPipe repository at v0.10.35 shipped beside them; the register entries are «shipped» with their files.
+- Code: `handdet.js` imports the library dynamically from the chosen address (a static import cannot choose): `MP_SOURCES` {cdn, own}, option `files`; `vision.js` keeps the choice for every detector it builds (the worker's init message, the main thread, the fallback after a worker loss); `boot.js` `handFiles`; Night's `early.js` preloads our copy.
+- Full switched too: trivially safe (the same bytes and code path) and it keeps ONE CSP line for both pages (core rule 11, static check 16 unchanged). Cost: once merged to `main`, Full's first visits take ≈ 19 MB from our host instead of jsDelivr / Google.
+- The no-SIMD pair ships (browsers without WebAssembly SIMD would break under the narrowed CSP) but is precached only where SIMD is missing.
+- Guards: the network guard's new kind `importVar` (a dynamic import of an address held in a variable); the runner's network row = own origin only; its CSP row's CONTROL asks the old hosts and both must be refused.
+- Not machine-checked: the hand model card's licence line (its PDF text could not be extracted) — the register keeps Apache-2.0 as before and says so.
