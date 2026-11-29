@@ -84,6 +84,10 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   after the open, the camera's own facingMode first; before, the side was never written: a second tap asked for the back camera again and the
   back picture stayed mirrored). Row «LIGHT controls and menus»: front → back → front with the mirroring.
 
+- With CORE-31 / 31b (2026-11-29, published): Light turns on `audio.setFreshLevel(true)` (`timbres.js`) — a new note never starts at the last
+  note's level and never hears a reused voice's old sound (the founder's «pop» and odd sounds in the Carol clip); row «LIGHT timbres» (6) checks it.
+  Open: the kalimba's uneven strikes and a check of every sound (`PLAN.md` «Later»); the founder's phone check of two hands with different sounds.
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).
