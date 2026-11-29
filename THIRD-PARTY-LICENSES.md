@@ -27,7 +27,7 @@ _Generated from `tools/licences.json` by `node tools/check-licences.mjs --write`
 |---|---|---|---|---|---|
 | Vercel Web Analytics — page-view counter of the Vercel deployment | hosted | service-terms | service | /_vercel/insights/script.js | https://vercel.com/docs/analytics |
 
-- **Vercel Web Analytics — page-view counter of the Vercel deployment** — decision: Q14 (user, 2026-10-14): keep it and name it in the privacy notice. Cookieless page views only; never sees camera, sound or hand data. Inactive on GitHub Pages (the path does not resolve there). Vercel Hobby forbids commercial use — a paid plan or other hosting before selling (BACKLOG strategy). · Script served by Vercel from the same origin; the one-line stub that queues calls before it loads is our own code (core/va-stub.js, outside index.html so the CSP needs no inline script).
+- **Vercel Web Analytics — page-view counter of the Vercel deployment** — decision: Q14 (user, 2026-10-14): keep it and name it in the privacy notice. Cookieless page views only; never sees camera, sound or hand data. Inactive on GitHub Pages (the path does not resolve there). Vercel Hobby forbids commercial use — a paid plan or other hosting before selling (BACKLOG strategy). · Script served by Vercel from the same origin; the one-line stub that queues calls before it loads is our own code (core/va-stub.js, outside index.html so the CSP needs no inline script). SITE-9 (the founder, 2026-11-29: «нам нужен счетчик посещений на сайте»): the brand site handsong.app counts its page views the same way (its own stub apps/site/va.js; every page but the 404).
 
 ## Links the person opens (nothing is sent by the app)
 

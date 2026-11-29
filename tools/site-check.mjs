@@ -48,6 +48,7 @@ async function siteFiles(d=SITE, out=[]){ const { readdir }=await import('node:f
 function headersFor(p, noCsp){ const o={}; for(const h of HDR) if(h.re.test(p)) for(const { key, value } of h.hs) if(!(noCsp && key==='Content-Security-Policy')) o[key]=value; return o; }
 const srv=http.createServer(async (q,r)=>{ try{
   const u=new URL(q.url,'http://x'); let p=decodeURIComponent(u.pathname);
+  if(p==='/_vercel/insights/script.js'){ r.writeHead(200,{ 'content-type':MIME['.js']||'text/javascript' }); r.end('/* stand-in: Vercel serves the counter here */'); return; }   // SITE-9: the counter exists only on Vercel
   if(OVERLAY.has(p)){ const o=OVERLAY.get(p); r.writeHead(200,{ 'content-type':MIME['.html'], ...headersFor(p,o.noCsp) }); r.end(o.html); return; }
   { const rd=RED.find(x=>x.source===p); if(rd){ r.writeHead(rd.permanent ? 308 : 307,{ location:rd.destination }); r.end(); return; } }   // SITE-2: vercel.json redirects (exact sources)
   if(p.includes('..')){ r.writeHead(400); r.end(); return; }
@@ -96,13 +97,14 @@ async function checkPage(url, view, want={}){
     await p.evaluate(async ()=>{ for(let y=0; y<document.body.scrollHeight; y+=400){ scrollTo(0,y); await new Promise(r=>setTimeout(r,30)); } scrollTo(0,0); });
     await p.waitForLoadState('networkidle', { timeout:WAIT }).catch(()=>probs.push('the network did not settle within 20 s'));
     await p.evaluate(()=>document.fonts.ready);
-    const info=await p.evaluate(()=>({ lang:document.documentElement.lang, title:document.title, desc:(document.querySelector('meta[name=description]')||{}).content||'',
+    const info=await p.evaluate(()=>({ counter:(()=>{ const sc=[...document.scripts].map(x=>x.getAttribute('src')||''); const a=sc.indexOf('/va.js'), b=sc.indexOf('/_vercel/insights/script.js'); return a>=0 && b>a; })(), lang:document.documentElement.lang, title:document.title, desc:(document.querySelector('meta[name=description]')||{}).content||'',
       canon:(document.querySelector('link[rel=canonical]')||{}).href||'', og:(document.querySelector('meta[property="og:image"]')||{}).content||'',
       alt:[...document.querySelectorAll('link[rel=alternate][hreflang]')].map(l=>l.hreflang), csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),
       imgs:[...document.images].filter(i=>!(i.complete && i.naturalWidth>0)).map(i=>i.currentSrc||i.src), wide:document.documentElement.scrollWidth-innerWidth,
       links:[...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')), ids:[...document.querySelectorAll('[id]')].map(e=>e.id) }));
     if(want.lang && info.lang!==want.lang) probs.push(`<html lang="${info.lang}">, wanted ${want.lang}`);
     if(!info.title) probs.push('no title'); if(!info.csp) probs.push('no CSP meta');
+    if(!want.is404 && !info.counter) probs.push('no page-view counter (/_vercel/insights/script.js after /va.js)');   // SITE-9
     if(!want.is404){ if(!info.desc) probs.push('no description'); if(!info.canon) probs.push('no canonical'); if(!info.og) probs.push('no og:image'); if(!(info.alt.includes('en') && info.alt.includes('ru'))) probs.push('hreflang alternates missing'); }
     if(info.imgs.length) probs.push(`images not loaded: ${info.imgs.join(', ')}`);
     if(info.wide>0) probs.push(`sideways scroll: ${info.wide}px wider than the screen`);
@@ -194,11 +196,13 @@ try{
   OVERLAY.set('/__control/broken/', { html:homeHtml.replace('</main>','<p><a href="/no-such-page/">x</a></p></main>') });
   OVERLAY.set('/__control/offsite/', { html:homeHtml.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/,'').replace('</main>','<img src="https://images.example.com/x.png" alt=""></main>'), noCsp:true });
   OVERLAY.set('/__control/switch/', { html:nightHtml.replace('href="/ru/night/" lang="ru"','href="/ru/demo/" lang="ru"') });
+  OVERLAY.set('/__control/nocounter/', { html:homeHtml.replace('<script defer src="/_vercel/insights/script.js"></script>','') });   // SITE-9 CONTROL: a page without the counter
   const c1=(await checkPage('/__control/broken/','laptop',{ lang:'en' })).some(x=>/link \/no-such-page\/ → 404/.test(x));
   const c2=(await checkPage('/__control/offsite/','laptop',{ lang:'en' })).some(x=>/request off our origin: https:\/\/images\.example\.com/.test(x));
   const c3=(await checkSwitch('/__control/switch/','/ru/night/','laptop')).some(x=>/landed on \/ru\/demo\//.test(x));
-  out(`controls: a broken link ${c1?'caught':'NOT CAUGHT'} · a picture from another host ${c2?'caught':'NOT CAUGHT'} · a switch to another page ${c3?'caught':'NOT CAUGHT'}`);
-  if(!(c1&&c2&&c3)) fail('a CONTROL was not caught — the check cannot fail');
+  const c4=(await checkPage('/__control/nocounter/','laptop',{ lang:'en' })).some(x=>/no page-view counter/.test(x));   // SITE-9
+  out(`controls: a broken link ${c1?'caught':'NOT CAUGHT'} · a picture from another host ${c2?'caught':'NOT CAUGHT'} · a switch to another page ${c3?'caught':'NOT CAUGHT'} · a page without the counter ${c4?'caught':'NOT CAUGHT'}`);
+  if(!(c1&&c2&&c3&&c4)) fail('a CONTROL was not caught — the check cannot fail');
   /* external links: listed, not fetched */
   out(`external links (listed, not fetched): ${external.size}`); for(const [u,on] of [...external].sort()) console.log(`    ${u}  (${on.size} page loads)`);
   for(const n of notes) console.log('    · '+n);

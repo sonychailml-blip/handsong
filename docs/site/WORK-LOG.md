@@ -77,3 +77,11 @@ Trees: apps/site 30ebe25d032f41f7 -> a7d7feeb5f4aa24a; core 5485fc132477fc57, ap
 - tools/site-images.mjs `--only video` (copies the clip from tools/perform's output, takes the poster by playing to 40 s); tools/licences.json
   entry «site-video» (own work; Pachelbel public domain); THIRD-PARTY-LICENSES.md regenerated.
 - Checks: site-check PASS (every page, both languages, phone and laptop; home 405 / 489 KB of 600); check-licences PASS.
+
+# SITE-9 (SITE track, 2026-11-29): a page-view counter on the site
+Trees: apps/site a7d7feeb5f4aa24a -> d7ee91354364eb00; core and the apps unchanged.
+- The founder: Vercel showed 0 visits — the site had no counter by the SITE-1 rule; «нам нужен счетчик посещений на сайте».
+- Every page but the 404: `<script src="/va.js">` (our queue stub, apps/site/va.js) + `<script defer src="/_vercel/insights/script.js">` (Vercel
+  Web Analytics, same origin, cookieless; register «vercel-web-analytics», Q14). CSP unchanged. site-check: the counter on every page (after its
+  stub), a stand-in for the script locally; CONTROL a page without it — caught. The founder enables Analytics in the Vercel project.
+- Checks: site-check PASS, check-licences PASS, probe-data PASS 109/0 (NAME-INDEX regenerated).

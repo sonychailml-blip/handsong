@@ -64,6 +64,8 @@ function head(lang,page,title,desc){
 <link rel="preload" href="/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js"></script>
+<script src="/va.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 `;

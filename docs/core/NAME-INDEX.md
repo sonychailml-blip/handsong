@@ -790,6 +790,10 @@ NIGHT-8: THE NATURE WORKLET «night-nature» — the stream's murmur (the law an
 handsong.app (SITE-1): the language.
 - exports: none
 
+## apps/site/va.js
+SITE-9: the page-view counter's queue (Vercel Web Analytics; register entry «vercel-web-analytics», decision Q14): calls made before /_vercel/insights/script.js loads are queued.
+- exports: none
+
 ## core/arrange.js
 Размер такта (metre) приходит через ctx.metre из loop.metre — модуль остаётся чистым (без импорта состояния).
 - const (8): `PROGRESSIONS`, `HARMONIES`, `RHYTHMS`, `subOf`, `gridOk`, `rhythmFits`, `rhythmsForMetre`, `BASS_MODES`
@@ -1919,7 +1923,7 @@ NIGHT-3 stage 5 part 2: THE TEST ROOM — a development room players never see, 
 UI-1 — «NIGHT labels follow the room»: the founder entered the rain and the Sound button still read «Firefly» while another timbre played.
 - fn (1): `checkNightLabels`
 
-_383 modules, 3510 exported names._
+_384 modules, 3510 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 
