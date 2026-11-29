@@ -10,9 +10,9 @@ bass.push(['D3', 64, 4]);
 const half=(seq, b0)=>seq.map((n,i)=>[n, b0+i*2, 2]);
 const quarter=(seq, b0)=>seq.map((n,i)=>[n, b0+i, 1]);
 const POST={
-  tags:['handsong','canonind','pachelbel','airpiano','playwithhands','classicalmusic','learnmusic','browserinstrument'],
+  tags:['handsong','canonind','pachelbel','airpiano','playwithhands','classical','learnmusic','browserinstrument'],
   en:{ title:'Canon in D played in the air — no instrument, just hands | Handsong',
-    hook:'Pachelbel\'s Canon, played with two hands in front of a laptop camera. Left hand: the bass. Right hand: the melody. Nothing to touch.',
+    hook:"Pachelbel's Canon on Handsong, the instrument you play in the air in front of your camera. Left hand: the bass. Right hand: the melody.",
     how:'How to play: left hand low on the screen and far to the left (louder there); right hand on the right — move it outward as the variations grow, and away from the camera on the last chord for a big hall. In one band, let the next finger land before the last one lifts.',
     credit:'Music: Johann Pachelbel, Canon in D (c. 1680), public domain. Arrangement and performance: Handsong.' }, };
 export default {

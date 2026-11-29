@@ -7,7 +7,7 @@ const S={ slide:true };
 const POST={
   tags:['handsong','amazinggrace','theremin','playwithhands','airinstrument','hymn','learnmusic','browserinstrument'],
   en:{ title:'Amazing Grace on a theremin you play in the air | Handsong',
-    hook:'Amazing Grace on Handsong\'s theremin: the height of your hand is the pitch, and it glides between the notes like a real theremin. The other hand adds echo and vibrato.',
+    hook:"Amazing Grace on Handsong's theremin: the height of your hand is the pitch, and it glides between the notes like a real theremin. The other hand adds echo and vibrato.",
     how:'How to play: right hand — pinch and keep the pinch through each phrase, sliding along the lines; tremble a little on long notes (vibrato); lift and pinch again for a repeated note. Move it right to get louder, away from the camera for more reverb. Left hand (effects): on the high held note raise the echo (index finger, up); for the last verse darken the tone (little finger, down); on the last note add vibrato (middle finger, up) and a little more echo.',
     credit:'Music: «Amazing Grace», hymn tune New Britain (1829), public domain. Performance: Handsong.' }, };
 export default {

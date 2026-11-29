@@ -22,7 +22,7 @@ const R=[]; let b=4; for(const [n,d] of M){ R.push([n, b, d]); b+=d; }
 const POST={
   tags:['handsong','chords','kalimba','ambientmusic','playwithhands','originalmusic','learnmusic','browserinstrument'],
   en:{ title:'Building chords in the air — hold mode | Handsong (original)',
-    hook:'An original nocturne in Handsong\'s hold mode: the left hand builds every chord finger by finger and keeps it ringing while it moves; the right hand plays the melody on the kalimba.',
+    hook:"An original nocturne in Handsong's hold mode: the left hand builds every chord finger by finger and keeps it ringing while it moves; the right hand plays the melody on the kalimba.",
     how:'How to play: left hand («Notes held») — pinch a finger and keep it pinched: its note stays even when the hand moves to another band, so you can add the next note there. Am, F, C, G and home; notes shared by two chords stay pinched. Right hand: the melody, louder near the right edge; farther from the camera at the end.',
     credit:'Music: «Nocturne», Handsong original.' }, };
 export default {

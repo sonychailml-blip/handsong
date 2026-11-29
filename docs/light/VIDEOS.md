@@ -121,6 +121,9 @@ characters; the tool refuses longer):
    finger (one note a row), note names (theremin); a line per phrase, repeats as «×n»;
 6. how to play (the piece's `post.en.how`: where each hand goes, what moves make the dynamics, what the effects hand does and when);
 7. the music's source and status (`post.en.credit`: composer, year, «public domain», or «Handsong original»);
+   **Honest without hurting reach (the founder, 2026-11-29):** no post, title or hook says or suggests that a person's hands were filmed
+   («I played this in front of my camera», «played by me»); write what Handsong does and what the viewer can do. No extra «how it was made»
+   line and no platform «AI-generated» label (the clip is the app's own recording, with no realistic people or scenes).
 8. hashtags (`post.tags`, at most 15: #handsong first, the piece's name, the feature, a few broad ones).
 Never edit post.md by hand: change the piece file and run `--post-only`, so post and clip always agree.
 
@@ -183,6 +186,7 @@ Public domain, searched for, suited to a feature. «Sure» = notes and rhythm kn
 - **Claude may post only through the founder's own logged-in browser** (Claude in Chrome, or the desktop app's browser / computer use),
   and only after the founder approves each post or an explicit batch (which clips, which platforms, which day). Posting publishes: never
   without that approval; never a login, password or code typed by Claude; never comments, likes, follows or messages on the founder's behalf.
-- Keep a posting log (date, platform, clip, link) in `docs/light/VIDEO-LOG.md` once posting starts.
+- **The prompt** for Claude on the founder's computer: `docs/light/VIDEO-POSTING-PROMPT.md` (replace `<PIECE>`). The log of every post
+  (date, piece, platform, format, link): `docs/light/VIDEO-LOG.md`.
 - A possible Light feature (not decided): switching one hand's role while the other plays — a gesture or a control; until it exists, no
   clip pretends it.

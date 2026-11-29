@@ -11,7 +11,7 @@ const D=[ ['D4',48,1],['D5',49,1],['A4',50,1],['A5',51,1], ['G5',52,1],['F5',53,
 const POST={
   tags:['handsong','synth','supersaw','electronicmusic','playwithhands','originalmusic','learnmusic','browserinstrument'],
   en:{ title:'Octaves by finger — one note a row | Handsong (original)',
-    hook:'In Handsong\'s one-note-a-row field every row is a note and every finger an octave: the same height, the next finger — an octave up. The left hand brings in the echo and the tremolo.',
+    hook:"In Handsong's one-note-a-row field every row is a note and every finger an octave: the same height, the next finger, an octave up. The left hand brings in the echo and the tremolo.",
     how:'How to play: right hand — index finger is the low octave, middle finger one octave up; the last chord is two fingers on one row. Left hand (effects): raise the echo (index finger, up) — at 86 beats a minute it lands on the beat; add tremolo on the long notes (ring finger, up), darken the tone (little finger, down), then take the tremolo away and open the tone again.',
     credit:'Music: «Echoes», Handsong original.' }, };
 export default {
