@@ -28,6 +28,9 @@ Every older open step (120–192) is kept word for word in `archive/HANDOFF-hist
 - Vercel Hobby keeps every deployment against a 10 GB «Deployment Storage» (a Night build ~70 MB, Full ~38 MB; every dev push built both, night-release pushes too): 8.6 GB on 2026-11-26 → 320 old deployments removed with the founder’s approval (Vercel CLI, one by one, `--safe`; the live sites and the newest branch previews kept). Advised: Settings → Deployment Retention (previews short) and Full’s Ignored Build Step to `main` only.
 - Analytics: already in Night (`/_vercel/insights/script.js`, same origin, CSP unchanged, page views only, no cookies; register «vercel-web-analytics», Q14, the privacy notice names it) — turn on «Web Analytics» in `handsong-night` → Analytics.
 
+## Later
+- **To check later (CORE-31, 2026-11-29; the founder: «Night not now — write it down»):** whether Night hears the solo/bass voice-pool fault found in Light — a reused voice starting at its last note's level (the old 40/30-ms glide) and its old bank or struck tail sounding into the new note. Most likely when the sound is switched while notes ring (Night has per-timbre level trims, as Light). Measure first (each note's level and onset, as tools/perform does for Light); if confirmed, turn on `audio.setFreshLevel(true)` in a CORE run with all apps' checks. Details: `docs/core/WORK-LOG.md` CORE-31 / 31b.
+
 ## Questions for the user from RUN 9
 Moved to `archive/HANDOFF-history.md` (RELEASE-1, still open there).
 
@@ -58,13 +61,3 @@ Moved to `archive/HANDOFF-history.md` (RELEASE-1, still open there).
 - Built (A: Standard timed slow → Light; B: a strong computer → Detailed, verified there); the founder then chose no automatic change at all. Every file restored: apps/night's tree hash is step 7's again (79ec4fb4f4e589e8). The PERF-4 name list stays.
 
 ### SPEED-1 steps 6–7 (2026-11-24/25). Records: `archive/HANDOFF-history.md` («Moved from docs/night/HANDOFF.md at SPEED-1 step 15»).
-### SPEED-1 steps 2–5 (2026-11-23/24). Records: `archive/HANDOFF-history.md` («Moved from docs/night/HANDOFF.md at SPEED-1 step 12»).
-### SPEED-1 step 1 and SPEED-0 (2026-11-23). Records: `archive/HANDOFF-history.md` («Moved from docs/night/HANDOFF.md at SPEED-1 step 9»).
-### RELEASE-1 the rain's music on the site (2026-11-20): the players' build had dropped the music's recordings. Record: `archive/HANDOFF-history.md`.
-### RELEASE-1 the rain's music on a first visit (2026-11-20). Record: `archive/HANDOFF-history.md`.
-### RELEASE-1 full check (2026-11-20): ready to publish. Record: `archive/HANDOFF-history.md`.
-### RELEASE-1 last notes (2026-11-20): windscreens, windows sharp and soft, a held voice in the rain. Record: `archive/HANDOFF-history.md`.
-### RELEASE-1 night run (2026-11-19/20): the founder's last notes, stages D and E, F prepared. Log: `docs/night/WORK-LOG.md`
-### RELEASE-1 stage C (2026-11-19): smooth cars, no overlaps, the last small life. Log: `docs/night/WORK-LOG.md`
-### RELEASE-1 stage B (2026-11-19): the cars and the tram in 3D through the camera's law. Record: `archive/HANDOFF-history.md`.
-### RELEASE-1 stage A (2026-11-19): the people dressed, seen from above, grounded; the bake's depth keeps the leaves' gaps. Record: `archive/HANDOFF-history.md`.

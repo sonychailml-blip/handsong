@@ -9088,3 +9088,18 @@ Old step texts use the old address and `src/…`; these are the current forms. L
 - The no-SIMD pair ships (browsers without WebAssembly SIMD would break under the narrowed CSP) but is precached only where SIMD is missing.
 - Guards: the network guard's new kind `importVar` (a dynamic import of an address held in a variable); the runner's network row = own origin only; its CSP row's CONTROL asks the old hosts and both must be refused.
 - Not machine-checked: the hand model card's licence line (its PDF text could not be extracted) — the register keeps Apache-2.0 as before and says so.
+
+
+## Moved from docs/night/HANDOFF.md (2026-11-29; the file over ~20 KB)
+### RELEASE-1 stage A (2026-11-19): the people dressed, seen from above, grounded; the bake's depth keeps the leaves' gaps. Record: `archive/HANDOFF-history.md`.
+
+### SPEED-1 steps 2–5 (2026-11-23/24). Records: `archive/HANDOFF-history.md` («Moved from docs/night/HANDOFF.md at SPEED-1 step 12»).
+### SPEED-1 step 1 and SPEED-0 (2026-11-23). Records: `archive/HANDOFF-history.md` («Moved from docs/night/HANDOFF.md at SPEED-1 step 9»).
+### RELEASE-1 the rain's music on the site (2026-11-20): the players' build had dropped the music's recordings. Record: `archive/HANDOFF-history.md`.
+### RELEASE-1 the rain's music on a first visit (2026-11-20). Record: `archive/HANDOFF-history.md`.
+### RELEASE-1 full check (2026-11-20): ready to publish. Record: `archive/HANDOFF-history.md`.
+### RELEASE-1 last notes (2026-11-20): windscreens, windows sharp and soft, a held voice in the rain. Record: `archive/HANDOFF-history.md`.
+### RELEASE-1 night run (2026-11-19/20): the founder's last notes, stages D and E, F prepared. Log: `docs/night/WORK-LOG.md`
+### RELEASE-1 stage C (2026-11-19): smooth cars, no overlaps, the last small life. Log: `docs/night/WORK-LOG.md`
+### RELEASE-1 stage B (2026-11-19): the cars and the tram in 3D through the camera's law. Record: `archive/HANDOFF-history.md`.
+

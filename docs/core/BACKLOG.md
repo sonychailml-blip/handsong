@@ -324,3 +324,9 @@ MediaPipe + model, a versioned precache written by the release tool, an update t
 6. ⛳ **Hosting before selling (user, Q14, 2026-10-14):** the Vercel deployment's visitor counter (Vercel Web Analytics) stays and is named in
    the privacy notice — but **Vercel's Hobby plan forbids commercial use**: before anything is sold, move to a paid Vercel plan or other
    hosting (GitHub Pages' terms to be checked then as well).
+
+## Later: CORE-31's fix in Full and Night (2026-11-29, the founder: not now)
+- Light found two faults of the solo (and bass) voice pool: a reused voice began its note at its last note's level, and its old bank or struck tail
+  sounded into the new note. Fixed behind `audio.setFreshLevel` (off by default), turned on only by Light. Full and Night: measure whether they hear
+  it (Full: an unfrozen solo track + the live solo hand in another timbre; Night: a sound switched while notes ring), then turn it on in a CORE run
+  with all apps' checks. Also open: the kalimba's uneven strikes (`docs/light/PLAN.md` «Later»).

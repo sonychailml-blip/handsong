@@ -31,6 +31,8 @@ Full's production is handsong.vercel.app, built from `main`. Merging `dev` into 
 
 **VOL-7:** per-note pan (own plan; a stereo stage in each voice; ≠ track pan), after stage 5.
 
+- **To check later (CORE-31, 2026-11-29; the founder: «Full not now — write it down»):** whether Full hears the solo/bass voice-pool fault found in Light — a reused voice starting at its last note's level (the old 40/30-ms glide) and its old bank or struck tail sounding into the new note. Most likely when an unfrozen solo track of one timbre plays while the live hand plays solo in another (one pool); chords (own pool, every attack from zero), drums (one-shots) and frozen tracks (offline: a voice only once silent) are not affected. Measure first (each note's level and onset, as tools/perform does for Light); if confirmed, turn on `audio.setFreshLevel(true)` in a CORE run with all apps' checks. Details: `docs/core/WORK-LOG.md` CORE-31 / 31b.
+
 ## Work order (user decision: "editor before the timbre builder")
 Done through stage 3 (core) and stage 4 in progress (Night). For Full, after Night's first release: **5** saving (on the device + file export/import; same format and ids), export with Scala, audio tracks and audio take, mixer per-track effects and meters, AF6 rest, «Listen», WASM effects → **VOL-7** → **6** MIDI controller → **7** new-engine instruments, timbre builder, user modes with Scala, sampler → **8** server (accounts, sync, sharing, subscription, marketplace). Off-line, when there is a window: promo video (§3.31) · Spanish / German (§3.18) · Turkish maqams (§3.25).
 **Last stage, after everything else is built: lessons / tutorial update** (user). No lesson or tutorial edits before it.
