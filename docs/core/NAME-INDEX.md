@@ -44,7 +44,7 @@ LIGHT-5 — THE CLIP.
 
 ## apps/light/controls.js
 LIGHT-3b — THE CONTROLS WHEN THE HANDS LEAVE (variant B, the founder's choice at LIGHT-1) and their menus.
-- const (8): `scaleName`, `CTL_IDLE_MS`, `keyName`, `lightTimbreOf`, `octRange`, `lightControlsDbg`, `lightSheetOpen`, `lightControlsOpenDbg`
+- const (9): `scaleName`, `CTL_IDLE_MS`, `keyName`, `lightTimbreOf`, `octRange`, `lightControlsDbg`, `lightCamFlipDbg`, `lightSheetOpen`, `lightControlsOpenDbg`
 - fn (9): `setScale`, `setKey`, `setA4`, `setTimbre`, `setHand`, `setField`, `setOct`, `setSens`, `lightControlsWire`
 
 ## apps/light/draw.js
@@ -1919,7 +1919,7 @@ NIGHT-3 stage 5 part 2: THE TEST ROOM — a development room players never see, 
 UI-1 — «NIGHT labels follow the room»: the founder entered the rain and the Sound button still read «Firefly» while another timbre played.
 - fn (1): `checkNightLabels`
 
-_383 modules, 3509 exported names._
+_383 modules, 3510 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

@@ -380,3 +380,48 @@ Trees before: core 5485fc132477fc57 · full 0148bb454440c3e3 · night 30d8f7b3c7
   «Write to us»; the foot wraps on a narrow card (`flex-wrap`). The domain is the same word in every language (no new text key).
 - Measured in the runner (start card shown by the eval): default card all three in one row inside it; at 300 px the link wraps to a second row.
 - With SITE-5 (the site's top button to Light, its numbers 17 / 19) and the index / CLAUDE.md lines on the four addresses.
+
+# LIGHT-17 (LIGHT track, 2026-11-29, stage 1): Light played by hands, recorded by its own clip button
+Trees: core 5485fc132477fc57 · full 0148bb454440c3e3 · night 30d8f7b3c797de9e · light c148c9f62a7f31e4 — all unchanged (a dev tool only).
+- The founder: videos where the music is really played with Light's hands and features (hold, theremin, one note a row, four a rectangle,
+  effects, volume, reverb), beautiful first; both formats.
+- `tools/perform/hand.js` (a natural hand: 21 points around the pinch point, fingers bending to the thumb), `live.js` (in Light's page: reads
+  Light's own field — slots, bands, the theremin's law —, plans each hand's path, pinches, volume (the hand's horizontal by Light's volX law), reverb
+  (the hand's size by Light's depth law, the hand setup's law when kept), the effects hand's travel; checks its pinches against LIGHT_PINCH;
+  logs Light's note calls through its tap and compares them with the score), `perform.mjs` (own server, fake camera with a dark ground, Play,
+  MediaPipe's detectForVideo replaced in this page only, Light's clip button, the download, sound per second).
+- Found by measuring: 1080p recording starves the camera frames on this laptop (13 fps, notes up to 0.47 s late); 720p keeps 42–52 fps and
+  every note within +56 ms. A kept hand setup (near 0.2 / 0.15) keeps the hands a natural size. ⚠ Light defect found: calib.js applies a kept
+  setup at page load under the key of 'facing:user' while it is saved under the camera's name — after a reload the setup is not used until a
+  camera flip. Not fixed (outside the slice); the tool re-reads it after Play (lightCalCamera, as after a flip).
+- «Canon in D» (Pachelbel, public domain): land + port, 67/67 notes on pitch and time (+36 / +56 ms max), sound peak −13.5 dBFS.
+- Checks: static PASSED, probe-data PASS 109/0. Not run: browser suites (no app changed).
+
+# LIGHT-18 (LIGHT track, 2026-11-29): the kept hand setup after a reload; the camera button both ways
+Trees: light c148c9f62a7f31e4 -> 5a7fde58023f6803; core 5485fc132477fc57, full 0148bb454440c3e3, night 30d8f7b3c797de9e unchanged.
+- The founder: «давай исправим найденную тобой ошибку» + «если переключить один раз камеру на телефоне с фронтальной на другую, то ещё одно
+  нажатие кнопки не возвращает обратно фронтальную камеру».
+- (1) `apps/light/main.js`: `onLightStart(lightCalCamera)` — calib.js reads the kept setup at page load, when the camera's name is unknown (key
+  of 'facing:user'), while it is saved under the camera's name; now it is read again once the camera is open. Proved by tools/perform: a page
+  reloaded with a kept setup drives the reverb exactly as planned (L 0.20/0.20) with the tool's old workaround removed.
+- (2) `apps/light/controls.js flipCamera`: like Full's toggle, the side is written after a successful open (the opened track's facingMode when
+  it reports one, else the side asked for; the same side as before → the «one camera» tip). Before, camFacing was never written: the second tap
+  asked for 'environment' again and the back camera's picture stayed mirrored. `lightCamFlipDbg` (probe only).
+- Row «LIGHT controls and menus» part: front → back (not mirrored) → front (mirrored) through the button's own action; fails on the old code
+  (the side stays 'user'). Checks: static PASSED; NAME-INDEX regenerated; rows «LIGHT controls and menus» and «LIGHT hand setup» PASS (CSP,
+  network, storage PASS).
+
+# LIGHT-17 stage 2 (LIGHT track, 2026-11-29): the house rules, the bass for phones, three new clips
+Trees: as LIGHT-18 (the tool changes no app file).
+- The founder: the bass too quiet (phones!), the strings' tail blurred the quick variation, use volume and reverb for dynamics, write the rules
+  down so every clip is made the same way. → `docs/light/VIDEOS.md` (look, formats, music and rights, phone loudness, tails, how the hands
+  play, making a clip, the piece format, limits, clips made, ideas) + a memory pointer to it.
+- Measured (tools/perform «as a phone hears it»: two high-pass stages at 280 Hz): Round bass at D2 −56 dB on a phone (−30 plain); every
+  timbre's phone loudness and tail (table in VIDEOS.md §4); pads starve this laptop's camera frames while recording.
+- Tool: timbre/field/effect changes between phrases (`events`), effects before the clip (`setup.fx`; Light starts at delay 25 %, vibrato
+  0.2), a silent sound check (a timbre's voices built before the clip), the free finger chosen in hold, short glides for short theremin
+  notes, the pinching TIP placed at the planned height (the theremin had played ~0.5 semitone sharp), takes (best kept), clips in
+  tools/.out/videos/ and working files in tools/.out/perform/<piece>/, the sound per second plain and «phone».
+- Clips (1280×720 + 720×1280, every note on pitch and within +60 ms): canon v2 (synth bass D3–D4, organ, delay 8 %; phone: bass alone −30 dB,
+  together −24…−26) 67/67; grace (theremin + effects hand) 32/32; nocturne (hold, our own) 69/69; echoes (one note a row, our own) 48/48.
+- Checks: static PASSED, probe-data PASS 109/0 (one round: the row «OLD NAME gone» caught a word in VIDEOS.md — replaced).

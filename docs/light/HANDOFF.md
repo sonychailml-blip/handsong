@@ -74,6 +74,15 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   (or row); the held fingers keep theirs (was: every new finger took the first rectangle). Lead mode and core's comparison keep the frozen hold.
 - `LIGHT-16` (2026-11-28): the start card links back to handsong.app. With SITE-5: new visitors go to Light first (the site's top «Play now»
   button and first card); handsong.app is the shop window for all four; the demo stays as it is.
+- `LIGHT-17` (2026-11-29): videos of Light played by hands — the house rules and the how-to: `docs/light/VIDEOS.md` (look, formats, music,
+  phone loudness, tails, takes); tool `tools/perform/` (Light unchanged). Clips: canon (v2: synth bass audible on phones, organ), grace (theremin +
+  effects hand), nocturne (hold, our own), echoes (one note a row, our own), each 1280×720 + 720×1280 in `tools/.out/videos/`. Next: the
+  founder chooses the next pieces (list in the report: December pieces first).
+- `LIGHT-18` (2026-11-29): two Light fixes. (1) A kept hand setup is applied once the camera is open (`main.js`: `onLightStart(lightCalCamera)`);
+  before, it was read at page load under the key of 'facing:user' and never found after a reload (proved end to end by the video tool:
+  reverb = plan with a kept setup, without its old workaround). (2) The camera button flips both ways (`controls.js flipCamera` writes the side
+  after the open, the camera's own facingMode first; before, the side was never written: a second tap asked for the back camera again and the
+  back picture stayed mirrored). Row «LIGHT controls and menus»: front → back → front with the mirroring.
 
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared

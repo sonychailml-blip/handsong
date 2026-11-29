@@ -9,7 +9,7 @@ import { lightBoot } from './boot.js';
 import { lightShellWire } from './shell.js';
 import { lightControlsWire } from './controls.js';
 import { onLightStart } from './boot.js';
-import { lightCalWire, lightCalOfferTick } from './calib.js';   // LIGHT-4: the hand setup
+import { lightCalWire, lightCalOfferTick, lightCalCamera } from './calib.js';   // LIGHT-4: the hand setup
 import { lightClipWire, clipBusy } from './clip.js';   // LIGHT-5: the clip
 import { lightLangWire } from './lang.js';   // LIGHT-9: the language by hand
 import { lightUpdateWire } from './update.js';   // LIGHT-10: offline and «a new version is ready»
@@ -23,6 +23,7 @@ lightLangWire();   // LIGHT-9
 lightShellWire();   // the bars, once per screen frame
 lightControlsWire(root=>applyI18n(root));   // LIGHT-3b: the controls when the hands leave and their sheets (the sheets' icons filled the same way)
 lightCalWire(()=>{});   // LIGHT-4: the kept setup applied (per camera); its screens' buttons
+onLightStart(lightCalCamera);   // LIGHT-18: read again once the camera is open — at load its name is unknown, so a setup kept under it was never applied
 lightCardsWire(nsKey);   // LIGHT-5b
 onLightStart(()=>{ if(lightCardsDue()) lightCardsShow(); });   // the first start: the cards (once; «Skip» on each)
 /* LIGHT-9: the hand-setup offer after about a minute of playing, when the hands leave and nothing else is open (once) */

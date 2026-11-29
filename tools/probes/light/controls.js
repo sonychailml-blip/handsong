@@ -3,10 +3,11 @@
    octaves and the field; two sliders); each change reaches the state and the labels — the key, A4 (clamped 380…480), the scale (only the profile's:
    CONTROL a maqam is refused), a hand's function, the field, a hand's octave shift (its range moves by one octave), the sensitivities. Everything is
    put back at the end (the kept choices on this device are not written by this row). LIGHT-8: the full-screen toggle sits in the controls and
-   reads its state (icon and words). */
-import { scaleId, tonic, aRef, handFn, rectPref } from '../../../core/state.js';
+   reads its state (icon and words). LIGHT-18: the camera button flips front → back → front, the mirroring following. */
+import { scaleId, tonic, aRef, handFn, rectPref, camFacing, mirrored, setCamFacing } from '../../../core/state.js';
+import { switchCamera } from '../../../core/vision.js';
 import { profileOf } from '../../../core/profile.js';
-import { CTL_IDLE_MS, setKey, setA4, setScale, setHand, setField, setOct, setSens, octRange, keyName, lightControlsDbg, lightControlsOpenDbg } from '../../../apps/light/controls.js';
+import { CTL_IDLE_MS, setKey, setA4, setScale, setHand, setField, setOct, setSens, octRange, keyName, lightControlsDbg, lightControlsOpenDbg, lightCamFlipDbg } from '../../../apps/light/controls.js';
 import { lightOctShift } from '../../../apps/light/gestures.js';
 import { fsOn, fsCanToggle } from '../../../apps/light/fullscreen.js';
 import { t } from '../../../core/i18n.js';
@@ -38,7 +39,12 @@ export async function checkLightControls(){
     const r0=octRange('R'); setOct('R', 1); const r1=octRange('R'); if(lightOctShift('R')!==1) miss('the octave shift did not change');
     if(r0===r1 || r0.split(' – ')[0].replace(/\d/g,'')!==r1.split(' – ')[0].replace(/\d/g,'') || +r1.split(' – ')[0].replace(/\D/g,'')!==+r0.split(' – ')[0].replace(/\D/g,'')+1) miss(`the range did not move one octave: ${r0} → ${r1}`);
     if(setSens('fx', 2)!==1 || setSens('travel', -3)!==-1) miss('the sliders are not clamped to −1…1');
+    /* LIGHT-18: the camera button flips both ways — front → back (not mirrored) → front (mirrored); before, the side was never written and a second
+       tap asked for the back camera again (this check fails on that code: the side stays 'user' after the first tap) */
+    { const f0=camFacing; await lightCamFlipDbg(); const f1=camFacing, m1=mirrored(); await lightCamFlipDbg(); const f2=camFacing, m2=mirrored();
+      if(f0!=='user' || f1!=='environment' || m1 || f2!=='user' || !m2) miss(`the camera button: ${f0} → ${f1} (mirrored ${m1}) → ${f2} (mirrored ${m2}), want user → environment (false) → user (true)`); }
   } finally {
+    if(camFacing!=='user'){ try{ await switchCamera('user'); }catch(e){} setCamFacing('user'); }
     setSens('fx', 0); setSens('travel', 0); setOct('L', keep.oct.L); setOct('R', keep.oct.R); setField(keep.field); setHand('L', keep.hand.L); setHand('R', keep.hand.R);
     setScale(keep.scaleId); setKey(keep.tonic); setA4(keep.aRef); lightControlsOpenDbg(null);
   }

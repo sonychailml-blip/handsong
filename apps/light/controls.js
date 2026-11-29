@@ -5,9 +5,9 @@
    the camera (one tap: front ↔ back), the sensitivity (→ hand travel and effects, as in Night). Every change silences the live notes first
    (as the shared UI's softAllOff did for the solo). The person's choices are kept on this device (namespaced «light») and restored at the start. */
 import { NOTE_NAMES, GRP, scaleById, CUR, leadFreqTi, tuningIndexOf } from '../../core/scales.js';
-import { scaleId, tonic, aRef, handFn, rectPref, camFacing, leadIdx, playsNotes, setScaleId, setTonic, setTonicCents, setARef, setHandFn, setRectPref } from '../../core/state.js';
+import { scaleId, tonic, aRef, handFn, rectPref, camFacing, leadIdx, playsNotes, setScaleId, setTonic, setTonicCents, setARef, setHandFn, setRectPref, setCamFacing } from '../../core/state.js';
 import { setLeadInstr, timbreIdx } from '../../core/audio.js';
-import { switchCamera } from '../../core/vision.js';
+import { switchCamera, video } from '../../core/vision.js';
 import { profileOf } from '../../core/profile.js';
 import { L, t, onLangChange } from '../../core/i18n.js';
 import { nsKey } from '../../core/storens.js';
@@ -128,9 +128,14 @@ function openSheet(kind){
 let iconFill=null;
 const fillIcons=root=>{ if(iconFill) iconFill(root); };
 /* the camera: one tap flips front ↔ back; a device with one camera says so (the tip fades) */
+/* LIGHT-18: the side is written after the open (as Full's toggle): it was never written, so a second tap asked for the back camera again and the back
+   picture stayed mirrored. The opened camera's own facingMode wins when it reports one (a phone with one camera answers with the front one) */
 async function flipCamera(){
-  const was=camFacing;
-  try{ await switchCamera(was==='user' ? 'environment' : 'user'); }catch(e){ tip(t('light.camOne')); try{ await switchCamera(was); }catch(e2){} }
+  const was=camFacing, next= was==='user' ? 'environment' : 'user';
+  try{ await switchCamera(next);
+    const tr=video.srcObject && video.srcObject.getVideoTracks()[0], f=tr && tr.getSettings ? tr.getSettings().facingMode : null, got= f==='user' || f==='environment' ? f : next;
+    setCamFacing(got); if(got===was) tip(t('light.camOne')); }
+  catch(e){ tip(t('light.camOne')); try{ await switchCamera(was); }catch(e2){} }
   lightCalCamera();   // LIGHT-4: each camera keeps its own hand setup
 }
 let tipT=0; function tip(s){ const p=$('lightCtlTip'); p.textContent=s; p.hidden=false; clearTimeout(tipT); tipT=setTimeout(()=>{ p.hidden=true; }, 3500); }
@@ -163,5 +168,6 @@ export function lightControlsWire(fill){
 /* probe only */
 export const lightControlsDbg=()=>({ shown:$('lightCtl').classList.contains('on'), sheet, key:$('lightKeyName').textContent, hz:$('lightKeyHz').textContent, scale:$('lightScaleName').textContent,
   timbre:$('lightTimbreName').textContent, sens:{ ...sens }, fs:{ hidden:$('lightFsBtn').hidden, icon:$('lightFsBtn').dataset.svg, label:$('lightFsBtn').getAttribute('aria-label') } });
+export const lightCamFlipDbg=()=>flipCamera();   // probe only: the camera button's own action, awaited
 export const lightSheetOpen=()=>!!sheet;   // LIGHT-9: the hand-setup offer waits while a sheet is open
 export const lightControlsOpenDbg=k=>{ if(k) openSheet(k); else closeSheet(); return sheet; };
