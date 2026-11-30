@@ -119,6 +119,12 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   posts (describe.js); core's labels untouched. Row «LIGHT note names»: 228 scale-key cases + known cases, CONTROL sharps-only caught. Clips made
   before stay as they are (the founder); new clips get the theory names.
 
+- `LIGHT-24` (2026-11-30): three chord lessons (the founder: chords taken with one or two hands in hold, each captioned; English; three videos):
+  `tools/perform/pieces/chords1–3.mjs` (+ `_chords.mjs`): Chromatic in C, 4 a band, both hands in hold, organ; 1 triads + I–vi–IV–V, 2 sevenths
+  + ii–V–I, 3 sixths and ninths; each chord captioned (name · notes · formula) by the tool's new captions (`piece.captions`, card kind `cap`); one
+  song link for all three (`piece.song`, songs.js `chords`, now PUBLISHED since the guide prints it). The augmented triad is left out: in this
+  layout C, E and G♯/A♭ fall on the same finger. All six clips every note on time (chords2 re-recorded on an idle machine). On the guide (SITE-13).
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).

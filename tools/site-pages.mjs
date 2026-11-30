@@ -203,13 +203,16 @@ const NL='\n';
 const gli=x=>Array.isArray(x) ? `<li><b>${esc(x[0])}</b> <span>${esc(x[1])}</span></li>` : `<li>${esc(x)}</li>`;
 function guidePage(lang){
   const G=GUIDE[lang];
-  const sec=s=>`<section id="${s.id}" class="rule"><div class="wrap gsec${s.shot?'':' gsec-text'}">
+  /* SITE-13: a section may hold videos (the chord lessons) under its words, in a row */
+  const vids=s=> s.videos ? `
+<div class="gvids">${s.videos.map(v=>`<figure class="gvid"><video class="video" src="${v.src}" poster="${v.poster}" controls preload="none" playsinline aria-label="${esc(v.label)}" title="${esc(v.label)}"></video><figcaption class="fine">${esc(v.label)}</figcaption></figure>`).join('')}</div>` : '';
+  const sec=s=>`<section id="${s.id}" class="rule"><div class="wrap gsec${s.shot?'':' gsec-text'}${s.videos?' gsec-wide':''}">
 <div class="col gtext"><h2 class="h2">${esc(s.h)}</h2>
 ${(s.p||[]).map(x=>`<p class="body">${esc(x)}</p>`).join(NL)}${s.li ? `
 <ul class="list list-diff">
 ${s.li.map(gli).join(NL)}
 </ul>` : ''}${(s.after||[]).map(x=>`
-<p class="body">${esc(x)}</p>`).join('')}
+<p class="body">${esc(x)}</p>`).join('')}${vids(s)}
 </div>${s.shot ? `
 <figure class="shot">${gpic(lang,s.shot,s.cap)}<figcaption class="fine">${esc(s.cap)}</figcaption></figure>` : ''}
 </div></section>`;

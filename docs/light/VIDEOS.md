@@ -206,12 +206,15 @@ piece file a sharp or flat is written in ASCII (`F#4`, `Bb4` — either works); 
 | wewish | «We Wish You a Merry Christmas» (traditional) | round bass + the reed in hold, the echo on every beat, the second time an octave up | 2026-11-30, both 175/175, −14 LUFS, song link |
 | ode | Beethoven, «Ode to Joy» (1824) | the kalimba (fixed at CORE-32) + strings chords in hold | 2026-11-30, both 113/113, −14 LUFS, song link |
 | auld | «Auld Lang Syne» (traditional; for New Year's Eve) | round bass + organ melody, the last phrase into a big hall | 2026-11-30, both 93/93, −14 LUFS, song link |
+| chords1–3 | lessons (LIGHT-24) | chords on C, both hands in hold, organ, Chromatic 4 a band; a caption per chord (name · notes · formula, `piece.captions`); 1 triads + I–vi–IV–V, 2 sevenths + ii–V–I, 3 sixths and ninths; one song link for all three (`piece.song:'chords'`); on the site's guide (§ Chords) | 2026-11-30, both formats, −14 LUFS |
 
 Lessons: Light reads the note (and the theremin's pitch) at the pinching finger's TIP — the tool places the tip at the planned height (the
 theremin had played ~0.5 semitone sharp). In note mode a person takes the nearest band — the «free finger» choice is for hold only.
 Carol (2026-11-29): when a held chord moves to another band, let every finger go at least ~250 ms before the next chord (at 120 bpm 0.15 beat =
 75 ms was too short: the left hand's notes went missing in every take); a long-tailed sound (strings) hides the gap. On a busy computer the
 camera frames stall (gaps of seconds) — record again later.
+Chords (2026-11-30): in the Chromatic scale (4 a band) a major third is one band, so C, E and A♭ fall on the same finger — a voicing gives each
+hand notes on different fingers; the augmented triad cannot be held with two hands. Captions: `captions:[{ beat, beats, text, sub }]` (card kind `cap`).
 
 ## 9. Repertoire — every song made or planned (look here before choosing; a song is never made twice)
 The founder (2026-11-30): one list, so clips never repeat. Status: **posted** (in VIDEO-LOG) · **made** (clips ready, not posted yet) ·
@@ -230,6 +233,7 @@ The `id` is the piece file and the song link (`play.handsong.app/?song=<id>`) �
 | We Wish You a Merry Christmas | English trad. | wewish | made | round bass + reed in hold |
 | Ode to Joy | Beethoven, 1824 | ode | made | kalimba + hold strings |
 | Auld Lang Syne | Scottish trad. | auld | made | round bass + organ — post on 31 December |
+| Chord lessons 1–3 (triads; sevenths; sixths and ninths) | lessons | chords1–3 (link `chords`) | made | captioned chords, both hold — on the guide; may be posted |
 | Joy to the World | Lowell Mason (arr.), 1839 | joy | planned | — |
 | Deck the Halls | Welsh trad. | deck | planned | — |
 | O Christmas Tree (O Tannenbaum) | German trad. | tannenbaum | planned | — |

@@ -50,22 +50,25 @@ const FFMPEG=existsSync('C:/ffmpeg/bin/ffmpeg.exe') ? 'C:/ffmpeg/bin/ffmpeg.exe'
    Handsong's look (our own fonts), then put on the finished clip by ffmpeg: the line on top for 2.7 s (fading out), the card appended for 2.4 s
    (fading in, silent). The performance itself is untouched. Returns null or { err } */
 const HOOK_DEFAULT='Played in the air — no instrument', END_S=2.4;
-async function brandClip(ctx, file, W, H, hook){
+/* a piece's captions ({ beat, beats, text, sub }) in clip seconds: the clip starts at the plan's 0 (lead seconds before beat 0) */
+const capsOf=piece=>(piece.captions||[]).map(c=>{ const spb=60/piece.bpm, lead=piece.lead??1.2; return { t0:lead+c.beat*spb, t1:lead+(c.beat+c.beats)*spb, text:c.text, sub:c.sub }; });
+async function brandClip(ctx, file, W, H, hook, caps=[]){   // LIGHT-24: caps — [{ t0, t1, text, sub }] in clip seconds, each shown while it lasts
   const pg=await ctx.newPage(), png=k=>file.replace(/\.\w+$/, `.${k}.png`);
   try{ await pg.setViewportSize({ width:W, height:H });
-    for(const [k,q] of [['end',''],['hook','&text='+encodeURIComponent(hook)]]){
-      await pg.goto(`${base}/tools/perform/card.html?kind=${k}&w=${W}&h=${H}${q}`, { timeout:30000 });
+    for(const [k,q] of [['end',''],['hook','&text='+encodeURIComponent(hook)], ...caps.map((c,i)=>[`cap${i}`, `&text=${encodeURIComponent(c.text)}&sub=${encodeURIComponent(c.sub||'')}`])]){
+      await pg.goto(`${base}/tools/perform/card.html?kind=${k.startsWith('cap') ? 'cap' : k}&w=${W}&h=${H}${q}`, { timeout:30000 });
       await pg.waitForFunction(()=>document.body.dataset.ready==='1', null, { timeout:15000 });
-      await pg.locator('#c').screenshot({ path:png(k), omitBackground:k==='hook' }); } }
+      await pg.locator('#c').screenshot({ path:png(k), omitBackground:k!=='end' }); } }
   finally{ await pg.close(); }
   const tmp=file.replace(/(\.\w+)$/, '.br$1'), fc=[
-    '[0:v]fps=30,format=yuv420p[v0]', '[2:v]format=rgba,fade=t=out:st=2.2:d=0.5:alpha=1[hk]', "[v0][hk]overlay=0:0:enable='lte(t,2.7)'[v0h]",
+    '[0:v]fps=30,format=yuv420p[v0]', '[2:v]format=rgba,fade=t=out:st=2.2:d=0.5:alpha=1[hk]', "[v0][hk]overlay=0:0:enable='lte(t,2.7)'[vh0]",
+    ...caps.map((c,i)=>`[${4+i}:v]format=rgba[c${i}];[vh${i}][c${i}]overlay=0:0:enable='between(t,${c.t0.toFixed(2)},${c.t1.toFixed(2)})'[vh${i+1}]`), `[vh${caps.length}]null[v0h]`,
     '[1:v]fps=30,format=yuv420p,fade=t=in:st=0:d=0.35[v1]', '[0:a]aformat=sample_rates=48000:channel_layouts=stereo[a0]', '[3:a]aformat=sample_rates=48000:channel_layouts=stereo[a1]',
     '[v0h][a0][v1][a1]concat=n=2:v=1:a=1[v][a]' ].join(';');
   const r=spawnSync(FFMPEG, ['-hide_banner','-loglevel','error','-y','-i',file,'-loop','1','-t',String(END_S),'-i',png('end'),'-loop','1','-t','3','-i',png('hook'),
-    '-f','lavfi','-t',String(END_S),'-i','anullsrc=r=48000:cl=stereo','-filter_complex',fc,'-map','[v]','-map','[a]','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',
+    '-f','lavfi','-t',String(END_S),'-i','anullsrc=r=48000:cl=stereo', ...caps.flatMap((c,i)=>['-loop','1','-t',String(Math.ceil(c.t1+1)),'-i',png(`cap${i}`)]),'-filter_complex',fc,'-map','[v]','-map','[a]','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',
     '-c:a','aac','-b:a','192k','-movflags','+faststart',tmp], { encoding:'utf8', maxBuffer:32<<20 });
-  for(const k of ['end','hook']) await unlink(png(k)).catch(()=>{});
+  for(const k of ['end','hook', ...caps.map((c,i)=>`cap${i}`)]) await unlink(png(k)).catch(()=>{});
   if(r.status!==0) return { err:'ffmpeg: '+String(r.stderr||'').slice(-400) };
   await rename(tmp, file); return null;
 }
@@ -86,7 +89,7 @@ function postOf(piece, D, song){
   const P=piece.post||{}, warn=[], len={}, parts=[`# ${piece.title} — posts (written by tools/perform/perform.mjs; edit the piece file, not this file)`, ''];
   if(!P.en) warn.push('the piece has no post texts (post.en)');
   for(const L of ['en']){ const p=P[L]||{}, d=D[L], c=[];   // the founder: the clips are posted in English only
-    c.push(p.hook||''); c.push(''); c.push(song && song.ok ? `▶ Play this song yourself, free, in your browser: ${LINK}/?song=${piece.id}` : '▶ Play it yourself, free, in your browser: '+LINK); c.push('');
+    c.push(p.hook||''); c.push(''); c.push(song && song.ok ? `▶ Play this song yourself, free, in your browser: ${LINK}/?song=${song.id}` : '▶ Play it yourself, free, in your browser: '+LINK); c.push('');
     c.push(d.w.settings+':'); for(const l of d.lines) c.push('• '+l); c.push('');
     c.push(d.w.before+':'); d.pre.forEach((l,i)=>c.push(`${i+1}. ${l}`)); c.push('');
     c.push(d.w.notes+':'); for(const side of ['L','R']){ const n=d.notes[side]; if(!n) continue; c.push(`${side==='L' ? d.w.left : d.w.right}${n.legend ? ` — ${n.legend}` : ''}:`); for(const r of n.rows) c.push('  '+r); }
@@ -156,9 +159,9 @@ try{
         if(ST.scaleId!==e.scale) d.push('scale'); if(ST.tonic!==e.key) d.push('key'); if(ST.aRef!==(e.a4||440)) d.push('A4'); if((ST.rectPref==='rows'?'rows':'rect')!==e.field) d.push('field');
         for(const h of ['L','R']){ if(ST.handFn.ld[h]!==e.hands[h]) d.push(h+' function'); if(C.lightTimbreOf(h)!==e.timbre[h]) d.push(h+' sound'); if(G.lightOctShift(h)!==e.oct[h]) d.push(h+' octave'); }
         for(const [k,fid] of [['dly','dly'],['vib','vib'],['trm','trm'],['bri','bright']]) if(Math.abs((fx(fid)??-9)-e.fx[k])>0.002) d.push('fx '+k);
-        return { ok:!d.length, diffs:d }; }, PIECE);
-      if(song && !song.ok){ log('  SONG LINK: apps/light/songs.js «'+PIECE+'» differs from the clip: '+song.diffs.join(', ')); failed=true; }
-      else if(song) log('  song link: ?song='+PIECE+' sets Light up as the clip');
+        return { ok:!d.length, diffs:d, id }; }, piece.song||PIECE);   // LIGHT-24: a piece may name its song (piece.song), several clips one link
+      if(song && !song.ok){ log('  SONG LINK: apps/light/songs.js «'+song.id+'» differs from the clip: '+song.diffs.join(', ')); failed=true; }
+      else if(song) log('  song link: ?song='+song.id+' sets Light up as the clip');
       const md=postOf(piece, D, song); await writeFile(path.join(OUT,'post.md'), md.text); log(`  post.md written (caption ${md.len.en} characters)`); for(const w of md.warn){ log('  POST '+w); failed=true; } }
     if(argv.includes('--post-only')){ await ctx.close(); continue; }
     if(UNTIL) prep.durMs=Math.min(prep.durMs, UNTIL*1000);
@@ -190,7 +193,7 @@ try{
       if(!v.missing.length) break;
     }
     const v=best.v, file=path.join(OUT, `handsong-${PIECE}-${fmt}${path.extname(best.tf)}`); await rename(best.tf, file);
-    if(!argv.includes('--no-brand')){ const piece0=(await import(`./pieces/${PIECE}.mjs`)).default, br=await brandClip(ctx, file, prep.W, prep.H, (piece0.post && piece0.post.en && piece0.post.en.overlay) || HOOK_DEFAULT); if(br){ log('  BRAND '+br.err); failed=true; } else log('  opening line and closing card added'); }
+    if(!argv.includes('--no-brand')){ const piece0=(await import(`./pieces/${PIECE}.mjs`)).default, br=await brandClip(ctx, file, prep.W, prep.H, (piece0.post && piece0.post.en && piece0.post.en.overlay) || HOOK_DEFAULT, capsOf(piece0)); if(br){ log('  BRAND '+br.err); failed=true; } else log('  opening line and closing card added'+(piece0.captions ? `, ${piece0.captions.length} captions` : '')); }
     if(!argv.includes('--no-loudness')){ const ln=await loudnessFix(file); if(ln.err){ log('  LOUDNESS '+ln.err); failed=true; } else log(`  loudness: ${ln.inI} → ${ln.outI} LUFS, true peak ${ln.outTP} dBTP (${ln.type})`); }
     for(let k=1;k<=TAKES;k++) if(k!==best.k) for(let i=1;i<=4;i++) await unlink(path.join(PW, `${fmt}-t${k}-s${i}.jpg`)).catch(()=>{});
     log(`  kept take ${best.k}: ${v.matched}/${v.planned} notes`);

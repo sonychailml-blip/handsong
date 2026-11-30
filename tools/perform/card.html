@@ -14,6 +14,9 @@
   .say{ color:#d9d2c6; line-height:1.35; margin:0 8%; }
   .url{ margin-top:.9em; padding:.45em 1.1em; border-radius:999px; background:#ffc46a; color:#1a140e; font-weight:600; letter-spacing:.01em; }
   .hook{ display:flex; justify-content:center; align-items:flex-start; }
+  .cap{ display:flex; justify-content:center; align-items:flex-end; }
+  .capbox{ margin-bottom:9%; display:flex; flex-direction:column; align-items:center; gap:.25em; padding:.55em 1.3em; border-radius:22px; background:rgba(15,13,11,.7); box-shadow:0 0 0 1px rgba(255,196,106,.35); color:#fff7ea; text-align:center; }
+  .capbox b{ font-weight:650; letter-spacing:.005em; } .capbox span{ color:#ffd79a; font-weight:500; letter-spacing:.02em; }
   .hook span{ display:inline-block; max-width:84%; text-align:center; line-height:1.25; margin-top:6%; padding:.45em 1em; border-radius:999px; background:rgba(15,13,11,.62); color:#fff7ea; font-weight:600; letter-spacing:.005em; box-shadow:0 0 0 1px rgba(255,196,106,.35); }
 </style></head>
 <body><div id="c"></div>
@@ -23,6 +26,7 @@
   const dots='<svg viewBox="0 0 150 30" xmlns="http://www.w3.org/2000/svg"><g fill="rgba(246,241,232,.78)"><circle cx="15" cy="24" r="3"/><circle cx="45" cy="12" r="3"/><circle cx="105" cy="12" r="3"/><circle cx="135" cy="24" r="3"/></g><circle cx="75" cy="6" r="6" fill="#ffc46a" opacity=".35"/><circle cx="75" cy="6" r="4.2" fill="#ffc46a"/></svg>';
   if(kind==='end'){ c.className='end';
     c.innerHTML=`<div class="emblem">${dots}</div><div class="word" style="font-size:${92*u}px">hand<i>·</i>song</div><div class="say" style="font-size:${34*u}px">${text||'Play this song yourself — free, in your browser'}</div><div class="url" style="font-size:${34*u}px">handsong.app/songs</div>`; }
+  else if(kind==='cap'){ c.className='cap'; const sub=q.get('sub')||''; c.innerHTML=`<div class="capbox"><b style="font-size:${36*u}px">${text}</b>${sub ? `<span style="font-size:${26*u}px">${sub}</span>` : ''}</div>`; }   // LIGHT-24: a caption while a chord sounds
   else { c.className='hook'; c.innerHTML=`<span style="font-size:${34*u}px">${text}</span>`; }
   document.fonts.ready.then(()=>{ document.body.dataset.ready='1'; });
 </script></body></html>

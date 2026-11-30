@@ -9,7 +9,8 @@
    Headless Chrome (channel chrome), own static server over the repo. Register entries «site-pictures» and «site-icons» (tools/licences.json).
      node tools/site-images.mjs                 everything (the forest from the cache when present)
      node tools/site-images.mjs --only demo     one group: forest | demo | light | icons | video (SITE-4: light = Handsong's start screen, light-card.*;
-                                                SITE-8: video = the home page's clip and its poster, apps/site/video/) */
+                                                SITE-8: video = the home page's clip and its poster, apps/site/video/;
+                                                SITE-13: also the guide's chord lessons; --piece chords2 = only that clip) */
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat, copyFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -100,10 +101,13 @@ async function compose(){
    from this repository's apps/light/ (the same page the build ships) */
 const demo=()=>capture('demo', 'https://demo.handsong.app/');
 const light=()=>capture('light', `${base}/apps/light/`, '#startBtn');
-/* SITE-8: the home page's clip — a Handsong clip made by tools/perform (docs/light/VIDEOS.md) copied to apps/site/video/<piece>.mp4, and its poster
-   taken from the clip itself at VIDEO.at seconds (played up to there, not sought: the recorder's MP4 does not seek reliably) */
-const VIDEO={ piece:'canon', at:40 };
-async function video(){
+/* SITE-8: the site's clips — Handsong clips made by tools/perform (docs/light/VIDEOS.md) copied to apps/site/video/<piece>.mp4, each poster
+   taken from the clip itself at `at` seconds (played up to there, not sought: the recorder's MP4 does not seek reliably). SITE-13: the guide's
+   chord lessons, the poster on the first held chord under the lesson's title line (the player's bar covers the lower caption) */
+const VIDEOS=[ { piece:'canon', at:40 }, { piece:'chords1', at:2.3 }, { piece:'chords2', at:2.3 }, { piece:'chords3', at:2.3 } ];
+async function videos(){ const only=val('--piece'), list=VIDEOS.filter(v=>!only || v.piece===only);
+  if(!list.length) throw new Error(`no clip ${only}`); for(const v of list) await video(v); }
+async function video(VIDEO){
   const src=path.join(ROOT,`tools/.out/videos/${VIDEO.piece}/handsong-${VIDEO.piece}-land.mp4`), dir=path.join(ROOT,'apps/site/video'), dst=path.join(dir,`${VIDEO.piece}.mp4`);
   await mkdir(dir,{ recursive:true }); await copyFile(src, dst);
   const ctx=await browser.newContext({ viewport:{ width:1280, height:720 } }), p=await ctx.newPage();
@@ -146,5 +150,5 @@ try{
   if(want('demo')) await demo();
   if(want('light')) await light();   // SITE-4
   if(want('icons')) await icons();
-  if(ONLY==='video') await video();   // SITE-8: only when asked (it needs the clip from tools/perform)
+  if(ONLY==='video') await videos();   // SITE-8: only when asked (it needs the clip from tools/perform)
 } finally { await browser.close().catch(()=>{}); srv.close(); }

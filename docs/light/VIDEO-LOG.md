@@ -27,3 +27,11 @@ One row per post. Clips and their posts: `tools/.out/videos/<piece>/`; the rules
 | 2026-11-29 21:19 | carol | Instagram | Reels (port) | https://www.instagram.com/reel/DgVWeYSORXw/ |
 | 2026-11-30 00:23 | jingle | TikTok | Video (port) | https://www.tiktok.com/@handsongapp/video/7713691210568748289 |
 | 2026-11-30 00:26 | jingle | Instagram | Reels (port) | https://www.instagram.com/reel/DgVrrBuOgAo/ |
+| 2026-11-30 16:46 | silent | TikTok | Video (port) | https://www.tiktok.com/@handsongapp/video/7713944572857945365 |
+| 2026-11-30 16:48 | silent | Instagram | Reels (port) | https://www.instagram.com/reel/DgXb-DCuxmC/ |
+| 2026-12-01 19:00 | wewish | TikTok | Video (port), отложено | https://www.tiktok.com/@handsongapp/video/7713946055108218132 |
+| 2026-12-02 19:00 | ode | TikTok | Video (port), отложено | https://www.tiktok.com/@handsongapp/video/7713946755624094996 |
+| 2026-12-03 19:00 | auld | TikTok | Video (port), отложено | https://www.tiktok.com/@handsongapp/video/7713947122059693332 |
+| 2026-12-01 19:00 | wewish | Instagram | Reels (port), отложено через Business Suite | — (ссылка появится после публикации) |
+| 2026-12-02 19:00 | ode | Instagram | Reels (port), отложено через Business Suite | — (ссылка появится после публикации) |
+| 2026-12-03 19:00 | auld | Instagram | Reels (port), отложено через Business Suite | — (ссылка появится после публикации) |

@@ -103,3 +103,6 @@ Trees: apps/site 37fbf575ebf89faf (SITE-10) -> b2624d194f89df02; core, the apps'
 
 # SITE-12 (SITE track, 2026-11-30): the guide's «Install Handsong» section
 Trees: apps/site b2624d194f89df02 -> fd06cd176c98b8e7. tools/site/guide.mjs (EN + RU: Android / computers, iPhone / iPad, Mac, Firefox). site-check PASS.
+
+# SITE-13 (SITE track, 2026-11-30): the guide's «Chords» section with three lesson videos
+Trees: apps/site fd06cd176c98b8e7 -> 22d66610454499a1. tools/site/guide.mjs (EN + RU), tools/site-pages.mjs (`videos` row), site.css (.gvids), apps/site/video/chords1–3 (+ posters, tools/site-images.mjs --piece), register «site-guide-chord-videos». site-check PASS.

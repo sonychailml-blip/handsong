@@ -43,6 +43,14 @@ en:{ title:'How to play Handsong — the guide', desc:'Everything Handsong can d
     { id:'hold', h:'Held notes and chords', p:[
       'With «Notes held», pinch the first note of a chord and keep it pinched; move the hand to the band of the next note and pinch it with another finger; then the third. The notes ring together until you release them. Notes shared by two chords can stay pinched while the others change.'],
       shot:'hold', cap:'Held notes: three fingers keep three notes of a chord while the hand moves.' },
+    { id:'chords', h:'Chords', p:[
+      'With «Notes held» you can build any chord note by note. The most room for chords is in the Chromatic scale with 4 notes in a band: every one of the 12 notes is there. Its bands go C D♭ D E♭ | E F F♯ G | A♭ A B♭ B, so a major third (C–E) is exactly one band and falls on the same finger — let the left hand take the low notes and the right hand the high ones.',
+      'The three short lessons below show the chords on C with their names, notes and formulas (the videos are in English). The link play.handsong.app/?song=chords opens Handsong set up for them.'],
+      li:[ ['Triads:', 'C (C–E–G, 1–3–5) · Cm (C–E♭–G, 1–♭3–5) · Cdim (C–E♭–G♭, 1–♭3–♭5) · Csus2 (C–D–G) · Csus4 (C–F–G). The augmented C+ (C–E–G♯) cannot be held here: all three notes fall on the index finger.'],
+        ['Seventh chords:', 'C7 (C–E–G–B♭, 1–3–5–♭7) · Cmaj7 (C–E–G–B) · Cm7 (C–E♭–G–B♭) · Cm7♭5 (C–E♭–G♭–B♭) · Cdim7 (C–E♭–G♭–B♭♭).'],
+        ['Sixths and ninths:', 'C6 (C–E–G–A) · Cm6 (C–E♭–G–A) · Cadd9 (C–E–G–D) · C9 (C–E–G–B♭–D) · C6/9 (C–E–G–A–D).'],
+        ['On the field and in a chord:', 'the field names the notes of the scale (in C: F♯, A♭); a chord names them by its own spelling (Cdim has G♭) — the same key, two correct names.'] ],
+      videos:[{"src":"/video/chords1.mp4","poster":"/video/chords1-poster.jpg","label":"Lesson 1: triads"},{"src":"/video/chords2.mp4","poster":"/video/chords2-poster.jpg","label":"Lesson 2: seventh chords"},{"src":"/video/chords3.mp4","poster":"/video/chords3-poster.jpg","label":"Lesson 3: sixths and ninths"}] },
     { id:'theremin', h:'The theremin', p:[
       'With «Theremin», touch a finger to the thumb and move the hand up or down: the pitch follows without steps, like a real theremin. Keep the finger pinched for a glide between notes; release and pinch again for a new phrase or a repeated note. Long notes come alive with a slow wobble of the hand.'],
       shot:'theremin', cap:'The theremin: the lines mark the scale\'s notes; the pitch follows the fingertip between them.' },
@@ -135,6 +143,14 @@ ru:{ title:'Как играть в Handsong — руководство', desc:'�
     { id:'hold', h:'Ноты с удержанием и аккорды', p:[
       'В режиме «Ноты с удержанием» сведите пальцы на первой ноте аккорда и держите; переведите руку в полосу следующей ноты и сведите другой палец; потом третий. Ноты звучат вместе, пока вы их не отпустите. Ноты, общие для двух аккордов, можно держать, пока меняются остальные.'],
       shot:'hold', cap:'Ноты с удержанием: три пальца держат три ноты аккорда, пока рука движется.' },
+    { id:'chords', h:'Аккорды', p:[
+      'В режиме «Ноты с удержанием» любой аккорд собирается по ноте. Больше всего места для аккордов в ладу «Хроматика» с 4 нотами в полосе: там есть все 12 нот. Полосы идут так: C D♭ D E♭ | E F F♯ G | A♭ A B♭ B, поэтому большая терция (C–E) — ровно одна полоса и приходится на тот же палец. Пусть левая рука берёт нижние ноты, а правая верхние.',
+      'В трёх коротких уроках ниже — аккорды от «до» с названиями, нотами и формулами (видео на английском). Ссылка play.handsong.app/?song=chords открывает Handsong, настроенный для них.'],
+      li:[ ['Трезвучия:', 'C (C–E–G, 1–3–5) · Cm (C–E♭–G, 1–♭3–5) · Cdim (C–E♭–G♭, 1–♭3–♭5) · Csus2 (C–D–G) · Csus4 (C–F–G). Увеличенное C+ (C–E–G♯) здесь не удержать: все три ноты приходятся на указательный палец.'],
+        ['Септаккорды:', 'C7 (C–E–G–B♭, 1–3–5–♭7) · Cmaj7 (C–E–G–B) · Cm7 (C–E♭–G–B♭) · Cm7♭5 (C–E♭–G♭–B♭) · Cdim7 (C–E♭–G♭–B♭♭).'],
+        ['Секст- и нон-аккорды:', 'C6 (C–E–G–A) · Cm6 (C–E♭–G–A) · Cadd9 (C–E–G–D) · C9 (C–E–G–B♭–D) · C6/9 (C–E–G–A–D).'],
+        ['На поле и в аккорде:', 'поле называет ноты лада (в до: F♯, A♭), а аккорд — по своему написанию (в Cdim — G♭): та же клавиша, два верных названия.'] ],
+      videos:[{"src":"/video/chords1.mp4","poster":"/video/chords1-poster.jpg","label":"Урок 1: трезвучия"},{"src":"/video/chords2.mp4","poster":"/video/chords2-poster.jpg","label":"Урок 2: септаккорды"},{"src":"/video/chords3.mp4","poster":"/video/chords3-poster.jpg","label":"Урок 3: секст- и нон-аккорды"}] },
     { id:'theremin', h:'Терменвокс', p:[
       'В режиме «Терменвокс» коснитесь пальцем большого и ведите руку вверх или вниз: высота следует за рукой без ступенек, как у настоящего терменвокса. Держите пальцы сведёнными — получится скольжение между нотами; отпустите и сведите снова — новая фраза или повтор ноты. Долгие ноты оживают от медленного покачивания руки.'],
       shot:'theremin', cap:'Терменвокс: линии отмечают ноты лада, высота следует за кончиком пальца между ними.' },

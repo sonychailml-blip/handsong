@@ -573,6 +573,24 @@
       "replace": "kept — our own recording (renew: tools/perform, then node tools/site-images.mjs --only video)"
     },
     {
+      "id": "site-guide-chord-videos",
+      "name": "The guide's chord lessons on handsong.app/guide/: three clips of chords on C held with two hands in Handsong (Light), captioned in English, and their posters",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "our own recording: Light's page played by planned hands (tools/perform pieces chords1–3, docs/light/VIDEOS.md) and recorded by its clip button; chord names and formulas are common music theory; copied and the posters taken from the clips by tools/site-images.mjs --only video",
+      "files": [
+        "apps/site/video/chords1.mp4",
+        "apps/site/video/chords1-poster.jpg",
+        "apps/site/video/chords2.mp4",
+        "apps/site/video/chords2-poster.jpg",
+        "apps/site/video/chords3.mp4",
+        "apps/site/video/chords3-poster.jpg"
+      ],
+      "replace": "kept — our own recording (renew: tools/perform, then node tools/site-images.mjs --only video --piece chordsN)"
+    },
+    {
       "id": "site-guide-pictures",
       "name": "The guide's pictures on handsong.app/guide/: screenshots of Handsong (Light) in English and Russian — the start card, the note fields, held notes, the theremin, the effects hand and the menus",
       "class": "image",

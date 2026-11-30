@@ -24,9 +24,11 @@ export const SONGS=Object.freeze({
     scale:'major', key:2, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'light/strings', R:'solo.kalimba' }, group:{ L:'strings', R:'other' }, oct:{ L:-1, R:0 }, fx:{ dly:0.18, vib:0.08, trm:0, bri:1 } }),
   auld:   S({ v:1, title:{ en:'Auld Lang Syne', ru:'Auld Lang Syne' }, by:{ en:'Scottish traditional', ru:'шотландская народная' },
     scale:'major', key:5, field:'rect', hands:{ L:'note', R:'note' }, timbre:{ L:'light/bass-round', R:'solo.organ' }, group:{ L:'bass', R:'keys' }, oct:{ L:-1, R:0 }, fx:{ dly:0.08, vib:0.15, trm:0, bri:0.9 } }),
+  chords: S({ v:1, title:{ en:'Chords in C (a lesson)', ru:'Аккорды в до (урок)' }, by:{ en:'Handsong lesson', ru:'урок Handsong' },
+    scale:'chromatic', key:0, field:'rect', hands:{ L:'hold', R:'hold' }, timbre:{ L:'solo.organ', R:'solo.organ' }, group:{ L:'keys', R:'keys' }, oct:{ L:0, R:0 }, fx:{ dly:0, vib:0.08, trm:0, bri:0.9 } }),
 });
 /* ids that have been in a post (VIDEO-LOG / post.md): never removed or reused; a retired one is redirected in ALIASES.song */
-export const PUBLISHED=Object.freeze(['carol','jingle','silent','wewish','ode','auld']);
+export const PUBLISHED=Object.freeze(['carol','jingle','silent','wewish','ode','auld','chords']);   // chords: the guide's chord lessons (SITE-13)
 /* old id → new id (e.g. a sound replaced by a better one: 'light/strings':'light/strings2'); empty today */
 export const ALIASES=Object.freeze({ song:Object.freeze({}), timbre:Object.freeze({}), scale:Object.freeze({}) });
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
