@@ -66,10 +66,13 @@ function render(){ const k=CARDS[i];
   $('lightCardSkip').textContent=t('light.card.skip'); $('lightCardNext').textContent=t(i===CARDS.length-1 ? 'light.card.go' : 'light.card.next');
   $('lightCardPic').innerHTML=`<svg viewBox="0 0 200 120" class="light-pic" role="presentation">${PICS[k]()}</svg>`;
   for(const d of $('lightCardDots').children) d.classList.toggle('on', +d.dataset.i===i); }
-function close(){ if(!open) return; open=false; $('lightCards').hidden=true; try{ localStorage.setItem(KEY(), CARDS_V); }catch(e){} const f=done; done=null; if(f) f(); }
+let single=false;   // LIGHT-22: one card shown alone (the iPhone's «Add to Home Screen»): the first-run cards are not marked seen
+function close(){ if(!open) return; open=false; $('lightCards').hidden=true; if(!single) try{ localStorage.setItem(KEY(), CARDS_V); }catch(e){} if(single){ single=false; CARDS=CARDS_BASE; cardsNow(); dots(); } const f=done; done=null; if(f) f(); }
 let KEY=()=>CARDS_KEY;
 /* show the cards from the first; then(): called once they close (finished or skipped) */
 export function lightCardsShow(then){ cardsNow(); open=true; i=0; done=then||null; $('lightCards').hidden=false; render(); $('lightCardNext').focus({ preventScroll:true }); }
+/* LIGHT-22: one card alone (its key in PICS), e.g. 'home' for the install hint on an iPhone */
+export function lightCardsShowOne(k){ single=true; CARDS=Object.freeze([k]); dots(); open=true; i=0; done=null; $('lightCards').hidden=false; render(); $('lightCardNext').focus({ preventScroll:true }); }
 export const lightCardsOpen=()=>open;
 export const lightCardsDue=()=>{ try{ return localStorage.getItem(KEY())!==CARDS_V; }catch(e){ return true; } };
 export function lightCardsWire(nsKey){

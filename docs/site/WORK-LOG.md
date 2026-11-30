@@ -100,3 +100,6 @@ Trees: apps/site d7ee91354364eb00 (after SITE-9) -> 37fbf575ebf89faf; core, apps
 Trees: apps/site 37fbf575ebf89faf (SITE-10) -> b2624d194f89df02; core, the apps' code unchanged by it.
 - tools/site/texts.mjs: songs (EN + RU); tools/site-pages.mjs: page «songs» from apps/light/songs.js (titles and authors in both languages, Play → play.handsong.app/?song=<id>), a «Songs from our videos» button on the home and on Handsong's page; site.css the list.
 - Checks: site-check PASS (17 pages per view, the songs page in both languages; 5 controls caught), check-licences PASS.
+
+# SITE-12 (SITE track, 2026-11-30): the guide's «Install Handsong» section
+Trees: apps/site b2624d194f89df02 -> fd06cd176c98b8e7. tools/site/guide.mjs (EN + RU: Android / computers, iPhone / iPad, Mac, Firefox). site-check PASS.

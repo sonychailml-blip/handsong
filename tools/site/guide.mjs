@@ -75,6 +75,12 @@ en:{ title:'How to play Handsong — the guide', desc:'Everything Handsong can d
     { id:'clip', h:'Record a clip', p:[
       'The round button at the top right records a clip of up to a minute: the camera picture, the hands, the effect bars and the sound, exactly as you hear it. After a 3-2-1 it records; tap again to stop.',
       'The clip opens on a card where it plays back. On a phone, «Share» sends it straight to a friend or a social network; on an iPhone, «Save to Photos» keeps it; on a computer it is saved to Downloads. If you leave the page while recording, the clip stops and is kept.'] },
+    { id:'install', h:'Install Handsong', p:[
+      'Handsong installs straight from the site — no store needed. Installed, it has its own icon, opens in its own window without the browser\'s bars, saves itself whole and plays without the internet. It updates itself: when a new version is ready, a line says so — tap it.'],
+      li:[ ['Android (Chrome) and computers (Chrome, Edge):', 'tap «Install Handsong» on the start card and confirm. Handsong then saves itself for use without the internet and shows how far it has got.'],
+        ['iPhone and iPad (Safari):', 'tap «Install Handsong» for the steps, or «Share» → «Add to Home Screen». Open it once from the Home Screen with the internet on: it saves itself there.'],
+        ['Mac (Safari):', '«File» → «Add to Dock».'],
+        ['Firefox on a computer:', 'no installing — Handsong works there as a website.'] ] },
     { id:'more', h:'Full screen, offline, Home Screen, languages', li:[
       ['Full screen:', 'the corner button at the top left. On an iPhone, Safari has no full screen: tap «Share» → «Add to Home Screen», and Handsong opens from the Home Screen without the browser\'s bars.'],
       ['Offline:', 'after the first start Handsong keeps itself on the device and plays without the internet. When there is a new version, a line says so — tap it to update.'],
@@ -161,6 +167,12 @@ ru:{ title:'Как играть в Handsong — руководство', desc:'�
     { id:'clip', h:'Запись ролика', p:[
       'Круглая кнопка справа вверху записывает ролик до минуты: картинку камеры, руки, полоски эффектов и звук — ровно так, как вы слышите. После 3-2-1 идёт запись; нажмите ещё раз, чтобы остановить.',
       'Ролик открывается на карточке и проигрывается. На телефоне «Поделиться» сразу отправляет его другу или в соцсеть; на iPhone «Сохранить в Фото» сохраняет его; на компьютере он сохраняется в «Загрузки». Если уйти со страницы во время записи, ролик остановится и сохранится.'] },
+    { id:'install', h:'Установка Handsong', p:[
+      'Handsong устанавливается прямо с сайта, магазин не нужен. После установки у него своя иконка, он открывается в отдельном окне без панелей браузера, сохраняется целиком и играет без интернета. Обновляется сам: когда готова новая версия, появляется строка — нажмите её.'],
+      li:[ ['Android (Chrome) и компьютеры (Chrome, Edge):', 'нажмите «Установить Handsong» на стартовой карточке и подтвердите. Handsong сохранится для работы без интернета и покажет, сколько уже скачано.'],
+        ['iPhone и iPad (Safari):', 'нажмите «Установить Handsong», чтобы увидеть шаги, или «Поделиться» → «На экран „Домой“». Один раз откройте его с экрана «Домой» с интернетом — он там сохранится.'],
+        ['Mac (Safari):', '«Файл» → «Добавить в Dock».'],
+        ['Firefox на компьютере:', 'установки нет — там Handsong работает как сайт.'] ] },
     { id:'more', h:'Полный экран, без интернета, экран «Домой», языки', li:[
       ['Полный экран:', 'кнопка в левом верхнем углу. В Safari на iPhone полного экрана нет: нажмите «Поделиться» → «На экран „Домой“», и Handsong будет открываться с экрана «Домой» без панелей браузера.'],
       ['Без интернета:', 'после первого запуска Handsong сохраняется на устройстве и играет без интернета. Когда выходит новая версия, появляется строка — нажмите её, чтобы обновить.'],

@@ -13,6 +13,7 @@ import { lightCalWire, lightCalOfferTick, lightCalCamera } from './calib.js';   
 import { lightClipWire, clipBusy } from './clip.js';   // LIGHT-5: the clip
 import { lightLangWire } from './lang.js';   // LIGHT-9: the language by hand
 import { lightUpdateWire } from './update.js';   // LIGHT-10: offline and «a new version is ready»
+import { lightInstallWire } from './install.js';   // LIGHT-22: «Install Handsong»
 import { onLightFrame } from './boot.js';
 import { lightSheetOpen } from './controls.js';
 import { lightCardsWire, lightCardsShow, lightCardsDue, lightCardsOpen } from './cards.js';   // LIGHT-5b: the teaching cards
@@ -31,5 +32,6 @@ onLightFrame((now, hands)=>{ lightCalOfferTick(now, hands, lightCardsOpen() || l
 lightClipWire(root=>applyI18n(root));   // LIGHT-5: the clip button, its countdown and card
 lightBoot();
 lightUpdateWire();   // LIGHT-10: the worker after the start (at once when already installed)
+lightInstallWire();   // LIGHT-22: the install button, the whole download once installed
 /* LIGHT-5b: «How to play» opens the teaching cards */
 document.getElementById('lightHowBtn').onclick=()=>lightCardsShow();

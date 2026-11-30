@@ -106,6 +106,12 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   an alias redirects, a gone strings sound falls back to strings). The start card names the song a link opens («Play «…» — everything is set up», 8
   languages). The site's «Songs» page is made from this file (SITE-11). Clips: an opening line and a closing card (English).
 
+- `LIGHT-22` (2026-11-30): «Install Handsong» (the founder: install from the site, no stores): `install.js` — the start card's button uses the
+  browser's install offer (Chrome / Edge, Android and computers) and, once accepted, saves Handsong whole at once with the progress on the start card
+  (`update.js lightOfflineNow`: the worker registered now, storage kept, `sw.js` reports progress); on an iPhone the button shows the «Add to Home
+  Screen» card alone; an installed Handsong opened for the first time saves itself at once. Checked on a build (tools/.out/perform/offline-e2e.mjs):
+  264 files saved, «Ready», offline reload + Play works. Row «LIGHT install». The guide: «Install Handsong» per device.
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).

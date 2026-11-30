@@ -34,7 +34,7 @@ LIGHT-4 — THE HAND SETUP, as in Night (the founder): the playing hand held at 
 ## apps/light/cards.js
 LIGHT-5b — THE TEACHING CARDS (the founder: as in Night): five short cards with simple drawn pictures, written from Light's real gestures (apps/light/gestures.js; the profile data/light.json): 1.
 - const (7): `CARDS_BASE`, `lightCardsOpen`, `lightCardsDue`, `lightCardsDbg`, `lightCardsStepDbg`, `lightCardsHomeDbg`, `lightCardsCloseDbg`
-- fn (2): `lightCardsShow`, `lightCardsWire`
+- fn (3): `lightCardsShow`, `lightCardsShowOne`, `lightCardsWire`
 - let (1): `CARDS`
 
 ## apps/light/clip.js
@@ -70,6 +70,11 @@ LIGHT-3 — LIGHT'S HANDS: core/gestures/hands.js and roles.js COPIED and cut to
 ## apps/light/icons.js
 LIGHT-3b — LIGHT'S OWN DRAWN ICONS (our own work, rule #32; the shapes of the founder's approved drawing, tools/.out/light-ui/), added to the shared table through core's door (core/icons.js svgIcon…
 - const (1): `LIGHT_ICONS`
+
+## apps/light/install.js
+LIGHT-22 — INSTALL HANDSONG (the founder: «people should be able to put it on their phone or computer straight from the site»).
+- const (2): `lightInstallDbg`, `lightInstallTapDbg`
+- fn (2): `lightInstallWire`, `lightInstallOfferDbg`
 
 ## apps/light/lang.js
 LIGHT-9 — THE LANGUAGE BY HAND: a native picker on the start card listing Light's eight languages by their own names (core LANG_LABEL); a choice goes through core's door (setLang: kept on this devi…
@@ -110,7 +115,7 @@ LIGHT-11 — LIGHT'S TIMBRES (the founder: few but good, from different families
 ## apps/light/update.js
 LIGHT-10 — OFFLINE AND «A NEW VERSION IS READY» (Night's way, apps/night/update.js, Light's own copy).
 - const (2): `UPDATE`, `lightUpdateDbg`
-- fn (1): `lightUpdateWire`
+- fn (2): `lightOfflineNow`, `lightUpdateWire`
 
 ## apps/night/audiolab.js
 AUDIO-3 — THE AUDIO LAB (development edition only; the founder hunts the rain's dropouts).
@@ -1611,6 +1616,7 @@ LIGHT-2/3: the probe entry of the Light page (?probe): its own rows behind its o
 - → ./light/controls.js (1): `checkLightControls`
 - → ./light/feel.js (1): `checkLightFeel`
 - → ./light/hands.js (1): `checkLightHands`
+- → ./light/install.js (1): `checkLightInstall`
 - → ./light/perhand.js (1): `checkLightPerHand`
 - → ./light/songs.js (1): `checkLightSongs`
 - → ./light/start.js (1): `checkLightStart`
@@ -1648,6 +1654,10 @@ LIGHT-13 row «LIGHT rings, pinch, pads, scales»: (1) the pinch distances: a ri
 ## tools/probes/light/hands.js
 LIGHT-3 row «LIGHT hands = core hands»: Light's hands (apps/light/gestures.js, a cut copy of core's) must make EXACTLY the note calls core's gesture machine makes on the same synthetic hands — the …
 - fn (1): `checkLightHands`
+
+## tools/probes/light/install.js
+LIGHT-22 row «LIGHT install»: (1) without the browser's offer (and not an iPhone) the button stays hidden; (2) with an offer it shows, named in the language; (3) a dismissed offer saves nothing; an…
+- fn (1): `checkLightInstall`
 
 ## tools/probes/light/lab-analyse.js
 (no head comment)
@@ -1933,7 +1943,7 @@ NIGHT-3 stage 5 part 2: THE TEST ROOM — a development room players never see, 
 UI-1 — «NIGHT labels follow the room»: the founder entered the rain and the Sound button still read «Firefly» while another timbre played.
 - fn (1): `checkNightLabels`
 
-_386 modules, 3528 exported names._
+_388 modules, 3536 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 
