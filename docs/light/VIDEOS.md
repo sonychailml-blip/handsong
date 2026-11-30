@@ -57,7 +57,10 @@ makes clips reads this file first, top to bottom, and follows it; nothing here i
   and every note within +60 ms at 720p). On a faster machine `--scale 1` gives 1080p (the takes must still pass).
 - **Hands:** a natural size through the hand setup Light keeps per camera (near 0.2 in landscape, 0.15 in portrait — a person standing a
   little back). They rise into the frame before the first note and leave after the last.
-- **Length:** at most 58 s: about 1.2 s before the first note, 2.5–3.5 s of tail after the last.
+- **Length:** the performance at most ~57 s (about 1.2 s before the first note, 2.5–3.5 s of tail after the last); the tool adds the 2.4-s
+  closing card (§1b), so the file stays at about a minute (`--dry` refuses a piece over 59 s).
+- **Made by the tool, nothing to do by hand:** both formats (`--fmt both`, the default), the background, the hands' size and staying in the frame,
+  the opening line and the closing card, −14 LUFS. Which file goes where: §10 and `VIDEO-POSTING-PROMPT.md`.
 - **Files:** `tools/.out/videos/<piece>/handsong-<piece>-land.mp4`, `handsong-<piece>-port.mp4` and `post.md` (git-ignored: heavy).
   Working files (screenshots of the kept take, sound per second): `tools/.out/perform/<piece>/`.
 
