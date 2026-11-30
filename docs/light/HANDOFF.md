@@ -112,6 +112,13 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   Screen» card alone; an installed Handsong opened for the first time saves itself at once. Checked on a build (tools/.out/perform/offline-e2e.mjs):
   264 files saved, «Ready», offline reload + Play works. Row «LIGHT install». The guide: «Install Handsong» per device.
 
+- `LIGHT-23` (2026-11-30): note names spelled by music theory (the founder: «everything as real theory»): `spelling.js` (pure) — a 7-note scale uses each
+  letter once from the tonic; the tonic's spelling with the fewest accidentals (D♭ major, C♯ minor; a tie → sharps); pentatonics / blues by the parent
+  scale (A blues: A C D E♭ E G); whole-tone six consecutive letters; chromatic = the key's HARMONIC CHROMATIC scale (1 ♭2 2 ♭3 3 4 ♯4 5 ♭6 6 ♭7 7;
+  a chord's own names go into chord captions). `names.js` applies it to the field (draw.js), the key menu and the octave ranges (controls.js), the
+  posts (describe.js); core's labels untouched. Row «LIGHT note names»: 228 scale-key cases + known cases, CONTROL sharps-only caught. Clips made
+  before stay as they are (the founder); new clips get the theory names.
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).

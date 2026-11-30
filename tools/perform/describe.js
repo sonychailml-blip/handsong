@@ -7,6 +7,7 @@ import { t, lang, setLang } from '../../core/i18n.js';
 import { scaleId, tonic, handFn, rectPref } from '../../core/state.js';
 import { scaleById, NOTE_NAMES } from '../../core/scales.js';
 import { scaleName, keyName, octRange, lightTimbreOf } from '../../apps/light/controls.js';
+import { pcName } from '../../apps/light/names.js';
 import { timbreName } from '../../apps/light/timbres.js';
 
 const FN={ fx:'light.fn.fx', note:'light.fn.note', hold:'light.fn.hold', therm:'light.fn.therm' };
@@ -46,7 +47,7 @@ export function describe(piece, plan){
     const notes={};
     for(const side of ['L','R']){ const fn=handFn.ld[side]; if(fn==='fx') continue;
       const ns=plan.notes.filter(n=>n.side===side && !n.fx).sort((a,b)=>a.on-b.on||a.midi-b.midi), rows=[]; let row=[], lastOff=null, lastOn=null;
-      for(const n of ns){ const name=NOTE_NAMES[((Math.round(n.midi)%12)+12)%12];
+      for(const n of ns){ const name=pcName(n.midi) ?? NOTE_NAMES[((Math.round(n.midi)%12)+12)%12];   // LIGHT-23: as Light names it (spelled by theory)
         const lab= fn==='therm' ? name : rectPref==='rows' ? `${name}(${n.finger+1})` : `${name}${n.octLabel}`;
         if(n.on!==lastOn && row.length && ((lastOff!=null && n.on-lastOff>plan.spb*0.9) || row.length>=8)){ rows.push(row.join(' ')); row=[]; }   // a new line at a rest, or after 8
         if(n.on===lastOn && row.length) row[row.length-1]+='+'+lab; else row.push(lab);

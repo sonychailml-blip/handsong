@@ -7,6 +7,7 @@ import { ctx, canvas, video } from '../../core/vision.js';
 import { mirrored, setViewRect, rectOctReg } from '../../core/state.js';
 import { coverView, rectBandY, FINGER_TIPS } from '../../core/config.js';
 import { CUR, IVX, rectGrid, rectLayout, rectBase, rectNoteAt, rowLabel, thereminSpan } from '../../core/scales.js';
+import { degName } from './names.js';   // LIGHT-23: names spelled by theory (core's labels: sharps only)
 import { handFn } from '../../core/state.js';
 
 let C=null;   // the colours, read from light.css once
@@ -48,7 +49,7 @@ function field(hands){
         if(f>=RL.k){ ctx.fillStyle=c.inkFaint; ctx.fillText('—', LEFT+fs, yy); continue; }
         const g=r*RL.k+f, n=rectNoteAt(g,base), tn=isTonic(n.deg,s), sounding=lit.has(g);
         ctx.fillStyle= sounding ? c.acc : c.inkFaint; ctx.beginPath(); ctx.arc(LEFT+3, yy, sounding ? 3.5 : 2.5, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle= sounding ? c.ink : tn ? c.acc : c.inkDim; ctx.fillText(rowLabel(n.deg,s), LEFT+fs, yy); }
+        ctx.fillStyle= sounding ? c.ink : tn ? c.acc : c.inkDim; ctx.fillText(degName(n.deg,s) ?? rowLabel(n.deg,s), LEFT+fs, yy); }
       const oc=rectNoteAt(r*RL.k,base).oct; ctx.fillStyle=c.inkFaint; ctx.textAlign='right'; ctx.fillText(String(oc+1), W-fs*4, y0+h/2); ctx.textAlign='left';
     }
   }else{
@@ -57,7 +58,7 @@ function field(hands){
     for(let i=0;i<rows;i++){ const deg=rows-1-i, y=i*seg, on=litDeg.has(deg);
       if(on){ ctx.fillStyle=c.on; ctx.fillRect(0,y,W,seg); ctx.strokeStyle=c.onLine; ctx.lineWidth=2; ctx.strokeRect(1,y+1,W-2,seg-2); }   // LIGHT-6b: the sounding row outlined, as a band is
       ctx.strokeStyle=c.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,y+0.5); ctx.lineTo(W,y+0.5); ctx.stroke();
-      ctx.fillStyle= on ? c.ink : isTonic(deg,s) ? c.acc : c.inkDim; ctx.fillText(rowLabel(deg,s), LEFT+fs, y+seg/2); }
+      ctx.fillStyle= on ? c.ink : isTonic(deg,s) ? c.acc : c.inkDim; ctx.fillText(degName(deg,s) ?? rowLabel(deg,s), LEFT+fs, y+seg/2); }
   }
 }
 /* LIGHT-6b (the founder; Full's system): when a hand plays the THEREMIN, a line through the middle of every note's place shows where the pitch is

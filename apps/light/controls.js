@@ -18,7 +18,8 @@ import { onLightFrame, onLightStart, lightStarted, PROFILE } from './boot.js';
 import { lightCalOn, lightCalStart, setLightCalTravel, lightCalCamera } from './calib.js';   // LIGHT-4: the hand setup
 import { modeNameOf, groupNameOf } from './modenames.js';   // LIGHT-6: the names in the six added languages
 import { fsToggle, fsOn, fsOnChange, fsCanToggle } from './fullscreen.js';   // LIGHT-8: the corner toggle
-import { SONGS, songIdOf, songFromUrl, songUrlForget, songTitle, resolveSong } from './songs.js';   // LIGHT-19/21: ?song=<id>
+import { SONGS, songIdOf, songFromUrl, songUrlForget, songTitle, resolveSong } from './songs.js';
+import { keyNameIn, noteNameAt } from './names.js';   // LIGHT-23   // LIGHT-19/21: ?song=<id>
 import { fxParamsOf } from '../../core/gestures/fxhand.js';
 import { svgIcon } from '../../core/icons.js';
 export const scaleName=s=>modeNameOf(s.id) || L(s.name);
@@ -27,7 +28,7 @@ export const CTL_IDLE_MS=700, A4_MIN=380, A4_MAX=480, A4_CHIPS=Object.freeze([43
 const PREFS=nsKey('handsong.lightPrefs');
 const $=id=>document.getElementById(id), el=(tag, cls, text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
 let seenHands=-Infinity, sheet=null, sens={ fx:0, travel:0 }, tim={ L:'solo.supersaw', R:'solo.supersaw' };
-export const keyName=i=>NOTE_NAMES[((i%12)+12)%12].replace('#','♯');
+export const keyName=(i, id=scaleId)=> keyNameIn(((i%12)+12)%12, id) ?? NOTE_NAMES[((i%12)+12)%12].replace('#','♯');   // LIGHT-23: the tonic as the scale spells it (D♭ major, C♯ minor)
 
 /* ── the choices, kept on this device ── */
 function prefsSave(){ try{ localStorage.setItem(PREFS, JSON.stringify({ scale:scaleId, tonic, a4:aRef, timbre:{ ...tim }, hand:{ ...handFn.ld }, field:rectPref,
@@ -74,7 +75,7 @@ const after=f=>(...a)=>{ const r=f(...a); prefsSave(); render(); if(sheet) openS
 
 /* the lowest note of a hand's four octaves («A2») and its range («A2 – A5») */
 function noteOf(oct){ const s=CUR(), f=leadFreqTi(tuningIndexOf(0, s, false), oct, s); if(!(f>0)) return '—';
-  const m=Math.round(69+12*Math.log2(f/aRef)); return keyName(m)+(Math.floor(m/12)-1); }
+  const m=Math.round(69+12*Math.log2(f/aRef)); return noteNameAt(m) ?? (keyName(m)+(Math.floor(m/12)-1)); }   // LIGHT-23: B♯3, not C4, when the scale says B♯
 export const octRange=hand=>{ const sh=lightOctShift(hand); return noteOf(sh)+' – '+noteOf(sh+3); };
 
 function render(){

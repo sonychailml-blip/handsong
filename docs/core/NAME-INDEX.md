@@ -89,6 +89,11 @@ LIGHT-3 — Handsong's entry (code id light).
 LIGHT-6 — THE MODE AND GROUP NAMES in Light's six added languages (es, pt, de, fr, it, ka).
 - const (3): `LIGHT_MODE_IDS`, `modeNameOf`, `groupNameOf`
 
+## apps/light/names.js
+LIGHT-23 — Light's note names, spelled by theory (spelling.js) for the scale and key in play: the field's labels (draw.js), the key and its menu, the hands' octave ranges (controls.js), the clips' …
+- const (1): `spellOf`
+- fn (4): `degName`, `keyNameIn`, `pcName`, `noteNameAt`
+
 ## apps/light/scalepick.js
 LIGHT-3 — only the modes Light plays: the page profile's moods (Full's «Familiar» section) and what they name.
 - exports: none
@@ -102,6 +107,11 @@ LIGHT-3 — LIGHT'S BARS, as in Night but by the founder's rule (LIGHT-1/2): one
 LIGHT-19 / LIGHT-21 — SONG LINKS.
 - const (6): `SONG_FORMAT`, `SONG_BASE`, `SONGS`, `PUBLISHED`, `ALIASES`, `songTitle`
 - fn (6): `aliasOf`, `songIdOf`, `songFromUrl`, `songUrlForget`, `resolveSong`, `validateSongs`
+
+## apps/light/spelling.js
+LIGHT-23 — NOTE NAMES AS MUSIC THEORY WRITES THEM (the founder: «every note named correctly»).
+- const (1): `accStr`
+- fn (2): `spellScale`, `octaveOf`
 
 ## apps/light/texts.js
 LIGHT-2 — LIGHT'S OWN TEXTS.
@@ -1619,6 +1629,7 @@ LIGHT-2/3: the probe entry of the Light page (?probe): its own rows behind its o
 - → ./light/install.js (1): `checkLightInstall`
 - → ./light/perhand.js (1): `checkLightPerHand`
 - → ./light/songs.js (1): `checkLightSongs`
+- → ./light/spelling.js (1): `checkLightNames`
 - → ./light/start.js (1): `checkLightStart`
 - → ./light/texts.js (1): `checkLightTexts`
 - → ./light/timbres.js (1): `checkLightTimbres`
@@ -1681,6 +1692,10 @@ LIGHT-6b row «LIGHT each hand its own reverb»: with both hands playing notes, 
 ## tools/probes/light/songs.js
 LIGHT-19 / LIGHT-21 row «LIGHT song links»: (0) the format's rules hold (validateSongs against what Light offers: every published id opens, every sound and scale offered, groups offered, no alias c…
 - fn (1): `checkLightSongs`
+
+## tools/probes/light/spelling.js
+LIGHT-23 row «LIGHT note names»: every scale Light offers in all 12 keys, spelled by theory (apps/light/spelling.js via names.js): (1) every name sounds as its note (letter + accidentals = the pitc…
+- fn (1): `checkLightNames`
 
 ## tools/probes/light/start.js
 LIGHT-2/3 row «LIGHT start and profile»: after ▶ the page runs in Light's profile through Light's own doors — its first mood (minor pentatonic), its one timbre (SuperSaw), key A, the playing hand r…
@@ -1943,7 +1958,7 @@ NIGHT-3 stage 5 part 2: THE TEST ROOM — a development room players never see, 
 UI-1 — «NIGHT labels follow the room»: the founder entered the rain and the Sound button still read «Firefly» while another timbre played.
 - fn (1): `checkNightLabels`
 
-_388 modules, 3536 exported names._
+_391 modules, 3546 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

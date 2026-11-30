@@ -190,7 +190,8 @@ export default {
     R:{ notes:[ [name | [chord], beat, beats, { gap, slide, vib, glide, band }] ], vol:[[beat, 0…1]], rev:[[beat, 0…1]] },
     L:{ x:0.2, fx:[ { beat, fx:'dly'|'vib'|'trm'|'bri', to:0…1, beats } ] } } };
 ```
-Note names are scientific (C4 = middle C, A4 = 440 Hz); the tool finds each note on Light's field and refuses one that is not there.
+Note names are scientific (C4 = middle C, A4 = 440 Hz); the tool finds each note on Light's field and refuses one that is not there. In a
+piece file a sharp or flat is written in ASCII (`F#4`, `Bb4` — either works); Light shows and the post lists the theory spelling (LIGHT-23).
 
 ## 8. Clips made
 | Piece | Source | Shows | Status |
