@@ -259,6 +259,22 @@ The `id` is the piece file and the song link (`play.handsong.app/?song=<id>`) �
 - **Notes:** check against a published score where one exists (mfiles.co.uk); otherwise only tunes known for certain.
 - **Titles and tags:** the piece's well-known name + «played in the air — no instrument, just hands | Handsong».
 
+## 9b. Series «Modes in a minute» — planned (the founder, 2026-11-30)
+One clip per mode Light offers: its sound, how it is built, its mood, where it is heard. The current format, no voice: captions in the
+clip (`piece.captions`, as the chord lessons), the full story in the post text. English. Both formats, 45–60 s, ids `mode-<scale id>`.
+- **In the clip:** the hook line names the mode and its colour («Dorian — minor with a bright sixth»); the scale up and back, slow, each note
+  captioned with its name and degree, then the step pattern (W W H …); the colour note against the tonic (left hand holds tonic + fifth in
+  hold), captioned («the ♮6 is what makes Dorian»); a short tune in the mode over a drone or chords — our own, or a public-domain tune known
+  in that mode — with one caption of mood words; at most ~6 captions, each on screen long enough to read; the closing card.
+- **In the post:** what it is, the formula from the major scale (degrees as `spelling.js` spells them), the mood, where it is heard
+  (public-domain works by title; a modern song only named as a fact, never played; never a brand in the clip title).
+- **Facts:** every formula, name and example checked (spelling.js for notes; a published source for «where it is heard»).
+- **Order** (most searched first): dorian, phrygian, lydian, mixolydian, harmonic-minor, blues, major-penta + minor-penta (one clip),
+  whole-tone, phrygian-dominant, double-harmonic, hungarian-minor, locrian, melodic-minor, harmonic-major, melodic-major; major +
+  natural-minor (one clip, «the two everyone knows»). Chromatic is not a mode — left out.
+- **Later, if the founder wants:** a link that opens Light in that mode (a songs.js entry each — a Light change), and the clips in the
+  guide's «Scales» section (as the chord lessons).
+
 ## 10. Posting (by the founder, or by Claude in the founder's browser)
 - The accounts are @handsongapp on YouTube, TikTok and Instagram (avatar and banner: `tools/design/social/`, SITE-6/7).
 - Per clip: YouTube Shorts and TikTok and Instagram Reels get the portrait file; YouTube (long form) the landscape file; the same title and
