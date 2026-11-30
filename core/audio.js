@@ -420,7 +420,7 @@ function renderReset(){
   timbreSync();   // TIM3d: the render copy learns the records added since its start (a song's own timbres)
   trackGainOf=()=>1; trackPanOf=()=>0; trackRouteOf=()=>false; hitOwnerKey=null; hitBus=null; voiceFirstOsc=true;   // AF5: the render copy never splits
   pendFx.vib=0; pendFx.drv=0; pendFx.trm=0; pendFx.bri=null; pendSymp=null; dView=null; dUp=false;   // TF2: the note's key and the drone's view
-  DBG.noHum=false; DBG.noStrikeCap=false; DBG.strikeCut=false; offline=false; rnd=Math.random; timbreTrim.clear(); lowPower=false; strikeCaps.clear(); nightLean=false; for(const k in LEAN) LEAN[k]=false; partialFloor=0; freshLevel=false;   // CORE-3, CORE-4: a render copy starts on the old path
+  DBG.noHum=false; DBG.noStrikeCap=false; DBG.strikeCut=false; offline=false; rnd=Math.random; timbreTrim.clear(); lowPower=false; strikeCaps.clear(); nightLean=false; for(const k in LEAN) LEAN[k]=false; partialFloor=0; freshLevel=false; strikeRamp=false;   // CORE-3, CORE-4: a render copy starts on the old path
 }
 /* Снимок тех же переключателей — для стража P.all (между строками копия обязана быть в сбросе). Только чтение. */
 const renderStateOf=()=>({ offline, noHum:DBG.noHum, noStrikeCap:DBG.noStrikeCap, strikeCut:DBG.strikeCut, seeded: rnd!==Math.random, gain:ownerGain('loop:0'), pan:ownerPan('loop:0'),
@@ -1267,6 +1267,8 @@ const setPartialFloor=db=>{ partialFloor= db==null ? 0 : Math.pow(10,db/20)/LEAD
    strings on a voice the +14-dB electric piano had just used began ~20× too loud). On: at a fresh attack the level stage reaches the new
    note's value within a few ms (τ FRESH_LEVEL_TC); a held note still glides. Off by default (Full and Night exactly as before); Light turns it on. */
 let freshLevel=false; const FRESH_LEVEL_TC=0.002;
+/* CORE-32: the modal (struck) banks build each decay as an exponential ramp to its end point (core/modules/timbres/modal.js); off = setTargetAtTime as before */
+let strikeRamp=false; const setStrikeRamp=on=>{ strikeRamp=!!on; };
 const setFreshLevel=on=>{ freshLevel=!!on; };
 const levelAt=(prm,val,t,tc,fresh)=>{ if(fresh && freshLevel){ prm.cancelScheduledValues(t); prm.setTargetAtTime(val,t,FRESH_LEVEL_TC); } else prm.setTargetAtTime(val,t,tc); };
 const leanInfo=()=>({ ...LEAN, parked:lv.reduce((n,v)=>n+Object.values(v.banks).filter(b=>b.parked).length,0) });   // probes read
@@ -2224,7 +2226,7 @@ function drone(owner, d, time){ if(owner) dronePan(ownerPan(owner),time); droneU
    (`build`) also has setters (a moved builder writes it only through E). ⛔ Never in E: static data (timbre tables, FX_FACTORY, REV_A …).
    Probe row «AUD1 engine context» (probes/engine.js). */
 const E=Object.freeze({
-  get ac(){ return AC; }, get offline(){ return offline; }, get lowPower(){ return lowPower; }, get nightLean(){ return nightLean; }, get partialFloor(){ return partialFloor; }, strikeCaps, get rate(){ return AC ? AC.sampleRate : 0; }, get rnd(){ return rnd; }, dbg:DBG,
+  get ac(){ return AC; }, get offline(){ return offline; }, get strikeRamp(){ return strikeRamp; }, get lowPower(){ return lowPower; }, get nightLean(){ return nightLean; }, get partialFloor(){ return partialFloor; }, strikeCaps, get rate(){ return AC ? AC.sampleRate : 0; }, get rnd(){ return rnd; }, dbg:DBG,
   master:Object.freeze({ get in(){ return master; }, get glue(){ return mGlue; }, get make(){ return mMake; }, get lim(){ return mLim; },
     get limiter(){ return limiter; }, get out(){ return outLast; }, get meter(){ return meterAn; }, get level(){ return masterLvl; }, get limRed(){ return limRed; } }),
   /* role buses: the solo sum before the expression stage, the chain heads (live), the drone bus; `head(key)` = a chain key's head */
@@ -2252,7 +2254,7 @@ const E=Object.freeze({
 });
 const engineCtx=()=>E;
 export {
-  outputFade, outputFadeLevel, setTimbreTrim, setLowPower, setNightStrikes, setLeanPath, leadParkTick, leanInfo, setPartialFloor, setFreshLevel, ambienceOn, ambienceRetune, ambienceTick, ambienceInfo,
+  outputFade, outputFadeLevel, setTimbreTrim, setLowPower, setNightStrikes, setLeanPath, leadParkTick, leanInfo, setPartialFloor, setFreshLevel, setStrikeRamp, ambienceOn, ambienceRetune, ambienceTick, ambienceInfo,
   initAudio, AC, setLeadInstr, applyFx, applyExpr, scheduleBend, bendTapSet, leadCancel, metroClick,
   leadOn, leadSet, leadOff, leadAllOff, leadHold,   // соло — пул с владельцами (было: моно noteOn/noteOff/applyParams)
   chordOn, chordGlide, chordOff, chordHold,

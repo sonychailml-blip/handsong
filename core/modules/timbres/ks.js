@@ -17,6 +17,10 @@ import { mkOsc } from './voice.js';
    droneOn за тоникой); body — фиксированный корпусный резонатор (peaking) в сухом пути.
    ОГРАНИЧЕНИЯ (осознанно): у KS нет oscillator.detune → детюн-вибрато и гуманизация его не касаются (hum:0).
    Ситар/тараб — УБЕДИТЕЛЬНЫЙ НАМЁК, не копия (реальные джавари — распределённое касание порожка). --- */
+/* CORE-32 (with E.strikeRamp): the pluck pulse lasts KS_PULSE. The worklet plucks on the pulse's rising edge (a-rate); a 5-ms pulse scheduled at
+   currentTime was often wholly in the past when the audio thread read it — measured in Light: the first note on a guitar or plucked-bass voice silent
+   (its worklet node is made at that attack) and now and then a note lost or weak. Off by default (Full, Night). */
+const KS_PULSE=0.04;
 function buildKSBank(E, preBus, opts){
   opts=opts||{};
   const ig=E.ac.createGain(); ig.gain.value=0; ig.connect(preBus);
@@ -40,7 +44,9 @@ function buildKSBank(E, preBus, opts){
     setFreq:(f,tc=LEAD_GLIDE_TC,t)=>freqP.setTargetAtTime(f,t,tc),
     cancel:t=>freqP.cancelScheduledValues(t),
     strike:(t,vel,base)=>{ retune(base, Math.max(t||0, E.ac.currentTime)); const v=Math.max(0.05,Math.min(1,vel==null?0.6:vel));
-      pluckP.cancelScheduledValues(t); pluckP.setValueAtTime(v,t); pluckP.setValueAtTime(0,t+0.005); },   // импульс: фронт=щипок, спад — чтобы следующая нота дала новый фронт
+      pluckP.cancelScheduledValues(t);
+      if(E.strikeRamp){ pluckP.setValueAtTime(0,t); pluckP.setValueAtTime(v,t+0.002); pluckP.setValueAtTime(0,t+KS_PULSE); }   // CORE-32: a pulse the audio thread still sees when it reads the strike late (the first one on a new node, or a busy engine)
+      else { pluckP.setValueAtTime(v,t); pluckP.setValueAtTime(0,t+0.005); } },   // импульс: фронт=щипок, спад — чтобы следующая нота дала новый фронт
     hum:0});
 }
 

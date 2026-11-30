@@ -7,6 +7,10 @@
    Higher notes ring shorter (decay × (220/f)^dk); a harder strike is brighter (mode gain × vel^(vb·log2 r)). A sounding note moved to another
    pitch strikes anew there (a struck bar cannot glide); cancel(t) stops strikes not yet begun. Stereo spread is NOT here: the voice path is
    mono up to the track pan (MX2) — width comes from the room (VOL-7 will add a stereo stage per voice). */
+/* CORE-32 (2026-11-30; Light's kalimba): with E.strikeRamp on, each mode's and the mallet's decay is an exponential RAMP to its −80 (Full) / −70 dB
+   (Night) end point instead of setTargetAtTime — the same curve. Measured: a strike scheduled at currentTime whose 1.5-ms attack had already passed
+   when the audio thread read it sometimes decayed from the gain's default 1 (a note ~10 dB louder and far brighter) or from 0 (a note lost) —
+   about 1 in 20 on a busy engine, more when scheduled in the past; the tine's linear + exponential ramps never did. Off by default (Full, Night). */
 /* RUN 8 (the Night crackle; the user: «Full exactly as before»): TWO PATHS per strike, chosen at its moment. FULL (no Night caps in E) =
    RUN 7's strike exactly (the same nodes in the same order, every tap into every mode's detune, tails to −80 dB). NIGHT (E.nightLean, set by
    the Night face): the strike is admitted under the profile's cap with its own gain (strikes.js fades the oldest), tails end at −70 dB, the
@@ -36,7 +40,8 @@ function buildModalBank(E, preBus, R, id){
       if(f>=nyq || (floor && pk<=floor)) continue;
       const a=m.a||att, o=ac.createOscillator(), g=ac.createGain(), stop= t+a+(floor ? Math.min(d*tail+0.02, d*Math.log(pk/floor)/LN1000) : d*tail+0.02);
       o.type=m.w||'sine'; o.frequency.value=f; try{ o.detune.automationRate='k-rate'; }catch(e){}   // cost: the taps move slowly (block rate is inaudible)
-      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(pk,t+a); g.gain.setTargetAtTime(0,t+a,d/LN1000);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(pk,t+a);
+      if(E.strikeRamp) g.gain.exponentialRampToValueAtTime(pk*Math.pow(10,-3*tail),t+a+d*tail); else g.gain.setTargetAtTime(0,t+a,d/LN1000);   // CORE-32: the same decay as an end point (robust when t has already passed)
       if(!lean) for(const p of taps) p.connect(o.detune); else if(mod) dt.connect(o.detune); else o.detune.value=opt.hum;
       o.connect(g); g.connect(to); o.start(t); o.stop(stop); end=Math.max(end, stop); gs.push(g);
       o.onended= !lean ? ()=>{ for(const p of taps) try{ p.disconnect(o.detune); }catch(e){} } : ()=>{ if(mod) try{ dt.disconnect(o.detune); }catch(e){} };   // the taps would keep an ended mode alive
@@ -45,7 +50,8 @@ function buildModalBank(E, preBus, R, id){
     if(N){   // the mallet / finger: a noise burst through a bandpass (tracking the pitch by t), into the sum and the body resonance
       const s=ac.createBufferSource(), bp=ac.createBiquadFilter(), g=ac.createGain(), stop=t+0.001+N.d*tail+0.02;
       s.buffer=E.buf.noise; bp.type='bandpass'; bp.frequency.value=Math.min(nyq, N.hz*Math.pow(f0/220, N.t||0)); bp.Q.value=N.q;
-      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(N.g*v,t+0.001); g.gain.setTargetAtTime(0,t+0.001,N.d/LN1000);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(N.g*v,t+0.001);
+      if(E.strikeRamp) g.gain.exponentialRampToValueAtTime(N.g*v*Math.pow(10,-3*tail),t+0.001+N.d*tail); else g.gain.setTargetAtTime(0,t+0.001,N.d/LN1000);   // CORE-32
       s.connect(bp); bp.connect(g); g.connect(to); gs.push(g);
       if(B){ const bf=ac.createBiquadFilter(), bg=ac.createGain(); bf.type='bandpass'; bf.frequency.value=B.hz; bf.Q.value=B.q; bg.gain.value=B.g; g.connect(bf); bf.connect(bg); bg.connect(to); }
       s.start(t, E.rnd()*0.8); s.stop(stop); end=Math.max(end, stop); srcs.push(s);

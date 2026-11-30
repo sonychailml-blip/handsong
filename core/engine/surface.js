@@ -8,11 +8,11 @@ const SURFACE={
   'apps/light/boot.js':['initAudio', 'AC', 'setLeadInstr', 'fxSetActive', 'fxChainResplice', 'timbreIdOf', 'timbreIdx', 'FX_FACTORY'],   // LIGHT-3: Light's own start and its profile doors
   'apps/light/clip.js':['createRecordingTap', 'outputFade', 'outputFadeLevel'],   // LIGHT-5: the clip's sound (the heard output) and the card's silence
   'apps/light/controls.js':['setLeadInstr', 'timbreIdx'],   // LIGHT-3b: the sound menu and the kept choices (LIGHT-11: per hand)
-  'apps/light/timbres.js':['timbreInstall', 'setTimbreTrim', 'timbreIdx', 'setFreshLevel'],   // LIGHT-11: Light's own session timbres and level trims; CORE-31: a fresh attack sets its level
+  'apps/light/timbres.js':['timbreInstall', 'setTimbreTrim', 'timbreIdx', 'setFreshLevel', 'setStrikeRamp'],   // LIGHT-11: Light's own session timbres and level trims; CORE-31: a fresh attack sets its level
   'apps/light/engine.js':['noteOn', 'noteOff', 'leadAllOff'],   // LIGHT-3: Light's live note adapter (the engine contract, no recorder)
   'tools/probes/light/hands.js':['leadAllOff'],
   'tools/probes/light/calib.js':['leadAllOff'],
-  'tools/probes/light/timbres.js':['timbreIdx', 'leadAllOff', 'leadHold', 'setFreshLevel', 'AC'],   // LIGHT-11; CORE-31: the fresh-level check and its CONTROL
+  'tools/probes/light/timbres.js':['timbreIdx', 'leadAllOff', 'leadHold', 'setFreshLevel', 'setStrikeRamp', 'AC'],   // LIGHT-11; CORE-31: the fresh-level check and its CONTROL
   'tools/probes/light/feel.js':['leadAllOff'],   // LIGHT-13
   'tools/probes/light/lab.js':['AC'],   // LIGHT-12i: the latency lab in Light (?probe&lab) starts its click in Light's own context
   'tools/probes/light/clip.js':['outputFadeLevel'],

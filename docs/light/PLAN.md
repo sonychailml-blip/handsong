@@ -216,3 +216,8 @@ decisions they led to are written here in words).
   organ, brass, strings, SuperSaw, flute; not yet: soft lead, reed, the four pads, the three basses. Ideally a probe row that would have caught
   the kalimba. The founder: later; the sounds and the kalimba stay in the menu as they are for now.
 - Fix the kalimba's uneven strikes (the section «the kalimba's uneven strikes» above: what is measured and ruled out).
+
+## Done (2026-11-30): the kalimba and the 17-sound check
+- CORE-32: the kalimba's doubled / lost notes and the plucked strings' silent first note fixed (struck strikes scheduled robustly; Light turns
+  `setStrikeRamp` on). The sound check run over all 17: every note present; SuperSaw and the pads vary 4–7 dB from the beating of their detuned
+  oscillators (a trait). The two «Later» sections above about the kalimba and the sound check are answered by this.

@@ -4,6 +4,23 @@
 
 Each entry starts: track, number, date, tree hashes before and after (`node tools/tree-hash.mjs core apps/full apps/night`). History: `archive/WORK-LOG-before-split.md`. Checkpoints A–E of SPLIT-2 are its last sections.
 
+# CORE-32 (2026-11-30): struck strikes scheduled robustly (kalimba, KS strings) — opt-in, Light turns it on
+Tree hashes before: core fdc4813a15190b39 · apps/light 1b1af15a7e477fc7. After: core 902102f7e6e00db3 · apps/light 42492b95a8e9c20a · apps/full 0148bb454440c3e3 and apps/night 30d8f7b3c797de9e unchanged.
+- The founder: «try to sort out the kalimba and check all 17 sounds». Kalimba bisect (kal-lab): doubling already at the bank's gate (a ScriptProcessor
+  on `bank.gain`); the same bank built on the engine's E without the voice taps, then on a bare E (own noise, no taps) inside the ENGINE's context:
+  still doubled; a strike scheduled 10 ms ahead: none in 2 × 96; scheduled 10 / 30 ms in the past: 5 doubled / 3 doubled + 7 lost of 48.
+- `core/modules/timbres/modal.js`: with `E.strikeRamp` each mode's and the mallet's decay = exponentialRampToValueAtTime(pk·10^(−3·tail), t+a+d·tail)
+  (tail 4/3 → −80 dB, Night's lean 7/6 → −70 dB: the very curve of setTargetAtTime(0, t+a, d/ln1000)). `core/modules/timbres/ks.js`: the pulse
+  0 at t, v at t+2 ms, 0 at t+40 ms (`KS_PULSE`). `core/audio.js`: `strikeRamp`, `setStrikeRamp`, E getter, reset in renderReset; surface.js.
+  `apps/light/timbres.js`: `setStrikeRamp(true)`.
+- Sound check of the 17 (tools/.out/perform/sound-check.mjs: the figure 8 bars, each note's level at a fixed window from its context time vs the
+  same place in the other bars). Before: kalimba doubled notes; guitar's first note −45 dB and one lost (−21); plucked bass first note −50 / −82 dB.
+  After: all 32 notes in every timbre; kalimba ±1.2 dB, guitar ≤ 5, plucked bass ≤ 3.2. SuperSaw and the pads vary 4–7 dB note to note in both
+  runs: free-running detuned oscillators beating (a trait of the sound, not scheduling); strings / pads: the first note lower (slow attack).
+- Row «LIGHT timbres» (7) exact (AudioParam calls counted) with CONTROLS; (6a) now read after 30 ms (at 15 ms the main thread's value lagged once:
+  0.149 vs 0.127; the old glide still reads ≈ 2.1–2.5 at 30 ms — the CONTROL keeps failing as it must).
+- Checks (the founder: no full check): check-static PASSED, --app light PASS ×2, probe-data PASS; NAME-INDEX regenerated.
+
 # CORE-31 (2026-11-29): a fresh attack never inherits the previous owner's level — opt-in, Light turns it on
 Tree hashes before: core 5485fc132477fc57 · apps/full 0148bb454440c3e3 · apps/night 30d8f7b3c797de9e · apps/light 5a7fde58023f6803. After: core 84b0355245ae2f2c · apps/light 1b1af15a7e477fc7 · apps/full and apps/night unchanged.
 - Found by measuring a Light clip (tools/perform --voices: the voice and its level at each fresh note): strings notes started at vol 2.9–4.4 for a

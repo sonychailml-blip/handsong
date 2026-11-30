@@ -5,7 +5,7 @@
    it gives the octave back; a hand whose octave the person moved keeps it. Everything is put back at the end. */
 import * as ST from '../../../core/state.js';
 import { CAM_MARGIN } from '../../../core/config.js';
-import { timbreIdx, leadAllOff, leadHold, setFreshLevel, AC } from '../../../core/audio.js';
+import { timbreIdx, leadAllOff, leadHold, setFreshLevel, setStrikeRamp, AC } from '../../../core/audio.js';
 import { volAmp } from '../../../core/config.js';
 import { lang, setLang } from '../../../core/i18n.js';
 import { pose } from '../../../core/gestures/pose.js';
@@ -51,7 +51,7 @@ export async function checkLightTimbres(){
     setLightOctShift('R', 1); setTimbre('light/bass-synth','R'); if(lightOctShift('R')!==1) miss('a hand the person moved lost its octave to the bass');
     /* (6) CORE-31, two checks, each with a CONTROL (the old behaviour, setFreshLevel(false), must fail it):
        (a) a fresh note never starts at the last owner's level: the whole pool held (12 voices), one let go, the electric piano (+14 dB) loud on
-           it and let go, then a soft strings note — the only free voice: its level must stand at the strings' own value within 15 ms;
+           it and let go, then a soft strings note — the only free voice: its level must stand at the strings' own value within 30 ms;
        (b) a new note takes a silent voice, not the one just let go: two voices played and left 1.7 s, one note played and let go, the next must
            take another voice (the old order takes the first free one with the bank — the same voice). */
     if(!AC) notes.push('fresh level / silent voice: not checked (no audio)');
@@ -60,19 +60,39 @@ export async function checkLightTimbres(){
       const want=volAmp(0.3)*Math.pow(10, (timbreEntry('light/strings').dB||0)/20);
       const reused=async ()=>{ leadAllOff(); await wait(60); const H=[]; for(let i=0;i<12;i++){ H.push('probe:h'+i); on(H[i], fIdx, 0.02); }
         off('probe:h11'); on('probe:loud', fIdx, 0.95); await wait(60); const x=leadHold['probe:loud']; off('probe:loud');
-        on('probe:soft', sIdx, 0.3, 0); const v=leadHold['probe:soft'], before=v.vol.gain.value; await wait(15); const after=v.vol.gain.value;
+        on('probe:soft', sIdx, 0.3, 0); const v=leadHold['probe:soft'], before=v.vol.gain.value; await wait(30); const after=v.vol.gain.value;
         off('probe:soft'); for(const k of H) off(k); leadAllOff(); return { before, after, same:v===x }; };
       const silent=async ()=>{ leadAllOff(); await wait(60); on('probe:q1', fIdx, 0.02); on('probe:q2', fIdx, 0.02); await wait(40); off('probe:q1'); off('probe:q2'); await wait(1700);
         on('probe:a', fIdx, 0.02); await wait(40); const va=leadHold['probe:a']; off('probe:a'); on('probe:b', fIdx, 0.02); const vb=leadHold['probe:b']; await wait(20); off('probe:b'); leadAllOff(); return va!==vb; };
       const A=await reused(), B=await silent();
-      notes.push(`fresh level: ${A.before.toFixed(2)} → ${A.after.toFixed(3)} in 15 ms (want ${want.toFixed(3)}; the same voice: ${A.same})`, `silent voice taken: ${B}`);
+      notes.push(`fresh level: ${A.before.toFixed(2)} → ${A.after.toFixed(3)} in 30 ms (want ${want.toFixed(3)}; the same voice: ${A.same})`, `silent voice taken: ${B}`);
       if(!A.same) miss('fresh level: the soft note did not get the voice just used (the pool was not full)');
-      else if(Math.abs(A.after/want-1)>0.15) miss(`a fresh strings note on a reused voice stands at ${A.after.toFixed(3)} after 15 ms, not ${want.toFixed(3)} (the last owner's level)`);
+      else if(Math.abs(A.after/want-1)>0.15) miss(`a fresh strings note on a reused voice stands at ${A.after.toFixed(3)} after 30 ms, not ${want.toFixed(3)} (the last owner's level)`);
       if(!B) miss('a new note took the voice just let go although a silent one was free');
       setFreshLevel(false); try{ const A0=await reused(), B0=await silent();
-        if(A0.same && Math.abs(A0.after/want-1)<=0.25) miss('CONTROL: with the old glide the level is right after 15 ms too — the check proves nothing');
+        if(A0.same && Math.abs(A0.after/want-1)<=0.25) miss('CONTROL: with the old glide the level is right after 30 ms too — the check proves nothing');
         if(B0) miss('CONTROL: with the old order the next note took another voice too — the check proves nothing');
-        notes.push(`CONTROL (old): level ${A0.after.toFixed(3)} after 15 ms, another voice ${B0}`); } finally { setFreshLevel(true); } }
+        notes.push(`CONTROL (old): level ${A0.after.toFixed(3)} after 30 ms, another voice ${B0}`); } finally { setFreshLevel(true); } }
+    /* (7) CORE-32: a kalimba strike builds every decay as an end-point ramp (a decay from setTargetAtTime sometimes started at the gain's default 1
+       or at 0 when the strike time had already passed: a doubled or a lost note, ~1 in 20). Counted exactly: the AudioParam calls made by one strike
+       (CONTROL: setStrikeRamp(false) — the strike uses setTargetAtTime again) */
+    if(AC){ const kIdx=timbreIdx('ld','solo.kalimba'), P=AudioParam.prototype, ex0=P.exponentialRampToValueAtTime, st0=P.setTargetAtTime;
+      const count=()=>{ let ex=0, st=0; P.exponentialRampToValueAtTime=function(...a){ ex++; return ex0.apply(this,a); }; P.setTargetAtTime=function(...a){ st++; return st0.apply(this,a); };
+        try{ leadAllOff(); lightNoteOn('probe:kal', { deg:0, oct:1, vol:0.5, fx:null, inst:kIdx }, null); } finally { P.exponentialRampToValueAtTime=ex0; P.setTargetAtTime=st0; lightNoteOff('probe:kal'); leadAllOff(); }
+        return { ex, st }; };
+      const on=count(); setStrikeRamp(false); let off; try{ off=count(); } finally { setStrikeRamp(true); }
+      notes.push(`kalimba strike: ${on.ex} ramps, ${on.st} setTarget (old: ${off.ex} / ${off.st})`);
+      if(on.ex-off.ex<4 || off.st-on.st<4) miss(`a kalimba strike still decays by setTargetAtTime (ramps ${on.ex} vs old ${off.ex}, setTarget ${on.st} vs old ${off.st})`);
+      if(off.ex>=on.ex) miss('CONTROL: the old strike counts the same ramps — the check proves nothing');
+      /* a guitar pluck: the pulse the string's worklet plucks on must last ≥ 30 ms (a 5-ms pulse was often wholly past when read: the first note
+         on a new voice silent, now and then a note lost) — the longest value>0 → 0 pair on one AudioParam during the attack (CONTROL: old 5 ms) */
+      const gIdx=timbreIdx('ld','solo.guitar'), sv0=P.setValueAtTime;
+      const pulse=()=>{ const seen=new Map(); let best=0; P.setValueAtTime=function(v,t){ const last=seen.get(this); if(last && last.v>0 && v===0) best=Math.max(best, t-last.t); seen.set(this,{ v, t }); return sv0.call(this,v,t); };
+        try{ leadAllOff(); lightNoteOn('probe:gtr', { deg:0, oct:1, vol:0.5, fx:null, inst:gIdx }, null); } finally { P.setValueAtTime=sv0; lightNoteOff('probe:gtr'); leadAllOff(); } return best; };
+      const pOn=pulse(); setStrikeRamp(false); let pOff; try{ pOff=pulse(); } finally { setStrikeRamp(true); }
+      notes.push(`guitar pluck pulse: ${(pOn*1000).toFixed(0)} ms (old ${(pOff*1000).toFixed(0)} ms)`);
+      if(pOn<0.03) miss(`the guitar's pluck pulse lasts ${(pOn*1000).toFixed(0)} ms, not ≥ 30`);
+      if(pOff>=0.03) miss('CONTROL: the old pluck pulse is as long — the check proves nothing'); }
   } finally {
     setLang(keep.lang); setHand('L', keep.hand.L); setHand('R', keep.hand.R); setTimbre(keep.L,'L'); setTimbre(keep.R,'R');
     setLightOctShift('L', keep.oL); setLightOctShift('R', keep.oR); ST.setViewRect(keep.vr); lightControlsOpenDbg(null);

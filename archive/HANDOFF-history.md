@@ -9103,3 +9103,13 @@ Old step texts use the old address and `src/…`; these are the current forms. L
 ### RELEASE-1 stage C (2026-11-19): smooth cars, no overlaps, the last small life. Log: `docs/night/WORK-LOG.md`
 ### RELEASE-1 stage B (2026-11-19): the cars and the tram in 3D through the camera's law. Record: `archive/HANDOFF-history.md`.
 
+
+
+## Moved from docs/core/HANDOFF.md at CORE-32 (2026-11-30; the file over ~20 KB)
+### CORE-23 (2026-11-15): the hand model's build holds while a camera request is young (opt-in, Night only; for NIGHT-15). Log: `docs/core/WORK-LOG.md`
+- `handdet.js createDetector({ hold })`: awaited before both builds and both warm-ups; absent, nothing changes. `vision.js`: the camera request in flight as bookkeeping (`camAsk`, cleared when answered or when access is already granted), `camHoldOf(ms)`, `camHoldInfo()`, `initDetector` option `camHold` → the main-thread build only. `boot.js`: `opt.camHold` rides with `handFiles()`. Night passes `QUICK_DENY_MS` (450 ms).
+- Why: an instant refusal (an in-app browser) was timed behind a build step and read as a person's «no». Proof: «NIGHT honest start» passed in three full Night suites in a row; (D2) the hold alone with its CONTROL, (D3) the wiring with its CONTROL. Full untouched (FULL untouched, GOLD).
+### CORE-25 (2026-11-18): the hands follow the room's colour (opt-in, Night only). Log: `docs/core/WORK-LOG.md`
+- `state.setGlowTint` → the play view's glow note field and lit fingertip firefly take the app's colour; unset = the `--cv-hn-glow` token (Full unchanged). Night feeds the room's tint through its ease (`roomswitch.glowFollow`). Rows «NIGHT hands follow the room» 5/0, «NIGHT bars and fireflies» 20/0 (CONTROLS). Full suites at the next full check.
+### CORE-26 (2026-11-18): an app adds languages (opt-in, Night only; for LANG-1). Log: `docs/core/WORK-LOG.md`
+- `i18n.langsAdd(codes)` + endonyms pt, fr, it, ka. Full never calls it: two languages exactly as before.

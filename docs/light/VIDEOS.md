@@ -75,7 +75,7 @@ high-pass stages at 280 Hz) beside the plain loudness.
 | light/soft-lead | −28.3 | 1.2 s | melodies |
 | solo.organ | −28.5 | 0.95 s | melodies, clear lines (Canon) |
 | solo.breath-flute | −28.6 | 1.25 s | theremin, slow melodies |
-| solo.kalimba | −28.6 … −32.6 | 0.25–0.7 s | bright quick melodies — ⛔ not until its uneven strikes are fixed (PLAN.md «Later»); the electric piano rings evenly instead |
+| solo.kalimba | −28.6 … −32.6 | 0.25–0.7 s | bright quick melodies (its uneven strikes fixed at CORE-32, 2026-11-30) |
 | solo.pad | −28.8 … −31.4 | 1.3–1.6 s | soft chords |
 | solo.reed | −30.1 | 0.95 s | melodies |
 | light/pad-warm / glass / breath | −30 … −37 | > 2 s | slow chords only — **heavy for this laptop** (camera frames drop while recording) |
