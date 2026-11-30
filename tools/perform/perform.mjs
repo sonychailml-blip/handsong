@@ -46,6 +46,29 @@ async function background(file, fps){
    normalisation to −14 LUFS (where YouTube, TikTok and Instagram bring every clip), true peak ≤ −1.5 dBTP, linear when the headroom allows; the
    picture is copied untouched. Returns the measured input and output loudness, or { err } */
 const FFMPEG=existsSync('C:/ffmpeg/bin/ffmpeg.exe') ? 'C:/ffmpeg/bin/ffmpeg.exe' : 'ffmpeg', LUFS=-14, TP=-1.5;
+/* the founder (2026-11-30): an opening line for the first seconds and a closing card, English only. Both drawn by tools/perform/card.html in
+   Handsong's look (our own fonts), then put on the finished clip by ffmpeg: the line on top for 2.7 s (fading out), the card appended for 2.4 s
+   (fading in, silent). The performance itself is untouched. Returns null or { err } */
+const HOOK_DEFAULT='Played in the air — no instrument', END_S=2.4;
+async function brandClip(ctx, file, W, H, hook){
+  const pg=await ctx.newPage(), png=k=>file.replace(/\.\w+$/, `.${k}.png`);
+  try{ await pg.setViewportSize({ width:W, height:H });
+    for(const [k,q] of [['end',''],['hook','&text='+encodeURIComponent(hook)]]){
+      await pg.goto(`${base}/tools/perform/card.html?kind=${k}&w=${W}&h=${H}${q}`, { timeout:30000 });
+      await pg.waitForFunction(()=>document.body.dataset.ready==='1', null, { timeout:15000 });
+      await pg.locator('#c').screenshot({ path:png(k), omitBackground:k==='hook' }); } }
+  finally{ await pg.close(); }
+  const tmp=file.replace(/(\.\w+)$/, '.br$1'), fc=[
+    '[0:v]fps=30,format=yuv420p[v0]', '[2:v]format=rgba,fade=t=out:st=2.2:d=0.5:alpha=1[hk]', "[v0][hk]overlay=0:0:enable='lte(t,2.7)'[v0h]",
+    '[1:v]fps=30,format=yuv420p,fade=t=in:st=0:d=0.35[v1]', '[0:a]aformat=sample_rates=48000:channel_layouts=stereo[a0]', '[3:a]aformat=sample_rates=48000:channel_layouts=stereo[a1]',
+    '[v0h][a0][v1][a1]concat=n=2:v=1:a=1[v][a]' ].join(';');
+  const r=spawnSync(FFMPEG, ['-hide_banner','-loglevel','error','-y','-i',file,'-loop','1','-t',String(END_S),'-i',png('end'),'-loop','1','-t','3','-i',png('hook'),
+    '-f','lavfi','-t',String(END_S),'-i','anullsrc=r=48000:cl=stereo','-filter_complex',fc,'-map','[v]','-map','[a]','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',
+    '-c:a','aac','-b:a','192k','-movflags','+faststart',tmp], { encoding:'utf8', maxBuffer:32<<20 });
+  for(const k of ['end','hook']) await unlink(png(k)).catch(()=>{});
+  if(r.status!==0) return { err:'ffmpeg: '+String(r.stderr||'').slice(-400) };
+  await rename(tmp, file); return null;
+}
 async function loudnessFix(file){
   const tmp=file.replace(/(\.\w+)$/, '.ln$1');
   const r1=spawnSync(FFMPEG, ['-hide_banner','-nostats','-i',file,'-af',`loudnorm=I=${LUFS}:TP=${TP}:LRA=11:print_format=json`,'-f','null','-'], { encoding:'utf8', maxBuffer:32<<20 });
@@ -90,6 +113,12 @@ let failed=false;
 try{
   for(const fmt of FMT==='both' ? ['land','port'] : [FMT]){
     const ctx=await browser.newContext({ viewport:VIEW[fmt], screen:VIEW[fmt], deviceScaleFactor:1, acceptDownloads:true, locale:'en-US' });
+    if(argv.includes('--brand-only')){   // an already recorded clip of this piece: the opening line, the closing card and the loudness, once (never on a branded file)
+      const file=path.join(OUT, `handsong-${PIECE}-${fmt}.mp4`), pr=spawnSync(FFMPEG.replace(/ffmpeg(.exe)?$/, 'ffprobe$1'), ['-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',file], { encoding:'utf8' });
+      const [W,H]=String(pr.stdout||'').trim().split(',').map(Number); if(!(W>0&&H>0)){ log('  BRAND: cannot read '+file); failed=true; await ctx.close(); continue; }
+      const piece0=(await import(`./pieces/${PIECE}.mjs`)).default, br=await brandClip(ctx, file, W, H, (piece0.post && piece0.post.en && piece0.post.en.overlay) || HOOK_DEFAULT);
+      if(br){ log('  BRAND '+br.err); failed=true; } else { const ln=await loudnessFix(file); log(`  ${fmt}: opening line and closing card added; loudness ${ln.err ? 'FAILED '+ln.err : ln.outI+' LUFS'}`); if(ln.err) failed=true; }
+      await ctx.close(); continue; }
     await ctx.grantPermissions(['camera'], { origin:base });
     /* a returning person: the teaching cards seen, the hand setup offered, the clip hint shown (they would cover the picture) */
     await ctx.addInitScript(()=>{ try{ localStorage.setItem('handsong.light.lightCards','1'); localStorage.setItem('handsong.light.lightHandOffered','1'); localStorage.setItem('handsong.light.lightClipHint','1'); }catch(e){} });
@@ -161,6 +190,7 @@ try{
       if(!v.missing.length) break;
     }
     const v=best.v, file=path.join(OUT, `handsong-${PIECE}-${fmt}${path.extname(best.tf)}`); await rename(best.tf, file);
+    if(!argv.includes('--no-brand')){ const piece0=(await import(`./pieces/${PIECE}.mjs`)).default, br=await brandClip(ctx, file, prep.W, prep.H, (piece0.post && piece0.post.en && piece0.post.en.overlay) || HOOK_DEFAULT); if(br){ log('  BRAND '+br.err); failed=true; } else log('  opening line and closing card added'); }
     if(!argv.includes('--no-loudness')){ const ln=await loudnessFix(file); if(ln.err){ log('  LOUDNESS '+ln.err); failed=true; } else log(`  loudness: ${ln.inI} → ${ln.outI} LUFS, true peak ${ln.outTP} dBTP (${ln.type})`); }
     for(let k=1;k<=TAKES;k++) if(k!==best.k) for(let i=1;i<=4;i++) await unlink(path.join(PW, `${fmt}-t${k}-s${i}.jpg`)).catch(()=>{});
     log(`  kept take ${best.k}: ${v.matched}/${v.planned} notes`);

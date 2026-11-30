@@ -9,7 +9,7 @@ import { scaleId, tonic, aRef, handFn, rectPref, camFacing, leadIdx, playsNotes,
 import { setLeadInstr, timbreIdx } from '../../core/audio.js';
 import { switchCamera, video } from '../../core/vision.js';
 import { profileOf } from '../../core/profile.js';
-import { L, t, onLangChange } from '../../core/i18n.js';
+import { L, t, lang, onLangChange } from '../../core/i18n.js';
 import { nsKey } from '../../core/storens.js';
 import { lightAllOff } from './engine.js';
 import { lightHandsReset, setLightFxSens, setLightTravel, setLightOctShift, lightOctShift, setLightInstOf } from './gestures.js';
@@ -18,7 +18,7 @@ import { onLightFrame, onLightStart, lightStarted, PROFILE } from './boot.js';
 import { lightCalOn, lightCalStart, setLightCalTravel, lightCalCamera } from './calib.js';   // LIGHT-4: the hand setup
 import { modeNameOf, groupNameOf } from './modenames.js';   // LIGHT-6: the names in the six added languages
 import { fsToggle, fsOn, fsOnChange, fsCanToggle } from './fullscreen.js';   // LIGHT-8: the corner toggle
-import { SONGS, songFromUrl, songUrlForget } from './songs.js';   // LIGHT-19: ?song=<id>
+import { SONGS, songIdOf, songFromUrl, songUrlForget, songTitle, resolveSong } from './songs.js';   // LIGHT-19/21: ?song=<id>
 import { fxParamsOf } from '../../core/gestures/fxhand.js';
 import { svgIcon } from '../../core/icons.js';
 export const scaleName=s=>modeNameOf(s.id) || L(s.name);
@@ -56,15 +56,18 @@ export const lightTimbreOf=h=>tim[h];
 export function setHand(hand, fn){ if((hand!=='L' && hand!=='R') || !FNS.includes(fn)) return false; if(handFn.ld[hand]!==fn){ quiet(); setHandFn('ld',hand,fn); syncLead(); } return true; }
 export function setField(v){ const m= v==='rows' ? 'rows' : 'rect'; if(rectPref!==m){ quiet(); setRectPref(m); } return true; }
 export function setOct(hand, n){ quiet(); setLightOctShift(hand, Math.max(OCT_MIN, Math.min(OCT_MAX, n))); return lightOctShift(hand); }
-/* LIGHT-19: a song's setup (songs.js) — the scale, key and A4, the field, each hand's function, sound and octaves, the effects; kept like any choice */
+/* LIGHT-19/21: a song's setup (songs.js), resolved against what Light offers now (aliases followed, a gone sound or scale replaced — resolveSong);
+   applied in full over the format's base (every setting set, none left from the person's last), then kept like any choice. Returns the resolution notes or null */
 const SONG_FX=[['dly','dly'],['vib','vib'],['trm','trm'],['bri','bright']];
-export function applySong(id){
-  const s=Object.prototype.hasOwnProperty.call(SONGS, id) ? SONGS[id] : null; if(!s) return false;
-  setScale(s.scale); setKey(s.key); setA4(s.a4||440); setField(s.field);
+export const songOffer=()=>({ timbres:lightTimbresAvailable().map(t=>({ id:t.id, group:t.group })), scales:prof().moods.filter(id=>!!scaleById(id)) });
+export function applySong(raw){
+  const id=songIdOf(raw); if(!id) return null;
+  const { setup:s, notes }=resolveSong(SONGS[id], songOffer());
+  setScale(s.scale); setKey(s.key); setA4(s.a4); setField(s.field);
   for(const h of ['L','R']) setHand(h, s.hands[h]);
   for(const h of ['L','R']){ setTimbre(s.timbre[h], h); setOct(h, s.oct[h]); }
-  for(const [k,fid] of SONG_FX){ const p=(fxParamsOf(chainKeyOf('ld'), fid)||[])[0]; if(p && s.fx && s.fx[k]!=null) p.set(Math.max(0, Math.min(1, s.fx[k]))); }
-  prefsSave(); return true;
+  for(const [k,fid] of SONG_FX){ const p=(fxParamsOf(chainKeyOf('ld'), fid)||[])[0]; if(p) p.set(Math.max(0, Math.min(1, s.fx[k]))); }
+  prefsSave(); return notes;
 }
 export function setSens(kind, v){ v=Math.max(-1, Math.min(1, +v||0)); sens={ ...sens, [kind]:v }; if(kind==='fx') setLightFxSens(Math.pow(2, v)); else { setLightTravel(Math.pow(2, v)); setLightCalTravel(v); } return v; }   // the travel: the plain law and the calibrated one
 const after=f=>(...a)=>{ const r=f(...a); prefsSave(); render(); if(sheet) openSheet(sheet); return r; };
@@ -164,7 +167,7 @@ function restore(){
     if(p.hand){ setHand('L', p.hand.L); setHand('R', p.hand.R); } if(p.field) setField(p.field);
     if(p.oct){ setLightOctShift('L', p.oct.L|0); setLightOctShift('R', p.oct.R|0); }
     if(p.sens){ setSens('fx', p.sens.fx); setSens('travel', p.sens.travel); } }
-  const song=songFromUrl(); if(song && applySong(song)){ songUrlForget(); tip(t('light.song').replace('{song}', SONGS[song].name)); }   // LIGHT-19: the link's song wins over the kept choices, once
+  const song=songFromUrl(); if(song && applySong(song)){ songUrlForget(); tip(t('light.song').replace('{song}', songTitle(song, lang))); }   // LIGHT-19: the link's song wins over the kept choices, once
   render();
 }
 export function lightControlsWire(fill){
@@ -176,7 +179,9 @@ export function lightControlsWire(fill){
   $('lightFsBtn').onclick=()=>{ fsToggle().then(fsRender); }; fsOnChange(()=>{ fsRender(); setTimeout(fsRender, 300); }); fsRender();   // the browser settles its display mode a moment after the change
   $('lightSheetClose').onclick=closeSheet; $('lightSheetVeil').onclick=closeSheet;
   addEventListener('keydown', e=>{ if(e.key==='Escape' && sheet) closeSheet(); });
-  onLightFrame(frame); onLightStart(restore); onLangChange(()=>{ render(); if(sheet) openSheet(sheet); });   // LIGHT-9: the language by hand
+  const songLine=()=>{ const sid=songFromUrl(), el=$('lightSongLine'); if(!el) return; el.hidden=!sid; el.textContent= sid ? t('light.songStart').replace('{song}', songTitle(sid, lang)) : ''; };   // LIGHT-21: the start card names the song a link opens
+  songLine();
+  onLightFrame(frame); onLightStart(restore); onLangChange(()=>{ songLine(); render(); if(sheet) openSheet(sheet); });   // LIGHT-9: the language by hand
 }
 /* probe only */
 export const lightControlsDbg=()=>({ shown:$('lightCtl').classList.contains('on'), sheet, key:$('lightKeyName').textContent, hz:$('lightKeyHz').textContent, scale:$('lightScaleName').textContent,

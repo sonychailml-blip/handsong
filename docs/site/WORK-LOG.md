@@ -95,3 +95,8 @@ Trees: apps/site d7ee91354364eb00 (after SITE-9) -> 37fbf575ebf89faf; core, apps
 - `tools/site-pages.mjs`: page «guide» (contents panel, sections with a screenshot each), a «Guide» button on Handsong's page; `apps/site/site.css` the guide's styles.
 - `tools/site-guide-shots.mjs`: Light's page with a fake camera, hands by tools/perform/live.js, menus by Light's own buttons → 22 pictures (960 × 540, webp 8–17 KB, jpg 17–53 KB).
 - Checks: site-check PASS (15 page loads per view, the guide included; 5 controls caught), check-licences PASS, check-static PASSED, probe-data PASS 109/0.
+
+# SITE-11 (SITE track, 2026-11-30): the «Songs» page
+Trees: apps/site 37fbf575ebf89faf (SITE-10) -> b2624d194f89df02; core, the apps' code unchanged by it.
+- tools/site/texts.mjs: songs (EN + RU); tools/site-pages.mjs: page «songs» from apps/light/songs.js (titles and authors in both languages, Play → play.handsong.app/?song=<id>), a «Songs from our videos» button on the home and on Handsong's page; site.css the list.
+- Checks: site-check PASS (17 pages per view, the songs page in both languages; 5 controls caught), check-licences PASS.

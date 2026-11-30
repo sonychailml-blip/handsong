@@ -8,11 +8,12 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { T, LINKS, ORIGIN } from './site/texts.mjs';
 import { GUIDE } from './site/guide.mjs';
+import { SONGS, PUBLISHED } from '../apps/light/songs.js';   // SITE-11: the «Songs» page is made from Light's own list (one source)
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE=path.join(ROOT,'apps/site');
 export const CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
-export const PAGES=['home','light','night','demo','space','guide'];   // SITE-10: + the guide to Handsong   // SITE-4: + Handsong (play.handsong.app), first   // SITE-2: «Install» renamed «Space» (/install redirects: apps/site/vercel.json)
-const SLUG={ home:'/', light:'/play/', night:'/night/', demo:'/demo/', space:'/space/', guide:'/guide/' };
+export const PAGES=['home','light','night','demo','space','guide','songs'];   // SITE-10: + the guide to Handsong   // SITE-4: + Handsong (play.handsong.app), first   // SITE-2: «Install» renamed «Space» (/install redirects: apps/site/vercel.json)
+const SLUG={ home:'/', light:'/play/', night:'/night/', demo:'/demo/', space:'/space/', guide:'/guide/', songs:'/songs/' };
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 export const pathOf=(lang,page)=>T[lang].prefix+SLUG[page];
 const other=l=>l==='en'?'ru':'en';
@@ -128,7 +129,7 @@ ${card('space', wall('',true), C.space.go, p('space'), C.space.more, p('space')+
 </div>
 </section>
 ${H.watch ? `<section id="watch" class="rule"><div class="wrap watch">
-<div class="col"><h2 class="h2">${esc(H.watch.h)}</h2><p class="body">${esc(H.watch.p)}</p>${socials()}</div>
+<div class="col"><h2 class="h2">${esc(H.watch.h)}</h2><p class="body">${esc(H.watch.p)}</p>${socials()}<div class="btns"><a class="btn" href="${p('songs')}">${esc(t.songs.link)}</a></div></div>
 ${video('',H.watch.video,H.watch.label)}
 </div></section>` : ''}
 <section id="about" class="rule">
@@ -174,7 +175,7 @@ ${P.feats.map(s=>`<li>${esc(s)}</li>`).join('\n')}
 ${P.feats.map(s=>`<li>${esc(s)}</li>`).join('\n')}
 </ul></div>
 </div></section>
-<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(P.band)}</p>${socials()}<p class="fine band-mail">${esc(P.mail)} <span class="email">${LINKS.email}</span></p></div></section>
+<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(P.band)}</p>${socials()}<div class="btns"><a class="btn" href="${pathOf(lang,'songs')}">${esc(t.songs.link)}</a></div><p class="fine band-mail">${esc(P.mail)} <span class="email">${LINKS.email}</span></p></div></section>
 `;   // SITE-8: Handsong's features, its clips' channels and the address
   if(page==='demo') body+=`<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(P.band)}</p><span class="email email-l">${LINKS.email}</span></div></section>
 `;
@@ -230,6 +231,25 @@ ${G.sections.map(sec).join(NL)}
 ${body}</main>
 `+footer(lang);
 }
+/* SITE-11: the songs from the videos — each opens Handsong set up for it (play.handsong.app/?song=<id>); newest first (PUBLISHED reversed, then any
+   song not yet in a post) */
+function songsPage(lang){
+  const P=T[lang].songs, ids=[...PUBLISHED.filter(id=>SONGS[id]).reverse(), ...Object.keys(SONGS).filter(id=>!PUBLISHED.includes(id))];
+  const card=id=>{ const e=SONGS[id], ti=e.title[lang]||e.title.en, by=e.by ? (e.by[lang]||e.by.en) : '';
+    return `<li class="song"><span class="song-t"><b>${esc(ti)}</b>${by ? `<span class="fine">${esc(by)}</span>` : ''}</span><a class="btn" href="${LINKS.light}/?song=${id}">${esc(P.play)}</a></li>`; };
+  const body=`<section class="wrap hero guide-hero"><div class="hero-text">
+<span class="label">${esc(P.label)}</span>
+<h1 class="h1 h1-app">${h1(P.h1)}</h1>
+<p class="lead">${esc(P.lead)}</p>
+<p class="fine">${esc(P.note)}</p>
+</div></section>
+<section class="rule"><div class="wrap songs-wrap"><ul class="songs">
+${ids.map(card).join(NL)}
+</ul></div></section>
+<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(T[lang].light.band)}</p>${socials()}</div></section>
+`;
+  return head(lang,'songs',P.title,P.desc)+appHeader(lang,'songs')+`<main>${NL}${body}</main>${NL}`+footer(lang);
+}
 function page404(){
   const e=T.en.e404, r=T.ru.e404;
   return `<!doctype html>
@@ -263,7 +283,7 @@ function sitemap(){
 /* every generated file: repo path → text */
 export function build(){
   const out={};
-  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : pg==='guide' ? guidePage(l) : appPage(l,pg); }
+  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : pg==='guide' ? guidePage(l) : pg==='songs' ? songsPage(l) : appPage(l,pg); }
   out['apps/site/404.html']=page404();
   out['apps/site/sitemap.xml']=sitemap();
   out['apps/site/robots.txt']=`User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;

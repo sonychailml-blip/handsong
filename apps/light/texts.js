@@ -190,9 +190,11 @@ const ROWS9={ en:['A new version is ready — tap to update'], ru:['Готова
   pt:['Há uma versão nova — toque para atualizar'], de:['Eine neue Version ist da — zum Aktualisieren tippen'], fr:['Une nouvelle version est prête — touchez pour mettre à jour'],
   it:['È pronta una nuova versione — tocca per aggiornare'], ka:['ახალი ვერსია მზადაა — შეეხეთ განსაახლებლად'] };
 /* LIGHT-19: the tip after a song link set Light up */
-const K10=['light.song'];
-const ROWS10={ en:['Set up for «{song}»'], ru:['Настроено для «{song}»'], es:['Preparado para «{song}»'], pt:['Preparado para «{song}»'], de:['Eingestellt für «{song}»'],
-  fr:['Réglé pour «{song}»'], it:['Impostato per «{song}»'], ka:['მომზადებულია: «{song}»'] };
+const K10=['light.song','light.songStart'];
+const ROWS10={ en:['Set up for «{song}»','Play «{song}» — everything is set up'], ru:['Настроено для «{song}»','Сыграйте «{song}» — всё уже настроено'],
+  es:['Preparado para «{song}»','Toca «{song}» — todo está listo'], pt:['Preparado para «{song}»','Toque «{song}» — tudo já está pronto'],
+  de:['Eingestellt für «{song}»','Spiele «{song}» — alles ist eingestellt'], fr:['Réglé pour «{song}»','Jouez «{song}» — tout est réglé'],
+  it:['Impostato per «{song}»','Suona «{song}» — è già tutto pronto'], ka:['მომზადებულია: «{song}»','დაუკარით «{song}» — ყველაფერი მზადაა'] };
 const PARTS=[[K,ROWS],[K2,ROWS2],[K3,ROWS3],[K4,ROWS4],[K5,ROWS5],[K6,ROWS6],[K7,ROWS7],[K8,ROWS8],[K9,ROWS9],[K10,ROWS10]];
 export const LIGHT_TEXTS=Object.freeze(Object.fromEntries(Object.keys(ROWS).map(lang=>{
   for(const [keys,rows] of PARTS) if(!rows[lang] || rows[lang].length!==keys.length) throw new Error('[light] texts: '+lang+' is incomplete');

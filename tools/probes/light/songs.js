@@ -1,10 +1,12 @@
-/* LIGHT-19 row «LIGHT song links»: (1) every song in apps/light/songs.js is set up exactly — scale, key, A4 440, field, each hand's function,
+/* LIGHT-19 / LIGHT-21 row «LIGHT song links»: (0) the format's rules hold (validateSongs against what Light offers: every published id opens,
+   every sound and scale offered, groups offered, no alias cycle) — CONTROLS: a cycle, a lost published id, a gone sound are each caught; an alias
+   redirects and a gone sound falls back to its group; (1) every song in apps/light/songs.js is set up exactly — scale, key, A4 440, field, each hand's function,
    sound and octaves, the four effects — from a different starting setup; (2) an unknown id changes nothing; (3) the address loses ?song and
    keeps its other parameters; (4) the tip names the song. CONTROL: a song checked against another song's entry fails. Everything put back. */
 import * as ST from '../../../core/state.js';
 import { fxParamsOf } from '../../../core/gestures/fxhand.js';
-import { SONGS, songFromUrl, songUrlForget } from '../../../apps/light/songs.js';
-import { applySong, setScale, setKey, setA4, setField, setHand, setTimbre, setOct, lightTimbreOf } from '../../../apps/light/controls.js';
+import { SONGS, PUBLISHED, ALIASES, songFromUrl, songUrlForget, resolveSong, validateSongs } from '../../../apps/light/songs.js';
+import { applySong, songOffer, setScale, setKey, setA4, setField, setHand, setTimbre, setOct, lightTimbreOf } from '../../../apps/light/controls.js';
 import { lightOctShift } from '../../../apps/light/gestures.js';
 const FX=[['dly','dly'],['vib','vib'],['trm','trm'],['bri','bright']];
 const fxNow=()=>Object.fromEntries(FX.map(([k,id])=>{ const p=(fxParamsOf(ST.chainKeyOf('ld'), id)||[])[0]; return [k, p ? +p.get().toFixed(3) : null]; }));
@@ -15,6 +17,13 @@ const differs=(s, n)=>{ const d=[]; if(n.scale!==s.scale) d.push('scale'); if(n.
 export async function checkLightSongs(){
   const diffs=[], miss=s=>diffs.push(s), notes=[], keep=now(), url=location.href;
   try{
+    const offer=songOffer(), probs=validateSongs(offer); if(probs.length) miss('format: '+probs.join('; '));
+    { const t1={ ...ALIASES, scale:{ a:'b', b:'a' } }; if(!validateSongs(offer, SONGS, PUBLISHED, t1).some(x=>/cycle/.test(x))) miss('CONTROL: an alias cycle passed'); }
+    { const lost={ ...SONGS }; delete lost[PUBLISHED[0]]; if(!validateSongs(offer, lost).some(x=>/no longer opens/.test(x))) miss('CONTROL: a lost published song passed'); }
+    { const e={ ...SONGS[PUBLISHED[0]], timbre:{ L:'gone/strings', R:SONGS[PUBLISHED[0]].timbre.R }, group:{ L:'strings', R:SONGS[PUBLISHED[0]].group.R } };
+      if(!validateSongs(offer, { x:e }, []).some(x=>/not offered/.test(x))) miss('CONTROL: a gone sound passed');
+      const fb=resolveSong(e, offer).setup.timbre.L, g=(offer.timbres.find(t=>t.id===fb)||{}).group; if(g!=='strings') miss('a gone strings sound fell back to '+fb+' ('+g+')'); else notes.push('a gone sound falls back to '+fb);
+      const red=resolveSong(e, offer, { ...ALIASES, timbre:{ 'gone/strings':'solo.organ' } }).setup.timbre.L; if(red!=='solo.organ') miss('an alias did not redirect: '+red); else notes.push('an alias redirects'); }
     for(const id of Object.keys(SONGS)){
       setScale('minor-penta'); setKey(9); setA4(432); setField('rows'); setHand('L','fx'); setHand('R','therm'); setTimbre('solo.supersaw','L'); setTimbre('solo.supersaw','R'); setOct('L',2); setOct('R',-2);
       if(!applySong(id)) { miss(id+': refused'); continue; }

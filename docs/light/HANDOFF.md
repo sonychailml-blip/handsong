@@ -98,6 +98,12 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   continuous sounds tried, then idle; 3 × each): CPU 64.6 / 66.6 / 67.5 % off → 51.1 / 52.7 / 52.5 % on (18 banks parked). Dense playing barely
   changes (few banks are silent). The 17-sound check unchanged. Row «LIGHT timbres» (8); (7) now counts decays against attacks (exact).
 
+- `LIGHT-21` (2026-11-30): song links that survive change (the founder): `songs.js` format 1 — a song starts from `SONG_BASE` (fixed start values),
+  `ALIASES` (song / sound / scale, chains, cycles refused), a gone sound falls back to its group and a gone scale to the song's fallback or Light's first,
+  `PUBLISHED` ids never removed or reused, pure `validateSongs` (row «LIGHT song links» with CONTROLS: a cycle, a lost published id, a gone sound;
+  an alias redirects, a gone strings sound falls back to strings). The start card names the song a link opens («Play «…» — everything is set up», 8
+  languages). The site's «Songs» page is made from this file (SITE-11). Clips: an opening line and a closing card (English).
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).

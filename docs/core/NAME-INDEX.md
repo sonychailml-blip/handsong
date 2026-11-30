@@ -44,7 +44,7 @@ LIGHT-5 — THE CLIP.
 
 ## apps/light/controls.js
 LIGHT-3b — THE CONTROLS WHEN THE HANDS LEAVE (variant B, the founder's choice at LIGHT-1) and their menus.
-- const (9): `scaleName`, `CTL_IDLE_MS`, `keyName`, `lightTimbreOf`, `octRange`, `lightControlsDbg`, `lightCamFlipDbg`, `lightSheetOpen`, `lightControlsOpenDbg`
+- const (10): `scaleName`, `CTL_IDLE_MS`, `keyName`, `lightTimbreOf`, `songOffer`, `octRange`, `lightControlsDbg`, `lightCamFlipDbg`, `lightSheetOpen`, `lightControlsOpenDbg`
 - fn (10): `setScale`, `setKey`, `setA4`, `setTimbre`, `setHand`, `setField`, `setOct`, `applySong`, `setSens`, `lightControlsWire`
 
 ## apps/light/draw.js
@@ -94,9 +94,9 @@ LIGHT-3 — LIGHT'S BARS, as in Night but by the founder's rule (LIGHT-1/2): one
 - fn (2): `sideOf`, `lightShellWire`
 
 ## apps/light/songs.js
-LIGHT-19 — SONG LINKS.
-- const (1): `SONGS`
-- fn (2): `songFromUrl`, `songUrlForget`
+LIGHT-19 / LIGHT-21 — SONG LINKS.
+- const (6): `SONG_FORMAT`, `SONG_BASE`, `SONGS`, `PUBLISHED`, `ALIASES`, `songTitle`
+- fn (6): `aliasOf`, `songIdOf`, `songFromUrl`, `songUrlForget`, `resolveSong`, `validateSongs`
 
 ## apps/light/texts.js
 LIGHT-2 — LIGHT'S OWN TEXTS.
@@ -1669,7 +1669,7 @@ LIGHT-6b row «LIGHT each hand its own reverb»: with both hands playing notes, 
 - fn (1): `checkLightPerHand`
 
 ## tools/probes/light/songs.js
-LIGHT-19 row «LIGHT song links»: (1) every song in apps/light/songs.js is set up exactly — scale, key, A4 440, field, each hand's function, sound and octaves, the four effects — from a different st…
+LIGHT-19 / LIGHT-21 row «LIGHT song links»: (0) the format's rules hold (validateSongs against what Light offers: every published id opens, every sound and scale offered, groups offered, no alias c…
 - fn (1): `checkLightSongs`
 
 ## tools/probes/light/start.js
@@ -1933,7 +1933,7 @@ NIGHT-3 stage 5 part 2: THE TEST ROOM — a development room players never see, 
 UI-1 — «NIGHT labels follow the room»: the founder entered the rain and the Sound button still read «Firefly» while another timbre played.
 - fn (1): `checkNightLabels`
 
-_386 modules, 3518 exported names._
+_386 modules, 3528 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

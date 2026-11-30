@@ -84,6 +84,9 @@ en:{ lang:'en', ogLocale:'en_US', prefix:'', name:'English',
       ['Clear from the first second.', 'Raise a hand and it sounds. Any visitor can play.'], ['Your own world.', 'On request we create a space and music for your venue, brand or exhibition.'] ],
     bandH:'Want to try it in your space?',
     bandP:'We\'re running our first pilots now. Tell us where and for whom you\'d like Handsong Space — we\'ll prepare it for your venue.' },
+  songs:{ title:'Songs from our videos — play them in Handsong', desc:'Every song from our Handsong videos, ready to play in your browser: tap Play and Handsong opens set up for it — the key, the sounds, both hands.',
+    label:'Songs', h1:['Songs from ', 'our videos'], lead:'Every song from our videos, ready to play. Tap Play and Handsong opens set up for it: the key, the scale, the sounds of both hands and the effects. Then just raise your hands.',
+    play:'Play', link:'Songs from our videos', note:'Free, in your browser. Your camera picture never leaves your device.' },
   e404:{ title:'Page not found — Handsong', h1:'This page isn\'t here', p:'The address may have changed. Start from the home page:', home:'Handsong home' } },
 
 ru:{ lang:'ru', ogLocale:'ru_RU', prefix:'/ru', name:'Русский',
@@ -164,5 +167,8 @@ ru:{ lang:'ru', ogLocale:'ru_RU', prefix:'/ru', name:'Русский',
       ['Понятно с первой секунды.', 'Поднял руку — зазвучало. Играть может любой посетитель.'], ['Свой мир.', 'По запросу создадим пространство и музыку под ваш зал, бренд или выставку.'] ],
     bandH:'Хотите попробовать у себя?',
     bandP:'Сейчас мы проводим первые пилоты. Напишите, где и для кого вы хотите Handsong Space, — подготовим его под ваше пространство.' },
+  songs:{ title:'Песни из наших роликов — сыграйте их в Handsong', desc:'Все песни из наших роликов Handsong, готовые к игре в браузере: нажмите «Играть», и Handsong откроется уже настроенным — тональность, звуки, обе руки.',
+    label:'Песни', h1:['Песни из ', 'наших роликов'], lead:'Все песни из наших роликов, готовые к игре. Нажмите «Играть» — Handsong откроется уже настроенным: тональность, лад, звуки обеих рук и эффекты. Остаётся поднять руки.',
+    play:'Играть', link:'Песни из наших роликов', note:'Бесплатно, прямо в браузере. Изображение с камеры не покидает ваше устройство.' },
   e404:{ title:'Страница не найдена — Handsong', h1:'Такой страницы нет', p:'Возможно, адрес изменился. Начните с главной:', home:'Главная Handsong' } }
 };

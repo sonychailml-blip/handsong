@@ -38,6 +38,11 @@ makes clips reads this file first, top to bottom, and follows it; nothing here i
   when the headroom allows (perform.mjs, two-pass ffmpeg loudnorm; the picture is copied untouched). The log line «loudness: X → −14 LUFS».
 - **A song link in every new post:** `https://play.handsong.app/?song=<id>` opens Handsong set up as the clip (apps/light/songs.js, LIGHT-19).
   perform.mjs checks the entry equals the clip's setup before the post carries it; a new piece needs its entry there (and a Light publish) first.
+- **An opening line and a closing card, English only** (the founder): «Played in the air — no instrument» on top for the first 2.7 s (a piece may set
+  its own in post.en.overlay), and a 2.4-s card at the end (the emblem, «hand·song», «Play this song yourself — free, in your browser»,
+  handsong.app/songs). Drawn by tools/perform/card.html (our fonts), put on by ffmpeg after the take (perform.mjs brandClip; --no-brand to skip;
+  --brand-only for a clip recorded before — once). The performance is untouched.
+- **The profiles' link:** handsong.app/songs (the songs page) — in each post «Song link in the description / bio».
 - **Weight:** continuous sounds (flute, strings, soft lead, brass, the pads — the «breath» and pad engines) each keep their oscillators running on
   every voice that ever played them. Two of them together, especially in hold (several voices each), starve this laptop while recording (Silent
   Night: strings + flute, then flute alone in hold, both failed). Pair one of them with a struck or light sound (electric piano, kalimba, guitar,

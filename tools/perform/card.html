@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- LIGHT-21 (dev tool; nothing here ships): the clip's opening line and closing card, drawn in Handsong's look with our own fonts (OFL, register
+     «site-fonts») and screenshotted by tools/perform/perform.mjs. ?kind=hook|end&w=…&h=…&text=… (hook: a transparent picture with the line on top). -->
+<html><head><meta charset="utf-8">
+<style>
+  @font-face{ font-family:'Literata'; src:url('/apps/site/fonts/literata-latin.woff2') format('woff2'); font-weight:200 900; }
+  @font-face{ font-family:'Inter'; src:url('/apps/site/fonts/inter-latin.woff2') format('woff2'); font-weight:100 900; }
+  html,body{ margin:0; padding:0; background:transparent; }
+  #c{ position:relative; overflow:hidden; font-family:'Inter',sans-serif; color:#f3eee6; }
+  .end{ background:radial-gradient(ellipse at 50% 42%, #3a2d21 0%, #1a1511 55%, #0f0d0b 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .emblem{ width:24%; }
+  .word{ font-family:'Literata',serif; font-weight:300; letter-spacing:.01em; line-height:1; margin:.35em 0 .5em; }
+  .word i{ font-style:normal; color:#ffc46a; }
+  .say{ color:#d9d2c6; line-height:1.35; margin:0 8%; }
+  .url{ margin-top:.9em; padding:.45em 1.1em; border-radius:999px; background:#ffc46a; color:#1a140e; font-weight:600; letter-spacing:.01em; }
+  .hook{ display:flex; justify-content:center; align-items:flex-start; }
+  .hook span{ display:inline-block; max-width:84%; text-align:center; line-height:1.25; margin-top:6%; padding:.45em 1em; border-radius:999px; background:rgba(15,13,11,.62); color:#fff7ea; font-weight:600; letter-spacing:.005em; box-shadow:0 0 0 1px rgba(255,196,106,.35); }
+</style></head>
+<body><div id="c"></div>
+<script>
+  const q=new URLSearchParams(location.search), w=+q.get('w')||1280, h=+q.get('h')||720, kind=q.get('kind')||'end', text=q.get('text')||'', u=Math.min(w,h)/720;
+  const c=document.getElementById('c'); c.style.width=w+'px'; c.style.height=h+'px';
+  const dots='<svg viewBox="0 0 150 30" xmlns="http://www.w3.org/2000/svg"><g fill="rgba(246,241,232,.78)"><circle cx="15" cy="24" r="3"/><circle cx="45" cy="12" r="3"/><circle cx="105" cy="12" r="3"/><circle cx="135" cy="24" r="3"/></g><circle cx="75" cy="6" r="6" fill="#ffc46a" opacity=".35"/><circle cx="75" cy="6" r="4.2" fill="#ffc46a"/></svg>';
+  if(kind==='end'){ c.className='end';
+    c.innerHTML=`<div class="emblem">${dots}</div><div class="word" style="font-size:${92*u}px">hand<i>·</i>song</div><div class="say" style="font-size:${34*u}px">${text||'Play this song yourself — free, in your browser'}</div><div class="url" style="font-size:${34*u}px">handsong.app/songs</div>`; }
+  else { c.className='hook'; c.innerHTML=`<span style="font-size:${34*u}px">${text}</span>`; }
+  document.fonts.ready.then(()=>{ document.body.dataset.ready='1'; });
+</script></body></html>
