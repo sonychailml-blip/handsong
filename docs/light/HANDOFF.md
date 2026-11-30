@@ -125,9 +125,10 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   song link for all three (`piece.song`, songs.js `chords`, now PUBLISHED since the guide prints it). The augmented triad is left out: in this
   layout C, E and G♯/A♭ fall on the same finger. All six clips every note on time (chords2 re-recorded on an idle machine). On the guide (SITE-13).
 
-- `LIGHT-25` (2026-11-30): (a) the thin light strip at the bottom of the installed app (the founder's phone): each band's frame was drawn on the
-  screen's edge, next to the black system bar — a frame side on the top or bottom edge now goes off the canvas (draw.js; the lines between bands
-  unchanged). (b) A link preview for play.handsong.app (the founder: Telegram): description + Open Graph + twitter:card tags in index.html, the
+- `LIGHT-25` (2026-11-30): (a) a band frame's side on the screen's top or bottom edge now goes off the canvas (draw.js; the lines between bands
+  unchanged) — it was NOT the founder's thin light strip at the bottom of the installed app: the strip is there on the start screen too (a
+  1-px grey row between the page and the black system bar, nothing of ours there) — most likely Chrome's divider above the navigation bar of an
+  installed app (the founder: not in a Chrome tab, only installed); left as is — the full-screen button hides the system bars and the line. (b) A link preview for play.handsong.app (the founder: Telegram): description + Open Graph + twitter:card tags in index.html, the
   picture `icons/og.jpg` 1200 × 630 (`tools/site-images.mjs --only share`; register «light-share-picture»). Telegram keeps an old preview
   for a while; @WebpageBot refreshes it.
 
