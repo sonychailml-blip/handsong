@@ -31,6 +31,18 @@ makes clips reads this file first, top to bottom, and follows it; nothing here i
 - **Precision a person has.** Notes land on camera frames (17–33 ms apart), volume and reverb follow smooth hand moves, the effects hand
   moves to a value. Never use a feature through a path a person has no access to (probe hooks, direct state writes, hidden settings).
 
+## 1b. Rules added 2026-11-30 (the founder)
+- **The hands stay in the frame.** A viewer must see what the hands do: the tool moves a hand in from the left or right edge (live.js), so it plays
+  a little softer at its loudest; the clip's loudness is set afterwards (below). Hands at the very top or bottom bands may still touch the edge.
+- **Loudness afterwards:** every clip is normalised to −14 LUFS (where YouTube, TikTok and Instagram bring clips), true peak ≤ −1.5 dBTP, linear
+  when the headroom allows (perform.mjs, two-pass ffmpeg loudnorm; the picture is copied untouched). The log line «loudness: X → −14 LUFS».
+- **A song link in every new post:** `https://play.handsong.app/?song=<id>` opens Handsong set up as the clip (apps/light/songs.js, LIGHT-19).
+  perform.mjs checks the entry equals the clip's setup before the post carries it; a new piece needs its entry there (and a Light publish) first.
+- **Weight:** continuous sounds (flute, strings, soft lead, brass, the pads — the «breath» and pad engines) each keep their oscillators running on
+  every voice that ever played them. Two of them together, especially in hold (several voices each), starve this laptop while recording (Silent
+  Night: strings + flute, then flute alone in hold, both failed). Pair one of them with a struck or light sound (electric piano, kalimba, guitar,
+  organ, reed, the basses).
+
 ## 2. The look (the same in every clip)
 - **Background:** the fake camera shows a still, dark, warm ground (Light's start colours, lighter, because Light dims the camera picture):
   a radial gradient from #4e3e30 at the centre (slightly above the middle) to #16120f at the edges, 1280 × 720 at 60 fps, written by the
@@ -163,6 +175,10 @@ Note names are scientific (C4 = middle C, A4 = 440 Hz); the tool finds each note
 | echoes | our own | one note a row (finger = octave, octave chord), SuperSaw, echo on the eighths, tremolo, tone | 2026-11-29, both formats, post |
 | carol | Leontovych, «Shchedryk» / Carol of the Bells (1916) | the bell figure on the electric piano in one band (first on the kalimba — uneven, replaced) (octave +1), the falling bass in hold on strings (pairs), a long crescendo, the bells drifting away | 2026-11-29, both formats, post |
 | jingle | Pierpont, «Jingle Bells» (1857), the chorus | both hands: round-bass «boom-chick» + electric-piano melody (the founder chose both), the echo on every quarter (171 bpm = 0.35 s), the second chorus an octave up and louder, the end into a big hall | 2026-11-29, both formats 167/167, post |
+| silent | Gruber, «Silent Night» (1818) | both hands in hold: electric-piano chords + organ melody (the dotted rhythm needs a held note while the hand moves), the second verse an octave up | 2026-11-30, both 170/170, −14 LUFS, song link |
+| wewish | «We Wish You a Merry Christmas» (traditional) | round bass + the reed in hold, the echo on every beat, the second time an octave up | 2026-11-30, both 175/175, −14 LUFS, song link |
+| ode | Beethoven, «Ode to Joy» (1824) | the kalimba (fixed at CORE-32) + strings chords in hold | 2026-11-30, both 113/113, −14 LUFS, song link |
+| auld | «Auld Lang Syne» (traditional; for New Year's Eve) | round bass + organ melody, the last phrase into a big hall | 2026-11-30, both 93/93, −14 LUFS, song link |
 
 Lessons: Light reads the note (and the theremin's pitch) at the pinching finger's TIP — the tool places the tip at the planned height (the
 theremin had played ~0.5 semitone sharp). In note mode a person takes the nearest band — the «free finger» choice is for hold only.

@@ -8,6 +8,7 @@
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat, unlink, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -41,13 +42,28 @@ async function background(file, fps){
   const fr=Buffer.concat([Buffer.from('FRAME\n'), Y, U, V]);
   await writeFile(file, Buffer.concat([Buffer.from(`YUV4MPEG2 W${w} H${h} F${fps}:1 Ip A1:1 C420jpeg\n`), fr, fr]));
 }
+/* the founder (2026-11-30): the hands stay in the frame (so they play softer) and the clip's loudness is set afterwards — two-pass loudness
+   normalisation to −14 LUFS (where YouTube, TikTok and Instagram bring every clip), true peak ≤ −1.5 dBTP, linear when the headroom allows; the
+   picture is copied untouched. Returns the measured input and output loudness, or { err } */
+const FFMPEG=existsSync('C:/ffmpeg/bin/ffmpeg.exe') ? 'C:/ffmpeg/bin/ffmpeg.exe' : 'ffmpeg', LUFS=-14, TP=-1.5;
+async function loudnessFix(file){
+  const tmp=file.replace(/(\.\w+)$/, '.ln$1');
+  const r1=spawnSync(FFMPEG, ['-hide_banner','-nostats','-i',file,'-af',`loudnorm=I=${LUFS}:TP=${TP}:LRA=11:print_format=json`,'-f','null','-'], { encoding:'utf8', maxBuffer:32<<20 });
+  const j=/\{[\s\S]*\}/.exec(r1.stderr||''); if(r1.status!==0 || !j) return { err:'ffmpeg (pass 1): '+String(r1.stderr||'').slice(-300) };
+  const m=JSON.parse(j[0]);
+  const af=`loudnorm=I=${LUFS}:TP=${TP}:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true:print_format=json`;
+  const r2=spawnSync(FFMPEG, ['-hide_banner','-nostats','-y','-i',file,'-af',af,'-ar','48000','-c:v','copy','-c:a','aac','-b:a','192k',tmp], { encoding:'utf8', maxBuffer:32<<20 });
+  const j2=/\{[\s\S]*\}/.exec(r2.stderr||''); if(r2.status!==0 || !j2) return { err:'ffmpeg (pass 2): '+String(r2.stderr||'').slice(-300) };
+  const m2=JSON.parse(j2[0]); await rename(tmp, file);
+  return { inI:+m.input_i, inTP:+m.input_tp, outI:+m2.output_i, outTP:+m2.output_tp, type:m2.normalization_type };
+}
 /* the post for the clip: the piece's own words (title, hook, how to play, the music's source, tags) + the lesson read from Light (describe.js) */
 const LINK='https://play.handsong.app';
-function postOf(piece, D){
+function postOf(piece, D, song){
   const P=piece.post||{}, warn=[], len={}, parts=[`# ${piece.title} — posts (written by tools/perform/perform.mjs; edit the piece file, not this file)`, ''];
   if(!P.en) warn.push('the piece has no post texts (post.en)');
   for(const L of ['en']){ const p=P[L]||{}, d=D[L], c=[];   // the founder: the clips are posted in English only
-    c.push(p.hook||''); c.push(''); c.push('▶ Play it yourself, free, in your browser: '+LINK); c.push('');
+    c.push(p.hook||''); c.push(''); c.push(song && song.ok ? `▶ Play this song yourself, free, in your browser: ${LINK}/?song=${piece.id}` : '▶ Play it yourself, free, in your browser: '+LINK); c.push('');
     c.push(d.w.settings+':'); for(const l of d.lines) c.push('• '+l); c.push('');
     c.push(d.w.before+':'); d.pre.forEach((l,i)=>c.push(`${i+1}. ${l}`)); c.push('');
     c.push(d.w.notes+':'); for(const side of ['L','R']){ const n=d.notes[side]; if(!n) continue; c.push(`${side==='L' ? d.w.left : d.w.right}${n.legend ? ` — ${n.legend}` : ''}:`); for(const r of n.rows) c.push('  '+r); }
@@ -104,7 +120,16 @@ try{
     if(argv.includes('--plan')) await writeFile(path.join(PW, `${fmt}-plan.json`), JSON.stringify(await page.evaluate(()=>window.__P.planDbg())));
     if(prep.durMs>59000){ log('  the piece is longer than Light\'s 60 s clip'); failed=true; }
     if(fmt===(FMT==='both' ? 'land' : FMT) && !PIECE.startsWith('_')){ const D=await page.evaluate(()=>window.__P.describeNow()), piece=(await import(`./pieces/${PIECE}.mjs`)).default;
-      const md=postOf(piece, D); await writeFile(path.join(OUT,'post.md'), md.text); log(`  post.md written (caption ${md.len.en} characters)`); for(const w of md.warn){ log('  POST '+w); failed=true; } }
+      const song=await page.evaluate(async id=>{ const S=await import('/apps/light/songs.js'); if(!Object.prototype.hasOwnProperty.call(S.SONGS, id)) return null;
+        const ST=await import('/core/state.js'), C=await import('/apps/light/controls.js'), G=await import('/apps/light/gestures.js'), F=await import('/core/gestures/fxhand.js'), e=S.SONGS[id], d=[];
+        const fx=k=>{ const p=(F.fxParamsOf(ST.chainKeyOf('ld'), k)||[])[0]; return p ? p.get() : null; };
+        if(ST.scaleId!==e.scale) d.push('scale'); if(ST.tonic!==e.key) d.push('key'); if(ST.aRef!==(e.a4||440)) d.push('A4'); if((ST.rectPref==='rows'?'rows':'rect')!==e.field) d.push('field');
+        for(const h of ['L','R']){ if(ST.handFn.ld[h]!==e.hands[h]) d.push(h+' function'); if(C.lightTimbreOf(h)!==e.timbre[h]) d.push(h+' sound'); if(G.lightOctShift(h)!==e.oct[h]) d.push(h+' octave'); }
+        for(const [k,fid] of [['dly','dly'],['vib','vib'],['trm','trm'],['bri','bright']]) if(Math.abs((fx(fid)??-9)-e.fx[k])>0.002) d.push('fx '+k);
+        return { ok:!d.length, diffs:d }; }, PIECE);
+      if(song && !song.ok){ log('  SONG LINK: apps/light/songs.js «'+PIECE+'» differs from the clip: '+song.diffs.join(', ')); failed=true; }
+      else if(song) log('  song link: ?song='+PIECE+' sets Light up as the clip');
+      const md=postOf(piece, D, song); await writeFile(path.join(OUT,'post.md'), md.text); log(`  post.md written (caption ${md.len.en} characters)`); for(const w of md.warn){ log('  POST '+w); failed=true; } }
     if(argv.includes('--post-only')){ await ctx.close(); continue; }
     if(UNTIL) prep.durMs=Math.min(prep.durMs, UNTIL*1000);
     if(DRY){ if(errs.length) log('  PAGE '+[...new Set(errs)].slice(0,8).join(' | ')); await ctx.close(); continue; }
@@ -135,6 +160,7 @@ try{
       if(!v.missing.length) break;
     }
     const v=best.v, file=path.join(OUT, `handsong-${PIECE}-${fmt}${path.extname(best.tf)}`); await rename(best.tf, file);
+    if(!argv.includes('--no-loudness')){ const ln=await loudnessFix(file); if(ln.err){ log('  LOUDNESS '+ln.err); failed=true; } else log(`  loudness: ${ln.inI} → ${ln.outI} LUFS, true peak ${ln.outTP} dBTP (${ln.type})`); }
     for(let k=1;k<=TAKES;k++) if(k!==best.k) for(let i=1;i<=4;i++) await unlink(path.join(PW, `${fmt}-t${k}-s${i}.jpg`)).catch(()=>{});
     log(`  kept take ${best.k}: ${v.matched}/${v.planned} notes`);
     if(v.missing.length) failed=true;

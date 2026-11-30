@@ -5,7 +5,7 @@
    the camera (one tap: front ↔ back), the sensitivity (→ hand travel and effects, as in Night). Every change silences the live notes first
    (as the shared UI's softAllOff did for the solo). The person's choices are kept on this device (namespaced «light») and restored at the start. */
 import { NOTE_NAMES, GRP, scaleById, CUR, leadFreqTi, tuningIndexOf } from '../../core/scales.js';
-import { scaleId, tonic, aRef, handFn, rectPref, camFacing, leadIdx, playsNotes, setScaleId, setTonic, setTonicCents, setARef, setHandFn, setRectPref, setCamFacing } from '../../core/state.js';
+import { scaleId, tonic, aRef, handFn, rectPref, camFacing, leadIdx, playsNotes, setScaleId, setTonic, setTonicCents, setARef, setHandFn, setRectPref, setCamFacing, chainKeyOf } from '../../core/state.js';
 import { setLeadInstr, timbreIdx } from '../../core/audio.js';
 import { switchCamera, video } from '../../core/vision.js';
 import { profileOf } from '../../core/profile.js';
@@ -18,6 +18,8 @@ import { onLightFrame, onLightStart, lightStarted, PROFILE } from './boot.js';
 import { lightCalOn, lightCalStart, setLightCalTravel, lightCalCamera } from './calib.js';   // LIGHT-4: the hand setup
 import { modeNameOf, groupNameOf } from './modenames.js';   // LIGHT-6: the names in the six added languages
 import { fsToggle, fsOn, fsOnChange, fsCanToggle } from './fullscreen.js';   // LIGHT-8: the corner toggle
+import { SONGS, songFromUrl, songUrlForget } from './songs.js';   // LIGHT-19: ?song=<id>
+import { fxParamsOf } from '../../core/gestures/fxhand.js';
 import { svgIcon } from '../../core/icons.js';
 export const scaleName=s=>modeNameOf(s.id) || L(s.name);
 
@@ -54,6 +56,16 @@ export const lightTimbreOf=h=>tim[h];
 export function setHand(hand, fn){ if((hand!=='L' && hand!=='R') || !FNS.includes(fn)) return false; if(handFn.ld[hand]!==fn){ quiet(); setHandFn('ld',hand,fn); syncLead(); } return true; }
 export function setField(v){ const m= v==='rows' ? 'rows' : 'rect'; if(rectPref!==m){ quiet(); setRectPref(m); } return true; }
 export function setOct(hand, n){ quiet(); setLightOctShift(hand, Math.max(OCT_MIN, Math.min(OCT_MAX, n))); return lightOctShift(hand); }
+/* LIGHT-19: a song's setup (songs.js) — the scale, key and A4, the field, each hand's function, sound and octaves, the effects; kept like any choice */
+const SONG_FX=[['dly','dly'],['vib','vib'],['trm','trm'],['bri','bright']];
+export function applySong(id){
+  const s=Object.prototype.hasOwnProperty.call(SONGS, id) ? SONGS[id] : null; if(!s) return false;
+  setScale(s.scale); setKey(s.key); setA4(s.a4||440); setField(s.field);
+  for(const h of ['L','R']) setHand(h, s.hands[h]);
+  for(const h of ['L','R']){ setTimbre(s.timbre[h], h); setOct(h, s.oct[h]); }
+  for(const [k,fid] of SONG_FX){ const p=(fxParamsOf(chainKeyOf('ld'), fid)||[])[0]; if(p && s.fx && s.fx[k]!=null) p.set(Math.max(0, Math.min(1, s.fx[k]))); }
+  prefsSave(); return true;
+}
 export function setSens(kind, v){ v=Math.max(-1, Math.min(1, +v||0)); sens={ ...sens, [kind]:v }; if(kind==='fx') setLightFxSens(Math.pow(2, v)); else { setLightTravel(Math.pow(2, v)); setLightCalTravel(v); } return v; }   // the travel: the plain law and the calibrated one
 const after=f=>(...a)=>{ const r=f(...a); prefsSave(); render(); if(sheet) openSheet(sheet); return r; };
 
@@ -152,6 +164,7 @@ function restore(){
     if(p.hand){ setHand('L', p.hand.L); setHand('R', p.hand.R); } if(p.field) setField(p.field);
     if(p.oct){ setLightOctShift('L', p.oct.L|0); setLightOctShift('R', p.oct.R|0); }
     if(p.sens){ setSens('fx', p.sens.fx); setSens('travel', p.sens.travel); } }
+  const song=songFromUrl(); if(song && applySong(song)){ songUrlForget(); tip(t('light.song').replace('{song}', SONGS[song].name)); }   // LIGHT-19: the link's song wins over the kept choices, once
   render();
 }
 export function lightControlsWire(fill){

@@ -158,7 +158,12 @@ function handAt(h, t, tt){
   /* Light reads the note (and the theremin's pitch) at the pinching finger's TIP, which sits a little off the thumb: the hand is shifted so that
      tip is at the planned height (in step with the pinch, so the hand does not jump) */
   const fp=amt.reduce((b,a,i)=>a>amt[b]?i:b, 0), k=amt[fp]>=0.999 ? 1 : 0;
-  const pts=u=>{ const P=handPoints({ side:h.side, x, y, unit:u, rot, amt, idle }), dy=k*(y-P[TIPS[fp]].Y); return P.map(p=>({ x:rawX(p.X), y:rawY(p.Y+dy), z:0 })); };
+  /* the founder (2026-11-30): in a clip the whole hand stays in the frame (a viewer must see what it does) — a hand that would cross the left or
+     right edge is moved in (so it plays a little softer; the clip's loudness is raised afterwards, perform.mjs) */
+  const pts=u=>{ const P=handPoints({ side:h.side, x, y, unit:u, rot, amt, idle }), dy=k*(y-P[TIPS[fp]].Y), m=W()*0.03;
+    let lo=Infinity, hi=-Infinity; for(const p of P){ lo=Math.min(lo,p.X); hi=Math.max(hi,p.X); }
+    const dx= lo<m ? m-lo : hi>W()-m ? (W()-m)-hi : 0;
+    return P.map(p=>({ x:rawX(p.X+dx), y:rawY(p.Y+dy), z:0 })); };
   const p1=pts(100);
   return pts(100*Z.target/Z.size(p1));
 }

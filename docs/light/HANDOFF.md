@@ -89,6 +89,10 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   CORE-32 (2026-11-30): `setStrikeRamp(true)` — the kalimba's doubled / lost notes and the guitar's / plucked bass's silent first note fixed; all 17
   sounds checked note by note. Open: the founder's phone check of two hands with different sounds.
 
+- `LIGHT-19` (2026-11-30): song links — `play.handsong.app/?song=<id>` opens Light set up as that song's clip (`songs.js`: scale, key, A4 440,
+  field, each hand's function, sound and octaves, the effects; applied once at the start after the kept choices, then the address loses ?song; a tip
+  «Set up for «…»» in 8 languages). Row «LIGHT song links». tools/perform checks each entry against its clip and puts the link in the post.
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).

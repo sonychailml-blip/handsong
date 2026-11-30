@@ -1,6 +1,6 @@
 # The prompt for posting a Handsong clip (copy it into Claude on the founder's computer)
 
-Replace `<PIECE>` with the clip's folder name (canon, grace, nocturne, echoes, …). Order agreed so far: canon → grace → nocturne → echoes → carol (December),
+Replace `<PIECE>` with the clip's folder name (canon, grace, nocturne, echoes, …). Order agreed so far: canon → grace → nocturne → echoes → carol → jingle (posted); next: silent → wewish → ode → auld (one a day; auld for New Year's Eve),
 one piece per day. Rules behind it: `docs/light/VIDEOS.md` §6 and §10.
 
 ---
