@@ -7,6 +7,8 @@ with both apps' full checks.
 
 Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes, steps, open questions), `docs/light/WORK-LOG.md`.
 
+**Clips for social media (a batch of videos, song links, the «Songs» page, the publish): `docs/light/VIDEOS.md` §7 — the whole procedure, step by step.**
+
 ## State
 - `LIGHT-0` (2026-11-27): the plan written; docs only, no code. Next: `LIGHT-1` — drawings of the play screen and the controls; the
   founder picks. Decided: scales = Full's «Familiar» section (31, all `edo12`); timbre = `solo.supersaw` only. Name: «Handsong» at play.handsong.app (Full

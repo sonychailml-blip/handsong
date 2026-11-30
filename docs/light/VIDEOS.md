@@ -144,18 +144,36 @@ characters; the tool refuses longer):
 8. hashtags (`post.tags`, at most 15: #handsong first, the piece's name, the feature, a few broad ones).
 Never edit post.md by hand: change the piece file and run `--post-only`, so post and clip always agree.
 
-## 7. The pipeline (any session, start to finish)
-1. **Choose** a piece from §9 (or a new one that passes §3), note which feature it shows. Prefer what people search for now (season,
-   anniversaries, trends) — with the founder's agreement on the list.
-2. **Write** `tools/perform/pieces/<id>.mjs` (format below): the header comment (title, composer, year, why it is free, what it shows),
-   `setup`, `hands`, `post.en` + `post.tags`.
-3. **Plan:** `node tools/perform/perform.mjs <id> --fmt land --dry` — no WARN, no PINCH CHECK, ≤ 58 s; post.md written.
-4. **Record:** `node tools/perform/perform.mjs <id> --fmt both --shots --takes 3`, or several pieces: `PIECES="a b c" sh tools/.out/perform/run-all.sh`
-   (log beside it). A take passes when every planned note sounded on pitch and in time (onset within +60 ms); the best take is kept. On a
-   busy computer run again later; never loosen the check.
-5. **Look and listen by numbers:** the shots in `tools/.out/perform/<id>/`; the phone loudness per second (hands balanced, no holes).
-6. **Hand over / post:** the folder `tools/.out/videos/<id>/` holds everything. Add the clip to §8 (and later to the posting log).
-7. **Rhythm:** the founder decides how often to post; prepare clips ahead (a week's worth), seasonal ones early.
+## 7. The pipeline — a BATCH of clips, start to finish (any session; the founder: «a new window must know what to do»)
+A batch = 5–7 clips made together, one publish for all of them, then one post a day. Every step below is required; nothing else is needed.
+1. **Choose** the pieces from the repertoire list §9 (never a song already there as made or posted; new ones that pass §3 go into the list
+   first) with the founder's agreement: what people search for now (season, anniversaries) and
+   all year. Public domain or our own only. Check the notes against a published score where one exists (mfiles.co.uk keyboard PDFs read well);
+   say in the piece's header which source and what was simplified.
+2. **Write** `tools/perform/pieces/<id>.mjs` (format below; helpers `seq`, `up`, `chord` in `pieces/_lib.mjs`): header comment, `setup`, `hands`,
+   `post.en` (title ≤ 100 chars, hook, how, credit) + `post.tags` (≤ 15, #handsong first). Mind §1b (hands in the frame, weight: never two
+   continuous sounds in hold together) and §4–§5. The `id` is permanent: it becomes the song link.
+3. **Song entry:** add the song to `apps/light/songs.js` SONGS — exactly the piece's setup (scale, key, field, hands, timbre, oct, fx) plus
+   `v:1`, `title {en, ru}`, `by {en, ru}`, `group {L, R}` (each hand's sound group: lead, keys, winds, strings, pads, bass, other). Never change
+   or delete an entry already in a post: change a sound or scale through `ALIASES`, retire a song through `ALIASES.song`.
+4. **Plan:** `node tools/perform/perform.mjs <id> --fmt both --dry` → `PASS`, no WARN, «song link: ?song=<id> sets Light up as the clip», caption
+   ≤ 2200. Fix the piece (or the entry) until it passes: «two bands at once» → hold for that hand or a simpler figure; «finger busy» → gaps.
+5. **Record — one piece at a time, nothing else running on the laptop:** `node tools/perform/perform.mjs <id> --fmt both --shots --takes 4`.
+   A take passes only with every note on pitch and in time; the tool keeps the best take, adds the opening line and closing card (§1b) and sets
+   the loudness to −14 LUFS. If one format misses a note: back the file up, record that format again (`--fmt land|port`), keep the better. Camera
+   frames far below ~2000 per take = the laptop is busy (wait) or the piece is too heavy (§1b) — never loosen the check. Check one shot by eye.
+6. **Checks and publish (one for the batch):** after adding the entries to `songs.js`, add the ids to `PUBLISHED` (they will be in posts), then
+   `node tools/site-pages.mjs --write` (the «Songs» page is made from songs.js), and run: `node tools/check-static.mjs`,
+   `node tools/probe-browser.mjs --app light` (row «LIGHT song links»), `node tools/site-check.mjs`, `node tools/check-licences.mjs --write`,
+   `node tools/name-index.mjs --write`, `node tools/probe-data.mjs`. Add each clip to §8. Write the commit message to
+   `tools/.out/commitmsg-<run>.txt` and give the founder the commands (Claude Code never runs git unless the founder says so):
+   `git add -A apps/light apps/site docs tools/perform tools/probes tools/site tools/site-pages.mjs THIRD-PARTY-LICENSES.md`,
+   `git commit -F tools/.out/commitmsg-<run>.txt`, `git push origin dev` (the site), `git push origin dev:light-release` (Handsong — the song
+   links work only after this). Then open `https://play.handsong.app/?song=<id>` once: the start card names the song.
+7. **Post:** only after the publish. One clip a day through `docs/light/VIDEO-POSTING-PROMPT.md` (Claude on the founder's computer), order
+   agreed with the founder (seasonal ones before their day); each post logged in `docs/light/VIDEO-LOG.md`. The profiles link to
+   https://handsong.app/songs. Clips already posted are never re-cut or re-captioned.
+8. **Record the batch:** a line per clip in §8, a short entry in `docs/light/HANDOFF.md` (LIGHT-n), lessons learned into these rules.
 
 **Piece format:**
 ```js
@@ -191,19 +209,47 @@ Carol (2026-11-29): when a held chord moves to another band, let every finger go
 75 ms was too short: the left hand's notes went missing in every take); a long-tailed sound (strings) hides the gap. On a busy computer the
 camera frames stall (gaps of seconds) — record again later.
 
-## 9. Ideas for the next clips (2026-11-29, to be chosen with the founder)
-Public domain, searched for, suited to a feature. «Sure» = notes and rhythm known for certain; «check» = verify before playing.
-- **December first** (searches peak now): «Carol of the Bells» / «Shchedryk» (Leontovych, 1916; ostinato in hold + melody) — sure;
-  «Silent Night» (Gruber, 1818; theremin or strings) — sure; «Jingle Bells» (Pierpont, 1857; two hands, bright) — sure; «Auld Lang Syne»
-  (traditional; New Year's Eve; pentatonic) — sure; «We Wish You a Merry Christmas» (traditional) — sure.
-- **All year:** «Für Elise» (Beethoven; Light's chromatic scale) — sure (opening); «Ode to Joy» (Beethoven; one note a row) — sure;
-  «Morning Mood» (Grieg; major pentatonic, flute) — sure (opening); Dvořák's «Largo» (New World; pentatonic, theremin) — sure (opening);
-  Bach's Prelude in C (hold, arpeggios) — sure (pattern); «Sakura» (Japanese traditional; kalimba) — check; «In the Hall of the Mountain
-  King» (Grieg; speeding up and growing) — check; «Greensleeves» (traditional; chromatic) — check; «Danny Boy» / «Londonderry Air»
-  (traditional; theremin) — check; «The Swan» (Saint-Saëns, the classic theremin piece) — check.
+## 9. Repertoire — every song made or planned (look here before choosing; a song is never made twice)
+The founder (2026-11-30): one list, so clips never repeat. Status: **posted** (in VIDEO-LOG) · **made** (clips ready, not posted yet) ·
+**planned** (agreed for the next batch) · **idea**. When a clip is made, move its line up and add it to §8; when posted, mark it posted.
+The `id` is the piece file and the song link (`play.handsong.app/?song=<id>`) — permanent.
+
+| Song | Composer / source | id | Status | What it shows |
+|---|---|---|---|---|
+| Canon in D | Pachelbel, c. 1680 | canon | posted | two hands, synth bass + organ |
+| Amazing Grace | trad., tune New Britain 1829 | grace | posted | theremin + effects hand |
+| Nocturne | our own | nocturne | posted | hold chords + kalimba |
+| Echoes | our own | echoes | posted | one note a row, SuperSaw, echo |
+| Carol of the Bells (Shchedryk) | Leontovych, 1916 | carol | posted | bell figure (electric piano) + hold strings |
+| Jingle Bells | Pierpont, 1857 | jingle | posted | round bass + electric piano, echo on the beat |
+| Silent Night | Gruber, 1818 | silent | made | electric-piano chords + organ, both hold |
+| We Wish You a Merry Christmas | English trad. | wewish | made | round bass + reed in hold |
+| Ode to Joy | Beethoven, 1824 | ode | made | kalimba + hold strings |
+| Auld Lang Syne | Scottish trad. | auld | made | round bass + organ — post on 31 December |
+| Joy to the World | Lowell Mason (arr.), 1839 | joy | planned | — |
+| Deck the Halls | Welsh trad. | deck | planned | — |
+| O Christmas Tree (O Tannenbaum) | German trad. | tannenbaum | planned | — |
+| Hark! The Herald Angels Sing | Mendelssohn, 1840 | hark | planned | — |
+| Happy Birthday to You | Hill sisters, 1893 (public domain) | birthday | planned | all-year, very searched |
+| Twinkle Twinkle Little Star | French trad. («Ah! vous dirai-je, maman») | twinkle | planned | for children and parents |
+| Für Elise (opening) | Beethoven, 1810 | elise | planned | chromatic scale |
+| Swan Lake (theme) | Tchaikovsky, 1876 | swanlake | planned | — |
+| Lullaby (Wiegenlied) | Brahms, 1868 | lullaby | planned | — |
+| Morning Mood | Grieg, 1875 | — | idea | major pentatonic (opening sure) |
+| Largo (New World) | Dvořák, 1893 | — | idea | pentatonic (opening sure) |
+| Prelude in C (WTC I) | Bach, 1722 | — | idea | hold, arpeggios |
+| Sakura | Japanese trad. | — | idea | notes to check |
+| In the Hall of the Mountain King | Grieg, 1875 | — | idea | speeding up (notes to check) |
+| Greensleeves | English trad. | — | idea | notes to check |
+| Danny Boy (Londonderry Air) | Irish trad. | — | idea | theremin (notes to check) |
+| The Swan | Saint-Saëns, 1886 | — | idea | the theremin classic (notes to check) |
+| Gymnopédie No. 1 | Satie, 1888 | — | idea | slow, hold |
+| The Blue Danube (theme) | J. Strauss II, 1866 | — | idea | waltz |
+
 - **Never:** protected songs and themes (films, games, pop — e.g. «Hallelujah» by Cohen, «Katyusha» by Blanter), or a brand in a title (a
-  folk tune known from a game is named by its folk name only).
-- **Titles and tags:** the piece's well-known name + «played in the air with hands» / «no instrument» / «theremin in a browser».
+  folk tune known from a game is named by its folk name only). A modern arrangement's own parts are not taken — only the original melody.
+- **Notes:** check against a published score where one exists (mfiles.co.uk); otherwise only tunes known for certain.
+- **Titles and tags:** the piece's well-known name + «played in the air — no instrument, just hands | Handsong».
 
 ## 10. Posting (by the founder, or by Claude in the founder's browser)
 - The accounts are @handsongapp on YouTube, TikTok and Instagram (avatar and banner: `tools/design/social/`, SITE-6/7).
