@@ -128,9 +128,12 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
 - `LIGHT-25` (2026-11-30): (a) a band frame's side on the screen's top or bottom edge now goes off the canvas (draw.js; the lines between bands
   unchanged) — it was NOT the founder's thin light strip at the bottom of the installed app: the strip is there on the start screen too (a
   1-px grey row between the page and the black system bar, nothing of ours there) — most likely Chrome's divider above the navigation bar of an
-  installed app (the founder: not in a Chrome tab, only installed); left as is — the full-screen button hides the system bars and the line. (b) A link preview for play.handsong.app (the founder: Telegram): description + Open Graph + twitter:card tags in index.html, the
+  installed app (the founder: not in a Chrome tab, only installed) — Chrome's, not fixable by the page; LIGHT-26 hides it while playing. (b) A link preview for play.handsong.app (the founder: Telegram): description + Open Graph + twitter:card tags in index.html, the
   picture `icons/og.jpg` 1200 × 630 (`tools/site-images.mjs --only share`; register «light-share-picture»). Telegram keeps an old preview
   for a while; @WebpageBot refreshes it.
+
+- `LIGHT-26` (2026-11-30): an installed Handsong on Android does as the site — full screen at Play and the corner full-screen button (before:
+  both off when installed, LIGHT-8); hides the system bars and Chrome's line above them while playing. iPhone unchanged (no door). fullscreen.js.
 
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared

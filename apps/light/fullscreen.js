@@ -2,7 +2,9 @@
    The Play tap asks for full screen; but never while the camera permission is undecided — Android Chrome ends full screen when the camera prompt
    appears. Then the wish is kept: as soon as the camera runs, while the Play tap still counts (user activation) it is asked at once, else on the
    next tap (at most twice). LIGHT-9b (the founder): no landscape lock — the phone turns freely in full screen. The wish ends once full screen
-   is on with the camera running, or when the person leaves it (Esc, back, the corner button). iPhone Safari has no door: nothing is asked, the corner button is not shown; an app opened from the home screen needs none either. */
+   is on with the camera running, or when the person leaves it (Esc, back, the corner button). iPhone Safari has no door: nothing is asked, the corner button is not shown. LIGHT-26 (the founder): an INSTALLED Handsong on Android does
+   the same as the site — full screen at Play and the corner button — it hides the system bars (and Chrome's thin line above them); on an iPhone
+   an installed app still has no door (fsApi false). */
 const D=document, EL=D.documentElement;
 export const fsApi=()=>!!(D.fullscreenEnabled || D.webkitFullscreenEnabled);
 export const fsOn=()=>!!(D.fullscreenElement || D.webkitFullscreenElement);
@@ -17,7 +19,7 @@ try{ const q=navigator.permissions && navigator.permissions.query({ name:'camera
 const camOk=()=>camRan || cam==='granted';
 /* inside a tap → a promise of true (full) / false; one request at a time */
 function ask(){
-  if(!fsApi() || fsOn() || fsStandalone()) return Promise.resolve(fsOn());
+  if(!fsApi() || fsOn()) return Promise.resolve(fsOn());
   if(asking) return asking;
   S.asked++; if(!camOk()) S.undecided++;   // the row wants this 0
   let p;
@@ -39,6 +41,6 @@ export const fsStarted=()=>{ started=true; camRan=true; if(fsOn()) want=false; }
 export function fsToggle(){ want=false; if(!fsOn()) return ask();
   try{ const p=D.exitFullscreen ? D.exitFullscreen() : D.webkitExitFullscreen && D.webkitExitFullscreen(); if(p && p.catch) p.catch(()=>{}); }catch(e){} return Promise.resolve(false); }
 export const fsOnChange=f=>{ listeners.push(f); };
-export const fsCanToggle=()=>fsApi() && !fsStandalone();
+export const fsCanToggle=()=>fsApi();
 /* probe only */
 export const fsDbg=()=>({ ...S, on:fsOn(), api:fsApi(), standalone:fsStandalone(), cam, camRan, want, started, retries });
