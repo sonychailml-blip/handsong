@@ -10,7 +10,8 @@
      node tools/site-images.mjs                 everything (the forest from the cache when present)
      node tools/site-images.mjs --only demo     one group: forest | demo | light | icons | video (SITE-4: light = Handsong's start screen, light-card.*;
                                                 SITE-8: video = the home page's clip and its poster, apps/site/video/;
-                                                SITE-13: also the guide's chord lessons; --piece chords2 = only that clip) */
+                                                SITE-13: also the guide's chord lessons; --piece chords2 = only that clip;
+                                                share = Handsong's own link picture, apps/light/icons/og.jpg — LIGHT-25) */
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat, copyFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -119,6 +120,30 @@ async function video(VIDEO){
   const jpg=dataBuf(r.jpg); await writeFile(path.join(dir,`${VIDEO.piece}-poster.jpg`), jpg);
   log(`video: ${VIDEO.piece}.mp4 ${((await stat(dst)).size/1e6).toFixed(1)} MB (${r.w}×${r.h}), poster at ${r.t} s: ${Math.round(jpg.length/1024)} KB`); await ctx.close();
 }
+/* LIGHT-25: Handsong's link picture (Telegram, WhatsApp, X… show it under a play.handsong.app link): 1200 × 630, a real frame of Handsong played by
+   two hands (the site's Canon poster) under Light's emblem (amber centre, as its app icon), the wordmark and one line; ≤ 150 KB */
+async function share(){
+  const ctx=await browser.newContext({ viewport:{ width:1200, height:800 }, deviceScaleFactor:1 }), p=await ctx.newPage(); await p.goto(`${base}/apps/site/404.html`);
+  await p.evaluate(async ()=>{ for(const [fam,file,w] of [['Literata','literata-latin','300 400'],['Inter','inter-latin','400 600']]){
+    const f=new FontFace(fam, `url(/apps/site/fonts/${file}.woff2)`, { weight:w }); await f.load(); document.fonts.add(f); } });
+  const r=await p.evaluate(async BUDGET=>{
+    const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src='/apps/site/video/canon-poster.jpg'; });
+    const W=1200, H=630, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+    const sh=img.width*H/W; g.filter='blur(2.5px) brightness(1.15) saturate(1.05)'; g.drawImage(img, 0, 0, img.width, sh, -8, -8, W+16, H+16); g.filter='none';   // from the top: the clip's own corner mark stays out; blurred: the title reads first
+    const rg=g.createRadialGradient(W/2, H*0.5, 40, W/2, H*0.5, W*0.55); rg.addColorStop(0,'rgba(15,13,11,0.82)'); rg.addColorStop(0.6,'rgba(15,13,11,0.55)'); rg.addColorStop(1,'rgba(15,13,11,0.2)');
+    g.fillStyle=rg; g.fillRect(0,0,W,H);
+    const dots=[[-34,0,7],[-17,-11,7],[0,-19,10],[17,-11,7],[34,0,7]], ox=600, oy=232;
+    for(const [x,y,rr] of dots){ const mid=x===0; g.shadowBlur= mid ? 30 : 0; g.shadowColor='rgba(255,180,74,0.9)'; g.fillStyle= mid ? '#ffc46a' : 'rgba(246,241,232,0.8)';
+      g.beginPath(); g.arc(ox+x*1.6, oy+y*1.6, rr*0.8, 0, 7); g.fill(); }
+    g.shadowBlur=18; g.shadowColor='rgba(0,0,0,0.6)'; g.fillStyle='#f6f1e8'; g.textAlign='center'; g.textBaseline='alphabetic';
+    g.font='300 108px Literata'; g.letterSpacing='4px'; g.fillText('hand·song', 600, 360);
+    g.font='400 34px Inter'; g.letterSpacing='0.5px'; g.fillStyle='#ece4d6'; g.fillText('Play music with your hands in the air', 600, 428);
+    g.font='400 24px Inter'; g.fillStyle='#ffc46a'; g.fillText('Free · in your browser · nothing to install', 600, 476);
+    const size=u=>Math.floor((u.length-u.indexOf(',')-1)*3/4);
+    for(let q=0.9;q>0.3;q-=0.04){ const u=c.toDataURL('image/jpeg', q); if(size(u)<=BUDGET) return { u, q:+q.toFixed(2), n:size(u) }; } return null; }, 150*1024);
+  if(!r) throw new Error('share: no encoding under 150 KB');
+  await writeFile(path.join(ROOT,'apps/light/icons/og.jpg'), dataBuf(r.u)); log(`share: apps/light/icons/og.jpg quality ${r.q}, ${r.n} bytes`); await ctx.close();
+}
 async function capture(name, url, ready){
   const ctx=await browser.newContext({ viewport:{ width:390, height:607 }, deviceScaleFactor:2, locale:'en-US', isMobile:true, hasTouch:true });
   const p=await ctx.newPage(); await p.goto(url, { waitUntil:'networkidle', timeout:90e3 }); if(ready) await p.waitForSelector(ready, { state:'visible', timeout:60e3 }); await p.waitForTimeout(2500);
@@ -150,5 +175,6 @@ try{
   if(want('demo')) await demo();
   if(want('light')) await light();   // SITE-4
   if(want('icons')) await icons();
-  if(ONLY==='video') await videos();   // SITE-8: only when asked (it needs the clip from tools/perform)
+  if(ONLY==='video') await videos();
+  if(ONLY==='share') await share();   // LIGHT-25: only when asked   // SITE-8: only when asked (it needs the clip from tools/perform)
 } finally { await browser.close().catch(()=>{}); srv.close(); }

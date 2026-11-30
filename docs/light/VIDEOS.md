@@ -272,7 +272,8 @@ clip (`piece.captions`, as the chord lessons), the full story in the post text. 
 - **Order** (most searched first): dorian, phrygian, lydian, mixolydian, harmonic-minor, blues, major-penta + minor-penta (one clip),
   whole-tone, phrygian-dominant, double-harmonic, hungarian-minor, locrian, melodic-minor, harmonic-major, melodic-major; major +
   natural-minor (one clip, «the two everyone knows»). Chromatic is not a mode — left out.
-- **Later, if the founder wants:** a link that opens Light in that mode (a songs.js entry each — a Light change), and the clips in the
+- **Links, if the founder wants:** «play in this mode yourself» = a songs.js entry per mode; add ALL the series' entries in ONE Light change
+  before the first clip (the modes are known in advance), so the clips then go out without a Light release. Later: the clips in the
   guide's «Scales» section (as the chord lessons).
 
 ## 10. Posting (by the founder, or by Claude in the founder's browser)

@@ -125,6 +125,12 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   song link for all three (`piece.song`, songs.js `chords`, now PUBLISHED since the guide prints it). The augmented triad is left out: in this
   layout C, E and G♯/A♭ fall on the same finger. All six clips every note on time (chords2 re-recorded on an idle machine). On the guide (SITE-13).
 
+- `LIGHT-25` (2026-11-30): (a) the thin light strip at the bottom of the installed app (the founder's phone): each band's frame was drawn on the
+  screen's edge, next to the black system bar — a frame side on the top or bottom edge now goes off the canvas (draw.js; the lines between bands
+  unchanged). (b) A link preview for play.handsong.app (the founder: Telegram): description + Open Graph + twitter:card tags in index.html, the
+  picture `icons/og.jpg` 1200 × 630 (`tools/site-images.mjs --only share`; register «light-share-picture»). Telegram keeps an old preview
+  for a while; @WebpageBot refreshes it.
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).

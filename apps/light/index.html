@@ -11,6 +11,19 @@
 <!-- CORE-11: this app's own names in the shared stores (core/storens.js): on one origin with Full or Night it never reads their settings -->
 <meta name="handsong-store" content="light">
 <title data-i18n="light.title">Handsong</title>
+<!-- LIGHT-25: the link preview (Telegram, WhatsApp, X…): read by their servers from this static page; absolute addresses, as they require
+     (the picture: tools/site-images.mjs --only share) -->
+<meta name="description" content="Play music with your hands in the air, in front of your camera. Free, in your browser, nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Handsong">
+<meta property="og:title" content="Handsong — play music with your hands in the air">
+<meta property="og:description" content="Raise your hands in front of the camera and play. Free, in your browser, nothing to install.">
+<meta property="og:url" content="https://play.handsong.app/">
+<meta property="og:image" content="https://play.handsong.app/icons/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="hand·song — play music with your hands in the air">
+<meta name="twitter:card" content="summary_large_image">
 <!-- PWA: start_url/scope relative in the manifest; iOS reads the apple-* tags for «Add to Home Screen» -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#120f0c">

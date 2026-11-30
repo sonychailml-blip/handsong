@@ -42,7 +42,10 @@ function field(hands){
       const [y0,y1]=rectBandY(b,H,nB), r=b-RL.regBands, h=y1-y0;
       let on=false; for(let f=0;f<RL.k;f++) if(lit.has(r*RL.k+f)) on=true;
       if(on || r%2){ ctx.fillStyle= on ? c.on : c.band; ctx.fillRect(0,y0,W,h); }
-      ctx.strokeStyle= on ? c.onLine : c.line; ctx.lineWidth= on ? 2 : 1; ctx.strokeRect(0.5,y0+0.5,W-1,h-1);
+      /* a frame's side on the screen's top or bottom edge goes off the canvas: drawn there it showed as a light strip against the system bar
+         (the installed app, the founder 2026-11-30); the lines between bands are unchanged */
+      const et= y0<=0 ? 2 : 0, eb= y1>=H ? 2 : 0;
+      ctx.strokeStyle= on ? c.onLine : c.line; ctx.lineWidth= on ? 2 : 1; ctx.strokeRect(0.5,y0+0.5-et,W-1,h-1+et+eb);
       /* the legend: one line per finger, the lowest note at the bottom, at the left edge */
       const lh=Math.min(fs+4,(h-6)/4), top=y0+(h-lh*4)/2;
       for(let f=0;f<4;f++){ const yy=top+lh*(3-f)+lh/2;

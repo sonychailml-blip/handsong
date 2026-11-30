@@ -157,6 +157,19 @@
       "replace": "kept — the founder's chosen design (LIGHT-1)"
     },
     {
+      "id": "light-share-picture",
+      "name": "Handsong's link picture (code id light): shown by messengers and social sites under a play.handsong.app link — a blurred frame of Handsong played by two hands, the emblem, the hand·song wordmark and one line",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "composed by tools/site-images.mjs --only share (LIGHT-25) from our own clip's poster (apps/site/video/canon-poster.jpg, register «site-video»); the emblem drawn by code; the text set in Literata and Inter (register: the site's fonts, OFL)",
+      "files": [
+        "apps/light/icons/og.jpg"
+      ],
+      "replace": "kept — our own composition (renew: node tools/site-images.mjs --only share)"
+    },
+    {
       "id": "forest-files",
       "name": "The night forest's prepared files: textures that never change during play (a spider web; the floor's plant sheet; the contact shadows; the crowns' leaf sprays; the moonlight's dapple; the moon's face; the bare floor's colour and relief; NIGHT-8 the bare ground's large scale as data), each a master with smaller copies",
       "class": "image",
