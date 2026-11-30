@@ -135,6 +135,13 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
 - `LIGHT-26` (2026-11-30): an installed Handsong on Android does as the site — full screen at Play and the corner full-screen button (before:
   both off when installed, LIGHT-8); hides the system bars and Chrome's line above them while playing. iPhone unchanged (no door). fullscreen.js.
 
+- `LIGHT-27` (2026-11-30): the effects hand (the founder): its pinch draws the playing hand's two rings in the effect's bar colour (index blue,
+  middle violet, ring green, little yellow), the outer ring growing with the effect's value, the finger dots lit in that colour (draw.js, gestures
+  `amt`); the bars stand in the order the fingers are seen — the index bar on the side of the index knuckle (`across`; a left hand palm to the
+  camera: DLY rightmost), set only without a pinch and past 2 % of the width (shell.js, `.light-bars.rev`). Rows «LIGHT rings…» (the old CONTROL
+  «effects draw none» replaced: 2 rings, the index colour, grows 26 → 52 px; CONTROL playing rings stay amber) and «LIGHT bars» (+ order, CONTROLS).
+  The guide's effects picture still shows the old bar order.
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).

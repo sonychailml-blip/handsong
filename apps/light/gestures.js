@@ -234,11 +234,16 @@ export function lightProcessHands(res){
 /* what the drawing and the bars need of each hand in view (canvas px; read-only) */
 /* LIGHT-13b: the reverb mix a playing hand drives now (0…1, its own chain) — the rings show it */
 const revOf=key=>{ const ps=fxParamsOf(chainOfHand(key),'reverb')||[], p=ps.find(q=>q && q.key==='mix')||ps[2]; return p ? Math.max(0, Math.min(1, p.get())) : 0; };
+/* LIGHT-27: the value the effects hand's finger f drives now (0…1; the effect whose parameter the chain gives to that finger — what its bar shows) */
+const fxAmtOf=f=>{ const ck=chainKeyOf('ld');
+  for(const e of fxChainOf(ck)){ const i=e.params.findIndex(q=>q.mode==='drive' && q.hand==='fx' && q.finger===f); if(i<0) continue; const p=(fxParamsOf(ck, e.fxId)||[])[i]; return p ? Math.max(0, Math.min(1, +p.get()||0)) : 0; }
+  return 0; };
 export function lightHandsView(){
   const now=nowMs(), W=canvas.width, H=canvas.height, out=[];
   for(const k in HANDS){ const S=HANDS[k], lm=S.lm; if(!lm || now-S.seen>WATCHDOG_MS) continue;
     const tip=FINGER_TIPS[S.pinch && S.oct>=0 ? S.oct : 0]||8;
     out.push({ key:k, x:sx((lm[4].x+lm[tip].x)/2, W), y:sy((lm[4].y+lm[tip].y)/2, H), pinch:!!S.pinch, play:noteHand(k), finger: S.pinch && S.oct>=0 ? S.oct : -1,
-      zone:S.zone, fn:S.fn, vol:S.vol, slot:S.slot, deg:S.deg, oct:S.regOct, fing:{ ...(S.fing||{}) }, lm, rev: S.pinch && noteHand(k) ? revOf(k) : 0, touch:[...(S.touch||[])] }); }
+      zone:S.zone, fn:S.fn, vol:S.vol, slot:S.slot, deg:S.deg, oct:S.regOct, fing:{ ...(S.fing||{}) }, lm, rev: S.pinch && noteHand(k) ? revOf(k) : 0, touch:[...(S.touch||[])],
+      amt: S.pinch && !noteHand(k) && S.oct>=0 ? fxAmtOf(S.oct) : 0, across: sx(lm[5].x, W)-sx(lm[17].x, W) }); }   // LIGHT-27: amt = the pinched effect's value; across > 0 = the index knuckle right of the little finger's on screen
   return out;
 }

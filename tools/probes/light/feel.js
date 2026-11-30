@@ -49,8 +49,18 @@ export async function checkLightFeel(){
     notes.push(`rings: three fingers ${r3}, one finger ${r1}`);
     if(sounding(three).length!==3 || r3!==6) miss(`three sounding fingers drew ${r3} rings (sounding [${sounding(three)}]), not 6`);
     if(r1!==2) miss(`one sounding finger drew ${r1} rings, not 2`);
-    setHand('R','fx'); const fxv=run([0,1,1,1]), rf=ringsOf(fxv); setHand('R','note');
-    if(rf!==0) miss(`CONTROL: an effects-hand pinch drew ${rf} rings`); else notes.push('CONTROL: the effects hand draws none');
+    /* LIGHT-27 (the founder): an effects-hand pinch draws the same two rings, in its effect's bar colour, the outer one growing with the value */
+    setHand('R','fx'); const fxv=run([0,1,1,1]); setHand('R','note');
+    const cols=v=>{ const out=[]; const arc=ctx.arc; ctx.arc=function(x,y,r,...a){ if(r>=16) out.push(String(ctx.strokeStyle).toLowerCase()); return arc.call(this,x,y,r,...a); };
+      try{ lightDrawClockDbg(()=>50000); lightDrawFrame(null, v, x=>x*W, y=>y*H); } finally { ctx.arc=arc; } return out; };
+    const fxh=fxv.find(h=>h.key==='Right'), want=getComputedStyle(document.documentElement).getPropertyValue('--light-fx1').trim().toLowerCase(), fc=cols(fxv), pc=cols(one);
+    notes.push(`effects pinch (finger ${fxh && fxh.finger}): ${fc.length} rings ${[...new Set(fc)]}; playing ${[...new Set(pc)]}`);
+    if(fc.length!==2) miss(`an effects-hand pinch drew ${fc.length} rings, not 2`);
+    if(!fc.length || fc.some(c=>c!==want)) miss(`the effects rings are ${[...new Set(fc)]}, not the index bar's colour ${want}`);
+    if(pc.some(c=>c===want)) miss(`CONTROL: the playing hand's rings took the effect colour`);
+    const fo=a=>{ lightDrawClockDbg(()=>50000); return Math.max(...draw(fxv.map(h=>({ ...h, amt:a })))); }, f0=fo(0), f1=fo(1);
+    notes.push(`effects outer ring: 0 → ${f0.toFixed(1)} px, full → ${f1.toFixed(1)}`);
+    if(!(f1>=f0+15)) miss(`the effects outer ring does not grow with the value (${f0} → ${f1})`);
     /* 13b: the melt and the reverb */
     T=50000; lightDrawClockDbg(()=>T); draw(three); T+=100; const m1=draw([]).length; T+=RING_FADE_MS; const m2=draw([]).length;
     notes.push(`released: ${m1} melting arcs after 100 ms, ${m2} after ${RING_FADE_MS + 100} ms`);

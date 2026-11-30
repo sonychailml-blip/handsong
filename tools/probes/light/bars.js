@@ -28,7 +28,17 @@ export async function checkLightBars(){
     lightShellFrameDbg(t, [{ key:'Left', play:true, pinch:true, x:W*0.2 }, { key:'Right', play:true, pinch:true, x:W*0.8 }]); const two=lightShellDbg();
     if(!two.rev.on || !two.rev2.on || two.rev.side===two.rev2.side) miss('two playing hands: the REV bars '+JSON.stringify({ r:two.rev, r2:two.rev2 }));
     lightShellFrameDbg(t+5000, [{ key:'Left', play:false, pinch:false, x:W*0.2 }, { key:'Right', play:true, pinch:true, x:W*0.8 }]); const one=lightShellDbg();
-    if(one.rev2.on) miss('CONTROL: one playing hand shows a second REV bar'); }
+    if(one.rev2.on) miss('CONTROL: one playing hand shows a second REV bar');
+    /* LIGHT-27 (the founder): the index finger's bar stands on the side the effects hand's index knuckle is seen; set only without a pinch and
+       past a margin (CONTROLS: a pinching hand and a hand inside the margin flip nothing); laid out so — DLY right of BRT when reversed */
+    const fxAt=(dt, pinch, across)=>{ lightShellFrameDbg(t+dt, [{ key:'Left', play:false, pinch, x:W*0.2, across }, { key:'Right', play:true, pinch:false, x:W*0.8 }]); return lightShellDbg().fx.rev; };
+    const order=()=>{ const F=document.getElementById('lightFxBars'), x=id=>F.querySelector(`[data-bar="${id}"]`).getBoundingClientRect().left; return x('dly')>x('bright') ? 'DLY right' : 'DLY left'; };
+    const r1=fxAt(6000, false, W*0.3), o1=order(), r2=fxAt(6100, false, -W*0.3), o2=order(), r3=fxAt(6200, true, W*0.3), r4=fxAt(6300, false, W*0.001), r5=fxAt(6400, false, W*0.3);
+    if(!(r1 && o1==='DLY right')) miss(`index knuckle right: reversed ${r1}, ${o1}`);
+    if(!(r2===false && o2==='DLY left')) miss(`index knuckle left: reversed ${r2}, ${o2}`);
+    if(r3!==false) miss('CONTROL: a pinching effects hand flipped the bars');
+    if(r4!==false) miss('CONTROL: a hand inside the margin flipped the bars');
+    if(!r5) miss('the bars did not return to «index on the right»'); }
   await new Promise(r=>setTimeout(r, 2*BAR_FX_MS));   // no hand in view (the fake camera): both sets rest hidden
   const D=lightShellDbg(); if(!D.running) miss('the bars are not fed by the frame loop'); if(D.fx.on || D.rev.on) miss('a set shows with no hand: '+JSON.stringify(D));
   if(sideOf('right', 300, 1000)!=='left' || sideOf('left', 700, 1000)!=='right') miss('the side law does not switch past 40 % / 60 %');

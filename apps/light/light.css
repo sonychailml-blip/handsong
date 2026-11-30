@@ -95,6 +95,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--light-acc); outli
 .light-bars.on{ opacity:1; }
 .light-bars.left{ left:max(var(--light-edge), env(safe-area-inset-left)); }
 .light-bars.right{ right:max(var(--light-edge), env(safe-area-inset-right)); }
+.light-bars.rev{ flex-direction:row-reverse; }   /* LIGHT-27: the index finger's bar on the side the index finger is seen */
 .light-bar{ display:flex; flex-direction:column; align-items:center; gap:var(--light-gap-sm); color:var(--light-ink-dim); }
 .light-bar-track{ position:relative; display:block; width:var(--light-bar-w); height:var(--light-bar-h); border-radius:var(--light-r-pill); background:var(--light-bar-bg); overflow:hidden; }
 .light-bar-fill{ position:absolute; left:0; right:0; bottom:0; height:0; border-radius:var(--light-r-pill); background:var(--light-bar-col); }

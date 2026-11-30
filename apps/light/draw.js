@@ -15,7 +15,7 @@ const LEFT=14;   // the note names' left margin (px), as Full's legend
 const colours=()=>{ if(C) return C; const s=getComputedStyle(document.documentElement), v=n=>s.getPropertyValue(n).trim();
   C={ dim:v('--light-cv-dim'), band:v('--light-cv-band'), line:v('--light-cv-line'), on:v('--light-cv-on'), onLine:v('--light-cv-online'), ink:v('--light-ink'),
     inkDim:v('--light-ink-dim'), inkFaint:v('--light-ink-faint'), acc:v('--light-acc'), dot:v('--light-cv-dot'), font:v('--light-font'),
-    ther:v('--light-cv-ther'), therTonic:v('--light-cv-ther-tonic') };
+    ther:v('--light-cv-ther'), therTonic:v('--light-cv-ther-tonic'), fx:['--light-fx1','--light-fx2','--light-fx3','--light-fx4'].map(v) };   // LIGHT-27: the effects' bar colours
   return C; };
 
 /* the crop of a frame of vw×vh on this canvas — written before the frame's hands are processed (rule #12) */
@@ -82,7 +82,8 @@ export function litFingers(h){ if(!h.pinch) return new Set();
 /* LIGHT-13 (the founder; Full's two rings, but at EVERY sounding finger — Full keeps them at the first one only): where a playing hand's thumb
    meets each sounding finger (the theremin: at its pinch point), a ring and a fainter outer ring, both growing with the note's volume.
    LIGHT-13b (cheap: two arcs a ring a frame): the outer ring grows and pales with the hand's reverb, and a released note's rings melt away over
-   RING_FADE_MS (the sound's tail seen). */
+   RING_FADE_MS (the sound's tail seen). LIGHT-27 (the founder): the effects hand's pinch gets the same rings in its effect's bar colour, the outer
+   ring growing with the effect's value. */
 export const RING_FADE_MS=500;
 let clock=()=>performance.now(), was=new Map(), fading=[];
 export const lightDrawAnimating=()=>fading.length>0;   // LIGHT-14: rings still melting → the loop keeps drawing (one more draw clears the last)
@@ -97,21 +98,23 @@ function rings(hands, sxOf, syOf, c){
     const v=Math.max(0, Math.min(1, +h.vol||0)), rev=Math.max(0, Math.min(1, +h.rev||0));
     if(h.fn==='therm'){ cur.set(h.key+':t', { x:h.x, y:h.y, v, rev }); continue; }
     for(const f of litFingers(h)){ const t=h.lm[FINGER_TIPS[f]]; if(t) cur.set(h.key+':'+f, { x:sxOf((h.lm[4].x+t.x)/2), y:syOf((h.lm[4].y+t.y)/2), v, rev }); } }
+  for(const h of hands){ if(!h.lm || h.play || !h.pinch || !(h.finger>=0)) continue;
+    const t=h.lm[FINGER_TIPS[h.finger]], a=Math.max(0, Math.min(1, +h.amt||0)); if(t) cur.set(h.key+':fx'+h.finger, { x:sxOf((h.lm[4].x+t.x)/2), y:syOf((h.lm[4].y+t.y)/2), v:a, rev:a, col:c.fx[h.finger] }); }
   for(const [k, r] of was) if(!cur.has(k)) fading.push({ ...r, t0:now });
   was=cur;
-  ctx.strokeStyle=c.acc; ctx.lineWidth=2.5;
-  for(const r of cur.values()) ring(r.x, r.y, r.v, r.rev, 1, 0);
+  ctx.lineWidth=2.5;
+  for(const r of cur.values()){ ctx.strokeStyle=r.col||c.acc; ring(r.x, r.y, r.v, r.rev, 1, 0); }
   fading=fading.filter(r=>now-r.t0<RING_FADE_MS);
-  for(const r of fading){ const u=(now-r.t0)/RING_FADE_MS; ring(r.x, r.y, r.v, r.rev, 1-u, 8*u); }
+  for(const r of fading){ const u=(now-r.t0)/RING_FADE_MS; ctx.strokeStyle=r.col||c.acc; ring(r.x, r.y, r.v, r.rev, 1-u, 8*u); }
   ctx.globalAlpha=1;
   return { on:cur.size, fading:fading.length };
 }
 function handsDraw(hands, sxOf, syOf){
   const c=colours();
   rings(hands, sxOf, syOf, c);
-  for(const h of hands){ const lm=h.lm; if(!lm) continue; const lit=litFingers(h);
+  for(const h of hands){ const lm=h.lm; if(!lm) continue; const lit=litFingers(h), on1= !h.play && h.finger>=0 && c.fx[h.finger] || c.acc;   // LIGHT-27: the effects hand lights in its effect's colour
     lm.forEach((p,i)=>{ const x=sxOf(p.x), y=syOf(p.y), tip=TIPS.has(i), on= i===4 ? lit.size>0 : tip && lit.has(FINGER_TIPS.indexOf(i));
-      ctx.fillStyle= on ? c.acc : c.dot; ctx.beginPath(); ctx.arc(x, y, on ? 7 : tip ? 5.5 : 2.6, 0, Math.PI*2); ctx.fill(); }); }
+      ctx.fillStyle= on ? on1 : c.dot; ctx.beginPath(); ctx.arc(x, y, on ? 7 : tip ? 5.5 : 2.6, 0, Math.PI*2); ctx.fill(); }); }
 }
 /* one screen frame: the picture whose hands are current (rule #8), the field over it, the hands on top */
 export function lightDrawFrame(src, hands, sxOf, syOf){ picture(src); field(hands); thereminLines(hands); handsDraw(hands, sxOf, syOf); }
