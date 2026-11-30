@@ -93,6 +93,11 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   field, each hand's function, sound and octaves, the effects; applied once at the start after the kept choices, then the address loses ?song; a tip
   «Set up for «…»» in 8 languages). Row «LIGHT song links». tools/perform checks each entry against its clip and puts the link in the post.
 
+- `LIGHT-20` (2026-11-30): core's park on in Light (`setLeanPath({ park:true })` in `timbres.js`, `leadParkTick()` each frame in `boot.js`, as Night):
+  a continuous bank silent past its release leaves the graph and returns before its next note. Measured (tools/.out/perform/park-lab.mjs: six
+  continuous sounds tried, then idle; 3 × each): CPU 64.6 / 66.6 / 67.5 % off → 51.1 / 52.7 / 52.5 % on (18 banks parked). Dense playing barely
+  changes (few banks are silent). The 17-sound check unchanged. Row «LIGHT timbres» (8); (7) now counts decays against attacks (exact).
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).

@@ -111,6 +111,7 @@ try{
         await new Promise(r=>{ const f=()=>{ raf++; if(performance.now()-t0<3000) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
         const tr=v.srcObject && v.srcObject.getVideoTracks()[0], st=tr ? tr.getSettings() : {};
         return { vf, raf, processed:V.pumpStats().processed-p0, w:v.videoWidth, h:v.videoHeight, fps:st.frameRate, path:V.pathInfo() }; }); log('  DIAG 3 s: '+JSON.stringify(d)); }
+    if(argv.includes('--nopark')) await page.evaluate(async ()=>{ const A=await import('/core/audio.js'); A.setLeanPath(null); });   // measuring: Light without core's park (LIGHT-20 before/after)
     const prep=await page.evaluate(async name=>{ const P=await import('/tools/perform/live.js'), piece=(await import(`/tools/perform/pieces/${name}.mjs`)).default; window.__P=P; return P.prepare(piece); }, PIECE);
     log(`${fmt}: canvas ${prep.W}×${prep.H}, hand setup ${prep.cal ? prep.cal.near : 'none'}, ${prep.notes} notes, ${(prep.durMs/1000).toFixed(1)} s; field L ${prep.range.L}, R ${prep.range.R}`);
     log('  effects now '+JSON.stringify(prep.fx));
@@ -136,7 +137,7 @@ try{
     if(argv.includes('--voices')){ await page.evaluate(()=>{ window.__norec=true; window.__P.arm(); window.__P.voiceWatch(); }); await page.waitForTimeout(prep.durMs);   // diagnostics: the pooled voice behind each fresh note (no verification)
       await writeFile(path.join(PW, `${fmt}-voices.json`), JSON.stringify(await page.evaluate(()=>window.__P.voiceLog))); log('  voices written'); await ctx.close(); continue; }
     if(argv.includes('--norec')){ await page.evaluate(()=>{ window.__norec=true; window.__P.arm(); }); await page.waitForTimeout(prep.durMs);
-      const v=await page.evaluate(cut=>window.__P.verify(cut), UNTIL ? UNTIL*1000-3000 : 0); await writeFile(path.join(PW, `${fmt}-norec-taps.json`), JSON.stringify(await page.evaluate(()=>window.__P.tapLog()))); log('  rev (got/planned) '+JSON.stringify(v.rev)); log(`  NO RECORDING — notes ${v.matched}/${v.planned}, onset ${v.maxEarly}…+${v.maxLate} ms, extra ${v.extra}; camera frames ${JSON.stringify(v.frames)}`); if(v.missing.length) log('    late or missing '+JSON.stringify(v.missing.slice(0,6))); if(v.extra) log('    extra '+JSON.stringify(v.extraSample.slice(0,4))); await ctx.close(); continue; }
+      const v=await page.evaluate(cut=>window.__P.verify(cut), UNTIL ? UNTIL*1000-3000 : 0); log('  park: '+JSON.stringify(await page.evaluate(async ()=>{ const A=await import('/core/audio.js'); const i=A.leanInfo(); return { park:i.park, parked:i.parked }; }))); await writeFile(path.join(PW, `${fmt}-norec-taps.json`), JSON.stringify(await page.evaluate(()=>window.__P.tapLog()))); log('  rev (got/planned) '+JSON.stringify(v.rev)); log(`  NO RECORDING — notes ${v.matched}/${v.planned}, onset ${v.maxEarly}…+${v.maxLate} ms, extra ${v.extra}; camera frames ${JSON.stringify(v.frames)}`); if(v.missing.length) log('    late or missing '+JSON.stringify(v.missing.slice(0,6))); if(v.extra) log('    extra '+JSON.stringify(v.extraSample.slice(0,4))); await ctx.close(); continue; }
     /* takes, as in a studio: a take passes when every note sounds on pitch and in time; the best take is kept */
     const TAKES=+(opt('--takes')||3); let best=null;
     for(let k=1;k<=TAKES;k++){

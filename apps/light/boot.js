@@ -3,7 +3,7 @@
    doors (core/profile.js: the «Familiar» modes, SuperSaw, key A, the hands, the solo chain as data) and the loop starts. FRAME (rule #8): each
    processed camera frame → its crop (rule #12) → Light's hands (sound now) → it becomes the shown picture; every screen frame draws that picture,
    the field and the hands. A failed start leaves the card usable: «Try again» retries only what failed (sound and model are built once). */
-import { initAudio, AC, setLeadInstr, fxSetActive, fxChainResplice, timbreIdOf, timbreIdx, FX_FACTORY } from '../../core/audio.js';
+import { initAudio, AC, setLeadInstr, fxSetActive, fxChainResplice, timbreIdOf, timbreIdx, FX_FACTORY, leadParkTick } from '../../core/audio.js';
 import { video, initDetector, startCamera, setHandsSink, pollFrame, canvas } from '../../core/vision.js';
 import { profileWire, profileApply } from '../../core/profile.js';
 import { scaleId, tonic, tonicCents, leadIdx, phoneInstr, splitOn, handFn, voiceMode, fx, fxChainOf, chainKeyOf, fxIsScalar, setFxChain,
@@ -88,6 +88,7 @@ function sceneChanged(){ const v=[scaleId, tonic, tonicCents, rectPref, handFn.l
 function loop(now){
   requestAnimationFrame(loop); ticks++;
   pollFrame();
+  leadParkTick();   // LIGHT-20: a silent voice's continuous bank stops being computed (as Night: core's park, set in timbres.js)
   const hands=lightCalBusy() ? rawHands : lightHandsView(), sc=sceneChanged();
   if(dirty || sc || !shown || drawAlways || lightDrawAnimating()){ dirty=false; draws++; lightDrawFrame(shown || video, hands, sxOf, syOf); }
   for(const f of listeners) f(now, hands);

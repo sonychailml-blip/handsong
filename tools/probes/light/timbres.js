@@ -5,7 +5,7 @@
    it gives the octave back; a hand whose octave the person moved keeps it. Everything is put back at the end. */
 import * as ST from '../../../core/state.js';
 import { CAM_MARGIN } from '../../../core/config.js';
-import { timbreIdx, leadAllOff, leadHold, setFreshLevel, setStrikeRamp, AC } from '../../../core/audio.js';
+import { timbreIdx, leadAllOff, leadHold, setFreshLevel, setStrikeRamp, AC, leanInfo } from '../../../core/audio.js';
 import { volAmp } from '../../../core/config.js';
 import { lang, setLang } from '../../../core/i18n.js';
 import { pose } from '../../../core/gestures/pose.js';
@@ -73,17 +73,18 @@ export async function checkLightTimbres(){
         if(A0.same && Math.abs(A0.after/want-1)<=0.25) miss('CONTROL: with the old glide the level is right after 30 ms too — the check proves nothing');
         if(B0) miss('CONTROL: with the old order the next note took another voice too — the check proves nothing');
         notes.push(`CONTROL (old): level ${A0.after.toFixed(3)} after 30 ms, another voice ${B0}`); } finally { setFreshLevel(true); } }
-    /* (7) CORE-32: a kalimba strike builds every decay as an end-point ramp (a decay from setTargetAtTime sometimes started at the gain's default 1
+    /* (7) CORE-32: a kalimba strike builds every decay as an end-point ramp — counted against its attacks (linear ramps), so the damping of older
+       strikes (CORE-31b, setTargetAtTime, as many as are still ringing) cannot blur the count; (a decay from setTargetAtTime sometimes started at the gain's default 1
        or at 0 when the strike time had already passed: a doubled or a lost note, ~1 in 20). Counted exactly: the AudioParam calls made by one strike
        (CONTROL: setStrikeRamp(false) — the strike uses setTargetAtTime again) */
-    if(AC){ const kIdx=timbreIdx('ld','solo.kalimba'), P=AudioParam.prototype, ex0=P.exponentialRampToValueAtTime, st0=P.setTargetAtTime;
-      const count=()=>{ let ex=0, st=0; P.exponentialRampToValueAtTime=function(...a){ ex++; return ex0.apply(this,a); }; P.setTargetAtTime=function(...a){ st++; return st0.apply(this,a); };
-        try{ leadAllOff(); lightNoteOn('probe:kal', { deg:0, oct:1, vol:0.5, fx:null, inst:kIdx }, null); } finally { P.exponentialRampToValueAtTime=ex0; P.setTargetAtTime=st0; lightNoteOff('probe:kal'); leadAllOff(); }
-        return { ex, st }; };
+    if(AC){ const kIdx=timbreIdx('ld','solo.kalimba'), P=AudioParam.prototype, ex0=P.exponentialRampToValueAtTime, lin0=P.linearRampToValueAtTime;
+      const count=()=>{ let ex=0, lin=0; P.exponentialRampToValueAtTime=function(...a){ ex++; return ex0.apply(this,a); }; P.linearRampToValueAtTime=function(...a){ lin++; return lin0.apply(this,a); };
+        try{ leadAllOff(); lightNoteOn('probe:kal', { deg:0, oct:1, vol:0.5, fx:null, inst:kIdx }, null); } finally { P.exponentialRampToValueAtTime=ex0; P.linearRampToValueAtTime=lin0; lightNoteOff('probe:kal'); leadAllOff(); }
+        return { ex, lin }; };
       const on=count(); setStrikeRamp(false); let off; try{ off=count(); } finally { setStrikeRamp(true); }
-      notes.push(`kalimba strike: ${on.ex} ramps, ${on.st} setTarget (old: ${off.ex} / ${off.st})`);
-      if(on.ex-off.ex<4 || off.st-on.st<4) miss(`a kalimba strike still decays by setTargetAtTime (ramps ${on.ex} vs old ${off.ex}, setTarget ${on.st} vs old ${off.st})`);
-      if(off.ex>=on.ex) miss('CONTROL: the old strike counts the same ramps — the check proves nothing');
+      notes.push(`kalimba strike: ${on.lin} attacks, ${on.ex} end-point decays (old: ${off.lin} / ${off.ex})`);
+      if(on.lin<4 || on.ex<on.lin) miss(`a kalimba strike's ${on.lin} attacks have only ${on.ex} end-point decays (the rest by setTargetAtTime)`);
+      if(off.lin<4 || off.ex>0) miss(`CONTROL: the old strike (${off.lin} attacks, ${off.ex} end-point decays) is not told apart — the check proves nothing`);
       /* a guitar pluck: the pulse the string's worklet plucks on must last ≥ 30 ms (a 5-ms pulse was often wholly past when read: the first note
          on a new voice silent, now and then a note lost) — the longest value>0 → 0 pair on one AudioParam during the attack (CONTROL: old 5 ms) */
       const gIdx=timbreIdx('ld','solo.guitar'), sv0=P.setValueAtTime;
@@ -93,6 +94,8 @@ export async function checkLightTimbres(){
       notes.push(`guitar pluck pulse: ${(pOn*1000).toFixed(0)} ms (old ${(pOff*1000).toFixed(0)} ms)`);
       if(pOn<0.03) miss(`the guitar's pluck pulse lasts ${(pOn*1000).toFixed(0)} ms, not ≥ 30`);
       if(pOff>=0.03) miss('CONTROL: the old pluck pulse is as long — the check proves nothing'); }
+    /* (8) LIGHT-20: core's park is on in Light (a silent continuous bank leaves the graph; measured: −14 points of CPU idle after trying six sounds) */
+    { const li=leanInfo(); notes.push(`park ${li.park ? 'on' : 'OFF'}, ${li.parked} banks parked now`); if(!li.park) miss('the core park is off in Light'); }
   } finally {
     setLang(keep.lang); setHand('L', keep.hand.L); setHand('R', keep.hand.R); setTimbre(keep.L,'L'); setTimbre(keep.R,'R');
     setLightOctShift('L', keep.oL); setLightOctShift('R', keep.oR); ST.setViewRect(keep.vr); lightControlsOpenDbg(null);

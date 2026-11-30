@@ -5,7 +5,7 @@
    «light/…», checked by core's bounds T5, never in Full's lists, as Night's rain room does). Each entry: its group, its name in Light's eight
    languages, a level trim in dB (audio.setTimbreTrim; measured so the timbres sit at one loudness — tools/.out/light11-levels.txt) and, for the
    basses, the octave shift a hand takes when it picks one (−1: a bass hand plays an octave lower). */
-import { timbreInstall, setTimbreTrim, timbreIdx, setFreshLevel, setStrikeRamp } from '../../core/audio.js';
+import { timbreInstall, setTimbreTrim, timbreIdx, setFreshLevel, setStrikeRamp, setLeanPath } from '../../core/audio.js';
 import { lang } from '../../core/i18n.js';
 
 const POL=Object.freeze({ voiceMode:'poly', glide:0.02, register:'solo', quant:0 });
@@ -117,6 +117,7 @@ export function lightTimbresInstall(){
   if(installed) return refused.slice(); installed=true;
   for(const r of LIGHT_RECORDS){ const why=timbreInstall(r); if(why){ refused.push(r.id+': '+why); console.warn('[light] timbre '+r.id+' refused — '+why); } }   // eslint-disable-line no-console
   setTimbreTrim(Object.fromEntries(LIGHT_TIMBRES.filter(t=>t.dB).map(t=>[t.id, t.dB])));
+  setLeanPath({ park:true });   // LIGHT-20: core's park (CORE-3, Night's since NIGHT-1): a continuous bank silent past its release is taken out of the graph and put back before its next note — the same sound, less work
   setStrikeRamp(true);   // CORE-32: the kalimba's strikes decay as end-point ramps — no strike lost or doubled when the audio thread is a little behind
   setFreshLevel(true);   // CORE-31: the trims differ by up to 18 dB and the hands share voices — a new note must never start at the last owner's level
   return refused.slice();
