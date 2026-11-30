@@ -87,6 +87,12 @@ function noteVolOf(zk,xn,zOf){
   return Math.sqrt(volFloor+(1-volFloor)*volAmp(r));
 }
 
+/* LIGHT-28 (the founder): every finger touching the thumb drives its effect — one capture over all of them (core's captureFx per finger, the
+   entries joined), made again whenever the set changes: the bases are the values now and the thumb's place now, so a finger joining or leaving
+   never makes a value jump */
+function captureFxSet(S, fingers, lm, H){ const ent=[]; for(const f of fingers){ captureFx(S,f,lm,H); if(S.adj) ent.push(...S.adj.ent); }
+  S.fxSet=fingers.join(); S.fxF=[...fingers];
+  S.adj= ent.length ? { finger:fingers[0], fingers:[...fingers], p0:{ x:lm[4].x, y:lm[4].y*H, z:null }, ent } : null; }
 function otherPinched(key){ for(const k in HANDS){ if(k!==key){ const S=HANDS[k]; if(S.pinch&&S.zone===ROLE) return k; } } return null; }
 function endPinch(key,S){
   if(S.pinch){
@@ -95,7 +101,7 @@ function endPinch(key,S){
   }
   S.pinch=false; S.adj=null; S.deg=-1; S.slot=-1; S.rect=null;
   S.snd=[]; S.fing={}; S.order=[]; S.touch=new Set();
-  S.fn=null;
+  S.fn=null; S.fxSet=null; S.fxF=null;
 }
 /* a voice mode changed (the hands menu, LIGHT-3 later): the solo hands' state follows it, as core's voiceModeReset */
 export function lightVoiceModeReset(){
@@ -142,10 +148,11 @@ export function lightProcessHands(res){
       S.zone = handFnOf(key,ROLE)==='fx' ? 'fx' : noteHand(key) ? ROLE : null;   // Light offers fx / note / hold / therm only
       S.fn = S.zone===ROLE ? handFnOf(key,ROLE) : null;
       if(multi && leadZone(S.zone)) S.oct=FINGER_TIPS.indexOf(mf0);
-      if(S.zone==='fx') captureFx(S,FINGER_TIPS.indexOf(mf),lm,H);
+      if(S.zone==='fx'){ if(multi) captureFxSet(S, S.order.length ? [...S.order] : [pf], lm, H); else captureFx(S,FINGER_TIPS.indexOf(mf),lm,H); }   // LIGHT-28
       else if(S.zone===ROLE && leadZone(S.zone)) monoOwner.ld=key;
     }else if(S.pinch){
       if(!touch.size){ endPinch(key,S); }
+      else if(multi && S.zone==='fx'){ if(S.order.join()!==S.fxSet){ S.oct=S.order[0]; captureFxSet(S, [...S.order], lm, H); } }   // LIGHT-28: a finger joined or left
       else if(!(multi&&polyZone(S.zone))&&mv<PINCH_HOLD&&FINGER_TIPS.indexOf(mf0)!==S.oct&&S.fn!=='hold'){
         S.oct=FINGER_TIPS.indexOf(mf0);
         if(S.zone==='fx'&&S.adj) captureFx(S,FINGER_TIPS.indexOf(mf0),lm,H);
@@ -244,6 +251,6 @@ export function lightHandsView(){
     const tip=FINGER_TIPS[S.pinch && S.oct>=0 ? S.oct : 0]||8;
     out.push({ key:k, x:sx((lm[4].x+lm[tip].x)/2, W), y:sy((lm[4].y+lm[tip].y)/2, H), pinch:!!S.pinch, play:noteHand(k), finger: S.pinch && S.oct>=0 ? S.oct : -1,
       zone:S.zone, fn:S.fn, vol:S.vol, slot:S.slot, deg:S.deg, oct:S.regOct, fing:{ ...(S.fing||{}) }, lm, rev: S.pinch && noteHand(k) ? revOf(k) : 0, touch:[...(S.touch||[])],
-      amt: S.pinch && !noteHand(k) && S.oct>=0 ? fxAmtOf(S.oct) : 0, across: sx(lm[5].x, W)-sx(lm[17].x, W) }); }   // LIGHT-27: amt = the pinched effect's value; across > 0 = the index knuckle right of the little finger's on screen
+      amt: S.pinch && !noteHand(k) && S.oct>=0 ? fxAmtOf(S.oct) : 0, fxf: S.pinch && !noteHand(k) ? (S.fxF ? [...S.fxF] : S.oct>=0 ? [S.oct] : []) : [], amts: S.pinch && !noteHand(k) && S.fxF ? S.fxF.map(fxAmtOf) : null, across: sx(lm[5].x, W)-sx(lm[17].x, W) }); }   // LIGHT-27: amt = the pinched effect's value; across > 0 = the index knuckle right of the little finger's on screen
   return out;
 }

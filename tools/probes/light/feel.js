@@ -1,6 +1,6 @@
 /* LIGHT-13 row «LIGHT rings, pinch, pads, scales»: (1) the pinch distances: a right hand whose ring finger stands 0.26 and little finger 0.28
    from the thumb (in Full's palm units) sounds both — CONTROL with core's distances (setLightCoreLaws) neither sounds; (2) the rings: a ring and an
-   outer ring at EVERY sounding finger — three fingers draw six rings, one finger two (CONTROL: an effects-hand pinch draws none); 13b: released,
+   outer ring at EVERY sounding finger — three fingers draw six rings, one finger two (LIGHT-27/28: the effects hand too, in its effects' colours; two fingers drive both effects, CONTROL one finger one); 13b: released,
    they melt (still drawn 100 ms later, gone after RING_FADE_MS); the outer ring grows with the reverb; (3) the profile's reverb tail 0.85 and tone
    0.79; Light's three pads release within 0.7 s (CONTROL: core's own records still release over 2.5–2.8 s — Full unchanged); the profile offers 19
    scales, harmonic and melodic major among them, none of the twelve dropped. (4) LIGHT-14: the canvas is drawn only when something is new — over
@@ -13,6 +13,7 @@ import { leadAllOff } from '../../../core/audio.js';
 import { ctx } from '../../../core/vision.js';
 import { pose } from '../../../core/gestures/pose.js';
 import { pinchRatios } from '../../../core/gestures/features.js';
+import { fxParamsOf } from '../../../core/gestures/fxhand.js';
 import { rectLayout } from '../../../core/scales.js';
 import { profileOf } from '../../../core/profile.js';
 import { lightHandsProbe, lightProcessHandsProbe, lightHandsView, lightHandsReset, setLightCoreLaws, LIGHT_PINCH } from '../../../apps/light/gestures.js';
@@ -58,9 +59,25 @@ export async function checkLightFeel(){
     if(fc.length!==2) miss(`an effects-hand pinch drew ${fc.length} rings, not 2`);
     if(!fc.length || fc.some(c=>c!==want)) miss(`the effects rings are ${[...new Set(fc)]}, not the index bar's colour ${want}`);
     if(pc.some(c=>c===want)) miss(`CONTROL: the playing hand's rings took the effect colour`);
-    const fo=a=>{ lightDrawClockDbg(()=>50000); return Math.max(...draw(fxv.map(h=>({ ...h, amt:a })))); }, f0=fo(0), f1=fo(1);
+    const fo=a=>{ lightDrawClockDbg(()=>50000); return Math.max(...draw(fxv.map(h=>({ ...h, amt:a, amts:null })))); }, f0=fo(0), f1=fo(1);
     notes.push(`effects outer ring: 0 → ${f0.toFixed(1)} px, full → ${f1.toFixed(1)}`);
     if(!(f1>=f0+15)) miss(`the effects outer ring does not grow with the value (${f0} → ${f1})`);
+    /* LIGHT-28 (the founder): two fingers on the thumb drive BOTH their effects (index + middle: delay and vibrato rise as the hand rises; tremolo and
+       brightness stay) and draw both rings in their colours — CONTROL: one finger moves only its own effect. Every value is put back. */
+    { const ck=ST.chainKeyOf('ld'), drv=f=>{ const e=ST.fxChainOf(ck).find(x=>x.params.some(q=>q.mode==='drive' && q.hand==='fx' && q.finger===f)); const i=e.params.findIndex(q=>q.mode==='drive' && q.hand==='fx' && q.finger===f); return fxParamsOf(ck, e.fxId)[i]; };
+      const ps=[0,1,2,3].map(drv), was=ps.map(q=>q.get());
+      const lift=gaps=>{ ps.forEach(q=>q.set(0.3)); const clk={ t:20000, W, H }; lightHandsReset(); lightHandsProbe(clk); let v=[];
+        try{ for(let i=0;i<24;i++){ clk.t+=1000/FPS; lightProcessHandsProbe({ landmarks:[pose({ x:0.6, y:0.6-(i<6 ? 0 : (i-6)*0.01), s:0.2, gaps })], handednesses:[[{ categoryName:'Right' }]] }); } v=lightHandsView(); }
+        finally { lightHandsProbe(null); leadAllOff(); } return { v, after:ps.map(q=>+q.get().toFixed(3)) }; };
+      try{ setHand('R','fx'); const two=lift([0,0.05,1,1]), solo=lift([0,1,1,1]); setHand('R','note');
+        const h2=two.v.find(h=>h.key==='Right'), c2=cols(two.v);
+        notes.push(`two effects fingers ${JSON.stringify(h2 && h2.fxf)}: values ${two.after} (from 0.3), rings ${c2.length} ${[...new Set(c2)]}; one finger: ${solo.after}`);
+        if(!(h2 && JSON.stringify(h2.fxf)==='[0,1]')) miss(`two touching fingers read as ${JSON.stringify(h2 && h2.fxf)}, not [0,1]`);
+        if(!(two.after[0]>0.35 && two.after[1]>0.35)) miss(`two fingers: delay ${two.after[0]}, vibrato ${two.after[1]} — not both raised`);
+        if(two.after[2]!==0.3 || two.after[3]!==0.3) miss(`two fingers moved the others: tremolo ${two.after[2]}, brightness ${two.after[3]}`);
+        if(c2.length!==4 || new Set(c2).size!==2) miss(`two fingers drew ${c2.length} rings in ${new Set(c2).size} colours, not 4 in 2`);
+        if(!(solo.after[0]>0.35) || solo.after[1]!==0.3) miss(`CONTROL: one finger moved delay ${solo.after[0]}, vibrato ${solo.after[1]}`); }
+      finally { setHand('R','note'); ps.forEach((q,i)=>q.set(was[i])); } }
     /* 13b: the melt and the reverb */
     T=50000; lightDrawClockDbg(()=>T); draw(three); T+=100; const m1=draw([]).length; T+=RING_FADE_MS; const m2=draw([]).length;
     notes.push(`released: ${m1} melting arcs after 100 ms, ${m2} after ${RING_FADE_MS + 100} ms`);

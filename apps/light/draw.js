@@ -78,7 +78,7 @@ function thereminLines(hands){
 const TIPS=new Set([4,8,12,16,20]);   // thumb, index, middle, ring, little: drawn larger
 /* the fingers sounding now: every finger of the playing hand's notes (several at once), else the pinching finger (the effects hand) */
 export function litFingers(h){ if(!h.pinch) return new Set();
-  const f=h.play && h.fing ? Object.keys(h.fing).map(Number) : []; return new Set(f.length ? f : h.finger>=0 ? [h.finger] : []); }
+  const f=h.play && h.fing ? Object.keys(h.fing).map(Number) : !h.play && h.fxf && h.fxf.length ? h.fxf : []; return new Set(f.length ? f : h.finger>=0 ? [h.finger] : []); }   // LIGHT-28: the effects hand's every touching finger
 /* LIGHT-13 (the founder; Full's two rings, but at EVERY sounding finger — Full keeps them at the first one only): where a playing hand's thumb
    meets each sounding finger (the theremin: at its pinch point), a ring and a fainter outer ring, both growing with the note's volume.
    LIGHT-13b (cheap: two arcs a ring a frame): the outer ring grows and pales with the hand's reverb, and a released note's rings melt away over
@@ -98,8 +98,9 @@ function rings(hands, sxOf, syOf, c){
     const v=Math.max(0, Math.min(1, +h.vol||0)), rev=Math.max(0, Math.min(1, +h.rev||0));
     if(h.fn==='therm'){ cur.set(h.key+':t', { x:h.x, y:h.y, v, rev }); continue; }
     for(const f of litFingers(h)){ const t=h.lm[FINGER_TIPS[f]]; if(t) cur.set(h.key+':'+f, { x:sxOf((h.lm[4].x+t.x)/2), y:syOf((h.lm[4].y+t.y)/2), v, rev }); } }
-  for(const h of hands){ if(!h.lm || h.play || !h.pinch || !(h.finger>=0)) continue;
-    const t=h.lm[FINGER_TIPS[h.finger]], a=Math.max(0, Math.min(1, +h.amt||0)); if(t) cur.set(h.key+':fx'+h.finger, { x:sxOf((h.lm[4].x+t.x)/2), y:syOf((h.lm[4].y+t.y)/2), v:a, rev:a, col:c.fx[h.finger] }); }
+  for(const h of hands){ if(!h.lm || h.play || !h.pinch) continue;
+    const fs= h.fxf && h.fxf.length ? h.fxf : h.finger>=0 ? [h.finger] : [];
+    fs.forEach((f,i)=>{ const t=h.lm[FINGER_TIPS[f]], a=Math.max(0, Math.min(1, +(h.amts && h.amts[i]!=null ? h.amts[i] : h.amt)||0)); if(t) cur.set(h.key+':fx'+f, { x:sxOf((h.lm[4].x+t.x)/2), y:syOf((h.lm[4].y+t.y)/2), v:a, rev:a, col:c.fx[f] }); }); }
   for(const [k, r] of was) if(!cur.has(k)) fading.push({ ...r, t0:now });
   was=cur;
   ctx.lineWidth=2.5;
@@ -112,9 +113,9 @@ function rings(hands, sxOf, syOf, c){
 function handsDraw(hands, sxOf, syOf){
   const c=colours();
   rings(hands, sxOf, syOf, c);
-  for(const h of hands){ const lm=h.lm; if(!lm) continue; const lit=litFingers(h), on1= !h.play && h.finger>=0 && c.fx[h.finger] || c.acc;   // LIGHT-27: the effects hand lights in its effect's colour
+  for(const h of hands){ const lm=h.lm; if(!lm) continue; const lit=litFingers(h), first=[...lit][0], col=i=> h.play ? c.acc : c.fx[i===4 ? first : FINGER_TIPS.indexOf(i)] || c.acc;   // LIGHT-27/28: the effects hand lights each finger in its effect's colour (the thumb: the first finger's)
     lm.forEach((p,i)=>{ const x=sxOf(p.x), y=syOf(p.y), tip=TIPS.has(i), on= i===4 ? lit.size>0 : tip && lit.has(FINGER_TIPS.indexOf(i));
-      ctx.fillStyle= on ? on1 : c.dot; ctx.beginPath(); ctx.arc(x, y, on ? 7 : tip ? 5.5 : 2.6, 0, Math.PI*2); ctx.fill(); }); }
+      ctx.fillStyle= on ? col(i) : c.dot; ctx.beginPath(); ctx.arc(x, y, on ? 7 : tip ? 5.5 : 2.6, 0, Math.PI*2); ctx.fill(); }); }
 }
 /* one screen frame: the picture whose hands are current (rule #8), the field over it, the hands on top */
 export function lightDrawFrame(src, hands, sxOf, syOf){ picture(src); field(hands); thereminLines(hands); handsDraw(hands, sxOf, syOf); }

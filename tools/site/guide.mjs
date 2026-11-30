@@ -57,7 +57,7 @@ en:{ title:'How to play Handsong — the guide', desc:'Everything Handsong can d
     { id:'fx', h:'The effects hand', p:[
       'In the effects hand each finger is an effect:'],
       li:[ ['Index — delay:', 'an echo of every note.'], ['Middle — vibrato:', 'the pitch waves gently.'], ['Ring — tremolo:', 'the volume waves.'], ['Little — brightness:', 'from soft and dark to bright and open.'] ],
-      after:[ 'Touch a finger to the thumb and move the hand up to raise its effect, down to lower it. The value stays when you let go. While you change it, a bar shows it: DLY, VIB, TRM, BRT — and REV, the reverb of the playing hand.' ],
+      after:[ 'Touch a finger to the thumb and move the hand up to raise its effect, down to lower it. The value stays when you let go. While you change it, a bar shows it: DLY, VIB, TRM, BRT — and REV, the reverb of the playing hand.', 'Touch several fingers at once and all their effects change together. Each touching finger shows rings in its effect\'s colour; the stronger the effect, the wider the outer ring.' ],
       shot:'fx', cap:'The effects hand: the index finger raises the delay; its bar shows the value.' },
     { id:'buttons', h:'The buttons', p:[
       'Take both hands out of the picture for a moment and the controls appear: the key and A4 on top, the scale under them, and four round buttons — the sound, the hands, the camera and the sensitivity. Bring a hand back and they hide. The round button at the top right records a clip; the corner button at the top left switches full screen.'],
@@ -157,7 +157,7 @@ ru:{ title:'Как играть в Handsong — руководство', desc:'�
     { id:'fx', h:'Рука эффектов', p:[
       'У руки эффектов каждый палец — эффект:'],
       li:[ ['Указательный — дилей:', 'эхо каждой ноты.'], ['Средний — вибрато:', 'высота мягко колеблется.'], ['Безымянный — тремоло:', 'колеблется громкость.'], ['Мизинец — яркость:', 'от мягкого и тёмного до яркого и открытого.'] ],
-      after:[ 'Коснитесь пальцем большого и ведите руку вверх — эффект сильнее, вниз — слабее. Значение остаётся, когда вы отпускаете палец. Пока вы его меняете, его показывает полоска: DLY, VIB, TRM, BRT — и REV, ревер играющей руки.' ],
+      after:[ 'Коснитесь пальцем большого и ведите руку вверх — эффект сильнее, вниз — слабее. Значение остаётся, когда вы отпускаете палец. Пока вы его меняете, его показывает полоска: DLY, VIB, TRM, BRT — и REV, ревер играющей руки.', 'Коснитесь большого пальца сразу несколькими — меняются все их эффекты вместе. У каждого касающегося пальца появляются кольца цвета его эффекта: чем сильнее эффект, тем шире внешнее кольцо.' ],
       shot:'fx', cap:'Рука эффектов: указательный палец поднимает дилей, полоска показывает значение.' },
     { id:'buttons', h:'Кнопки', p:[
       'Уберите обе руки из кадра на мгновение — появятся настройки: сверху тональность и A4, под ними лад и четыре круглые кнопки — звук, руки, камера и чувствительность. Верните руку — они спрячутся. Круглая кнопка справа вверху записывает ролик, кнопка в левом верхнем углу включает полноэкранный режим.'],

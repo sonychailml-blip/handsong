@@ -41,7 +41,7 @@ function frame(now, hands){
   if(play && play2 && SIDE.play2===SIDE.play) SIDE.play2= SIDE.play==='left' ? 'right' : 'left';   // two hands: never one edge
   if(fx && !fx.pinch && Math.abs(+fx.across||0)>ACROSS_MIN*W) SIDE.rev= fx.across>0;
   place(R, SIDE.play); place(F, SIDE.fx); place(R2, SIDE.play2); F.classList.toggle('rev', SIDE.rev);
-  FX_BARS.forEach(([id],i)=>{ const b=F.querySelector(`[data-bar="${id}"]`); fill(b, vals[i]); b.classList.toggle('act', !!(fx && fx.pinch && fx.finger===i)); });
+  FX_BARS.forEach(([id],i)=>{ const b=F.querySelector(`[data-bar="${id}"]`); fill(b, vals[i]); b.classList.toggle('act', !!(fx && fx.pinch && (fx.fxf && fx.fxf.length ? fx.fxf.includes(i) : fx.finger===i))); });   // LIGHT-28: every touching finger's bar
   const rb=R.querySelector('.light-bar'); fill(rb, valOf('reverb', play ? lightChainOfHand(play.key) : chainKeyOf('ld')));   // LIGHT-6b: the playing hand's own reverb
   rb.classList.toggle('act', !!(play && play.pinch));   // LIGHT-14: this line had slipped into the comment above (the glow never lit)
   F.classList.toggle('on', shownAt(fxSeen, now, BAR_FX_MS));
