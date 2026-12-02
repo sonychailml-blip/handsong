@@ -26,9 +26,36 @@ export const SONGS=Object.freeze({
     scale:'major', key:5, field:'rect', hands:{ L:'note', R:'note' }, timbre:{ L:'light/bass-round', R:'solo.organ' }, group:{ L:'bass', R:'keys' }, oct:{ L:-1, R:0 }, fx:{ dly:0.08, vib:0.15, trm:0, bri:0.9 } }),
   chords: S({ v:1, title:{ en:'Chords in C (a lesson)', ru:'Аккорды в до (урок)' }, by:{ en:'Handsong lesson', ru:'урок Handsong' },
     scale:'chromatic', key:0, field:'rect', hands:{ L:'hold', R:'hold' }, timbre:{ L:'solo.organ', R:'solo.organ' }, group:{ L:'keys', R:'keys' }, oct:{ L:0, R:0 }, fx:{ dly:0, vib:0.08, trm:0, bri:0.9 } }),
+  joy: S({ v:1, title:{ en:'Joy to the World', ru:'Joy to the World' }, by:{ en:'Lowell Mason, 1839', ru:'Лоуэлл Мейсон, 1839' },
+    scale:'major', key:2, field:'rect', hands:{ L:'note', R:'note' }, timbre:{ L:'light/bass-synth', R:'light/brass' }, group:{ L:'bass', R:'winds' }, oct:{ L:-1, R:0 }, fx:{ dly:0.06, vib:0.1, trm:0, bri:0.95 } }),
+  deck: S({ v:1, title:{ en:'Deck the Halls', ru:'Deck the Halls' }, by:{ en:'Welsh traditional', ru:'валлийская народная' },
+    scale:'chromatic', key:5, field:'rect', hands:{ L:'note', R:'note' }, timbre:{ L:'light/bass-round', R:'solo.reed' }, group:{ L:'bass', R:'winds' }, oct:{ L:-1, R:0 }, fx:{ dly:0.08, vib:0.1, trm:0, bri:1 } }),
+  tannenbaum: S({ v:1, title:{ en:'O Christmas Tree', ru:'О, ёлочка (O Tannenbaum)' }, by:{ en:'German traditional', ru:'немецкая народная' },
+    scale:'major', key:5, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'solo.firefly', R:'solo.breath-flute' }, group:{ L:'keys', R:'winds' }, oct:{ L:-1, R:0 }, fx:{ dly:0.1, vib:0.2, trm:0, bri:0.95 } }),
+  hark: S({ v:1, title:{ en:'Hark! The Herald Angels Sing', ru:'Hark! The Herald Angels Sing' }, by:{ en:'Felix Mendelssohn, 1840', ru:'Феликс Мендельсон, 1840' },
+    scale:'major', key:5, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'light/strings', R:'solo.organ' }, group:{ L:'strings', R:'keys' }, oct:{ L:-1, R:0 }, fx:{ dly:0.06, vib:0.12, trm:0, bri:0.95 } }),
+  birthday: S({ v:1, title:{ en:'Happy Birthday to You', ru:'Happy Birthday to You' }, by:{ en:'Patty and Mildred Hill, 1893', ru:'Патти и Милдред Хилл, 1893' },
+    scale:'major', key:5, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'solo.organ', R:'solo.kalimba' }, group:{ L:'keys', R:'other' }, oct:{ L:-1, R:0 }, fx:{ dly:0.12, vib:0.08, trm:0, bri:0.95 } }),
+  lullaby: S({ v:1, title:{ en:"Brahms' Lullaby", ru:'Колыбельная Брамса' }, by:{ en:'Johannes Brahms, 1868', ru:'Иоганнес Брамс, 1868' },
+    scale:'major', key:5, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'light/strings', R:'solo.firefly' }, group:{ L:'strings', R:'keys' }, oct:{ L:-1, R:0 }, fx:{ dly:0.14, vib:0.08, trm:0, bri:0.9 } }),
+  elise: S({ v:1, title:{ en:'Für Elise', ru:'К Элизе' }, by:{ en:'Ludwig van Beethoven, 1810', ru:'Людвиг ван Бетховен, 1810' },
+    scale:'chromatic', key:11, field:'rect', hands:{ L:'hold', R:'hold' }, timbre:{ L:'solo.firefly', R:'solo.firefly' }, group:{ L:'keys', R:'keys' }, oct:{ L:-2, R:0 }, fx:{ dly:0.06, vib:0.04, trm:0, bri:0.95 } }),
+  together: S({ v:1, title:{ en:'Together', ru:'Вместе (Together)' }, by:{ en:'Handsong original', ru:'Handsong' },
+    scale:'minor-penta', key:9, field:'rect', hands:{ L:'fx', R:'note' }, timbre:{ L:'solo.supersaw', R:'solo.supersaw' }, group:{ L:'lead', R:'lead' }, oct:{ L:0, R:0 }, fx:{ dly:0.05, vib:0.05, trm:0, bri:0.6 } }),
+  'mode-dorian': S({ v:1, title:{ en:'Dorian mode (a lesson)', ru:'Дорийский лад (урок)' }, by:{ en:'Handsong lesson', ru:'урок Handsong' },
+    scale:'dorian', key:2, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'light/strings', R:'solo.reed' }, group:{ L:'strings', R:'winds' }, oct:{ L:-1, R:0 }, fx:{ dly:0.08, vib:0.12, trm:0, bri:0.95 } }),
+  'mode-phrygian': S({ v:1, title:{ en:'Phrygian mode (a lesson)', ru:'Фригийский лад (урок)' }, by:{ en:'Handsong lesson', ru:'урок Handsong' },
+    scale:'phrygian', key:4, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'light/strings', R:'solo.reed' }, group:{ L:'strings', R:'winds' }, oct:{ L:-1, R:0 }, fx:{ dly:0.08, vib:0.12, trm:0, bri:0.95 } }),
+  'mode-lydian': S({ v:1, title:{ en:'Lydian mode (a lesson)', ru:'Лидийский лад (урок)' }, by:{ en:'Handsong lesson', ru:'урок Handsong' },
+    scale:'lydian', key:5, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'light/strings', R:'solo.reed' }, group:{ L:'strings', R:'winds' }, oct:{ L:-1, R:0 }, fx:{ dly:0.08, vib:0.12, trm:0, bri:0.95 } }),
+  'mode-mixolydian': S({ v:1, title:{ en:'Mixolydian mode (a lesson)', ru:'Миксолидийский лад (урок)' }, by:{ en:'Handsong lesson', ru:'урок Handsong' },
+    scale:'mixolydian', key:7, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'light/strings', R:'solo.reed' }, group:{ L:'strings', R:'winds' }, oct:{ L:-1, R:0 }, fx:{ dly:0.08, vib:0.12, trm:0, bri:0.95 } }),
+  'mode-harmonic-minor': S({ v:1, title:{ en:'Harmonic minor (a lesson)', ru:'Гармонический минор (урок)' }, by:{ en:'Handsong lesson', ru:'урок Handsong' },
+    scale:'harmonic-minor', key:9, field:'rect', hands:{ L:'hold', R:'note' }, timbre:{ L:'light/strings', R:'solo.reed' }, group:{ L:'strings', R:'winds' }, oct:{ L:-1, R:0 }, fx:{ dly:0.08, vib:0.12, trm:0, bri:0.95 } }),
 });
 /* ids that have been in a post (VIDEO-LOG / post.md): never removed or reused; a retired one is redirected in ALIASES.song */
-export const PUBLISHED=Object.freeze(['carol','jingle','silent','wewish','ode','auld','chords']);   // chords: the guide's chord lessons (SITE-13)
+export const PUBLISHED=Object.freeze(['carol','jingle','silent','wewish','ode','auld','chords','joy','deck','tannenbaum','hark','birthday','lullaby','elise','together',
+  'mode-dorian','mode-phrygian','mode-lydian','mode-mixolydian','mode-harmonic-minor']);   // chords: the guide's chord lessons (SITE-13)
 /* old id → new id (e.g. a sound replaced by a better one: 'light/strings':'light/strings2'); empty today */
 export const ALIASES=Object.freeze({ song:Object.freeze({}), timbre:Object.freeze({}), scale:Object.freeze({}) });
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);

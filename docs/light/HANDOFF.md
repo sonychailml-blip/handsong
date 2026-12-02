@@ -112,6 +112,13 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   now: no jump); each touching finger lights its bar, rings and dot in its colour. Row «LIGHT rings…»: index + middle raise delay and vibrato
   0.3 → 0.485, tremolo and brightness stay, 4 rings in 2 colours; CONTROL one finger moves only its own. The guide says it (EN/RU).
 
+- `LIGHT-29` (2026-12-02): thirteen new clips, both formats, every note on pitch and time (26 files): joy, deck, tannenbaum, hark, birthday, lullaby,
+  elise, together (several effects at once, our own), and five of «Modes in a minute» (dorian, phrygian, lydian, mixolydian, harmonic-minor). Their
+  song links are in `songs.js` and PUBLISHED (Light's only change); the site's Songs page gets the eight songs, not the modes. Tool: an `fx` event
+  may move several effects, every take checks where the effects ended, `lesson` pieces close with «Try this mode yourself», `--end-only`. Posted
+  clips now live in `tools/.out/videos/published/`. Details: VIDEOS.md §8, §9, §9b. Open: the guide's effects picture (old bar order); the chord
+  lessons' closing card still says handsong.app/songs.
+
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
   `vercel.json` builds with `node tools/build.mjs` into `dist/`); Environment Variable **`HANDSONG_APP=light`** (Production and Preview).

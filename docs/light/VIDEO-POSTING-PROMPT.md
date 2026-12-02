@@ -9,7 +9,7 @@ one piece per day. Rules behind it: `docs/light/VIDEOS.md` §6 and §10.
 Chrome, где я уже вошёл во все три аккаунта. Публикацию этого ролика я одобряю. Перед самым первым нажатием «Опубликовать» покажи мне
 заполненную форму (скриншот) и дождись моего «ок»; после этого публикуй остальное без вопросов.
 
-Где файлы — папка D:\air-synth-3\tools\.out\videos\<PIECE>\ :
+Где файлы — папка D:\air-synth-3\tools\.out\videos\<PIECE>\ (уже выложенный, если повторяем, — в папке published рядом, с тем же именем):
 - handsong-<PIECE>-port.mp4 — вертикальный (720×1280): для YouTube Shorts, TikTok и Instagram Reels;
 - handsong-<PIECE>-land.mp4 — горизонтальный (1280×720): для обычного видео на YouTube;
 - post.md — тексты. Открой его и возьми:

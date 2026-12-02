@@ -1,5 +1,5 @@
 /* LIGHT-17 — LIGHT PLAYED BY HANDS, RECORDED BY ITS OWN CLIP BUTTON (dev tool; nothing here ships; Light itself is not changed).
-     node tools/perform/perform.mjs <piece> [--fmt land|port|both] [--dry]
+     node tools/perform/perform.mjs <piece> [--fmt land|port|both] [--dry] [--end-only: redraw the closing card]
    Light's page (own server, headless Chrome, a fake camera showing a dark warm ground) is started with Play as a person would; MediaPipe's
    answer for each camera frame is replaced, inside this page only, by the hands the performer (tools/perform/live.js) plans for that moment
    from the piece (tools/perform/pieces/<piece>.mjs). Light then plays, draws and records as always: the clip button, 3-2-1, the clip saved
@@ -52,10 +52,12 @@ const FFMPEG=existsSync('C:/ffmpeg/bin/ffmpeg.exe') ? 'C:/ffmpeg/bin/ffmpeg.exe'
 const HOOK_DEFAULT='Played in the air — no instrument', END_S=2.4;
 /* a piece's captions ({ beat, beats, text, sub }) in clip seconds: the clip starts at the plan's 0 (lead seconds before beat 0) */
 const capsOf=piece=>(piece.captions||[]).map(c=>{ const spb=60/piece.bpm, lead=piece.lead??1.2; return { t0:lead+c.beat*spb, t1:lead+(c.beat+c.beats)*spb, text:c.text, sub:c.sub }; });
-async function brandClip(ctx, file, W, H, hook, caps=[]){   // LIGHT-24: caps — [{ t0, t1, text, sub }] in clip seconds, each shown while it lasts
+/* the closing card's words: a piece with `lesson` ('mode') is not on the songs page, so its card sends to the app itself */
+const endOf=piece=>piece.lesson ? `&text=${encodeURIComponent(`Try this ${piece.lesson} yourself — free, in your browser`)}&url=play.handsong.app` : '';
+async function brandClip(ctx, file, W, H, hook, caps=[], endQ=''){   // LIGHT-24: caps — [{ t0, t1, text, sub }] in clip seconds, each shown while it lasts
   const pg=await ctx.newPage(), png=k=>file.replace(/\.\w+$/, `.${k}.png`);
   try{ await pg.setViewportSize({ width:W, height:H });
-    for(const [k,q] of [['end',''],['hook','&text='+encodeURIComponent(hook)], ...caps.map((c,i)=>[`cap${i}`, `&text=${encodeURIComponent(c.text)}&sub=${encodeURIComponent(c.sub||'')}`])]){
+    for(const [k,q] of [['end',endQ],['hook','&text='+encodeURIComponent(hook)], ...caps.map((c,i)=>[`cap${i}`, `&text=${encodeURIComponent(c.text)}&sub=${encodeURIComponent(c.sub||'')}`])]){
       await pg.goto(`${base}/tools/perform/card.html?kind=${k.startsWith('cap') ? 'cap' : k}&w=${W}&h=${H}${q}`, { timeout:30000 });
       await pg.waitForFunction(()=>document.body.dataset.ready==='1', null, { timeout:15000 });
       await pg.locator('#c').screenshot({ path:png(k), omitBackground:k!=='end' }); } }
@@ -70,6 +72,18 @@ async function brandClip(ctx, file, W, H, hook, caps=[]){   // LIGHT-24: caps �
     '-c:a','aac','-b:a','192k','-movflags','+faststart',tmp], { encoding:'utf8', maxBuffer:32<<20 });
   for(const k of ['end','hook', ...caps.map((c,i)=>`cap${i}`)]) await unlink(png(k)).catch(()=>{});
   if(r.status!==0) return { err:'ffmpeg: '+String(r.stderr||'').slice(-400) };
+  await rename(tmp, file); return null;
+}
+/* --end-only: a finished clip's closing card redrawn in place (its last END_S seconds); the performance's sound is copied */
+async function endClip(ctx, file, W, H, endQ){
+  const D=parseFloat(spawnSync(FFMPEG.replace(/ffmpeg(.exe)?$/, 'ffprobe$1'), ['-v','error','-select_streams','v:0','-show_entries','stream=duration','-of','csv=p=0',file], { encoding:'utf8' }).stdout);
+  if(!(D>END_S)) return { err:'no duration' };
+  const pg=await ctx.newPage(), png=file+'.end.png', tmp=file.slice(0,-4)+'.br.mp4', at=D-END_S;
+  try{ await pg.setViewportSize({ width:W, height:H }); await pg.goto(`${base}/tools/perform/card.html?kind=end&w=${W}&h=${H}${endQ}`, { timeout:30000 });
+    await pg.waitForFunction(()=>document.body.dataset.ready==='1', null, { timeout:15000 }); await pg.locator('#c').screenshot({ path:png }); } finally{ await pg.close(); }
+  const r=spawnSync(FFMPEG, ['-hide_banner','-loglevel','error','-y','-i',file,'-loop','1','-framerate','30','-t',String(END_S+0.1),'-i',png,'-filter_complex',
+    `[1:v]format=yuv420p,fade=t=in:st=0:d=0.35,setpts=PTS+${at.toFixed(3)}/TB[e];[0:v][e]overlay=0:0:enable='gte(t,${(at-0.01).toFixed(3)})':eof_action=repeat[v]`,'-map','[v]','-map','0:a','-c:v','libx264','-preset','medium','-crf','17','-pix_fmt','yuv420p','-c:a','copy','-t',String(D),'-movflags','+faststart',tmp], { encoding:'utf8', maxBuffer:32<<20 });
+  await unlink(png).catch(()=>{}); if(r.status!==0) return { err:'ffmpeg: '+String(r.stderr||'').slice(-400) };
   await rename(tmp, file); return null;
 }
 async function loudnessFix(file){
@@ -89,7 +103,7 @@ function postOf(piece, D, song){
   const P=piece.post||{}, warn=[], len={}, parts=[`# ${piece.title} — posts (written by tools/perform/perform.mjs; edit the piece file, not this file)`, ''];
   if(!P.en) warn.push('the piece has no post texts (post.en)');
   for(const L of ['en']){ const p=P[L]||{}, d=D[L], c=[];   // the founder: the clips are posted in English only
-    c.push(p.hook||''); c.push(''); c.push(song && song.ok ? `▶ Play this song yourself, free, in your browser: ${LINK}/?song=${song.id}` : '▶ Play it yourself, free, in your browser: '+LINK); c.push('');
+    c.push(p.hook||''); c.push(''); c.push(song && song.ok ? `▶ ${piece.lesson ? `Try this ${piece.lesson}` : 'Play this song'} yourself, free, in your browser: ${LINK}/?song=${song.id}` : '▶ Play it yourself, free, in your browser: '+LINK); c.push('');
     c.push(d.w.settings+':'); for(const l of d.lines) c.push('• '+l); c.push('');
     c.push(d.w.before+':'); d.pre.forEach((l,i)=>c.push(`${i+1}. ${l}`)); c.push('');
     c.push(d.w.notes+':'); for(const side of ['L','R']){ const n=d.notes[side]; if(!n) continue; c.push(`${side==='L' ? d.w.left : d.w.right}${n.legend ? ` — ${n.legend}` : ''}:`); for(const r of n.rows) c.push('  '+r); }
@@ -116,10 +130,13 @@ let failed=false;
 try{
   for(const fmt of FMT==='both' ? ['land','port'] : [FMT]){
     const ctx=await browser.newContext({ viewport:VIEW[fmt], screen:VIEW[fmt], deviceScaleFactor:1, acceptDownloads:true, locale:'en-US' });
+    if(argv.includes('--end-only')){
+      const file=path.join(OUT, `handsong-${PIECE}-${fmt}.mp4`), v=VIEW[fmt], piece0=(await import(`./pieces/${PIECE}.mjs`)).default, e=await endClip(ctx, file, v.width, v.height, endOf(piece0));
+      if(e){ log('  END '+e.err); failed=true; } else log(`  ${fmt}: the closing card redrawn`); await ctx.close(); continue; }
     if(argv.includes('--brand-only')){   // an already recorded clip of this piece: the opening line, the closing card and the loudness, once (never on a branded file)
       const file=path.join(OUT, `handsong-${PIECE}-${fmt}.mp4`), pr=spawnSync(FFMPEG.replace(/ffmpeg(.exe)?$/, 'ffprobe$1'), ['-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',file], { encoding:'utf8' });
       const [W,H]=String(pr.stdout||'').trim().split(',').map(Number); if(!(W>0&&H>0)){ log('  BRAND: cannot read '+file); failed=true; await ctx.close(); continue; }
-      const piece0=(await import(`./pieces/${PIECE}.mjs`)).default, br=await brandClip(ctx, file, W, H, (piece0.post && piece0.post.en && piece0.post.en.overlay) || HOOK_DEFAULT);
+      const piece0=(await import(`./pieces/${PIECE}.mjs`)).default, br=await brandClip(ctx, file, W, H, (piece0.post && piece0.post.en && piece0.post.en.overlay) || HOOK_DEFAULT, [], endOf(piece0));
       if(br){ log('  BRAND '+br.err); failed=true; } else { const ln=await loudnessFix(file); log(`  ${fmt}: opening line and closing card added; loudness ${ln.err ? 'FAILED '+ln.err : ln.outI+' LUFS'}`); if(ln.err) failed=true; }
       await ctx.close(); continue; }
     await ctx.grantPermissions(['camera'], { origin:base });
@@ -186,18 +203,19 @@ try{
       const dl=await dlP, tf=path.join(OUT, `${PIECE}-${fmt}-take${k}${path.extname(dl.suggestedFilename())}`); await dl.saveAs(tf);
       const v=await page.evaluate(cut=>window.__P.verify(cut), UNTIL ? UNTIL*1000-3000 : 0);
       log(`  take ${k}: ${v.matched}/${v.planned} notes on pitch and time (glides ${v.glides}); onset ${v.maxEarly}…+${v.maxLate} ms; extra ${v.extra}; camera ${v.frames.n} frames, gaps over 50 ms ${v.frames.over50}, longest ${v.frames.gapMax} ms`);
+      if(v.fx.length) log('    effects at the end '+v.fx.map(x=>`${x.k} ${x.got} (planned ${x.to})`).join(', '));
       if(v.missing.length) log('    late or missing '+JSON.stringify(v.missing.slice(0,6)));
       if(v.extra) log('    extra '+JSON.stringify(v.extraSample.slice(0,4)));
-      const score=v.matched*1000-v.maxLate;
+      const score=v.matched*1000-v.maxLate-v.fxBad.length*500;
       if(!best || score>best.score){ if(best) await unlink(best.tf).catch(()=>{}); best={ score, tf, v, k }; } else await unlink(tf).catch(()=>{});
-      if(!v.missing.length) break;
+      if(!v.missing.length && !v.fxBad.length) break;
     }
     const v=best.v, file=path.join(OUT, `handsong-${PIECE}-${fmt}${path.extname(best.tf)}`); await rename(best.tf, file);
-    if(!argv.includes('--no-brand')){ const piece0=(await import(`./pieces/${PIECE}.mjs`)).default, br=await brandClip(ctx, file, prep.W, prep.H, (piece0.post && piece0.post.en && piece0.post.en.overlay) || HOOK_DEFAULT, capsOf(piece0)); if(br){ log('  BRAND '+br.err); failed=true; } else log('  opening line and closing card added'+(piece0.captions ? `, ${piece0.captions.length} captions` : '')); }
+    if(!argv.includes('--no-brand')){ const piece0=(await import(`./pieces/${PIECE}.mjs`)).default, br=await brandClip(ctx, file, prep.W, prep.H, (piece0.post && piece0.post.en && piece0.post.en.overlay) || HOOK_DEFAULT, capsOf(piece0), endOf(piece0)); if(br){ log('  BRAND '+br.err); failed=true; } else log('  opening line and closing card added'+(piece0.captions ? `, ${piece0.captions.length} captions` : '')); }
     if(!argv.includes('--no-loudness')){ const ln=await loudnessFix(file); if(ln.err){ log('  LOUDNESS '+ln.err); failed=true; } else log(`  loudness: ${ln.inI} → ${ln.outI} LUFS, true peak ${ln.outTP} dBTP (${ln.type})`); }
     for(let k=1;k<=TAKES;k++) if(k!==best.k) for(let i=1;i<=4;i++) await unlink(path.join(PW, `${fmt}-t${k}-s${i}.jpg`)).catch(()=>{});
     log(`  kept take ${best.k}: ${v.matched}/${v.planned} notes`);
-    if(v.missing.length) failed=true;
+    if(v.missing.length || v.fxBad.length) failed=true;
     if(errs.length){ log('  PAGE ERRORS '+errs.slice(0,5).join(' | ')); }
     /* the clip itself: its sound (loudness per second) and four frames, read back from the saved file */
     const p2=await ctx.newPage(); await p2.goto(`${base}/${path.relative(ROOT,file).split(path.sep).join('/')}`, { timeout:30000 });

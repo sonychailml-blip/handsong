@@ -103,10 +103,11 @@ function compile(piece){
     if(fn==='fx'){
       const cur={}; for(const k in FX_ID){ const p=(fxParamsOf(chainKeyOf('ld'),FX_ID[k])||[])[0]; cur[k]=p ? p.get() : 0; }
       const k=dsyDny(), rest=H()*0.62;
-      for(const ev of spec.fx||[]){ const on=T(ev.beat), off=on+ev.beats*spb, to=Math.max(0,Math.min(1,ev.to)), dv=to-cur[ev.fx];
+      for(const ev of spec.fx||[]){ const ids=Array.isArray(ev.fx) ? ev.fx : [ev.fx];   // LIGHT-28: several fingers at once — `to` is the first one's target, the others move by the same amount
+        const on=T(ev.beat), off=on+ev.beats*spb, to=Math.max(0,Math.min(1,ev.to)), dv=to-cur[ids[0]];
         const dy=-(dv*0.7/fxSens)*k; let y0=rest; if(y0+dy<H()*0.14) y0=H()*0.14-dy; if(y0+dy>H()*0.9) y0=H()*0.9-dy; y0=Math.max(H()*0.14,Math.min(H()*0.9,y0));
         win.push({ t0:on-ARR-60, t1:on, y:y0 }); win.push({ t0:on, t1:off, y:t=>y0+dy*ease((t-on)/(off-on)), y0, y1:y0+dy });
-        iv[FX_FINGER[ev.fx]].push([on, off+30]); cur[ev.fx]=to; notes.push({ side, fx:ev.fx, to, on, off }); }
+        for(const id of ids){ iv[FX_FINGER[id]].push([on, off+30]); const v=cur[id]+dv; if(v<-0.001 || v>1.001) warn.push(`${side} beat ${ev.beat}: ${id} would go to ${v.toFixed(2)}`); cur[id]=Math.max(0,Math.min(1,v)); notes.push({ side, fx:id, to:cur[id], on, off }); } }
     }
     win.sort((a,b)=>a.t0-b.t0);
     const tFirst=win.length ? win[0].t0 : 0, tLast=Math.max(0, ...win.map(w=>w.t1), ...iv.flat().map(x=>x[1]));
@@ -240,6 +241,9 @@ export function verify(cut=0){
   const lag=fstat.map(([ts,n])=>n-ts).sort((a,b)=>a-b), gaps=fstat.slice(1).map((x,i)=>x[0]-fstat[i][0]).sort((a,b)=>a-b), q=(A,f)=>A.length ? Math.round(A[Math.min(A.length-1, Math.floor(A.length*f))]) : null;
   res.frames={ n:fstat.length, lag50:q(lag,0.5), lag95:q(lag,0.95), lagMax:q(lag,1), gap50:q(gaps,0.5), gap95:q(gaps,0.95), gapMax:q(gaps,1), over50:gaps.filter(g=>g>50).length };
   res.rev=revLog.filter(r=>r.length>1).slice(0,12);
+  /* the effects hand: where each effect it moved stands at the end, against the plan */
+  const fxEnd={}; for(const n of plan.notes) if(n.fx && !cut) fxEnd[n.fx]=n.to;
+  res.fx=Object.entries(fxEnd).map(([k,to])=>{ const p=(fxParamsOf(chainKeyOf('ld'),FX_ID[k])||[])[0]; return { k, to:+to.toFixed(2), got:p ? +p.get().toFixed(2) : -1 }; }); res.fxBad=res.fx.filter(x=>Math.abs(x.to-x.got)>0.1);
   res.missing=res.missing.slice(0,12); res.maxLate=Math.round(res.maxLate); res.maxEarly=Math.round(res.maxEarly);
   return res;
 }

@@ -61,7 +61,7 @@ makes clips reads this file first, top to bottom, and follows it; nothing here i
   closing card (§1b), so the file stays at about a minute (`--dry` refuses a piece over 59 s).
 - **Made by the tool, nothing to do by hand:** both formats (`--fmt both`, the default), the background, the hands' size and staying in the frame,
   the opening line and the closing card, −14 LUFS. Which file goes where: §10 and `VIDEO-POSTING-PROMPT.md`.
-- **Files:** `tools/.out/videos/<piece>/handsong-<piece>-land.mp4`, `handsong-<piece>-port.mp4` and `post.md` (git-ignored: heavy).
+- **Files:** `tools/.out/videos/<piece>/handsong-<piece>-land.mp4`, `handsong-<piece>-port.mp4` and `post.md` (git-ignored: heavy). A posted or scheduled clip moves to `tools/.out/videos/published/<piece>/`.
   Working files (screenshots of the kept take, sound per second): `tools/.out/perform/<piece>/`.
 
 ## 3. The music
@@ -207,6 +207,15 @@ piece file a sharp or flat is written in ASCII (`F#4`, `Bb4` — either works); 
 | ode | Beethoven, «Ode to Joy» (1824) | the kalimba (fixed at CORE-32) + strings chords in hold | 2026-11-30, both 113/113, −14 LUFS, song link |
 | auld | «Auld Lang Syne» (traditional; for New Year's Eve) | round bass + organ melody, the last phrase into a big hall | 2026-11-30, both 93/93, −14 LUFS, song link |
 | chords1–3 | lessons (LIGHT-24) | chords on C, both hands in hold, organ, Chromatic 4 a band; a caption per chord (name · notes · formula, `piece.captions`); 1 triads + I–vi–IV–V, 2 sevenths + ii–V–I, 3 sixths and ninths; one song link for all three (`piece.song:'chords'`); on the site's guide (§ Chords) | 2026-11-30, both formats, −14 LUFS |
+| joy | Mason, «Joy to the World» (1839) | brass melody + synth bass, the second verse in a bigger hall | 2026-12-02, both 189/189 |
+| deck | «Deck the Halls» (Welsh trad.; the climb in its common form) | two hands | 2026-12-02, both 149/149 |
+| tannenbaum | «O Tannenbaum» (German trad.) | two hands | 2026-12-02, both 111/111 |
+| hark | Mendelssohn, «Hark!» (1840; harmony simplified) | two hands | 2026-12-02, both 170/170 |
+| birthday | Hill, «Happy Birthday» (1893; from memory, even pickups) | kalimba + organ in hold, the second time an octave up | 2026-12-02, both 105/105 |
+| lullaby | Brahms, «Wiegenlied» (1868; the last ornament left out) | two hands | 2026-12-02, both 99/99 |
+| elise | Beethoven, «Für Elise» (1810), the opening | both hands in hold, Chromatic in B, broken chords | 2026-12-02, both 135/135 |
+| together | our own | the effects hand driving two and three effects at once (LIGHT-28), captions | 2026-12-02, both 46/46, the effects ended as planned |
+| mode-dorian, -phrygian, -lydian, -mixolydian, -harmonic-minor | series §9b, our own tunes | strings held + reed, five captions | 2026-12-02, both formats, 62–65 notes each |
 
 Lessons: Light reads the note (and the theremin's pitch) at the pinching finger's TIP — the tool places the tip at the planned height (the
 theremin had played ~0.5 semitone sharp). In note mode a person takes the nearest band — the «free finger» choice is for hold only.
@@ -215,6 +224,9 @@ Carol (2026-11-29): when a held chord moves to another band, let every finger go
 camera frames stall (gaps of seconds) — record again later.
 Chords (2026-11-30): in the Chromatic scale (4 a band) a major third is one band, so C, E and A♭ fall on the same finger — a voicing gives each
 hand notes on different fingers; the augmented triad cannot be held with two hands. Captions: `captions:[{ beat, beats, text, sub }]` (card kind `cap`).
+Batch of 2026-12-02: misses were the laptop's load, not the pieces — with Chrome and other programs closed 25 of 25 clips passed on the first
+run. An `fx` event's effect may be an array (several at once; `to` = the first one's end, the rest move by the same amount); every take compares
+where the effects ended with the plan (0.1). `--end-only` redraws a finished clip's closing card (the sound is copied).
 
 ## 9. Repertoire — every song made or planned (look here before choosing; a song is never made twice)
 The founder (2026-11-30): one list, so clips never repeat. Status: **posted** (in VIDEO-LOG) · **made** (clips ready, not posted yet) ·
@@ -229,20 +241,22 @@ The `id` is the piece file and the song link (`play.handsong.app/?song=<id>`) �
 | Echoes | our own | echoes | posted | one note a row, SuperSaw, echo |
 | Carol of the Bells (Shchedryk) | Leontovych, 1916 | carol | posted | bell figure (electric piano) + hold strings |
 | Jingle Bells | Pierpont, 1857 | jingle | posted | round bass + electric piano, echo on the beat |
-| Silent Night | Gruber, 1818 | silent | made | electric-piano chords + organ, both hold |
-| We Wish You a Merry Christmas | English trad. | wewish | made | round bass + reed in hold |
-| Ode to Joy | Beethoven, 1824 | ode | made | kalimba + hold strings |
-| Auld Lang Syne | Scottish trad. | auld | made | round bass + organ — post on 31 December |
+| Silent Night | Gruber, 1818 | silent | posted | electric-piano chords + organ, both hold |
+| We Wish You a Merry Christmas | English trad. | wewish | posted | round bass + reed in hold |
+| Ode to Joy | Beethoven, 1824 | ode | posted | kalimba + hold strings |
+| Auld Lang Syne | Scottish trad. | auld | posted | round bass + organ |
 | Chord lessons 1–3 (triads; sevenths; sixths and ninths) | lessons | chords1–3 (link `chords`) | made | captioned chords, both hold — on the guide; may be posted |
-| Joy to the World | Lowell Mason (arr.), 1839 | joy | planned | — |
-| Deck the Halls | Welsh trad. | deck | planned | — |
-| O Christmas Tree (O Tannenbaum) | German trad. | tannenbaum | planned | — |
-| Hark! The Herald Angels Sing | Mendelssohn, 1840 | hark | planned | — |
-| Happy Birthday to You | Hill sisters, 1893 (public domain) | birthday | planned | all-year, very searched |
+| Joy to the World | Lowell Mason (arr.), 1839 | joy | made | brass + synth bass |
+| Deck the Halls | Welsh trad. | deck | made | two hands |
+| O Christmas Tree (O Tannenbaum) | German trad. | tannenbaum | made | two hands |
+| Hark! The Herald Angels Sing | Mendelssohn, 1840 | hark | made | two hands |
+| Happy Birthday to You | Hill sisters, 1893 (public domain) | birthday | made | kalimba + organ chords |
+| Together | our own | together | made | several effects at once, captions |
+| Modes in a minute: Dorian, Phrygian, Lydian, Mixolydian, harmonic minor | lessons, our own tunes | mode-dorian … mode-harmonic-minor | made | §9b |
 | Twinkle Twinkle Little Star | French trad. («Ah! vous dirai-je, maman») | twinkle | planned | for children and parents |
-| Für Elise (opening) | Beethoven, 1810 | elise | planned | chromatic scale |
+| Für Elise (opening) | Beethoven, 1810 | elise | made | both hold, electric piano |
 | Swan Lake (theme) | Tchaikovsky, 1876 | swanlake | planned | — |
-| Lullaby (Wiegenlied) | Brahms, 1868 | lullaby | planned | — |
+| Lullaby (Wiegenlied) | Brahms, 1868 | lullaby | made | two hands |
 | Morning Mood | Grieg, 1875 | — | idea | major pentatonic (opening sure) |
 | Largo (New World) | Dvořák, 1893 | — | idea | pentatonic (opening sure) |
 | Prelude in C (WTC I) | Bach, 1722 | — | idea | hold, arpeggios |
@@ -259,7 +273,7 @@ The `id` is the piece file and the song link (`play.handsong.app/?song=<id>`) �
 - **Notes:** check against a published score where one exists (mfiles.co.uk); otherwise only tunes known for certain.
 - **Titles and tags:** the piece's well-known name + «played in the air — no instrument, just hands | Handsong».
 
-## 9b. Series «Modes in a minute» — planned (the founder, 2026-11-30)
+## 9b. Series «Modes in a minute» (the founder, 2026-11-30) — five made 2026-12-02, the rest planned
 One clip per mode Light offers: its sound, how it is built, its mood, where it is heard. The current format, no voice: captions in the
 clip (`piece.captions`, as the chord lessons), the full story in the post text. English. Both formats, 45–60 s, ids `mode-<scale id>`.
 - **In the clip:** the hook line names the mode and its colour («Dorian — minor with a bright sixth»); the scale up and back, slow, each note
@@ -272,6 +286,9 @@ clip (`piece.captions`, as the chord lessons), the full story in the post text. 
 - **Order** (most searched first): dorian, phrygian, lydian, mixolydian, harmonic-minor, blues, major-penta + minor-penta (one clip),
   whole-tone, phrygian-dominant, double-harmonic, hungarian-minor, locrian, melodic-minor, harmonic-major, melodic-major; major +
   natural-minor (one clip, «the two everyone knows»). Chromatic is not a mode — left out.
+- **Made 2026-12-02:** dorian, phrygian, lydian, mixolydian, harmonic-minor (`pieces/_modes.mjs`: `piece(id, title, m, post)`). A 7-note scale holds only
+  chords on different fingers: 1 3 8 · 1 4 6 · 2 5 7 · 2 4 7 · 2 4 · drone 1 8. Each has its song link; the songs page does not list them, so a piece
+  with `lesson:'mode'` closes with «Try this mode yourself … play.handsong.app» and the post says the same. Blues and pentatonics need other chords.
 - **Links, if the founder wants:** «play in this mode yourself» = a songs.js entry per mode; add ALL the series' entries in ONE Light change
   before the first clip (the modes are known in advance), so the clips then go out without a Light release. Later: the clips in the
   guide's «Scales» section (as the chord lessons).

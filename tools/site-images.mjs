@@ -109,7 +109,7 @@ const VIDEOS=[ { piece:'canon', at:40 }, { piece:'chords1', at:2.3 }, { piece:'c
 async function videos(){ const only=val('--piece'), list=VIDEOS.filter(v=>!only || v.piece===only);
   if(!list.length) throw new Error(`no clip ${only}`); for(const v of list) await video(v); }
 async function video(VIDEO){
-  const src=path.join(ROOT,`tools/.out/videos/${VIDEO.piece}/handsong-${VIDEO.piece}-land.mp4`), dir=path.join(ROOT,'apps/site/video'), dst=path.join(dir,`${VIDEO.piece}.mp4`);
+  const clip=`${VIDEO.piece}/handsong-${VIDEO.piece}-land.mp4`, at=d=>path.join(ROOT,'tools/.out/videos',d,clip), src=await exists(at('')) ? at('') : at('published'), dir=path.join(ROOT,'apps/site/video'), dst=path.join(dir,`${VIDEO.piece}.mp4`);   // a posted clip may have been moved to published/
   await mkdir(dir,{ recursive:true }); await copyFile(src, dst);
   const ctx=await browser.newContext({ viewport:{ width:1280, height:720 } }), p=await ctx.newPage();
   await p.goto(`${base}/apps/site/video/${VIDEO.piece}.mp4`);

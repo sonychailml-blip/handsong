@@ -238,7 +238,7 @@ ${body}</main>
    song not yet in a post). SITE-13: lessons are not songs — their links live in the guide only (the founder) */
 const NOT_SONGS=new Set(['chords']);
 function songsPage(lang){
-  const P=T[lang].songs, ids=[...PUBLISHED.filter(id=>SONGS[id]).reverse(), ...Object.keys(SONGS).filter(id=>!PUBLISHED.includes(id))].filter(id=>!NOT_SONGS.has(id));
+  const P=T[lang].songs, ids=[...PUBLISHED.filter(id=>SONGS[id]).reverse(), ...Object.keys(SONGS).filter(id=>!PUBLISHED.includes(id))].filter(id=>!NOT_SONGS.has(id) && !id.startsWith('mode-'));
   const card=id=>{ const e=SONGS[id], ti=e.title[lang]||e.title.en, by=e.by ? (e.by[lang]||e.by.en) : '';
     return `<li class="song"><span class="song-t"><b>${esc(ti)}</b>${by ? `<span class="fine">${esc(by)}</span>` : ''}</span><a class="btn" href="${LINKS.light}/?song=${id}">${esc(P.play)}</a></li>`; };
   const body=`<section class="wrap hero guide-hero"><div class="hero-text">
