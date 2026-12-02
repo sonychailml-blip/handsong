@@ -93,50 +93,8 @@ const ROWS4={
   ka:['ვიდეოს ჩაწერა','ჩაწერის შეჩერება','თქვენი ვიდეო','გაზიარება','მზადაა','ფოტოებში შენახვა','შენახულია ამ მოწყობილობის „ჩამოტვირთვებში“','ხმის გამორთვა','ხმის ჩართვა','მოგწონთ, როგორ ჟღერს? ჩაწერეთ ვიდეო წუთამდე და გაუგზავნეთ მეგობრებს.','ეს ბრაუზერი ვიდეოს ვერ იწერს.','ვიდეო ვერ გამოვიდა. სცადეთ ხელახლა.'],
 };
 /* LIGHT-5b: the teaching cards */
-const K5=['light.card.play.t','light.card.play.b','light.card.depth.t','light.card.depth.b','light.card.fx.t','light.card.fx.b','light.card.menu.t','light.card.menu.b','light.card.clip.t','light.card.clip.b',
-  'light.card.skip','light.card.next','light.card.go','light.card.of'];
-const ROWS5={   // LIGHT-6c: the founder's Russian wording (2026-11-27), the other languages translated from it
-  en:['Play','Raise and lower your right hand to choose the pitch. Touch any finger to your thumb and a note sounds: each finger has its own note, and several notes can sound at once.',
-    'Volume and reverb','Move the hand that plays left or right and the sound gets quieter or louder. Nearer the camera, less reverb; farther, more.',
-    'Effects','Left hand: each finger is an effect — delay, vibrato, tremolo, brightness. Touch any finger to your thumb and move up or down to change the effect.',
-    'The buttons','Take your hands out of view: the key and the scale appear on top, the other settings below.',
-    'Your clip','The round button at the top right records a clip of up to a minute, with the camera picture and the sound.','Skip','Next','Play','{n} of {m}'],
-  ru:['Игра','Поднимайте и опускайте правую руку — так выбирается высота ноты. Соедините любой палец с большим — появится звук ноты: у каждого пальца своя нота, звучать могут сразу несколько нот.',
-    'Громкость и ревер','Играющая ноты рука вправо-влево — звук становится тише или громче. Ближе к камере меньше реверберации, дальше — больше.',
-    'Эффекты','Левая рука: каждый палец — эффект: дилей, вибрато, тремоло, яркость. Сведите любой палец с большим и ведите вверх или вниз, чтобы менять параметры эффекта.',
-    'Кнопки','Уберите руки из кадра: сверху появятся тональность и лад, ниже — другие настройки.',
-    'Ваш ролик','Круглая кнопка справа вверху записывает ролик до минуты — с картинкой камеры и звуком.','Пропустить','Дальше','Играть','{n} из {m}'],
-  es:['Tocar','Sube y baja la mano derecha para elegir la altura de la nota. Junta cualquier dedo con el pulgar y sonará una nota: cada dedo tiene la suya, y pueden sonar varias notas a la vez.',
-    'Volumen y reverberación','Mueve la mano que toca a izquierda o derecha y el sonido baja o sube. Cerca de la cámara, menos reverberación; más lejos, más.',
-    'Efectos','Mano izquierda: cada dedo es un efecto — delay, vibrato, trémolo, brillo. Junta cualquier dedo con el pulgar y muévelo arriba o abajo para cambiar el efecto.',
-    'Los botones','Saca las manos del encuadre: arriba aparecen la tonalidad y la escala, y debajo, los demás ajustes.',
-    'Tu vídeo','El botón redondo de arriba a la derecha graba un vídeo de hasta un minuto, con la imagen de la cámara y el sonido.','Saltar','Siguiente','Tocar','{n} de {m}'],
-  pt:['Tocar','Suba e desça a mão direita para escolher a altura da nota. Junte qualquer dedo ao polegar e uma nota soa: cada dedo tem a sua, e várias notas podem soar ao mesmo tempo.',
-    'Volume e reverberação','Mova a mão que toca para a esquerda ou a direita e o som fica mais baixo ou mais alto. Perto da câmera, menos reverberação; mais longe, mais.',
-    'Efeitos','Mão esquerda: cada dedo é um efeito — delay, vibrato, trêmolo, brilho. Junte qualquer dedo ao polegar e mova para cima ou para baixo para mudar o efeito.',
-    'Os botões','Tire as mãos do quadro: em cima aparecem a tonalidade e a escala, e embaixo, os outros ajustes.',
-    'Seu vídeo','O botão redondo no canto superior direito grava um vídeo de até um minuto, com a imagem da câmera e o som.','Pular','Próximo','Tocar','{n} de {m}'],
-  de:['Spielen','Heb und senk die rechte Hand, um die Tonhöhe zu wählen. Führe einen beliebigen Finger an den Daumen, und eine Note erklingt: Jeder Finger hat seine eigene Note, mehrere können zugleich klingen.',
-    'Lautstärke und Hall','Beweg die spielende Hand nach links oder rechts, und der Klang wird leiser oder lauter. Nah an der Kamera weniger Hall, weiter weg mehr.',
-    'Effekte','Linke Hand: Jeder Finger ist ein Effekt – Delay, Vibrato, Tremolo, Helligkeit. Führe einen beliebigen Finger an den Daumen und beweg ihn nach oben oder unten, um den Effekt zu ändern.',
-    'Die Knöpfe','Nimm die Hände aus dem Bild: Oben erscheinen Tonart und Tonleiter, darunter die übrigen Einstellungen.',
-    'Dein Clip','Der runde Knopf oben rechts nimmt einen Clip von bis zu einer Minute auf, mit Kamerabild und Ton.','Überspringen','Weiter','Spielen','{n} von {m}'],
-  fr:['Jouer','Levez et baissez la main droite pour choisir la hauteur de la note. Joignez n’importe quel doigt au pouce et une note sonne : chaque doigt a la sienne, et plusieurs notes peuvent sonner ensemble.',
-    'Volume et réverbération','Déplacez la main qui joue vers la gauche ou la droite : le son devient plus doux ou plus fort. Près de la caméra, moins de réverbération ; plus loin, davantage.',
-    'Effets','Main gauche : chaque doigt est un effet — écho, vibrato, trémolo, brillance. Joignez n’importe quel doigt au pouce et montez ou descendez pour changer l’effet.',
-    'Les boutons','Sortez les mains du cadre : en haut apparaissent la tonalité et la gamme, en dessous les autres réglages.',
-    'Votre vidéo','Le bouton rond en haut à droite enregistre une vidéo d’une minute au plus, avec l’image de la caméra et le son.','Passer','Suivant','Jouer','{n} sur {m}'],
-  it:['Suonare','Alza e abbassa la mano destra per scegliere l’altezza della nota. Unisci un dito qualsiasi al pollice e suona una nota: ogni dito ha la sua, e più note possono suonare insieme.',
-    'Volume e riverbero','Sposta la mano che suona a sinistra o a destra e il suono diventa più piano o più forte. Vicino alla fotocamera meno riverbero, più lontano di più.',
-    'Effetti','Mano sinistra: ogni dito è un effetto — delay, vibrato, tremolo, brillantezza. Unisci un dito qualsiasi al pollice e muovilo su o giù per cambiare l’effetto.',
-    'I pulsanti','Togli le mani dall’inquadratura: in alto compaiono la tonalità e la scala, sotto le altre impostazioni.',
-    'Il tuo video','Il pulsante rotondo in alto a destra registra un video fino a un minuto, con l’immagine della fotocamera e il suono.','Salta','Avanti','Suona','{n} di {m}'],
-  ka:['დაკვრა','აწიეთ და დაწიეთ მარჯვენა ხელი — ასე აირჩევა ნოტის სიმაღლე. შეაერთეთ ნებისმიერი თითი ცერთან და ნოტა გაჟღერდება: ყოველ თითს თავისი ნოტა აქვს, რამდენიმე ნოტა შეიძლება ერთად ჟღერდეს.',
-    'ხმა და რევერბი','დამკვრელი ხელი მარცხნივ ან მარჯვნივ — ხმა ჩუმდება ან ძლიერდება. კამერასთან ახლოს ნაკლები რევერბია, შორს — მეტი.',
-    'ეფექტები','მარცხენა ხელი: ყოველი თითი ეფექტია — დილეი, ვიბრატო, ტრემოლო, სიკაშკაშე. შეაერთეთ ნებისმიერი თითი ცერთან და ამოძრავეთ ზემოთ ან ქვემოთ, რომ ეფექტი შეცვალოთ.',
-    'ღილაკები','გაიტანეთ ხელები კადრიდან: ზემოთ გამოჩნდება ტონალობა და კილო, ქვემოთ — სხვა პარამეტრები.',
-    'თქვენი ვიდეო','მრგვალი ღილაკი ზემოთ მარჯვნივ იწერს ვიდეოს წუთამდე — კამერის გამოსახულებით და ხმით.','გამოტოვება','შემდეგი','დაკვრა','{n} / {m}'],
-};
+const K5=['light.card.skip'];   // LIGHT-32: the cards' texts are gone; the lesson's «Skip»
+const ROWS5={ en:['Skip'], ru:['Пропустить'], es:['Saltar'], pt:['Pular'], de:['Überspringen'], fr:['Passer'], it:['Salta'], ka:['გამოტოვება'] };
 /* LIGHT-6: the shared start messages (core keys) on Light's page, in all eight languages; English and Russian name Light's own button («Play») */
 const K6=['load.model','load.warm','load.camera','load.error','cam.busy','cam.notfound','cam.denied','start.retry'];
 const ROWS6={

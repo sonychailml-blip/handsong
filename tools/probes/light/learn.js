@@ -4,7 +4,7 @@
    every step lets a person go at its limit. (2) the page: not asked for (no ?learn) — it is off and draws nothing; begun — its line is shown in
    words, the buttons are hidden; ended — all back. */
 import { LEARN, learnNew, learnStep } from '../../../apps/light/learnlaw.js';
-import { learnBegin, learnEnd, learnDbg, learnAsked } from '../../../apps/light/learn.js';
+import { learnBegin, learnEnd, learnDbg, learnDue, learnWant } from '../../../apps/light/learn.js';
 
 const HAND={ whole:true, size:0.13, note:false, fingers:[], bands:[] };
 export async function checkLightLearn(){
@@ -43,9 +43,12 @@ export async function checkLightLearn(){
   const V=run2((st,t)=>({ ctl:t<4000, any:t>=4000 }), 9000, { from:'menu' }); if(V.s.step!=='end') miss('the hands back did not end the menu step');
   /* the page */
   const D0=learnDbg(), vis=()=>getComputedStyle(document.getElementById('lightCtl')).visibility, L=document.getElementById('lightLearn');
-  if(learnAsked()) notes.push('the page was opened with ?learn'); else if(D0.on || !L.hidden) miss('the lesson is on without ?learn');
-  try{ const ok=learnBegin(), D=learnDbg(); if(!ok || !D.on || L.hidden || !D.a || /light\.learn/.test(D.a+D.b)) miss('begun: '+JSON.stringify(D)); if(vis()!=='hidden') miss('the buttons show during the lesson'); }
-  finally{ learnEnd(); }
+  if(D0.on || !L.hidden) miss('the lesson is on already');
+  const KEY='handsong.light.lightCards', kept=localStorage.getItem(KEY);   // when it is due: never seen, or asked by «How to play»
+  try{ const ok=learnBegin(), D=learnDbg(); if(!ok || !D.on || L.hidden || !D.a || /light\.learn/.test(D.a+D.b)) miss('begun: '+JSON.stringify(D)); if(vis()!=='hidden') miss('the buttons show during the lesson');
+    localStorage.removeItem(KEY); const first=learnDue(); learnEnd(); const after=learnDue(); learnWant(true); const how=learnDue(); learnWant(false);
+    if(!first || (after && !/[?&]learn/.test(location.search)) || !how) miss(`due: never seen ${first}, seen ${after}, «How to play» ${how}`); }
+  finally{ learnEnd(); if(kept==null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept); }
   if(learnDbg().on || !L.hidden || vis()!=='visible') miss('ended: something stayed');
   return { pass:!diffs.length, diffs, note:notes.join(' · ') };
 }

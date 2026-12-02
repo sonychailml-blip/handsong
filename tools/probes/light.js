@@ -16,6 +16,7 @@ import { checkLightSongs } from './light/songs.js';   // LIGHT-19
 import { checkLightInstall } from './light/install.js';   // LIGHT-22
 import { checkLightNames } from './light/spelling.js';   // LIGHT-23
 import { checkLightLearn } from './light/learn.js';   // LIGHT-30
+import { learnEnd } from '../../apps/light/learn.js';   // LIGHT-32: a fresh profile starts with the lesson; a probe ends it first
 
 export { checkLightAlone, checkLightStart, checkLightBars, checkLightHands, checkLightControls, checkLightCalib, checkLightClip, checkLightCards, checkLightTexts, checkLightPerHand, checkLightTimbres, checkLightFeel, checkLightSongs, checkLightInstall, checkLightNames, checkLightLearn };
 /* every Light row, one verdict line (the runner reads «[probe] …» lines); «on its own» runs first (the hands row imports core's gestures) */
@@ -33,7 +34,7 @@ export const all=light, quick=light;
 let LOCK=null; const API={};
 for(const [n,v] of Object.entries({ light, all, quick, checkLightAlone, checkLightStart, checkLightBars, checkLightHands, checkLightControls, checkLightCalib, checkLightClip, checkLightCards, checkLightTexts, checkLightPerHand, checkLightTimbres, checkLightFeel, checkLightSongs, checkLightInstall, checkLightNames, checkLightLearn }))
   API[n]=(...a)=>{ if(LOCK){ const why=`P.${LOCK} is still running — wait for its result before P.${n}()`; console.warn('[probe] '+why); return { pass:false, refused:true, why }; }   // eslint-disable-line no-console
-    LOCK=n; let r; try{ r=v(...a); }catch(e){ LOCK=null; throw e; } if(r && typeof r.then==='function') return r.finally(()=>{ LOCK=null; }); LOCK=null; return r; };
+    LOCK=n; learnEnd(); let r; try{ r=v(...a); }catch(e){ LOCK=null; throw e; } if(r && typeof r.then==='function') return r.finally(()=>{ LOCK=null; }); LOCK=null; return r; };
 export const api=()=>API;
 export function install(){ window.P=API; console.log('[probe] window.P ready — await P.light()');   // eslint-disable-line no-console
   if(new URLSearchParams(location.search).has('lab')) import('./light/lab.js').then(m=>{ m.labInstall(); window.__lightLab=m.labDbg; }).catch(e=>console.warn('[probe] the latency lab failed to load', e)); }   // eslint-disable-line no-console   // LIGHT-12i: ?probe&lab

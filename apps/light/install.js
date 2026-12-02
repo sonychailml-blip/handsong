@@ -7,7 +7,7 @@
    · hidden when Handsong already runs installed, or the browser offers no way. */
 import { t, onLangChange } from '../../core/i18n.js';
 import { fsStandalone } from './fullscreen.js';
-import { lightCardsShowOne } from './cards.js';
+import { homeCardShow } from './cards.js';
 import { lightOfflineNow } from './update.js';
 
 const $=id=>document.getElementById(id);
@@ -20,7 +20,7 @@ async function tap(){
   if(deferred){ const e=deferred; deferred=null; S.prompted++;
     try{ await e.prompt(); const c=await e.userChoice; if(c && c.outcome==='accepted'){ S.accepted++; lightOfflineNow('install'); } }catch(err){}
     render(); return; }
-  if(iosCan()){ S.iosHint++; lightCardsShowOne('home'); }
+  if(iosCan()){ S.iosHint++; homeCardShow(); }
 }
 export function lightInstallWire(){
   addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferred=e; S.offered++; render(); });

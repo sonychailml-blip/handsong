@@ -24,7 +24,7 @@ SPLIT-2: the Full app's entry.
 ## apps/light/boot.js
 LIGHT-3 — LIGHT'S OWN START AND FRAME LOOP (option B: no shared legacy UI).
 - const (7): `PROFILE`, `onLightFrame`, `onLightStart`, `lightStarted`, `setLightFace`, `lightBootDbg`, `lightDrawAlwaysDbg`
-- fn (3): `lightFit`, `flare`, `lightBoot`
+- fn (4): `lightFit`, `flare`, `lightPlay`, `lightBoot`
 
 ## apps/light/calib.js
 LIGHT-4 — THE HAND SETUP, as in Night (the founder): the playing hand held at the nearest point it reaches while playing, the whole hand in the frame; depth then counts from that point (0 near … 1 …
@@ -32,10 +32,9 @@ LIGHT-4 — THE HAND SETUP, as in Night (the founder): the playing hand held at 
 - fn (8): `lightCalFrameProbe`, `lightCalFrame`, `lightCalStart`, `lightCalCancel`, `lightCalOffer`, `lightCalOfferTick`, `lightCalWire`, `lightCalForgetDbg`
 
 ## apps/light/cards.js
-LIGHT-5b — THE TEACHING CARDS (the founder: as in Night): five short cards with simple drawn pictures, written from Light's real gestures (apps/light/gestures.js; the profile data/light.json): 1.
-- const (7): `CARDS_BASE`, `lightCardsOpen`, `lightCardsDue`, `lightCardsDbg`, `lightCardsStepDbg`, `lightCardsHomeDbg`, `lightCardsCloseDbg`
-- fn (3): `lightCardsShow`, `lightCardsShowOne`, `lightCardsWire`
-- let (1): `CARDS`
+LIGHT-5b/22 — ONE CARD: how to add Handsong to the iPhone's home screen (install.js opens it; Safari has no full screen and no install prompt).
+- const (3): `homeCardOpen`, `homeCardDbg`, `homeCardCloseDbg`
+- fn (2): `homeCardShow`, `homeCardWire`
 
 ## apps/light/clip.js
 LIGHT-5 — THE CLIP.
@@ -83,7 +82,7 @@ LIGHT-9 — THE LANGUAGE BY HAND: a native picker on the start card listing Ligh
 
 ## apps/light/learn.js
 LIGHT-30/31 — THE IN-PLAY LESSON (the founder, 2026-12-02: the cards before the first sound teach little; teach over the live screen instead).
-- const (3): `learnAsked`, `learnOn`, `learnDbg`
+- const (4): `learnWant`, `learnDue`, `learnOn`, `learnDbg`
 - fn (3): `learnBegin`, `learnEnd`, `learnWire`
 
 ## apps/light/learnhand.js
@@ -1663,7 +1662,7 @@ LIGHT-4 row «LIGHT hand setup»: (1) offered once — with no setup kept and ne
 - fn (1): `checkLightCalib`
 
 ## tools/probes/light/cards.js
-LIGHT-5b row «LIGHT cards, flare, bars in the clip»: (1) the five teaching cards each have a title, a text and a drawn picture, the step reads «n of 5», the privacy line shows on the last card only…
+LIGHT-5b row «LIGHT cards, flare, bars in the clip»: (1) the iPhone's home-screen card has its title, text and drawn picture; the privacy line stands on the start page (LIGHT-32: the teaching cards…
 - fn (1): `checkLightCards`
 
 ## tools/probes/light/clip.js
@@ -1978,7 +1977,7 @@ NIGHT-3 stage 5 part 2: THE TEST ROOM — a development room players never see, 
 UI-1 — «NIGHT labels follow the room»: the founder entered the rain and the Sound button still read «Firefly» while another timbre played.
 - fn (1): `checkNightLabels`
 
-_395 modules, 3561 exported names._
+_395 modules, 3557 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

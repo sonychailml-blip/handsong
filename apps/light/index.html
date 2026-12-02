@@ -64,6 +64,7 @@
       <a id="lightFeedback" class="light-fb" href="https://docs.google.com/forms/d/e/1FAIpQLScnVgevwYbUNMUAs1U5vm0DhWyHG2bBAUEGY7tXSqjaLvS2QQ/viewform" target="_blank" rel="noopener" data-i18n="light.feedback">Write to us</a>
       <a id="lightSite" class="light-fb" href="https://handsong.app/" target="_blank" rel="noopener">handsong.app</a>
     </div>
+    <p class="light-priv" data-i18n="light.privacy">Your camera picture never leaves this device. Nothing is sent anywhere.</p>   <!-- rule #33: LIGHT-32, moved here from the last card -->
   </div>
 </div>
 <div id="lightFxBars" class="light-bars" aria-hidden="true">
@@ -130,15 +131,13 @@
     <div class="light-cal-btns"><button id="lightCalNo" class="light-cal-no"></button><button id="lightCalGo" class="light-cal-go"></button></div>
   </div>
 </div>
-<!-- LIGHT-5b: the teaching cards (apps/light/cards.js), as in Night: five short cards with drawn pictures; from «How to play» and once after the first start -->
+<!-- the iPhone's «Add to Home Screen» card (apps/light/cards.js), from «Install Handsong» -->
 <div id="lightCards" class="light-how" role="dialog" aria-modal="true" aria-labelledby="lightCardTitle" hidden>
   <div class="light-how-card light-cards">
     <div id="lightCardPic" class="light-card-pic" aria-hidden="true"></div>
     <h2 id="lightCardTitle"></h2>
     <p id="lightCardText"></p>
-    <p id="lightCardPriv" class="light-priv" data-i18n="light.privacy" hidden>Your camera picture never leaves this device. Nothing is sent anywhere.</p>
-    <div class="light-cards-foot"><span id="lightCardDots" class="light-cards-dots" aria-hidden="true"></span><span id="lightCardStep" class="light-cards-step"></span></div>
-    <div class="light-cal-btns"><button id="lightCardSkip"></button><button id="lightCardNext" class="light-cal-go"></button></div>
+    <div class="light-cal-btns"><button id="lightCardNext" class="light-cal-go"></button></div>
   </div>
 </div>
 <!-- LIGHT-30: the in-play lesson (apps/light/learn.js): its own canvas over the picture, the steps, «Skip», one line -->

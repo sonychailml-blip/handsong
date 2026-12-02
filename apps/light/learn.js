@@ -1,8 +1,9 @@
 /* LIGHT-30/31 — THE IN-PLAY LESSON (the founder, 2026-12-02: the cards before the first sound teach little; teach over the live screen instead).
    After Play a soft light hand shows a movement once, then the hint stays on the person's OWN fingers (the two to bring together glow, a dotted arc
    between them); notes sound as always; the law is learnlaw.js, the showing hand learnhand.js. Its own canvas over the picture (the clip and the
-   LIGHT-14 drawing law never see it) and one line of text; the buttons stay hidden while it runs, but for the last step, which names them. TRIAL:
-   only with «?learn» in the address («?learn=2» starts with part 2) — without it nothing here runs and the first start is as before. */
+   LIGHT-14 drawing law never see it) and one line of text; the buttons stay hidden while it runs, but for the last step, which names them. LIGHT-32:
+   it comes once, at the first start (the old cards' mark is kept: whoever saw them is not taught again), and from «How to play»; «?learn» asks for it,
+   «?learn=2» from part 2. */
 import { t, onLangChange } from '../../core/i18n.js';
 import { canvas } from '../../core/vision.js';
 import { handFn, handSide, mirrored, sx, sy } from '../../core/state.js';
@@ -15,7 +16,11 @@ const $=id=>document.getElementById(id), dist=(a,b)=>Math.hypot(a.x-b.x, a.y-b.y
 const REDEMO=9000, GHOST_A=0.62;   // the movement is shown again when nothing sounds for a while; the silhouette's opacity
 let st=null, side='R', fxSide=null, last=0, demoT=0, fade=0, shownKey='', ctx=null, C=null, dirty=false, more=false, tap=false;
 const asked=()=>{ try{ return new URLSearchParams(location.search).get('learn'); }catch(e){ return null; } };
-export const learnAsked=()=>asked()!=null;
+const SEEN='handsong.lightCards';   // the old cards' name on purpose
+let key=SEEN, want=false;
+export const learnWant=v=>{ want=!!v; };   // «How to play» (true), Play (false)
+const unseen=()=>{ try{ return localStorage.getItem(key)!=='1'; }catch(e){ return true; } };
+export const learnDue=()=> want || asked()!=null || unseen();
 export const learnOn=()=>!!st;
 const plays=s=>handFn.ld[s]==='note' || handFn.ld[s]==='hold';
 /* → true when it began (a hand that plays notes must exist: the right one first) */
@@ -25,7 +30,7 @@ export function learnBegin(step){
   st=learnNew(step || (asked()==='2' ? LEARN.more[0] : LEARN.steps[0])); last=0; demoT=0; fade=1; shownKey=''; more=tap=false;
   document.body.classList.add('light-learning'); $('lightLearn').hidden=false; text(); return true;
 }
-export function learnEnd(){ st=null; document.body.classList.remove('light-learning','light-learn-menu'); $('lightLearn').hidden=true; wipe(); }
+export function learnEnd(){ if(st){ try{ localStorage.setItem(key,'1'); }catch(e){} } st=null; want=false; document.body.classList.remove('light-learning','light-learn-menu'); $('lightLearn').hidden=true; wipe(); }
 
 /* how many fingers have a note here, and the band of a sounding finger */
 const fingersHere=()=> rectGrid() ? Math.min(4, rectLayout().k) : 4;
@@ -169,7 +174,8 @@ function names(c, W, H){
     tag(s, x, b.top-hgt*(1.55+lev*1.25), cx, b.top-6); }
   ctx.restore();
 }
-export function learnWire(onFrame){
+export function learnWire(onFrame, nsKey){
+  key=nsKey(SEEN);
   onFrame(frame);
   $('lightLearnSkip').onclick=learnEnd;
   $('lightLearnMore').onclick=()=>{ more=true; }; $('lightLearnPlay').onclick=learnEnd;

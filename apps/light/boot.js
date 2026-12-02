@@ -121,9 +121,10 @@ async function start(){
 }
 /* LIGHT-5b: the emblem's dot flares up and settles back (CSS animation; restarted on each tap) */
 export function flare(){ const e=document.querySelector('#start .light-emblem'); if(!e) return; e.classList.remove('flare'); void e.offsetWidth; e.classList.add('flare'); e.addEventListener('animationend', ()=>e.classList.remove('flare'), { once:true }); }
+export function lightPlay(){ flare(); start(); fsBegin(); }   // the tap's synchronous part (rule #1): Play and «How to play»
 export function lightBoot(){
   setHandsSink(onHands, ()=>false);
-  $('startBtn').onclick=()=>{ flare(); start(); fsBegin(); };   // LIGHT-5b: the emblem's dot flares on Play; LIGHT-8: full screen asked in the tap
+  $('startBtn').onclick=lightPlay;   // LIGHT-5b: the emblem's dot flares on Play; LIGHT-8: full screen asked in the tap
   $('camRetry').onclick=()=>{ start(); fsBegin(); };
   if(new URLSearchParams(location.search).has('probe')){ const l=document.querySelector('link[rel="handsong-probes"]');   // ?probe: the page's probe facade (a shipped page has no such tag)
     if(l) import(l.href).then(m=>m.install()).catch(e=>console.warn('[probe] the probes failed to load', e)); }   // eslint-disable-line no-console

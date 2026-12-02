@@ -127,8 +127,11 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   trial: works; step 1 asked the hand too far (a hand seen whole now passes).
 - `LIGHT-31` (2026-12-02): the lesson's PART 2 (the founder: the effects hand and the menu too; my order) — after part 1 a choice «Play / More» (left alone it
   ends in 12 s); volume, reverb, effects (first finger = delay, up), the other fingers, then the hands away → every button named with an arrow until a tap.
-  A step passes when its VALUE moved enough (`LEARN.need`). `?learn=2` starts with part 2. Decided, not done: the lesson replaces the first-start cards;
-  seen again from «How to play» on the start page and a line in the «Hands» menu; part 2 offered once more at the next visit.
+  A step passes when its VALUE moved enough (`LEARN.need`). `?learn=2` starts with part 2.
+- `LIGHT-32` (2026-12-02; the founder): the lesson REPLACES the five teaching cards — once at the first start (the old cards' stored mark kept:
+  whoever saw them is not taught again; leaving half-way — it comes again), and from «How to play» on the start page (it starts playing with the lesson,
+  `boot.js lightPlay`). No line in the «Hands» menu (the founder). `cards.js` = only the iPhone's home-screen card. The privacy line (rule #33) moved
+  from the last card to the start page's foot. The start scrolls from its top on a low screen. `?learn` / `?learn=2` force it. A probe ends it first.
 
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared

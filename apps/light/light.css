@@ -88,7 +88,6 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--light-acc); outli
 @keyframes lightPulse{ 0%,100%{ opacity:1 } 50%{ opacity:.35 } }
 .light-retry{ padding:var(--light-retry-pad); border-radius:var(--light-r-pill); border:1px solid var(--light-hair); background:var(--light-glass); color:var(--light-ink); cursor:pointer; }
 .light-retry[hidden]{ display:none; }
-.light-how-card .light-priv{ margin:var(--light-gap-sm) 0 0; }
 .light-priv{ margin:var(--light-gap) 0 0; max-width:var(--light-priv-w); font-size:var(--light-fs-small); line-height:var(--light-lh); color:var(--light-ink-faint); }
 
 /* LIGHT-3: the bars (shell.js) — vertical, at the screen's edge on their hand's side, on dark glass; fade in and out */
@@ -258,30 +257,13 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--light-acc); outli
 @keyframes lightFlare{ 0%{ transform:scale(1); filter:var(--light-glow-f); } 45%{ transform:scale(1.9); filter:var(--light-glow-hi); } 100%{ transform:scale(1); filter:var(--light-glow-f); } }
 @media (prefers-reduced-motion:reduce){ .light-emblem.flare .emblem-glow{ animation:lightFlareStill var(--light-flare) ease-in-out 1; } @keyframes lightFlareStill{ 45%{ filter:var(--light-glow-hi); } } }
 
-/* LIGHT-5b: the teaching cards (as in Night): a picture, the title, the text, dots and the step, Skip / Next */
+/* the iPhone's home-screen card: a picture, the title, the text, one button */
 .light-cards{ gap:var(--light-gap-sm); }
 .light-card-pic{ color:var(--light-ink); }
 .light-pic{ display:block; width:100%; height:auto; max-height:var(--light-pic-h); }
-/* LIGHT-6b: the pictogram hand — one soft colour, rounded */
-.lp-hf{ fill:var(--light-hand); }
-.lp-hs{ fill:none; stroke:var(--light-hand); stroke-linecap:round; }
 .lp-line{ fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
-.lp-dash{ fill:none; stroke:currentColor; stroke-width:1.6; stroke-dasharray:4 4; opacity:.6; }
-.lp-hold{ fill:none; stroke:var(--light-acc); stroke-width:3; stroke-linecap:round; }
-.lp-wave{ fill:none; stroke:var(--light-acc); stroke-width:1.6; }
 .lp-faint{ opacity:.45; }
 .lp-glow{ fill:var(--light-acc); filter:var(--light-glow-f); }
-.lp-band{ fill:none; stroke:currentColor; stroke-width:1.2; opacity:.5; }
-.lp-band.lp-on{ fill:var(--light-acc-soft); stroke:var(--light-acc); opacity:1; }
-.lp-bar{ fill:var(--light-bar-bg); }
-.lp-t1{ fill:var(--light-fx1); } .lp-t2{ fill:var(--light-fx2); } .lp-t3{ fill:var(--light-fx3); } .lp-t4{ fill:var(--light-fx4); }
-.lp-key{ fill:currentColor; font-family:var(--light-font); font-size:var(--light-fs-word); font-weight:var(--light-fw-bold); text-anchor:middle; }
-.light-cards-foot{ display:flex; justify-content:space-between; align-items:center; margin:var(--light-gap-sm) 0 0; }
-.light-cards-dots{ display:flex; gap:var(--light-gap-xs); }
-.light-cards-dot{ width:var(--light-dot); height:var(--light-dot); border-radius:var(--light-r-pill); background:var(--light-ink-faint); }
-.light-cards-dot.on{ background:var(--light-acc); }
-.light-cards-step{ font-size:var(--light-fs-small); color:var(--light-ink-faint); }
-#lightCardPriv[hidden]{ display:none; }
 
 /* LIGHT-30: the in-play lesson — its canvas over the picture, the steps on top, one large line at the bottom (read from an arm away) */
 .light-learn{ position:fixed; inset:0; z-index:var(--light-z-ctl); pointer-events:none; }
@@ -310,3 +292,7 @@ body.light-learning:not(.light-learn-menu) .light-ctl.on button, body.light-lear
 .light-learn.mid .light-learn-foot{ bottom:auto; top:44%; transform:translateY(-50%); }
 /* a phone on its side: the last line at the left, clear of the names */
 @media (max-height:520px){ .light-learn.mid .light-learn-foot{ justify-content:flex-start; top:58%; } .light-learn.mid .light-learn-say{ max-width:200px; } }
+/* LIGHT-32: a phone on its side — the start fits its height; taller than the screen it scrolls from its top */
+.light-start{ margin:auto 0; }
+#start.on{ align-items:flex-start; }
+@media (max-height:420px){ .light-start{ max-width:none; } .light-start .light-go, .light-foot{ margin-top:var(--light-gap); } .light-start .light-priv{ max-width:none; margin-top:var(--light-gap-sm); } #start{ padding:var(--light-gap); } }
