@@ -40,6 +40,9 @@
   --light-cv-mark-shadow:rgba(0,0,0,.45);   /* LIGHT-9: the clip's mark */
   --light-cv-online:rgba(255,180,74,.75); --light-cv-dot:rgba(255,255,255,.85); --light-cv-ther:rgba(246,241,232,.22); --light-cv-ther-tonic:rgba(255,180,74,.5);   /* the canvas (draw.js reads them once) */
   --light-z-start:var(--z-menu);
+  /* LIGHT-30: the in-play lesson */
+  --light-cv-ghost:#fff4e0; --light-fs-learn:clamp(22px, 3.4vh, 30px); --light-fs-learn-b:clamp(15px, 2.1vh, 19px); --light-learn-pad:14px 24px 16px; --light-learn-dot:9px; --light-learn-now:28px; --light-learn-pip:30px; --light-learn-pip-h:7px; --light-learn-bg:rgba(16,15,14,.74);
+  --light-learn-ring:0 0 0 1px rgba(246,241,232,.12), 0 8px 30px rgba(0,0,0,.35); --light-learn-ok:0 0 0 1.5px rgba(255,180,74,.8), 0 0 34px rgba(255,180,74,.3);
   /* LIGHT-3b: the controls and sheets */
   --light-z-ctl:var(--z-panel); --light-z-sheet:var(--z-overlay);
   --light-fs-key:46px; --light-fs-chip:15px; --light-lh-none:1; --light-track-key:-.02em; --light-sup-lift:16px; --light-text-shadow:0 2px 18px rgba(0,0,0,.45);
@@ -279,3 +282,31 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--light-acc); outli
 .light-cards-dot.on{ background:var(--light-acc); }
 .light-cards-step{ font-size:var(--light-fs-small); color:var(--light-ink-faint); }
 #lightCardPriv[hidden]{ display:none; }
+
+/* LIGHT-30: the in-play lesson — its canvas over the picture, the steps on top, one large line at the bottom (read from an arm away) */
+.light-learn{ position:fixed; inset:0; z-index:var(--light-z-ctl); pointer-events:none; }
+.light-learn[hidden], .light-learn-btns[hidden], .light-learn-dots[hidden], .light-learn-pips[hidden], .light-learn-skip[hidden], .light-learn-say span[hidden]{ display:none; }
+#lightLearnCv{ position:absolute; left:0; top:0; width:100%; height:100vh; height:calc(100dvh - env(safe-area-inset-bottom)); display:block; }
+.light-learn-dots{ position:absolute; top:calc(max(var(--light-gap), env(safe-area-inset-top)) + var(--light-gap-sm)); left:0; right:0; display:flex; gap:var(--light-gap-sm); justify-content:center; }
+.light-learn-dots i{ width:var(--light-learn-dot); height:var(--light-learn-dot); border-radius:var(--light-r-pill); background:var(--light-ink-faint); }
+.light-learn-dots i.on, .light-learn-dots i.now{ background:var(--light-acc); }
+.light-learn-dots i.now{ width:var(--light-learn-now); }
+.light-learn-skip{ position:absolute; top:max(var(--light-gap), env(safe-area-inset-top)); right:max(var(--light-gap), env(safe-area-inset-right)); pointer-events:auto; padding:var(--light-chip-pad); border:none; border-radius:var(--light-r-pill);
+  background:var(--light-glass); box-shadow:var(--light-bars-ring); color:var(--light-ink-dim); font-size:var(--light-fs-msg); cursor:pointer; }
+.light-learn-foot{ position:absolute; left:var(--light-gap); right:var(--light-gap); bottom:calc(var(--light-gap-lg) + env(safe-area-inset-bottom)); display:flex; justify-content:center; }
+.light-learn-say{ padding:var(--light-learn-pad); border-radius:var(--light-r-card); background:var(--light-learn-bg); box-shadow:var(--light-learn-ring); color:var(--light-ink); text-align:center; text-wrap:balance; }
+.light-learn-say.ok{ box-shadow:var(--light-learn-ok); }
+.light-learn-say b{ display:block; font-size:var(--light-fs-learn); font-weight:var(--light-fw-semi); line-height:var(--light-lh-tight); }
+.light-learn-say span{ display:block; margin:var(--light-gap-xs) 0 0; font-size:var(--light-fs-learn-b); line-height:var(--light-lh); color:var(--light-ink-dim); }
+.light-learn-pips{ display:flex; gap:var(--light-gap-sm); justify-content:center; margin:var(--light-gap-sm) 0 0; }
+.light-learn-pips i{ width:var(--light-learn-pip); height:var(--light-learn-pip-h); border-radius:var(--light-r-pill); background:var(--light-bar-bg); }
+.light-learn-pips i.on{ background:var(--light-acc); }
+body.light-learning:not(.light-learn-menu) .light-ctl, body.light-learning:not(.light-learn-menu) .light-recbtn, body.light-learning:not(.light-learn-menu) .light-ctl.on ~ .light-recbtn, body.light-learning .light-rectip, body.light-learning .light-tip{ visibility:hidden; }
+body.light-learning:not(.light-learn-menu) .light-ctl.on button, body.light-learning:not(.light-learn-menu) .light-ctl.on ~ .light-recbtn{ pointer-events:none; }
+/* LIGHT-31: the choice after part 1; the last step's line in the middle (the buttons stand below) */
+.light-learn-btns{ display:flex; gap:var(--light-gap-sm); justify-content:center; margin:var(--light-gap) 0 0; pointer-events:auto; }
+.light-learn-btns button{ padding:var(--light-retry-pad); border:none; border-radius:var(--light-r-pill); background:var(--light-chip); color:var(--light-ink); font-size:var(--light-fs-learn-b); cursor:pointer; }
+.light-learn-btns .light-cal-go{ background:var(--light-acc); color:var(--light-on-acc); font-weight:var(--light-fw-bold); }
+.light-learn.mid .light-learn-foot{ bottom:auto; top:44%; transform:translateY(-50%); }
+/* a phone on its side: the last line at the left, clear of the names */
+@media (max-height:520px){ .light-learn.mid .light-learn-foot{ justify-content:flex-start; top:58%; } .light-learn.mid .light-learn-say{ max-width:200px; } }

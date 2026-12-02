@@ -81,6 +81,21 @@ LIGHT-9 — THE LANGUAGE BY HAND: a native picker on the start card listing Ligh
 - const (1): `lightLangDbg`
 - fn (1): `lightLangWire`
 
+## apps/light/learn.js
+LIGHT-30/31 — THE IN-PLAY LESSON (the founder, 2026-12-02: the cards before the first sound teach little; teach over the live screen instead).
+- const (3): `learnAsked`, `learnOn`, `learnDbg`
+- fn (3): `learnBegin`, `learnEnd`, `learnWire`
+
+## apps/light/learnhand.js
+LIGHT-30 — THE SHOWING HAND of the in-play lesson (learn.js): a soft light silhouette that shows a movement once.
+- const (1): `ease`
+- fn (3): `ghostPoints`, `drawGhost`, `spark`
+
+## apps/light/learnlaw.js
+LIGHT-30 — THE IN-PLAY LESSON'S LAW (pure, no DOM): steps the person does with their own hands while Light plays as always.
+- const (2): `LEARN`, `learnNew`
+- fn (1): `learnStep`
+
 ## apps/light/main.js
 LIGHT-3 — Handsong's entry (code id light).
 - exports: none
@@ -1627,6 +1642,7 @@ LIGHT-2/3: the probe entry of the Light page (?probe): its own rows behind its o
 - → ./light/feel.js (1): `checkLightFeel`
 - → ./light/hands.js (1): `checkLightHands`
 - → ./light/install.js (1): `checkLightInstall`
+- → ./light/learn.js (1): `checkLightLearn`
 - → ./light/perhand.js (1): `checkLightPerHand`
 - → ./light/songs.js (1): `checkLightSongs`
 - → ./light/spelling.js (1): `checkLightNames`
@@ -1684,6 +1700,10 @@ LATENCY LAB — the microphone tap: blocks of 1024 samples with the frame of the
 LIGHT-12i — THE LATENCY LAB INSIDE LIGHT (address ?probe&lab; development only — a shipped page has no probes).
 - const (1): `labDbg`
 - fn (1): `labInstall`
+
+## tools/probes/light/learn.js
+LIGHT-30 row «LIGHT in-play lesson»: (1) the law on an acted hand with its own clock: the four steps pass in order and end; nothing passes without the action (CONTROL: an idle hand sees no step pas…
+- fn (1): `checkLightLearn`
 
 ## tools/probes/light/perhand.js
 LIGHT-6b row «LIGHT each hand its own reverb»: with both hands playing notes, (1) the left hand's voices go to the second solo head and the right hand's to the live one (the engine's router at each…
@@ -1958,7 +1978,7 @@ NIGHT-3 stage 5 part 2: THE TEST ROOM — a development room players never see, 
 UI-1 — «NIGHT labels follow the room»: the founder entered the rain and the Sound button still read «Firefly» while another timbre played.
 - fn (1): `checkNightLabels`
 
-_391 modules, 3546 exported names._
+_395 modules, 3561 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

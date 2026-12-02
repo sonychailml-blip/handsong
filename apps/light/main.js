@@ -17,6 +17,7 @@ import { lightInstallWire } from './install.js';   // LIGHT-22: «Install Handso
 import { onLightFrame } from './boot.js';
 import { lightSheetOpen } from './controls.js';
 import { lightCardsWire, lightCardsShow, lightCardsDue, lightCardsOpen } from './cards.js';   // LIGHT-5b: the teaching cards
+import { learnWire, learnAsked, learnBegin, learnOn } from './learn.js';   // LIGHT-30: the in-play lesson (trial: ?learn)
 import { nsKey } from '../../core/storens.js';
 
 applyI18n();   // the page's [data-i18n] texts and drawn icons (the emblem, the buttons) in the chosen language
@@ -26,9 +27,10 @@ lightControlsWire(root=>applyI18n(root));   // LIGHT-3b: the controls when the h
 lightCalWire(()=>{});   // LIGHT-4: the kept setup applied (per camera); its screens' buttons
 onLightStart(lightCalCamera);   // LIGHT-18: read again once the camera is open — at load its name is unknown, so a setup kept under it was never applied
 lightCardsWire(nsKey);   // LIGHT-5b
-onLightStart(()=>{ if(lightCardsDue()) lightCardsShow(); });   // the first start: the cards (once; «Skip» on each)
+learnWire(onLightFrame);   // LIGHT-30
+onLightStart(()=>{ if(learnAsked() && learnBegin()) return; if(lightCardsDue()) lightCardsShow(); });   // the first start: the cards (once; «Skip» on each); LIGHT-30, with ?learn: the in-play lesson instead
 /* LIGHT-9: the hand-setup offer after about a minute of playing, when the hands leave and nothing else is open (once) */
-onLightFrame((now, hands)=>{ lightCalOfferTick(now, hands, lightCardsOpen() || lightSheetOpen() || clipBusy()); });
+onLightFrame((now, hands)=>{ lightCalOfferTick(now, hands, lightCardsOpen() || lightSheetOpen() || clipBusy() || learnOn()); });
 lightClipWire(root=>applyI18n(root));   // LIGHT-5: the clip button, its countdown and card
 lightBoot();
 lightUpdateWire();   // LIGHT-10: the worker after the start (at once when already installed)

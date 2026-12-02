@@ -118,6 +118,17 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   may move several effects, every take checks where the effects ended, `lesson` pieces close with «Try this mode yourself», `--end-only`. Posted
   clips now live in `tools/.out/videos/published/`. Details: VIDEOS.md §8, §9, §9b. Open: the guide's effects picture (old bar order); the chord
   lessons' closing card still says handsong.app/songs.
+- `LIGHT-30` (2026-12-02): the IN-PLAY LESSON, a trial — only with `?learn` in the address; without it the first start is as before (the cards).
+  The founder: the cards teach little, teach over the live screen after Play, a virtual hand to repeat after. Chosen: A + В with the silhouette — a
+  soft light hand shows a movement once, then the hint stays on the person's own fingers. `learnlaw.js` (pure: raise → pinch → fingers → height →
+  done; each passes by itself, says what is wrong, never holds a visible hand over 26 s), `learnhand.js` (the silhouette), `learn.js` (its own canvas
+  over the picture, one line, «Skip» / Esc; the buttons hidden while it runs). Texts in eight languages. Row «LIGHT in-play lesson». Mock-ups and
+  trial videos: `tools/.out/light-learn/`. The founder's
+  trial: works; step 1 asked the hand too far (a hand seen whole now passes).
+- `LIGHT-31` (2026-12-02): the lesson's PART 2 (the founder: the effects hand and the menu too; my order) — after part 1 a choice «Play / More» (left alone it
+  ends in 12 s); volume, reverb, effects (first finger = delay, up), the other fingers, then the hands away → every button named with an arrow until a tap.
+  A step passes when its VALUE moved enough (`LEARN.need`). `?learn=2` starts with part 2. Decided, not done: the lesson replaces the first-start cards;
+  seen again from «How to play» on the start page and a line in the «Hands» menu; part 2 offered once more at the next visit.
 
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
