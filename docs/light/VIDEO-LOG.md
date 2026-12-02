@@ -35,3 +35,15 @@ One row per post. Clips and their posts: `tools/.out/videos/<piece>/`; the rules
 | 2026-12-01 19:00 | wewish | Instagram | Reels (port), отложено через Business Suite | — (ссылка появится после публикации) |
 | 2026-12-02 19:00 | ode | Instagram | Reels (port), отложено через Business Suite | — (ссылка появится после публикации) |
 | 2026-12-03 19:00 | auld | Instagram | Reels (port), отложено через Business Suite | — (ссылка появится после публикации) |
+| 2026-12-01 12:47 | jingle | YouTube | Shorts (port) | https://youtube.com/shorts/tX5KtPzq8Ns |
+| 2026-12-01 12:48 | jingle | YouTube | Video (land) | https://youtu.be/3aQOS3uX-zI |
+| 2026-12-01 12:49 | silent | YouTube | Shorts (port) | https://youtube.com/shorts/_r8gcKNJvk0 |
+| 2026-12-01 12:50 | silent | YouTube | Video (land) | https://youtu.be/Ok30PyA7JIo |
+| 2026-12-01 19:00 | wewish | YouTube | Shorts (port), отложено | https://youtube.com/shorts/PBVho9EzPMg |
+| 2026-12-01 19:00 | wewish | YouTube | Video (land), отложено | https://youtu.be/ABSUc7FGGqA |
+| 2026-12-02 19:00 | ode | YouTube | Shorts (port), отложено | https://youtube.com/shorts/sWK7gH_CnlU |
+| 2026-12-02 19:00 | ode | YouTube | Video (land), отложено | https://youtu.be/DV-N-ICo6U8 |
+| 2026-12-03 19:00 | auld | YouTube | Shorts (port), отложено | https://youtube.com/shorts/vyolntQXeFc |
+| 2026-12-03 19:00 | auld | YouTube | Video (land), отложено | https://youtu.be/r-L5PBi60Ec |
+| 2026-12-04 19:00 | nocturne | TikTok | Video (port), повтор, отложено | https://www.tiktok.com/@handsongapp/video/7714346177654820116 |
+| 2026-12-05 19:00 | echoes | TikTok | Video (port), повтор, отложено | https://www.tiktok.com/@handsongapp/video/7714346501761191188 |
