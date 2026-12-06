@@ -475,6 +475,7 @@ function drawNightTips(S,k,lm,W,H){
     let tr=trails.get(id); if(!tr) trails.set(id, tr=[]); tr.unshift([x,y,now]); while(tr.length>TRAIL_N || (tr.length && now-tr[tr.length-1][2]>TRAIL_MS)) tr.pop();
     let col=amber, a=0.75, big=false;
     if(play){ const lit= sounding.size ? sounding.has(j) : j===1; if(lit){ col=lime; a= sounding.size ? 1 : 0.6; big=true; } }
+    else if(nightView.fxTouch){ if(hv && hv.pinch && hv.finger===j-1 && j<=3){ col=lime; a=1; big=true; } }   // CORE-33 (opt-in): only the finger touching the thumb lights; the rest as the playing hand's
     else { const v= j===1 ? fx.echo : j===2 ? Math.abs((fx.tone==null?0.5:fx.tone)-0.5)*2 : j===3 ? fx.wave : null;
       if(v!=null){ col=lime; a=0.35+0.65*Math.max(0,Math.min(1,+v||0)); } else a=0.45; }
     for(let q=tr.length-1;q>=1;q--){ const [tx,ty]=tr[q], f=1-q/tr.length; ctx.fillStyle=hexA(col, a*0.25*f); ctx.beginPath(); ctx.arc(tx,ty,(1.5+2*f)*u,0,7); ctx.fill(); }

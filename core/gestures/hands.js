@@ -1,7 +1,7 @@
 /* GES1: the GESTURE STATE MACHINE — the hands table, latch / lead owners, endPinch, the HAND1 probe clock and processHands (one camera
    frame → W* calls). gestures.js is its facade. */
 import { FINGER_TIPS, PINCH_HOLD, REV_NEAR, REV_RANGE, WATCHDOG_MS, CH_PAL_PAD, CH_PAL_HEAD_H, palSplitX, CLEAR_HOLD_MS, LOOPER_MSG_MS } from '../config.js';
-import { fx, fxChainOf, chainKeyOf, FX_VOL, flipX, setLooperMsg, setLooperClear, setExprDisp, setExprBrightDisp, setChFitDeg, leadIdx, chIdx, bassIdx, latchDeg, setLatchDeg, latchOct, setLatchOct, latchTy, setLatchTy, chordFam, setChordFam, chordVar, setChordVar, phoneInstr, handFnOf, rectOctReg, setRectOctReg, splitOn, phoneHalves, sx, sy, handSide, pinchFingers, isLeadMode , nightView } from '../state.js';
+import { fx, fxChainOf, chainKeyOf, FX_VOL, flipX, setLooperMsg, setLooperClear, setExprDisp, setExprBrightDisp, setChFitDeg, leadIdx, chIdx, bassIdx, latchDeg, setLatchDeg, latchOct, setLatchOct, latchTy, setLatchTy, chordFam, setChordFam, chordVar, setChordVar, phoneInstr, handFnOf, rectOctReg, setRectOctReg, splitOn, phoneHalves, sx, sy, handSide, pinchFingers, isLeadMode , nightView, holdFollows } from '../state.js';
 import { IVX, supportsChords, typedChords, chordFams, rectGrid, rectRowsFull, rectLayout, rectBase, rectNoteAt, thereminHz, chordAtRoot, tuningIndexOf, CUR } from '../scales.js';
 import { WchOn, WchSet, WchOff, WdrumHit } from '../recorder.js';
 import { t } from '../i18n.js';
@@ -420,7 +420,7 @@ function processHands(res){
              живые Гц в звук. Палец ноту НЕ выбирает (потому холостой палец сюда и не заходит). */
           const th=thereminHz(y,H,base); S.deg=th.deg; S.regOct=th.oct; S.slot=rectPlay?th.slot:-1;
           S.hz = S.zone==='bs' ? th.hz/4 : th.hz;
-        }else if(holdOn && S.deg>=0){
+        }else if(holdOn && S.deg>=0 && !(holdFollows && poly)){   // CORE-33: with holdFollows the poly hand's place follows it; each held finger keeps its note (S.fing)
           /* УДЕРЖАНИЕ: высота (S.deg) и октава (S.oct) ЗАМОРОЖЕНЫ с ПЕРВОГО кадра щипка — рука уходит
              куда угодно, нота держится (смена пальца октаву не двигает — гейт выше). Громкость (X) ниже
              — ЖИВАЯ (свелл). Стоп — только размыканием пальцев (endPinch). deg берётся на первом кадре

@@ -500,7 +500,8 @@ row({ at:1009.62, night:true, name:'NIGHT depth loudness', slow:true, run:()=>ch
    (2) BARS: the forest bar on the playing hand's side, the three effects on the other; the bar of the effects finger in use (middle → Warm ↔
        Bright) glows, the others not; hands swapped sides → the bars follow; hands gone → both sets fade out;
    (3) the effects hand's one-line hint shows the first time (this device's mark cleared and restored);
-   (4) ONE MESSAGE AT A TIME: with the low-light message on, the «Raise a hand» line is hidden (CONTROL: without the rule they overlap here). */
+   (4) ONE MESSAGE AT A TIME: with the low-light message on, the «Raise a hand» line is hidden (CONTROL: without the rule they overlap here);
+   (5) NIGHT-17 / CORE-33: the effects finger lit only while touching, the bars' order by the hand, the hold that follows the hand (each with a CONTROL). */
 export async function checkNightBars(){
   const d=[], notes=[]; let n=0; const miss=s=>d.push(s);
   const PR=await import('../../../core/profile.js'), G=await import('../../../core/gestures.js'), REC=await import('../../../core/recorder.js'), PO=await import('../../../core/gestures/pose.js'), ST=await import('../../../core/state.js');
@@ -560,6 +561,40 @@ export async function checkNightBars(){
         else notes.push(`CORE-25: tint ${TINT} → fireflies and field ${TINT}; none set → the token ${lime}`); }
       finally{ ST.setGlowTint(keep); } }
     ST.setNightView({ ...ST.nightView, tips:true });
+    /* NIGHT-17 / CORE-33 (as Light's LIGHT-27 / LIGHT-15): (a) the effects hand's fireflies — only the finger touching the thumb lights (the middle here);
+       CONTROL: without fxTouch the old law lights index, middle and ring by their values; (b) the effect bars stand in the order the fingers are seen —
+       the echo (index) bar on the index's side, read only without a pinch; CONTROL: the same hand mirrored flips it, a pinch then keeps it;
+       (c) hold with several fingers: a finger pinched after the hand moved takes the hand's new place, the held finger keeps its note; CONTROL: the old
+       law (holdFollows off) keeps the first place */
+    { const fxT0=!!ST.nightView.fxTouch, tipsLit=async v=>{ ST.setNightView({ ...ST.nightView, fxTouch:v }); frame(two(0.75,0.25,0.3),3); await raf(); await wait(60); await raf();
+        return PV.nightTipsDrawDbg().filter(t=>t.key==='Left' && t.lit).map(t=>t.tip); };
+      try{ const L1=await tipsLit(true), L0=await tipsLit(false); n+=2;
+        if(JSON.stringify(L1)!=='[2]') miss(`the effects hand's lit fireflies ${JSON.stringify(L1)} (only the middle, 2, touching the thumb, expected)`);
+        else notes.push('effects hand: only the touching finger lit [2]');
+        if(L0.length<2) miss(`CONTROL: the old law lit ${JSON.stringify(L0)} on the effects hand — the check cannot fail`); else notes.push(`CONTROL: the old law lights ${JSON.stringify(L0)}`); }
+      finally{ ST.setNightView({ ...ST.nightView, fxTouch:fxT0 }); } }
+    { const frameF=(hands,flip,k=4)=>{ for(let i=0;i<k;i++){ clk.t+=1000/30; const L=hands.map(h=>{ const lm=PO.pose(h.p); if(!(flip && h.key==='Left')) return lm; const c=lm[0].x; return lm.map(q=>({ ...q, x:2*c-q.x })); });
+          G.processHandsProbe({ landmarks:L, handednesses:hands.map(h=>[{ categoryName:h.key }]) }); } };
+      const hands=g=>[{ key:'Right', p:{ x:0.75, y:0.5, s:0.3, gaps:[0.05,1,1,1] } }, { key:'Left', p:{ x:0.25, y:0.45, s:0.2, gaps:g } }];
+      const order=async (flip,g=[1,1,1,1])=>{ frameF(hands(g), flip, 4); await raf(); await wait(80); await raf(); const L=G.HANDS.Left.lm, across=ST.sx(L[8].x,clk.W)-ST.sx(L[20].x,clk.W);
+        return { rev:SH.nightShellDbg().bars.fx.rev, want:across>0 }; };
+      const o1=await order(false), o2=await order(true), o3=await order(false,[0.05,1,1,1]); n+=3;
+      if(o1.rev!==o1.want || o2.rev!==o2.want) miss(`the effect bars' order does not follow the hand: ${JSON.stringify({ o1, o2 })}`);
+      else notes.push(`bars: echo rightmost ${o1.rev} / mirrored hand ${o2.rev}`);
+      if(o1.rev===o2.rev) miss('CONTROL: the mirrored hand did not flip the bars — the check cannot fail');
+      if(o3.rev!==o2.rev) miss("the bars' order changed during a pinch"); }
+    { const H0=ST.handFn.ld.R, vm=ST.voiceMode.ld, hf=ST.holdFollows, place=(n,f)=>n ? (n.slot>=0 ? n.slot-f : n.deg) : null;
+      const holdRun=v=>{ ST.setHoldFollows(v); frame([],2); clk.t+=3000; frame([],1);
+        const P=(y,gaps)=>[{ key:'Right', p:{ x:0.7, y, s:0.2, gaps } }];
+        frame(P(0.75,[0.05,1,1,1]),6); const a={ ...(G.HANDS.Right.fing||{})[0] };
+        for(let i=1;i<=10;i++) frame(P(0.75-0.05*i,[0.05,1,1,1]),1);
+        frame(P(0.25,[0.05,0.05,1,1]),6); const F=G.HANDS.Right.fing||{}; return { a:place(a,0), b:place(F[0],0), c:place(F[1],1) }; };
+      try{ ST.setHandFn('ld','R','hold'); ST.setVoiceMode('ld','poly'); const N=holdRun(true), O=holdRun(false); n+=3;
+        notes.push(`hold: held ${N.a}→${N.b}, new finger ${N.c}; old law ${O.c}`);
+        if(N.a==null || N.b!==N.a) miss(`hold: the held note moved with the hand (${N.a} → ${N.b})`);
+        if(N.c==null || N.c===N.a) miss(`hold: the finger pinched later took the first place again (${N.c}), not the hand's new one`);
+        if(O.c!==O.a) miss(`CONTROL hold: the old law did not keep the first place (${O.a} → ${O.c}) — the check cannot fail`); }
+      finally{ ST.setHandFn('ld','R',H0); ST.setVoiceMode('ld',vm); ST.setHoldFollows(hf); frame([],2); clk.t+=3000; frame([],1); } }
     /* one message at a time */
     frame([],2); G.handsProbe(null);
     const sh=document.getElementById('nightShell'), idle=document.getElementById('nightIdle'), hint=document.getElementById('darkHint');

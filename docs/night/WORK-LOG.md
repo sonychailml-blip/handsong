@@ -4,6 +4,11 @@
 
 Each entry starts: track, number, date, tree hashes before and after (`node tools/tree-hash.mjs core apps/full apps/night`). History: `archive/WORK-LOG-before-split.md`, `archive/NIGHT-RUN-LOG-2026-10.md`. New runs start at `NIGHT-1`.
 
+# NIGHT-17 stage 2 (NIGHT track, 2026-12-06, iteration mode, + CORE-33): the fingers and the bars as in Light, the hold that follows the hand
+Tree hashes before: core 1debf00e0b6ec9e5 · apps/full 0148bb454440c3e3 · apps/night e7939e71d850cdfa. After: core 0dfaf487f1aede59 · apps/full unchanged · apps/night 7d6a302ba16be328.
+- The founder: keep the fireflies, take Light's logic; the hold too; not several effects at once. `apps/night/shell.js`: the face turns on `setHoldFollows` and the view's `fxTouch` (CORE-33); the effect bars' order from the effects hand's index and little fingertips (`across` > 2 % of the width, only without a pinch; default: echo rightmost, as Light's left hand palm to the camera); `night.css .night-bars.rev`; `nightShellDbg().bars.fx.rev`.
+- Row «NIGHT bars and fireflies» (+ three cases, each with a CONTROL): the effects hand lights only [2] (old law [1,2,3]); bars follow the hand, a mirrored hand flips them, a pinch keeps them; hold: held 1→1, new finger 4 (old law 1). 28 cases, 0 differences.
+
 # NIGHT-17 stage 1 (NIGHT track, 2026-12-06, iteration mode): what Light learned, for Night — the full-screen button and the link preview
 Tree hashes before: not measured at the start (the last commit's tree; only apps/night, tools/ and the register changed). After: core 1debf00e0b6ec9e5 · apps/full 0148bb454440c3e3 (both untouched) · apps/night e7939e71d850cdfa.
 - The founder: bring to Night what Light has (the corner full-screen button always with the menu, the effect bars' order, the in-play lesson, the fingers' look; my list added the link preview and the hold; the founder said no to Light's two timbre fixes and to several effects at once).

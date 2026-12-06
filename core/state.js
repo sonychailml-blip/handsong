@@ -786,8 +786,12 @@ export const setRectOctReg = (role,v) => { if(role==='ch') setChordOctReg(v); el
    Full's own curve, the left edge silent). Read by gestures/roles.noteVolOf, set by the Night face. */
 export let volFloor=null;
 export const setVolFloor=v=>{ volFloor= v==null ? null : Math.max(0, Math.min(1, +v||0)); };
+/* CORE-33 (opt-in, NIGHT-17): in hold with several fingers, a finger pinched after the hand moved takes the note under the hand NOW; the held fingers
+   keep theirs (Light's LIGHT-15). false = the old law: the place frozen from the first frame (Full, and every caller that never sets it). */
+export let holdFollows=false;
+export const setHoldFollows=v=>{ holdFollows=!!v; };
 export let nightView=null;
-export const setNightView=v=>{ nightView= v ? { glow:!!v.glow, plain:!!v.plain, fieldAll:!!v.fieldAll, tips:!!v.tips } : null; };   // RUN 8: tips — the hands as five fingertip fireflies
+export const setNightView=v=>{ nightView= v ? { glow:!!v.glow, plain:!!v.plain, fieldAll:!!v.fieldAll, tips:!!v.tips, ...(v.fxTouch ? { fxTouch:true } : {}) } : null; };   // RUN 8: tips — the hands as five fingertip fireflies; CORE-33 fxTouch (opt-in): an effects finger lights only while it touches the thumb
 /* CORE-25 (opt-in): the colour of the glow note field and the lit fingertip — null = the token --cv-hn-glow (Full, and every caller that never sets it).
    Takes '#rrggbb' or 'rgb(r, g, b)' (a computed CSS colour); anything else clears it. Stored as '#rrggbb' (the canvas's hexA reads hex). */
 export let glowTint=null;

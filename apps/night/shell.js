@@ -16,7 +16,7 @@ import { bedNext, BED_PRESETS } from './pure/bed.js';
 import { bedSetMode, bedModeOf, bedSetVolume, bedVolumeOf, bedSetAnswer, bedAnswerOf, bedTick, bedSetLight, bedViewOver, bedEngineReady } from './bed.js';   // NIGHT-3 stage 4: the music bed (NIGHT-4: v2, Lighter)
 import { t, L, onLangChange } from '../../core/i18n.js';
 import { svgIcon } from '../../core/icons.js';
-import { nightView, setNightView, chainKeyOf, setVolFloor } from '../../core/state.js';
+import { nightView, setNightView, chainKeyOf, setVolFloor, setHoldFollows } from '../../core/state.js';
 import { scaleById, scaleView } from '../../core/scales.js';   // NIGHT-7c: the profile's own view for the music before the profile applies
 import { profileOf } from '../../core/profile.js';
 import { fsBegin, fsStarted, fsToggle, fsOn, fsOnChange, fsCanToggle } from './fullscreen.js';   // NIGHT-7c: full screen (NIGHT-8b: never while the camera is undecided)
@@ -81,7 +81,7 @@ export function nightShellWire(doors){ D=doors; wire(); calWire(D, { leave:()=>i
   camWire({ after:()=>{ if(calOfferIfNew(()=>{})) infoShow(false); } }); }   // NIGHT-10: a camera not offered yet gets the calibration offer after a switch
 export function nightShellFace(p){
   on=p && p.shell==='night'; $('nightShell').hidden=!on;
-  setNightView(on ? { glow:p.noteField==='glow', plain:p.labels==='plain', fieldAll:load(KEY.field)==='1', tips:load(KEY.joints)!=='all' } : null);   // RUN 8: tips — fingertips only (dev switch)
+  setNightView(on ? { glow:p.noteField==='glow', plain:p.labels==='plain', fieldAll:load(KEY.field)==='1', tips:load(KEY.joints)!=='all', fxTouch:true } : null);   // RUN 8: tips — fingertips only (dev switch); NIGHT-17: an effects finger lights only while it touches the thumb (CORE-33)
   document.body.classList.toggle('night-plain', on && !!(D && D.plain()));
   /* NIGHT-3 stage 4: the music bed (its mode before the ambience: with the bed on, the drone stays out) */
   if(on){ musicLevel(); bedSetAnswer(load(KEY.musicAnswer)==='1'); const m=musicNow();
@@ -93,6 +93,7 @@ export function nightShellFace(p){
   setNightStrikes(on ? (p.voices||{}) : null);
   setLeanPath(on ? LEAN_PATH : null);
   setVolFloor(on && p.volume ? p.volume.left : null);
+  setHoldFollows(on);   // NIGHT-17 (CORE-33, as Light's LIGHT-15): in hold a finger pinched later takes the note under the hand now
   defHand= p && p.handFn && p.handFn.ld && p.handFn.ld.R==='fx' ? 'left' : 'right';
   if(on){ calSideApply(); coachBegin(); if(begun){ begun=false; startDue=true; } }   // NIGHT-11 part 4: the coaching line runs once the app does   // NIGHT-2: a calibrated side sets the roles; the offer follows a person's own Begin
   else calAbort();   // RUN 8: Night's gentler left-to-right volume (Full: its own curve)   // RUN 8: Night's strike caps and cheaper strikes (Full: RUN 7's strike exactly)
@@ -265,7 +266,7 @@ export const nightEarlyDbg=()=>({ ...early });
    three effects (Echo · Warmth ↔ Brightness from the middle · Wave) on the effects hand's side; the bar of the finger in use glows; each set
    fades in with its hand and out when it leaves; a set's side follows where its hand is on the screen (40 / 60 % of the width, hysteresis),
    so «Play with: left hand» (settings) moves them. The effects hand's one-line hint shows the first time it appears on this device (7 s). */
-const SIDE={ play:'right', fx:'left' }, FXB=['echo','tone','wave'];
+const SIDE={ play:'right', fx:'left', rev:true }, FXB=['echo','tone','wave'], ACROSS_MIN=0.02;   // NIGHT-17 rev: the echo (index) bar rightmost — a left hand, palm to the camera
 let hintT=0;
 function sideOf(k, x, W){ const f=x/Math.max(1,W); if(f<0.4) SIDE[k]='left'; else if(f>0.6) SIDE[k]='right'; return SIDE[k]; }
 function place(el, side){ el.classList.toggle('left', side==='left'); el.classList.toggle('right', side!=='left'); }
@@ -281,7 +282,10 @@ function bars(now, hv, fxv){
   F.classList.toggle('on', !!play); if(play) place(F, sideOf('play', play.x, W));
   X.classList.toggle('on', !!fx);
   if(fx){ let sd=sideOf('fx', fx.x, W); if(play && sd===SIDE.play) sd= SIDE.play==='left' ? 'right' : 'left'; place(X, sd);
-  }   // NIGHT-11 part 4: the effects hand's hint is the coaching line's now
+    /* NIGHT-17 (as Light's LIGHT-27): the bars stand in the order the fingers are seen — the echo (index) bar on the index's side; read only without a pinch */
+    const across= fx.tips ? fx.tips[1][0]-fx.tips[4][0] : 0; if(!fx.pinch && Math.abs(across)>ACROSS_MIN*W) SIDE.rev= across>0;
+  }
+  X.classList.toggle('rev', SIDE.rev);   // NIGHT-11 part 4: the effects hand's hint is the coaching line's now
   const vals={ echo:fxv.echo, tone:fxv.tone, wave:fxv.wave };
   for(const id of FXB){ const b=X.querySelector(`[data-bar="${id}"]`); fill(b, vals[id]); b.classList.toggle('act', !!fx && fx.finger===FXB.indexOf(id)); }
   fb.classList.toggle('act', !!play && play.pinch);
@@ -361,7 +365,7 @@ function nightFxNow(){ const key=chainKeyOf('ld'), E=fxInstance(key,'cecho'), T=
 export const nightShellDbg=()=>{ const F=$('nightForestBar'), X=$('nightFxBars'), bar=b=>({ act:b.classList.contains('act'), h:b.querySelector('.night-bar-fill').style.height });
   return { on, shown:!!(st && st.shown), info, sleep:{ ...sleep }, asleep, fade:lastFade,
     bars:{ forest:{ on:F.classList.contains('on'), side:F.classList.contains('left')?'left':'right', ...bar(F.querySelector('.night-bar')) },
-      fx:{ on:X.classList.contains('on'), side:X.classList.contains('left')?'left':'right', bars:Object.fromEntries(FXB.map(id=>[id, bar(X.querySelector(`[data-bar="${id}"]`))])) } },
+      fx:{ on:X.classList.contains('on'), side:X.classList.contains('left')?'left':'right', rev:X.classList.contains('rev'), bars:Object.fromEntries(FXB.map(id=>[id, bar(X.querySelector(`[data-bar="${id}"]`))])) } },
     hint:coachShown()==='fx' }; };   // NIGHT-11: the effects hint is a coaching line
 /* probe only: a sleep timer of `mins` minutes started `ago` ms ago (the fade without waiting minutes) */
 export const nightSleepDbg=(mins, ago)=>{ sleepSet(mins); sleep.t0=performance.now()-ago; };

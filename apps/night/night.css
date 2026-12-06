@@ -233,6 +233,7 @@ body.night-plain .night-card{ -webkit-backdrop-filter:none; backdrop-filter:none
 .night-bars.on{ opacity:1; transition:opacity var(--night-fade) var(--night-ease); }
 .night-bars.left{ left:max(var(--night-edge), env(safe-area-inset-left)); }
 .night-bars.right{ right:max(var(--night-edge), env(safe-area-inset-right)); }
+.night-bars.rev{ flex-direction:row-reverse; }   /* NIGHT-17: the echo (index) bar on the index finger's side */
 .night-bar{ display:flex; flex-direction:column; align-items:center; gap:var(--night-gap-sm); color:var(--night-ink-dim); transition:color var(--night-fade); }
 .night-bar-ico{ display:flex; width:var(--night-bar-ico); height:var(--night-bar-ico); }
 .night-bar-track{ position:relative; display:block; width:var(--night-bar-w); height:var(--night-bar-h); border-radius:var(--night-r-pill); background:var(--night-raised);
