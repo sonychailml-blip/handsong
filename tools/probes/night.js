@@ -29,6 +29,7 @@ export { checkNightMigrate } from './night/nightmigrate.js';
 export { checkNightLean, checkQuietFloor } from './night/lean.js';   // NIGHT-1 stages 2, 3
 export { checkNightCalib } from './night/calib.js';   // NIGHT-2 stage 2
 export { checkNightCards } from './night/cards.js';   // NIGHT-7
+export { checkNightLearn } from './night/learn.js';   // NIGHT-17 stage 3: the in-play lesson
 export { checkNightBed } from './night/bed.js';   // NIGHT-3 stage 4: the music bed
 export { checkNightRoomSwitch } from './night/roomswitch.js';   // NIGHT-3 stage 5 part 2: the switching machinery
 export { checkRainRoom } from './night/rainroom.js';   // RAIN-0: the rain room (a development room)

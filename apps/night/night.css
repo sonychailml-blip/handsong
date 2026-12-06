@@ -369,14 +369,11 @@ body.night-boot .night-only[hidden]{ display:none !important; }
 .night-inapp-url{ display:block; width:100%; box-sizing:border-box; margin:0 0 var(--night-gap-sm); padding:var(--night-gap-sm); border:1px solid var(--night-hairline); border-radius:var(--night-r-pill); background:var(--night-raised); color:var(--night-ink); font-size:var(--night-fs-small); }
 .night-inapp-copy{ width:100%; min-height:44px; border:1px solid var(--night-hairline); border-radius:var(--night-r-pill); background:var(--night-raised); color:var(--night-ink); font-size:var(--night-fs-value); }
 .night-privacy-line{ margin:var(--night-gap) 0 0; color:var(--night-ink-dim); font-size:var(--night-fs-small); text-align:center; }
-/* NIGHT-12: «How to play» under Begin — a quiet link (Begin stays the main action), inactive while Begin loads; its cards show over the start
-   screen: the shell is lifted above the start card with only the cards in it, its own state untouched */
+/* NIGHT-12: «How to play» under Begin — a quiet link (Begin stays the main action), inactive while Begin loads. NIGHT-17: it starts the app with
+   the in-play lesson (the cards no longer show over the start card; their lift rules are gone) */
 #nightStartHowTo{ display:block; margin:0 auto !important; min-height:44px; padding:0 var(--night-pad); border:0; background:none; color:var(--night-tint);
   font-family:var(--night-font-body); font-size:var(--night-fs-value); cursor:pointer; }
 body.night-loading #nightStartHowTo{ opacity:.5; pointer-events:none; }
-body.night-cards-start #nightShell, body.night-cards-start #nightShell[hidden]{ display:block; z-index:calc(var(--z-menu) + 1); }   /* the start card is at --z-menu */
-body.night-cards-start #nightShell > :not(#nightCards){ display:none !important; }
-body.night-cards-start #start .startCard{ visibility:hidden; }   /* DESIGN-1: the start card steps out under the cards (its place kept): Begin's lime no longer glows through their glass */
 .night-card.night-cards{ display:block; width:min(460px, calc(100vw - 28px)); }
 .night-card-pic{ display:flex; justify-content:center; margin:0 0 var(--night-gap); color:var(--night-ink); }
 .night-pic{ width:100%; max-width:340px; height:auto; overflow:visible; }
@@ -484,3 +481,30 @@ a.night-lnk{ text-decoration:none; }
 .night-lab-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:0 var(--night-gap); }
 .night-lab-box{ display:flex; gap:var(--night-gap-sm); align-items:center; }
 
+
+/* NIGHT-17 stage 3 — THE IN-PLAY LESSON (apps/night/learn.js): the line where the coaching line sits, in the same glass; the steps as dots; «Skip» in the
+   corner (the controls are hidden while it runs); its canvas over the room; the bar it speaks of glows in the room's tint; the last step's tags */
+:root{ --night-cv-ghost:#e6ecf5; --night-fs-learn:clamp(21px, 3.2vh, 28px); --night-learn-dot:7px; --night-learn-now:22px; --night-learn-tag-pad:5px 11px; --night-lh-learn:1.2; }
+#nightShell .night-learn{ position:absolute; inset:0; pointer-events:none; }
+#nightShell .night-learn[hidden], #nightShell .night-learn [hidden]{ display:none; }
+#nightShell .night-learn.away{ visibility:hidden; }
+.night-learn-cv{ position:absolute; inset:0; width:100%; height:100%; }
+#nightShell .night-learn-say{ position:absolute; left:50%; top:max(7%, calc(env(safe-area-inset-top) + 34px)); transform:translateX(-50%); width:max-content; box-sizing:border-box;
+  max-width:min(620px, calc(100vw - 4 * var(--night-edge))); padding:var(--night-gap) var(--night-pad-lg); border-radius:var(--night-r-card); text-align:center; color:var(--night-ink);
+  text-wrap:balance; transition:border-color var(--night-fade), box-shadow var(--night-fade); }
+#nightShell .night-learn-say.ok{ border-color:var(--night-tint); box-shadow:var(--night-tint-glow); }
+.night-learn-say b{ display:block; font-family:var(--night-font-display); font-weight:var(--night-fw-light); font-size:var(--night-fs-learn); line-height:var(--night-lh-learn); }
+.night-learn-say span{ display:block; margin-top:var(--night-gap-sm); font-size:var(--night-fs-value); line-height:var(--night-lh); color:var(--night-ink-dim); }
+.night-learn-dots{ display:flex; gap:var(--night-gap-sm); justify-content:center; margin-top:var(--night-gap); }
+.night-learn-dots i{ width:var(--night-learn-dot); height:var(--night-learn-dot); border-radius:var(--night-r-pill); background:var(--night-hairline); transition:width var(--night-fade) var(--night-ease), background var(--night-fade); }
+.night-learn-dots i.on, .night-learn-dots i.now{ background:var(--night-tint); }
+.night-learn-dots i.now{ width:var(--night-learn-now); }
+#nightShell .night-learn-btns{ display:flex; gap:var(--night-gap-sm); margin-top:var(--night-gap); pointer-events:auto; }
+#nightShell .night-learn-skip{ position:absolute; top:max(var(--night-edge), env(safe-area-inset-top)); right:max(var(--night-edge), env(safe-area-inset-right)); pointer-events:auto;
+  min-height:40px; padding:0 var(--night-pad); border-radius:var(--night-r-pill); color:var(--night-ink-dim); font-size:var(--night-fs-label); cursor:pointer; }
+#nightShell .night-learn.mid .night-learn-say{ top:38%; }
+body.night-learn-menu .night-idle{ visibility:hidden; }
+.night-learn-tag{ position:absolute; padding:var(--night-learn-tag-pad); border-radius:var(--night-r-pill); color:var(--night-ink); font-size:var(--night-fs-label); white-space:nowrap; transform:translate(-50%,-50%); }
+body.night-learn-depth #nightForestBar .night-bar, body.night-learn-echo #nightFxBars [data-bar="echo"], body.night-learn-fxmore #nightFxBars [data-bar="tone"], body.night-learn-fxmore #nightFxBars [data-bar="wave"]{ color:var(--night-tint); }
+body.night-learn-depth #nightForestBar .night-bar-track, body.night-learn-echo #nightFxBars [data-bar="echo"] .night-bar-track, body.night-learn-fxmore #nightFxBars [data-bar="tone"] .night-bar-track,
+  body.night-learn-fxmore #nightFxBars [data-bar="wave"] .night-bar-track{ border-color:var(--night-tint); box-shadow:var(--night-tint-glow); }

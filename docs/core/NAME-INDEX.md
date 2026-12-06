@@ -175,7 +175,7 @@ NIGHT-7 — THE FIRST CARDS: after the calibration offer on a first start (and f
 ## apps/night/coach.js
 NIGHT-11 part 4 — PLAY FIRST, TEACH INSIDE: the DOM side of the one coaching line (the law: pure/coach.js).
 - const (4): `coachTextOf`, `coachShown`, `coachDbg`, `coachSpeedDbg`
-- fn (5): `coachBegin`, `coachTick`, `coachWire`, `coachShowDbg`, `coachResetDbg`
+- fn (6): `coachBegin`, `coachTick`, `coachWire`, `coachSeeAdd`, `coachShowDbg`, `coachResetDbg`
 
 ## apps/night/contact.js
 STATS-1 — «WRITE TO US» in Settings: the address as selectable text, a copy button and a mail link (a convenience: many players have no mail app set up, so the address itself comes first).
@@ -249,6 +249,21 @@ LANG-1 — Night's texts in Georgian (the polite plural, თქვენ).
 ## apps/night/lang/pt.js
 LANG-1 — Night's texts in Portuguese («você», neutral wording close to Brazil's).
 - default (1): `default`
+
+## apps/night/learn.js
+NIGHT-17 stage 3 — THE IN-PLAY LESSON (Light's LIGHT-30/31/32 lesson, Night's own copy: apps never import each other).
+- const (6): `learnWant`, `learnDue`, `learnOn`, `learnMenu`, `learnDbg`, `learnAutoDbg`
+- fn (4): `learnBegin`, `learnEnd`, `learnFrame`, `learnWire`
+
+## apps/night/learnhand.js
+NIGHT-17 (a copy of Light's LIGHT-30 file: apps never import each other; + a soft glow) — THE SHOWING HAND of the in-play lesson (learn.js): a soft light silhouette that shows a movement once.
+- const (1): `ease`
+- fn (3): `ghostPoints`, `drawGhost`, `spark`
+
+## apps/night/learnlaw.js
+NIGHT-17 (a copy of Light's LIGHT-30/31 law; part 2's «reverb» is Night's «depth») — THE IN-PLAY LESSON'S LAW (pure, no DOM): steps the person does with their own hands while Night plays as always.
+- const (2): `LEARN`, `learnNew`
+- fn (1): `learnStep`
 
 ## apps/night/lifecycle.js
 NIGHT-11 part 1 — WHEN THE PHONE LOOKS AWAY (audit W1, W2, W3).
@@ -1754,6 +1769,7 @@ SPLIT-2: the probe entry of the Night page: its own rows and the core rows flagg
 - → ./night/forest2e.js (1): `checkForestApart`
 - → ./night/forestcull.js (1): `checkForestCull`
 - → ./night/lean.js (2): `checkNightLean`, `checkQuietFloor`
+- → ./night/learn.js (1): `checkNightLearn`
 - → ./night/life.js (2): `checkNightLife`, `checkNightContextLost`
 - → ./night/night.js (1): `checkSoloFirefly`
 - → ./night/nightguard.js (2): `checkNightUntouched`, `dumpNight`
@@ -1863,6 +1879,10 @@ NIGHT-1 stage 1: Night's sound headroom, dev only.
 ## tools/probes/night/lean.js
 NIGHT-1 stage 2: row «NIGHT lean path» (P.night; slow: offline renders).
 - fn (2): `checkNightLean`, `checkQuietFloor`
+
+## tools/probes/night/learn.js
+NIGHT-17 stage 3 — row «NIGHT in-play lesson» (Light's LIGHT-30/31 row, on Night's own copy).
+- fn (1): `checkNightLearn`
 
 ## tools/probes/night/life.js
 NIGHT-11 part 1 — rows «NIGHT phone lifecycle» and «NIGHT context lost» (the audit's W1, W2, W3, W6), on the running app.
@@ -1977,7 +1997,7 @@ NIGHT-3 stage 5 part 2: THE TEST ROOM — a development room players never see, 
 UI-1 — «NIGHT labels follow the room»: the founder entered the rain and the Sound button still read «Firefly» while another timbre played.
 - fn (1): `checkNightLabels`
 
-_395 modules, 3559 exported names._
+_399 modules, 3579 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

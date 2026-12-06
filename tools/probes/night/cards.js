@@ -1,6 +1,6 @@
 /* NIGHT-7: row «NIGHT first cards» — the four first cards: they open, each has its title, text and drawn picture in both languages (no left-over
    {name}); Next walks them and the last closes them, calling back ONCE (CONTROL: a second close calls nothing); Skip closes at any card; Settings →
-   «How to play» opens them; while they show, the shell's controls stay hidden; the start screen's privacy line has its words in both languages;
+   «How to play» begins the in-play lesson instead (NIGHT-17), the controls hidden behind it; the start screen's privacy line has its words in both languages;
    the players' picture choice switches the scene level both ways (put back after).
    NIGHT-7b: «shown» and «closed» are judged by what is on SCREEN (computed display), not by the attribute — the attribute said «closed» while a
    class kept the cards on screen (CONTROL: a style that overrides the attribute is caught). Closed cards are labelled too (filled at load).
@@ -57,9 +57,12 @@ export async function checkNightCards(){
       cardsEnvDbg({ ...IPH, standalone:true }); cardsShow(); ok('the home-screen app gets the card', cardsDbg().n===4); $('nightCardSkip').click();
       cardsEnvDbg({ ...IPH, ua:IPH.ua.replace('Version/17.5', 'CriOS/126.0') }); cardsShow(); ok('Chrome on iPhone gets the card', cardsDbg().n===4); $('nightCardSkip').click();
       cardsEnvDbg(null); }
-    $('nightInfoBtn').click(); $('nightHowTo').click(); ok('«How to play» did not open them from Settings', cardsOpen() && $('nightInfo').hidden);
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // the shell sets its class once a frame: read it after its next frame (read at once it was the state before the click)
-    ok('the controls show over the cards', !$('nightShell').classList.contains('show')); $('nightCardSkip').click();
+    /* NIGHT-17: «How to play» in Settings begins the in-play lesson (not the cards); the controls hide behind it (the lesson's own row checks the rest) */
+    { const LK='handsong.nightLesson', CK='handsong.nightHints', keep=[LK,CK].map(k=>localStorage.getItem(k)), LS=await import('../../../apps/night/learn.js');
+      try{ $('nightInfoBtn').click(); $('nightHowTo').click(); ok('«How to play» in Settings did not begin the lesson', LS.learnDbg().on && !cardsOpen() && $('nightInfo').hidden);
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // the shell sets its class once a frame: read it after its next frame (read at once it was the state before the click)
+        ok('the controls show over the lesson', !$('nightShell').classList.contains('show')); $('nightLearnSkip').click(); ok('Skip did not end the lesson', !LS.learnDbg().on); }
+      finally{ LS.learnEnd(); [LK,CK].forEach((k,i)=>{ if(keep[i]==null) localStorage.removeItem(k); else localStorage.setItem(k, keep[i]); }); } }
     /* NIGHT-12: Settings keep «How to play» and no longer carry the privacy or headphones lines (the privacy line: the start screen only) */
     ok('Settings still carry a privacy or headphones line', !$('nightInfo').querySelector('[data-i18n="night.privacy"],[data-i18n="night.phones"]') && !!$('nightInfo').querySelector('#nightHowTo'));
     for(const L of ['en','ru']) withLang(L, ()=>{ const keys=['play','depth','fx','music'].flatMap(k=>[`night.card.${k}.t`, `night.card.${k}.b`]).concat(['night.card.skip','night.card.next','night.card.go','night.privacyLine','night.howTo','night.q.standard','night.q.detailed','night.card.home.t','night.card.home.b','night.fs.enter','night.fs.exit']);
@@ -67,7 +70,7 @@ export async function checkNightCards(){
     ok('the privacy line is not on the start screen', !!$('nightPrivacyLine') && $('nightPrivacyLine').textContent.length>20);
     const Q=[...$('nightQualSeg').children], hi=Q.find(b=>b.dataset.q==='full'), lo=Q.find(b=>b.dataset.q==='reduced');
     hi.click(); await new Promise(r=>setTimeout(r, 60)); ok('Detailed did not set the high level: '+sceneLevel(), sceneLevel()==='full'); lo.click(); await new Promise(r=>setTimeout(r, 60)); ok('Standard did not set medium: '+sceneLevel(), sceneLevel()==='reduced');
-    notes.push(`four cards: ${seen.join(' · ')}; Skip, the last Next and «How to play» work and leave the screen (computed style); due by their own key; both languages complete`);
+    notes.push(`four cards: ${seen.join(' · ')}; Skip and the last Next work and leave the screen (computed style); «How to play» begins the lesson; due by their own key; both languages complete`);
   } catch(e){ d.push('error: '+(e&&e.stack||e)); }
   finally{ cardsEnvDbg(null); if(cardsOpen()) $('nightCardSkip').click(); if(!$('nightInfo').hidden) $('nightInfoClose').click(); try{ await setSceneLevel(keepLevel); }catch(e){} }
   return { cases:n, total:d.length, differences:d, notes };

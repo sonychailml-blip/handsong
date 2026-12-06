@@ -5,7 +5,7 @@
    this device (COACH_KEY). The cards stay in Settings → How to play. */
 import { BUS } from '../../core/pure/bus.js';
 import { t, onLangChange } from '../../core/i18n.js';
-import { coachNew, coachStep, coachSeen, COACH_KEY } from './pure/coach.js';
+import { coachNew, coachStep, coachSeen, COACH_KEY, COACH_IDS } from './pure/coach.js';
 import { sceneRoom } from './scene/host.js';   // RAIN-R1: the rain's own lines
 
 const $=id=>document.getElementById(id), READ=BUS.reader();
@@ -44,6 +44,9 @@ export function coachWire(){
 }
 function shownEnd(){ if(st && st.cur){ st={ ...st, cur:null, end:vnow, last:st.cur }; } shown=null; render(); }
 export const coachShown=()=>shown;
+/* NIGHT-17: what the in-play lesson taught counts as seen, so no coaching line repeats it */
+export function coachSeeAdd(ids){ coachBegin(); const add=ids.filter(id=>COACH_IDS.includes(id) && id!=='calib' && !st.seen.includes(id)); if(!add.length) return;
+  st={ ...st, seen:[...st.seen, ...add] }; save(COACH_KEY, JSON.stringify(st.seen)); }
 /* probe only: the log of this page, the state, a faster clock for the later hints (k × real time), a fresh start (nothing seen) */
 export const coachDbg=()=>({ shown, log:LOG.slice(), st:st ? { ...st, seen:st.seen.slice() } : null, speed });
 export const coachSpeedDbg=k=>{ speed= k>0 ? +k : 1; return speed; };

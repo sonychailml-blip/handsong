@@ -424,24 +424,19 @@ async function uiNightStale(page, label){
   await within(page.waitForFunction(()=>!document.getElementById('start').classList.contains('on'), null, { timeout:0 }), LIMIT_START, 'the start after Begin');
   const shownNow=()=>page.evaluate(()=>{ const vis=id=>{ const e=document.getElementById(id); return !!e && getComputedStyle(e).display!=='none' && e.getBoundingClientRect().height>0; };
     return { cal:vis('nightCalCard') && !document.getElementById('nightCal').hidden, cards:vis('nightCards'), coach:vis('nightCoach') ? document.getElementById('nightCoachText').textContent : '' }; });
-  /* NIGHT-11 part 4: play first — after Begin no calibration offer and no card; the coaching line «Raise a hand», labelled; the cards from Settings → How to play */
+  /* NIGHT-11 part 4: play first — after Begin no calibration offer and no card; the coaching line «Raise a hand», labelled (a ?probe page: the in-play lesson does not come by itself) */
   let s=null, early=false; for(let i=0;i<16;i++){ s=await shownNow(); if(s.cal || s.cards) early=true; if(s.coach) break; await page.waitForTimeout(250); }
   if(early) bad.push('a calibration offer or a card came after Begin, before any note');
   if(!s.coach) bad.push('no coaching line after Begin'); else lines.push(`after Begin: no offer, no card, the coaching line «${s.coach}»`);
-  await page.evaluate(()=>{ document.getElementById('nightInfoBtn').click(); document.getElementById('nightHowTo').click(); }); await page.waitForTimeout(300); s=await shownNow();
-  if(!s.cards) bad.push('Settings → How to play did not open the cards (the stale «seen» flags stopped them, or they are hidden)');
-  else {
-    const titles=[]; let unl=[];
-    for(let k=0;k<4;k++){ const r=await page.evaluate(nightLabels, ['#nightCards']); unl=unl.concat(r.bad.map(x=>`card ${k+1}: ${x}`));
-      titles.push(await page.evaluate(()=>document.getElementById('nightCardTitle').textContent)); await page.click('#nightCardNext'); await page.waitForTimeout(150); }
-    if(unl.length) bad.push('cards not labelled: '+unl.join(', ')); else lines.push(`How to play opens the cards and every one is labelled: ${titles.join(' · ')}`);
-    await page.waitForTimeout(1500);
-    const after=await page.evaluate(async ()=>{ const B=await import('/core/pure/bus.js'), C=await import('/apps/night/cards.js'), e=document.getElementById('nightCards');
-      const hv=B.BUS.get('handsView'); return { open:C.cardsOpen(), display:getComputedStyle(e).display, hands:Array.isArray(hv) ? hv.length : 0 }; });
-    if(after.open || after.display!=='none') bad.push(`the last «Play» left the cards on screen (open ${after.open}, display ${after.display})`);
-    else lines.push('the last «Play» closed them (display none)');
-    if(after.hands) bad.push(`a hand plays after the cards with no hand in front of the camera (${after.hands})`); else lines.push('no hand plays after them (no demo hand)');
-  }
+  /* NIGHT-17: Settings → How to play begins the in-play lesson (the cards are no longer opened by it): its line labelled, the controls hidden; Skip ends it */
+  await page.evaluate(()=>{ document.getElementById('nightInfoBtn').click(); document.getElementById('nightHowTo').click(); });
+  { const up=await page.waitForFunction(()=>!document.getElementById('nightLearn').hidden, null, { timeout:3000 }).then(()=>true, ()=>false); await page.waitForTimeout(300);
+    const r=await page.evaluate(nightLabels, ['#nightLearn']), st=await page.evaluate(()=>({ a:document.getElementById('nightLearnA').textContent, shell:document.getElementById('nightShell').classList.contains('show'), cards:!document.getElementById('nightCards').hidden }));
+    if(!up || st.cards) bad.push(`Settings → How to play did not begin the lesson (lesson ${up}, cards ${st.cards})`);
+    else if(r.bad.length || !st.a || st.shell) bad.push(`the lesson from Settings: ${r.bad.length} texts not labelled (${r.bad.join(', ')}), line «${st.a}», controls ${st.shell ? 'shown' : 'hidden'}`);
+    else lines.push(`Settings → How to play begins the lesson: «${st.a}», ${r.n} texts labelled, the controls hidden`);
+    await page.evaluate(()=>document.getElementById('nightLearnSkip').click()); await page.waitForTimeout(200);
+    if(await page.evaluate(()=>!document.getElementById('nightLearn').hidden)) bad.push('Skip did not end the lesson from Settings'); else lines.push('Skip ends it'); }
   /* NIGHT-7c: the music under all this, and full screen on the Begin tap */
   { const h=await nightHeard(page); musicJudge(h, true, 'with stale values', lines, bad);
     if(h.fs.asked>=1 && h.fs.granted>=1 && !h.fs.deferred && !h.fs.undecided) lines.push(`camera already granted («${h.fs.cam}»): full screen asked on the Begin tap and granted (asked ${h.fs.asked}, granted ${h.fs.granted}, now ${h.fs.on ? 'on' : 'off'})`);
@@ -809,58 +804,35 @@ async function uiNightStart(page, label){
   return { pass:!bad.length, lines:[...lines.map(l=>`${label}: ${l}`), ...bad.map(b=>`${label}: NOT A PASS — ${b}`)] };
 }
 
-/* NIGHT-12 — «HOW TO PLAY» ON THE START SCREEN, real taps on a fresh profile: the link under Begin (labelled in English, then in Russian after a reload)
-   opens the same cards OVER the start card (the topmost element at the card's Next button belongs to the cards), the start card stays; Next through
-   every card, then Skip on a second opening: the cards close and the start card is back as it was (still shown, the lift class gone, Begin live).
-   CONTROL: the lift taken away as it is set (a mutation observer strips the class) — the cards must be found NOT on top. */
-async function howToState(p){ return p.evaluate(()=>{ const c=document.getElementById('nightCards'), n=document.getElementById('nightCardNext'), r=n.getBoundingClientRect(), top=document.elementFromPoint(r.x+r.width/2, r.y+r.height/2);
-  return { open:!c.hidden, onTop:!!top && !!top.closest('#nightCards') && getComputedStyle(c).display!=='none', start:document.getElementById('start').classList.contains('on'), lift:document.body.classList.contains('night-cards-start'),
-    title:document.getElementById('nightCardTitle').textContent, link:document.getElementById('nightStartHowTo').textContent, focus:document.activeElement && document.activeElement.id, begin:getComputedStyle(document.getElementById('nightBegin')).pointerEvents }; }); }
-/* DESIGN-1 — nothing of Begin shows through the cards: Begin's area photographed with the cards open, then again with Begin itself hidden — the two
-   must be the same pixels (Begin adds nothing). strip: the start card put back under the cards (today's page before the fix) — must differ. */
-async function pngDiff(p, a, b){ if(a.equals(b)) return 0; return p.evaluate(async ([x,y])=>{ const load=s=>new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.src='data:image/png;base64,'+s; });
-  const [ia,ib]=await Promise.all([load(x),load(y)]); if(ia.width!==ib.width||ia.height!==ib.height) return -1;
-  const c=document.createElement('canvas'); c.width=ia.width; c.height=ia.height; const g=c.getContext('2d');
-  g.drawImage(ia,0,0); const da=g.getImageData(0,0,c.width,c.height).data; g.clearRect(0,0,c.width,c.height); g.drawImage(ib,0,0); const db=g.getImageData(0,0,c.width,c.height).data;
-  let n=0; for(let i=0;i<da.length;i+=4) if(da[i]!==db[i]||da[i+1]!==db[i+1]||da[i+2]!==db[i+2]) n++; return n; }, [a.toString('base64'), b.toString('base64')]); }
-async function beginThrough(p, strip){
-  const css=k=>p.evaluate(([id,t])=>{ let e=document.getElementById(id); if(t==null){ if(e) e.remove(); return; } if(!e){ e=document.createElement('style'); e.id=id; document.head.appendChild(e); } e.textContent=t; }, k);
-  if(strip) await css(['__beginStrip', 'body.night-cards-start #start .startCard{ visibility:visible !important; }']);
-  await p.evaluate(async ()=>{ try{ (await import('/apps/night/still.js')).stillDbg({ freeze:true }); }catch(e){} });   // the start screen's drifting lights held still (DESIGN-1 part D)
-  await p.waitForTimeout(250);
-  const r=await p.evaluate(()=>{ const b=document.getElementById('nightBegin').getBoundingClientRect(); return { x:Math.floor(b.x), y:Math.floor(b.y), width:Math.ceil(b.width), height:Math.ceil(b.height) }; });
-  const a=await p.screenshot({ clip:r, animations:'disabled', caret:'hide' });
-  await css(['__beginHide', '#nightBegin{ visibility:hidden !important; }']); await p.waitForTimeout(120);
-  const b=await p.screenshot({ clip:r, animations:'disabled', caret:'hide' });
-  await css(['__beginHide', null]); if(strip) await css(['__beginStrip', null]);
-  await p.evaluate(async ()=>{ try{ (await import('/apps/night/still.js')).stillDbg({ freeze:false }); }catch(e){} });
-  return { px:await pngDiff(p, a, b), area:r.width*r.height };
-}
+/* NIGHT-12 → NIGHT-17 stage 3 — «HOW TO PLAY» ON THE START SCREEN, real taps on a fresh profile: the link under Begin (labelled in the page's language, then in
+   Russian after a reload) starts the app in the tap (Begin's own handler) and the in-play lesson comes over the room: its line in words (no raw key),
+   the controls hidden; Skip ends it. CONTROL: Begin alone on the same kind of page (a ?probe page: never due by itself) brings no lesson — the lesson
+   comes from the link, not by chance. Every wait has a limit and fails at it. (The NIGHT-12 cards over the start card are gone with it.) */
+const learnState=p=>p.evaluate(async ()=>{ const L=await import('/apps/night/learn.js'), d=L.learnDbg(), $=id=>document.getElementById(id);
+  return { on:d.on, a:d.a, b:d.b, start:$('start').classList.contains('on'), shell:$('nightShell').classList.contains('show'), shown:!$('nightLearn').hidden && getComputedStyle($('nightLearn')).display!=='none',
+    link:$('nightStartHowTo').textContent, skip:$('nightLearnSkip').textContent }; });
 async function uiNightHowTo(page, label){
-  const lines=[], bad=[];
-  for(const control of [false, true]){ const c=await freshPage(page, control ? { init:[()=>{ document.addEventListener('DOMContentLoaded', ()=>{ new MutationObserver(()=>{ if(document.body.classList.contains('night-cards-start')) document.body.classList.remove('night-cards-start'); }).observe(document.body, { attributes:true, attributeFilter:['class'] }); }); }, null] } : {});
+  const lines=[], bad=[], booted=p=>p.waitForFunction(()=>window.__nightBoot && window.__nightBoot.state().done, null, { timeout:60e3 });
+  const started=p=>p.waitForFunction(()=>!document.getElementById('start').classList.contains('on'), null, { timeout:LIMIT_START }).then(()=>true, ()=>false);
+  const lessonUp=(p, ms)=>p.waitForFunction(()=>!document.getElementById('nightLearn').hidden && document.getElementById('nightLearnA').textContent.length>0, null, { timeout:ms }).then(()=>true, ()=>false);
+  for(const control of [false, true]){ const c=await freshPage(page);
     try{
-      await c.p.goto(c.url); await c.p.waitForFunction(()=>window.__nightBoot && window.__nightBoot.state().done, null, { timeout:60e3 }); await c.p.waitForTimeout(200);
+      await c.p.goto(c.url); await booted(c.p); await c.p.waitForTimeout(200);
+      if(control){ await tapAt(c.p, '#nightBegin'); if(!await started(c.p)){ bad.push('CONTROL: Begin did not start the app'); continue; }
+        const up=await lessonUp(c.p, 3000); if(up) bad.push('CONTROL: Begin alone on a ?probe page brought the lesson — the check cannot tell the link from chance'); else lines.push('CONTROL: Begin alone brings no lesson here (3 s)'); continue; }
       const T=await c.p.evaluate(async ()=>{ const I=await import('/core/i18n.js'); return { how:I.t('night.howTo') }; });
-      await tapAt(c.p, '#nightStartHowTo'); await c.p.waitForTimeout(200); const a=await howToState(c.p);
-      if(control){ if(a.onTop) bad.push('CONTROL: with the lift taken away the cards were still on top — the check cannot fail'); else lines.push('CONTROL: with the lift taken away the cards are under the start card'); continue; }
-      if(a.link!==T.how) bad.push(`the link reads «${a.link}», wanted «${T.how}»`);
-      if(!(a.open && a.onTop && a.start && a.lift && a.title)) bad.push('the link did not open the cards over the start card: '+JSON.stringify(a));
-      else lines.push(`«${a.link}» under Begin opens the cards over the start card («${a.title}»)`);
-      { const k=await beginThrough(c.p, false), x=await beginThrough(c.p, true);   // DESIGN-1 part A: the cards fully cover Begin
-        if(k.px!==0) bad.push(`Begin shows through the cards: ${k.px} of ${k.area} pixels of its area change when Begin is hidden`); else lines.push(`nothing of Begin shows through the cards (its area identical with Begin hidden, ${k.area} pixels)`);
-        if(!(x.px>0)) bad.push('CONTROL: with the start card back under the cards Begin did not show through — the check cannot fail'); else lines.push(`CONTROL: with the start card back under the cards (the page before the fix) ${x.px} pixels of Begin show through`); }
-      let k=0; for(;k<8;k++){ const s=await howToState(c.p); if(!s.open) break; await tapAt(c.p, '#nightCardNext'); await c.p.waitForTimeout(80); }
-      const b=await howToState(c.p);
-      if(b.open || !b.start || b.lift || b.focus!=='nightStartHowTo' || b.begin==='none') bad.push('after the last card the start card did not come back as it was: '+JSON.stringify(b)); else lines.push(`Next through ${k} cards closes them; the start card is back (focus on the link, Begin live)`);
-      await tapAt(c.p, '#nightStartHowTo'); await c.p.waitForTimeout(150); await tapAt(c.p, '#nightCardSkip'); await c.p.waitForTimeout(150); const s2=await howToState(c.p);
-      if(s2.open || !s2.start || s2.lift) bad.push('Skip did not return to the start card: '+JSON.stringify(s2)); else lines.push('Skip returns to the start card');
-      await c.p.evaluate(()=>localStorage.setItem('handsong.night.lang','ru')); await c.p.reload(); await c.p.waitForFunction(()=>window.__nightBoot && window.__nightBoot.state().done, null, { timeout:60e3 }); await c.p.waitForTimeout(200);
-      await tapAt(c.p, '#nightStartHowTo'); await c.p.waitForTimeout(200); const r=await howToState(c.p), CYR=/[а-яё]/i;
-      if(!(CYR.test(r.link) && r.open && r.onTop && CYR.test(r.title))) bad.push('in Russian: '+JSON.stringify(r)); else lines.push(`in Russian: «${r.link}» opens «${r.title}»`);
-      await tapAt(c.p, '#nightCardSkip'); await c.p.waitForTimeout(100);
-      await tapAt(c.p, '#nightBegin'); const go=await c.p.waitForFunction(()=>{ const s=document.getElementById('start'); return s.classList.contains('busy') || !s.classList.contains('on'); }, null, { timeout:5000 }).then(()=>true, ()=>false);
-      if(!go) bad.push('after the cards a tap on Begin did not start the app'); else lines.push('then Begin starts the app');
+      const a=await learnState(c.p); if(a.link!==T.how) bad.push(`the link reads «${a.link}», wanted «${T.how}»`);
+      await tapAt(c.p, '#nightStartHowTo');
+      if(!await started(c.p)){ bad.push('the link did not start the app'); continue; }
+      if(!await lessonUp(c.p, 15000)){ bad.push('the lesson did not come within 15 s of the start: '+JSON.stringify(await learnState(c.p))); continue; }
+      await c.p.waitForTimeout(300); const b=await learnState(c.p);
+      if(!b.on || !b.shown || /night\.learn/.test(b.a+b.b) || b.shell) bad.push('the lesson after the link: '+JSON.stringify(b)); else lines.push(`«${a.link}» under Begin starts the app and the lesson: «${b.a}» / «${b.b}», the controls hidden`);
+      await tapAt(c.p, '#nightLearnSkip'); await c.p.waitForTimeout(200); const s2=await learnState(c.p);
+      if(s2.on || s2.shown) bad.push('Skip did not end the lesson: '+JSON.stringify(s2)); else lines.push(`«${b.skip}» ends it`);
+      await c.p.evaluate(()=>localStorage.setItem('handsong.night.lang','ru')); await c.p.reload(); await booted(c.p); await c.p.waitForTimeout(200);
+      const r0=await learnState(c.p), CYR=/[а-яё]/i; await tapAt(c.p, '#nightStartHowTo');
+      const up=await started(c.p) && await lessonUp(c.p, 15000), r=await learnState(c.p);
+      if(!(up && CYR.test(r0.link) && CYR.test(r.a))) bad.push('in Russian: '+JSON.stringify({ up, link:r0.link, ...r })); else lines.push(`in Russian: «${r0.link}» brings «${r.a}»`);
     } finally { await c.ctx.close().catch(()=>{}); } }
   return { pass:!bad.length, lines:[...lines.map(l=>`${label}: ${l}`), ...bad.map(b=>`${label}: NOT A PASS — ${b}`)] };
 }
