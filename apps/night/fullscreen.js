@@ -9,8 +9,9 @@
 const D=document, EL=D.documentElement;
 export const fsApi=()=>!!(D.fullscreenEnabled || D.webkitFullscreenEnabled);
 export const fsOn=()=>!!(D.fullscreenElement || D.webkitFullscreenElement);
-/* opened from the home screen (an installed app): already without the browser's bars */
-export const fsStandalone=()=>{ try{ return navigator.standalone===true || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches; }catch(e){ return false; } };
+/* opened from the home screen (an installed app). NIGHT-17 (as Light's LIGHT-9b): Chrome also matches «display-mode: fullscreen» while the PAGE is
+   full screen through the API — that is not a home-screen app (the corner button vanished while full) */
+export const fsStandalone=()=>{ try{ return navigator.standalone===true || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && !fsOn()); }catch(e){ return false; } };
 export const FS_RETRIES=2;   // asks after the Begin tap's own, per Begin
 let want=false, started=false, camRan=false, retries=0, asking=null, onChange=null, cam='unknown', askAlways=false;
 const S={ asked:0, granted:0, refused:0, exits:0, retried:0, deferred:0, undecided:0, locked:null, atCamera:0 };
@@ -23,8 +24,8 @@ function lockLandscape(){
   try{ const o=screen.orientation; if(o && o.lock) o.lock('landscape').then(()=>{ S.locked=true; }, ()=>{ S.locked=false; }); }catch(e){ S.locked=false; }
 }
 /* inside a tap (it uses the tap's activation) → a promise of true (full) / false; one request at a time (a second ask in the same tap joins it) */
-function ask(){
-  if(!fsApi() || fsOn() || fsStandalone()) return Promise.resolve(fsOn());
+function ask(){   // NIGHT-17 (as Light's LIGHT-26): an installed Night on Android asks too — it hides the system bars
+  if(!fsApi() || fsOn()) return Promise.resolve(fsOn());
   if(asking) return asking;
   S.asked++; if(!camOk()) S.undecided++;   // the rows want this 0: never while the camera prompt may come
   let p;
@@ -49,8 +50,8 @@ export function fsToggle(){ if(!fsOn()){ want=false; return ask(); } want=false;
 export const fsOnChange=f=>{ onChange=f; };
 /* NIGHT-13b: a full-screen request in flight (the Begin tap's own, or the camera's) — the start's dot waits for the layout to settle */
 export const fsAsking=()=>!!asking;
-/* the toggle is shown where full screen can be had and is not already given by the home-screen app */
-export const fsCanToggle=()=>fsApi() && !fsStandalone();
+/* the toggle is shown wherever full screen can be had (NIGHT-17: the installed app too; an iPhone has no door, fsApi false) */
+export const fsCanToggle=()=>fsApi();
 /* probe only: the counters (asked, granted, refused, exits, asked again, deferred at Begin, asked while undecided, landscape lock), the camera
    permission as read, and the wish */
 export const fsDbg=()=>({ ...S, on:fsOn(), api:fsApi(), standalone:fsStandalone(), cam, camRan, want, started, retries });

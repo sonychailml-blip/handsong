@@ -567,7 +567,10 @@ async function nightFsUndecided(page, oldWay){
     let tapped=null; await page.waitForTimeout(600);   // NIGHT-11: no offer, no card — when the camera ran (the Begin tap still counting) full screen may be on already; else a tap on the page
     if(!(await page.evaluate(async ()=>(await import('/apps/night/fullscreen.js')).fsDbg().on))){ await page.mouse.click(640, 400); tapped='the page'; } else tapped='none needed (asked when the camera ran)';
     await page.waitForTimeout(500);
-    const after=await page.evaluate(async ()=>({ fs:(await import('/apps/night/fullscreen.js')).fsDbg(), prompts:window.__prompts }));
+    const after=await page.evaluate(async ()=>({ fs:(await import('/apps/night/fullscreen.js')).fsDbg(), prompts:window.__prompts, btn:document.getElementById('nightFsBtn').hidden,
+      /* NIGHT-17: real Chrome also answers «display-mode: fullscreen» while the page is full (headless does not) — that answer stubbed */
+      ...await (async ()=>{ const F=await import('/apps/night/fullscreen.js'), mm=window.matchMedia; window.matchMedia=q=>({ matches:/display-mode: fullscreen/.test(q) || mm.call(window, q).matches });
+        try{ return { stubStand:F.fsStandalone(), stubCan:F.fsCanToggle(), oldWay:navigator.standalone===true || window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches }; } finally{ window.matchMedia=mm; } })() }));   // NIGHT-17: the corner button while full
     await page.evaluate(async ()=>{ (await import('/apps/night/fullscreen.js')).fsAskAlwaysDbg(false); if(document.fullscreenElement) await document.exitFullscreen().catch(()=>{}); });
     return { cam, atBegin, after, tapped };
   } finally { await page.evaluate(()=>sessionStorage.removeItem('__camPrompt')).catch(()=>{}); }
@@ -580,6 +583,12 @@ async function uiNightFsUndecided(page, label){
   if(!r.tapped) bad.push('no calibration offer or card came to tap after the camera ran');
   else if(!(A.on && A.granted>=1 && A.undecided===0 && r.after.prompts>=1)) bad.push(`after the camera ran, a tap on ${r.tapped} did not bring full screen: ${JSON.stringify({ on:A.on, asked:A.asked, granted:A.granted, refused:A.refused, undecided:A.undecided, prompts:r.after.prompts, cam:A.cam })}`);
   else lines.push(`the camera prompt came (${r.after.prompts}), then ${/^none/.test(r.tapped) ? 'full screen was asked when the camera ran (the Begin tap still counting)' : 'the tap on '+r.tapped+' asked'} and full screen is on (asked ${A.asked}, granted ${A.granted}, never while undecided) — the browser's real full screen`);
+  if(A.on && (r.after.btn || A.standalone)) bad.push(`full screen is on but the corner button is hidden (${r.after.btn}) or the page reads as a home-screen app (${A.standalone}) — NIGHT-17`);
+  else if(A.on) lines.push('while full, the corner button shows and the page is not taken for a home-screen app (NIGHT-17)');
+  if(A.on && (r.after.stubStand || !r.after.stubCan)) bad.push(`with real Chrome's «display-mode: fullscreen» answer, the full page reads as a home-screen app (${r.after.stubStand}) or hides the button (can ${r.after.stubCan}) — NIGHT-17`);
+  else if(A.on) lines.push(`with real Chrome's «display-mode: fullscreen» answer (stubbed) the full page is still not a home-screen app and the button stays`);
+  if(A.on && !r.after.oldWay) bad.push('CONTROL: the old test (before NIGHT-17) did not read the stubbed answer as a home-screen app — the hiding could not be caught');
+  else if(A.on) lines.push('CONTROL: the old test (before NIGHT-17) reads the same answer as a home-screen app — it would have hidden the button');
   const c=await nightFsUndecided(page, true), CA=c.after.fs;
   if(c.atBegin.asked>=1 && (c.atBegin.undecided>=1 || CA.undecided>=1) && CA.exits>=1) lines.push(`CONTROL: the old way (Begin asks anyway) is caught — asked while undecided ${CA.undecided}, the prompt ended it (exits ${CA.exits})`);
   else bad.push(`CONTROL: the old way was not caught: ${JSON.stringify({ begin:c.atBegin, after:CA })}`);

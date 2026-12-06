@@ -9152,3 +9152,11 @@ Old step texts use the old address and `src/…`; these are the current forms. L
   in the six added languages (`modenames.js`, kept in the app: the shared records would change Night), the start messages in all eight on Light's page
   (English and Russian now say «Play»), Light's own icons (`tools/light-icons.mjs`, amber centre). Left of LIGHT-6: the founder's checks on the Poco
   and an iPhone; a native reader for the Georgian terms. Then `LIGHT-7` — the build (`tools/build.mjs` learns light) and play.handsong.app.
+
+## Moved from docs/night/HANDOFF.md at NIGHT-17 (2026-12-06)
+### SPEED-1 steps 6–7 (2026-11-24/25). Records: `archive/HANDOFF-history.md` («Moved from docs/night/HANDOFF.md at SPEED-1 step 15»).
+### RAIN-11 (2026-11-25): the lit windows out of focus lost their square frame — the old blurred window was a plateau with a brighter rim and a 0.3 R edge (and a translucent box round a half-blurred one); now the same light (sum within 4 %, peak equal) with a soft 1.1 R edge, no rim, the pane's edge softening with the blur. In focus every byte as before (Detailed included: the founder asked for the fix). Row «RAIN no quad edges» + the windows (CONTROL the old disc, `winBokehDbg`). Captures `tools/.ui-snap/rain11/`. Log: `docs/night/WORK-LOG.md`
+### SPEED-1 step 10 (2026-11-25): the rain's garbage −20…27 % (8.5 → 6.2 MB/s at Standard), the same picture byte for byte (450 frames × 3 qualities, CONTROL caught). The speed check's rain audio count exact (the lo-fi engine waited for), baseline renewed by declaration. Left: the projection's objects, the life sprites. Log: `docs/night/WORK-LOG.md`
+### SPEED-1 step 9 (2026-11-25): stage 3 measured — the rain's garbage (~8 MB/s: the street's life upload, the city's projection, the drops' grid) and the long frames (mostly the hand model). `tools/speed.mjs --why`. Log: `docs/night/WORK-LOG.md`. Found: the speed check's rain audio count is a race (31 / 41) — to be made exact.
+### SPEED-1 step 8 (2026-11-25): the automatic quality — built, then removed by the founder. Log: `docs/night/WORK-LOG.md`
+- Built (A: Standard timed slow → Light; B: a strong computer → Detailed, verified there); the founder then chose no automatic change at all. Every file restored: apps/night's tree hash is step 7's again (79ec4fb4f4e589e8). The PERF-4 name list stays.

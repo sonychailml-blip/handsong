@@ -157,6 +157,19 @@
       "replace": "kept — the founder's chosen design (LIGHT-1)"
     },
     {
+      "id": "night-share-picture",
+      "name": "Handsong Night's link picture (code id night): shown by messengers and social sites under a night.handsong.app link — the night forest frame, Night's emblem, the hand·song wordmark, «night» and two lines",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "composed by tools/site-images.mjs --only night-share (NIGHT-17) from our own forest render (tools/.site-src/forest-raw.png, as the site's og.jpg — register «site-pictures»); the emblem drawn by code; the text set in Literata and Inter (register: the site's fonts)",
+      "files": [
+        "apps/night/icons/og.jpg"
+      ],
+      "replace": "kept — our own composition (renew: node tools/site-images.mjs --only night-share)"
+    },
+    {
       "id": "light-share-picture",
       "name": "Handsong's link picture (code id light): shown by messengers and social sites under a play.handsong.app link — a blurred frame of Handsong played by two hands, the emblem, the hand·song wordmark and one line",
       "class": "image",

@@ -221,3 +221,15 @@ decisions they led to are written here in words).
 - CORE-32: the kalimba's doubled / lost notes and the plucked strings' silent first note fixed (struck strikes scheduled robustly; Light turns
   `setStrikeRamp` on). The sound check run over all 17: every note present; SuperSaw and the pads vary 4–7 dB from the beating of their detuned
   oscillators (a trait). The two «Later» sections above about the kalimba and the sound check are answered by this.
+
+## Later (the founder, 2026-12-06): learning a song in Light — to think about, maybe build
+- The gap today: a person sees a clip, opens the song's link, Light is set up — and nothing tells them what to play. A song lesson would close
+  the path clip → link → playing it themselves (and a reason to come back for the next song).
+- What exists: every clip is made from an exact piece (hand, note, beat); the finger planner of the video tool (`tools/perform/`) finds the band
+  and finger for each note; the in-play lesson's hints on the person's own hand (lit fingers); Light knows which note was played (no microphone).
+- Stages: (1) the right hand, no tempo — the band and finger light up, Light waits for the right note; (2) the left hand the same; (3) both
+  hands, still no tempo; (4) in time, slow first (later: the camera's delay makes strict timing unfair). Short phrases of 4–8 notes, repeated.
+- Risks: our clips are too hard for a beginner (easy versions needed: one melody, one or two phrases); the camera misses a touch → no scores, no
+  red marks (a wrong note just sounds, Light waits); Light stays simple — the only entry is «Learn» next to «Play» on a song link.
+- First trial: Ode to Joy, right hand, no tempo, with 3–5 people; watched: did they reach the end and want more. Only after the in-play lesson
+  (LIGHT-30…32) has been tried by real people. Nothing built.
