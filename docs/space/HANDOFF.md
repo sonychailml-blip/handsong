@@ -25,3 +25,9 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   farther (kept every frame: the chain may not exist when the face comes on); the pointer hides after 2.5 s at rest. Full screen on Begin and the
   screen kept awake were already Night's. Rows: data «SPACE one player (app)»; browser «SPACE stand page» + music, reach, pointer. Next: SPACE-4
   (the operator panel, «your logo here», a counter) or SPACE-5 (the link) — the founder chooses.
+- `SPACE-4` (2026-12-07): the demo play — while nobody is there, 6 s after the stand starts waiting and then once a minute, an 11.5-s
+  phrase (15 notes, four fingers, heights) is played by a drawn hand: its pose (`core/gestures/pose.js`) goes into boot's `frameFilter`
+  after the player filter, so the app plays and lights it exactly as a person's hand; the waiting screen's showing hand follows it; a real
+  hand ends it at once; the stand counts real hands only (`demoReal`). Each reset (15 s after a player) moves to the next sound. Operator
+  switch `demoEnable` (no panel yet). Rows: data «SPACE demo play (app)», browser «SPACE stand page» + demo notes, real hand, next sound.
+  Next: SPACE-5 (the link: build, smoke-paths, own Vercel project and address, translations, preview picture).

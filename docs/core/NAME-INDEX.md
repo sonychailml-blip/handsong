@@ -884,6 +884,11 @@ STATS-1 — «WRITE TO US» in Settings: the address as selectable text, a copy 
 - const (1): `contactDbg`
 - fn (1): `contactWire`
 
+## apps/space/demo.js
+SPACE-4 — THE DEMO PLAY, the page's side (the law: pure/demo.js).
+- const (3): `demoReal`, `demoNow`, `demoDbg`
+- fn (4): `demoFilter`, `demoTick`, `demoEnable`, `demoStartDbg`
+
 ## apps/space/early.js
 CORE-20 (audit P1) — MEDIAPIPE'S BINARY EARLY, NEVER AGAINST THE PAGE'S OWN FILES.
 - exports: none
@@ -1035,6 +1040,11 @@ NIGHT-11 part 4 — PLAY FIRST, TEACH INSIDE (REVIEW-1 wow-gap §1).
 RUN 9 — THE NIGHT over the forest, as numbers.
 - const (7): `NIGHT`, `CLOUD_PASSES`, `sleepProgress`, `MOOD_TC`, `RARE`, `EMBLEM_AT`, `emblemPoints`
 - fn (4): `nightAt`, `nightDeep`, `rareInit`, `rareStep`
+
+## apps/space/pure/demo.js
+SPACE-4 — THE DEMO PLAY (pure; the data row «SPACE demo play (app)»): while nobody is there, a short phrase played by a drawn hand, through the same path as a camera's hand (apps/space/demo.js puts…
+- const (4): `DEMO`, `DEMO_PLAY_MS`, `DEMO_MS`, `demoDue`
+- fn (1): `demoPose`
 
 ## apps/space/pure/fsicons.js
 NIGHT-8b — THE FULL-SCREEN SIGN, pure data (apps/night/icons.js draws it filled): the plain standard sign, four separate corner brackets with square corners (thin round-joined strokes read as a pin…
@@ -1481,7 +1491,7 @@ DESIGN-1 part C: THE SETTINGS IN THREE SHORT TABS — Sound · Picture · Hands 
 
 ## apps/space/shell.js
 RUN 7 (C6 + C11, Night plan §5; docs/night/QUALITY.md points 4, 5, 6, 9, 10) — THE NIGHT SHELL (DOM side; the logic is core/nightui.js).
-- const (12): `LEAN_PATH`, `MUSIC_KEYS`, `musicModeOf`, `firstGpu`, `REACH`, `spaceMusicDbg`, `nightAudioSessionDbg`, `nightEarlyDbg`, `qualityOf`, `nightClockDbg`, `nightShellDbg`, `nightSleepDbg`
+- const (13): `LEAN_PATH`, `MUSIC_KEYS`, `musicModeOf`, `firstGpu`, `REACH`, `spaceTimbreDbg`, `spaceMusicDbg`, `nightAudioSessionDbg`, `nightEarlyDbg`, `qualityOf`, `nightClockDbg`, `nightShellDbg`, `nightSleepDbg`
 - fn (5): `nightShellWire`, `nightShellFace`, `nightMusicHoldDbg`, `qualitySet`, `nightLabelsDbg`
 
 ## apps/space/sound/ambience.js
@@ -1505,7 +1515,7 @@ SPEED (the founder, 2026-11-23): every speed change can be undone at once.
 
 ## apps/space/stand.js
 SPACE-2 — THE STAND LOOP: the waiting screen, the play, the return.
-- const (6): `STAND`, `standIdle`, `standDbg`, `standOps`, `standResetDbg`, `standOpsDbg`
+- const (7): `STAND`, `standOnReset`, `standIdle`, `standDbg`, `standOps`, `standResetDbg`, `standOpsDbg`
 - fn (3): `standStart`, `standFrame`, `standWire`
 
 ## apps/space/start.js
@@ -2716,7 +2726,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_552 modules, 4577 exported names._
+_554 modules, 4591 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

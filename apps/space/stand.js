@@ -11,6 +11,7 @@ import { fxParamsOf } from '../../core/gestures/fxhand.js';
 import { profileCurrent, profileOf } from '../../core/profile.js';
 import { drawGhost, ease } from './learnhand.js';
 import { STAND as LAW, standNew, standStep } from './pure/stand.js';
+import { demoTick, demoNow } from './demo.js';   // SPACE-4
 
 export const STAND=Object.freeze({ ...LAW, cycleMs:6400, ghostA:0.8, opsHoldMs:1500, opsMs:30000, opsCorner:120, idleMusic:0.35, cursorMs:2500 });
 const $=id=>document.getElementById(id);
@@ -20,7 +21,11 @@ const effects=()=>{ const P=profileOf(profileCurrent()); return P && P.effects ?
 function snapFx(){ const key=chainKeyOf('ld'), o={};
   for(const id of effects()){ const ps=fxParamsOf(key, id); if(!ps.length) return null; o[id]=ps.map(p=>p.get()); }
   return o; }
-function reset(){ resets++; if(!snap) return;
+let onReset=null;
+/* SPACE-4: what else a reset does (the shell: the next sound) */
+export const standOnReset=f=>{ onReset=f; };
+function reset(){ resets++; if(onReset) try{ onReset(); }catch(e){ console.warn('[stand] reset', e); }   // eslint-disable-line no-console
+  if(!snap) return;
   const key=chainKeyOf('ld'); for(const id of Object.keys(snap)){ const ps=fxParamsOf(key, id); ps.forEach((p,i)=>{ if(snap[id][i]!=null) p.set(snap[id][i]); }); } }
 function show(on){ const el=$('spaceWait'); if(!el) return; el.hidden=false; el.classList.toggle('on', on); if(on) at=0; }
 /* SPACE-3: nobody there — before the first player, or resetMs after the last one (the music waits quietly then) */
@@ -35,6 +40,7 @@ export function standFrame(now, x={}){
   const was=st.mode, r=standStep(st, { dt, hands:x.hands }); st=r.st;
   if(st.mode!==was) show(st.mode==='wait');
   if(r.reset) reset();
+  demoTick(now, standIdle());   // SPACE-4: a phrase now and then while nobody is there
   if(st.mode==='wait' && !x.paused){ at+=dt; draw(now); }   // in play the last picture fades out with its layer (the next wait redraws from a wiped canvas)
 }
 const seg=(v,a,b)=>ease((v-a)/(b-a));
@@ -50,8 +56,10 @@ function draw(now){
   if(!ctx) ctx=cv.getContext('2d');
   if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; dirty=false; }
   wipe(); if(!W || !H) return;
-  const P=pose(at), c=colours(now), unit=Math.min(W*.24, H*.19);
-  ctx.setTransform(k,0,0,k,0,0); dirty=true;
+  const c=colours(now), Dm=demoNow(); ctx.setTransform(k,0,0,k,0,0); dirty=true;
+  if(Dm){ const amt=Dm.gaps.map(g=>g<0.5 ? 1 : 0);   // SPACE-4: the showing hand IS the demo's hand — where it plays, its finger on the thumb
+    drawGhost(ctx, { side:'R', x:Dm.x*W, y:Dm.y*H, unit:Dm.s*H*0.9, amt }, k, STAND.ghostA, c.ghost, c.acc, c.acc); return; }
+  const P=pose(at), unit=Math.min(W*.24, H*.19);
   drawGhost(ctx, { side:'R', x:W/2-unit*.4, y:H*(.40+P.dy), unit, amt:P.amt }, k, P.alpha*STAND.ghostA, c.ghost, c.acc, c.acc);
 }
 function text(){ const el=$('spaceWaitText'); if(el) el.textContent=t('space.wait'); }

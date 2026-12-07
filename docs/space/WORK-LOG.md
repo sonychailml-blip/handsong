@@ -30,3 +30,13 @@
   (0.5); the row reads the value (`spaceMusicDbg().reach`). Rows: data «SPACE one player (app)» (9 cases, CONTROL ratio/floor 0 keep all);
   browser «SPACE stand page» + idle music (CONTROL: not the full level), reach, pointer hides and comes back. Fix rounds: 2.
 - Checks: static PASSED · `[probe-data] PASS — 111 checks, 0 differences` · `--app space --quick` PASS. After: core, full, night, light unchanged · space d44ef05b0d9200e7.
+
+# SPACE-4 (SPACE track, 2026-12-07): the demo play and a new sound for each player — before: core 5d9bb3bf569ead97 · full 0148bb454440c3e3 · night 01e48ab7b26a947a · light eb45619885105c52 · space d44ef05b0d9200e7
+- `pure/demo.js` (DEMO: first 6 s, then 60 s; the phrase 15 notes, 0.9 s in + 9.7 s + 0.9 s out; between notes every finger opens) and
+  `demo.js` (`demoFilter` chained after `playerFilter` in main.js's `frameFilter`; `demoTick` from `standFrame`; `demoReal`, `demoNow`,
+  `demoEnable`). `stand.js`: draws the demo's hand at its pinch point while a phrase runs; `standOnReset` hook. `shell.js`: the stand counts
+  `demoReal()`; a reset sets the next timbre (`nextOf`, as Night's Sound button). Core unchanged.
+- Rows: data «SPACE demo play (app)» (10 cases: length, order, one pinched finger = the note's, every note a fresh pinch, rise/sink, the due
+  rules, CONTROL); browser «SPACE stand page» + the demo's notes go out as the solo's through the camera's path (3 in 1.0 s), nobody counted,
+  a real hand ends it and no note follows, the operator switch, a reset brings the next sound (solo.firefly → solo.breath-flute). Fix rounds: 0.
+- Checks: static PASSED · probe-data PASS · `--app space --quick` PASS. After: core, full, night, light unchanged · space 0b5db39d6a79e2bd.

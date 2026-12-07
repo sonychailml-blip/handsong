@@ -16,7 +16,8 @@ import { bedNext, BED_PRESETS } from './pure/bed.js';
 import { bedSetMode, bedModeOf, bedSetVolume, bedVolumeOf, bedSetAnswer, bedAnswerOf, bedTick, bedSetLight, bedViewOver, bedEngineReady } from './bed.js';   // NIGHT-3 stage 4: the music bed (NIGHT-4: v2, Lighter)
 import { t, L, onLangChange } from '../../core/i18n.js';
 import { svgIcon } from '../../core/icons.js';
-import { standStart, standFrame, standWire, standOps, standIdle, STAND } from './stand.js';   // SPACE-2: the stand loop
+import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, STAND } from './stand.js';
+import { demoReal } from './demo.js';   // SPACE-4: the stand counts real hands only (never the demo's drawn one)   // SPACE-2: the stand loop
 import { nightView, setNightView, chainKeyOf, setVolFloor, setHoldFollows } from '../../core/state.js';
 import { scaleById, scaleView } from '../../core/scales.js';   // NIGHT-7c: the profile's own view for the music before the profile applies
 import { profileOf } from '../../core/profile.js';
@@ -167,6 +168,7 @@ function wire(){
   for(const b of $('nightQualSeg').children) b.onclick=()=>{ qualitySet(b.dataset.q).then(()=>render()); render(); };
   $('nightHowTo').onclick=()=>{ infoShow(false); learnEnd(); learnBegin(); };   // NIGHT-17: the in-play lesson, not the cards
   cardsWire(); noticeWire(); coachWire(); setTabsWire(); learnWire(); standWire();
+  standOnReset(()=>{ if(!D) return; D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); render(); });   // SPACE-4: each new player hears the next sound
   /* SHARE-3: the clip button — while its card plays the clip, the room and the hands are silent (the sleep timer's level comes back after); the room cannot change while it records */
   filmUiWire({ mute:v=>outputFade(v ? 0 : lastFade, v ? 0.12 : 0.4), changed:()=>render() });
   document.addEventListener('night-room-music', ()=>{ if(!labelsStale) render(); });   // UI-1: a room's music applied (a switch, the start) — Sound, Music and Mood read what plays
@@ -192,7 +194,7 @@ function tick(now){
   leadParkTick();   // NIGHT-1: a silent flute's bank stops being computed
   const fxv=nightFxNow(); BUS.set('nightFx', fxv);   // C5: the effects hand's values for the forest's visuals (rings, colour, tremble)
   learnFrame(now, { fx:fxv, paused:info || asleep || calActive() || cardsOpen() || filmCardOpen() || !!noticeOf() || scenePausing() || document.body.classList.contains('dark-on') });   // NIGHT-17
-  standFrame(now, { hands:n, paused:asleep || calActive() || !!noticeOf() || scenePausing() });   // SPACE-2: waiting ↔ play, the reset
+  standFrame(now, { hands:demoReal(), paused:asleep || calActive() || !!noticeOf() || scenePausing() });   // SPACE-2: waiting ↔ play, the reset
   { const idle=standIdle(); if(idle!==musicIdle){ musicIdle=idle; musicStand(); } }   // SPACE-3: the music waits quietly while nobody is there
   reachKeep();   // SPACE-3
   BUS.set('nightSky', { mood:D.mood(), sleep:sleepProgress(sleep.t0, sleep.mins, now), wind:windNow() });   // RUN 9: the forest's palette (mood), the night's depth (sleep), the wind
@@ -241,6 +243,7 @@ const musicNow=()=> musicHold ? 'off' : musicModeOf(load(MUSIC_KEYS.mode));
 let musicIdle=false, musicBase=null;
 function musicStand(){ if(musicBase==null) musicBase=bedVolumeOf();   // the level before the stand first scaled it
   const v=parseFloat(load(MUSIC_KEYS.vol)), base=Number.isFinite(v) ? v : musicBase; bedSetVolume(base*(musicIdle ? STAND.idleMusic : 1)); }
+export const spaceTimbreDbg=id=>{ if(!D) return null; if(id) D.setTimbre(id); return D.timbre(); };   // probe only: the sound now (set it back)
 export const spaceMusicDbg=()=>({ idle:musicIdle, base:musicBase, reach:forestNow().reach });   // probe only (reach: the forest depth's current value, not the hand's aim)
 function musicLevel(){ const v=parseFloat(load(MUSIC_KEYS.vol)); if(Number.isFinite(v)) bedSetVolume(v); }
 function nightView0(){ const P=profileOf('profile.space'), s=P && P.moods ? scaleById(P.moods[0]) : null; if(!s) return null;

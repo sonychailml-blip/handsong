@@ -3695,6 +3695,29 @@ async function spacePlayerApp(){
   ok('CONTROL: ratio and floor 0 keep every hand', keep([hand(.3,.6,.10), hand(.7,.4,.04), hand(.5,.5,.02)], { ratio:0, floor:0 })==='0,1,2');
   return { cases:n, total:d.length, differences:d };
 }
+async function spaceDemoApp(){
+  const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
+  const { DEMO, DEMO_MS, DEMO_PLAY_MS, demoPose, demoDue }=await import(new URL('../apps/space/pure/demo.js', import.meta.url).href);
+  ok('the phrase lasts '+DEMO_MS+' ms (10–15 s)', DEMO_MS>=10000 && DEMO_MS<=15000 && DEMO_MS===DEMO.inMs+DEMO_PLAY_MS+DEMO.outMs);
+  let order=true; for(let i=1;i<DEMO.phrase.length;i++) if(DEMO.phrase[i][0]<DEMO.phrase[i-1][0]+DEMO.phrase[i-1][3]+60) order=false;
+  ok('the notes in order, an open gap of 60 ms or more between two', order);
+  /* walk the phrase every 10 ms: one pinched finger = the note's own; every note starts from an open hand */
+  const heard=[]; let prev=-1, bad=[];
+  for(let t=0;t<DEMO_MS;t+=10){ const p=demoPose(t); if(!p){ bad.push('null at '+t); break; }
+    const down=p.gaps.map((g,f)=>g<0.2 ? f : -1).filter(f=>f>=0), open=p.gaps.every(g=>g>=0.5);
+    if(down.length>1 || (down.length===1 && down[0]!==p.note) || (p.note<0 && !open)) bad.push(t+': '+p.gaps.join());
+    if(p.note>=0 && prev<0) heard.push(p.note); prev=p.note;
+    if(!(p.y>0 && p.y<1 && p.x>0 && p.x<1)) bad.push(t+': off the screen '+p.x+','+p.y); }
+  ok('the hand: '+bad.slice(0,3).join(' | '), !bad.length);
+  ok('the notes heard: '+heard.join(''), heard.join()===DEMO.phrase.map(q=>q[1]).join());
+  ok('it rises in from below and sinks out', demoPose(0).y>=0.9 && demoPose(DEMO_MS-1).y>0.85 && demoPose(0).note===-1 && demoPose(DEMO_MS-1).note===-1);
+  ok('over after the phrase', demoPose(DEMO_MS)===null && demoPose(-1)===null && demoPose(NaN)===null);
+  ok('the first phrase soon', demoDue(true, DEMO.firstMs, false) && !demoDue(true, DEMO.firstMs-1, false));
+  ok('then one a minute', demoDue(true, DEMO.gapMs, true) && !demoDue(true, DEMO.gapMs-1, true));
+  ok('never while someone is there', !demoDue(false, 1e9, false) && !demoDue(false, 1e9, true));
+  ok('CONTROL: after the first phrase the first wait no longer starts one', !demoDue(true, DEMO.firstMs, true));
+  return { cases:n, total:d.length, differences:d };
+}
 const ROWS=[
   ...REG.rows({ node:true }).map(r=>[r.name, r.run, r.read]),
   ['LIC1 licence register',     ()=>LIC.run(),          r=>({ cases:r.cases, diff:r.total, list:r.differences })],
@@ -3800,6 +3823,7 @@ const ROWS=[
   ['CAL1-3 hand calibration (core)', ()=>handCalCore(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // CORE-1 CP2
   ['SPACE stand loop (app)',    ()=>spaceStandApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-2
   ['SPACE one player (app)',    ()=>spacePlayerApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-3
+  ['SPACE demo play (app)',    ()=>spaceDemoApp(),   r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-4
 ];
 
 out(`[probe-data] running ${ROWS.length} checks (40 s to 2 min, depending on the machine; T2 is the longest) — one line per check as it finishes`);

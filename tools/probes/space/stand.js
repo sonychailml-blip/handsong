@@ -4,7 +4,10 @@
    changed value really took before the reset). Every wait has a limit and fails at it. */
 import { standStart, standDbg, standResetDbg, standOpsDbg, standIdle, STAND } from '../../../apps/space/stand.js';
 import { bedVolumeOf } from '../../../apps/space/bed.js';
-import { spaceMusicDbg } from '../../../apps/space/shell.js';
+import { spaceMusicDbg, spaceTimbreDbg } from '../../../apps/space/shell.js';
+import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable } from '../../../apps/space/demo.js';
+import { DEMO_MS } from '../../../apps/space/pure/demo.js';
+import { BUS } from '../../../core/pure/bus.js';
 import { chainKeyOf } from '../../../core/state.js';
 import { fxParamsOf } from '../../../core/gestures/fxhand.js';
 import { t } from '../../../core/i18n.js';
@@ -34,8 +37,11 @@ export async function checkSpaceStand(){
   /* the reset */
   ok('the values before anyone played were not taken within 5 s', await until(()=>!!standDbg().snap, 5000));
   const snap=standDbg().snap, id=snap ? Object.keys(snap)[0] : null, ps= id ? fxParamsOf(chainKeyOf('ld'), id) : [];
+  const tim0=spaceTimbreDbg();
   if(id && ps.length){ const v0=snap[id][0], far= v0>0.5 ? 0.05 : 0.95; ps[0].set(far); const took=Math.abs(ps[0].get()-far)<1e-6;
-    standResetDbg(); const back=ps[0].get();
+    standResetDbg(); const back=ps[0].get(), tim1=spaceTimbreDbg(); spaceTimbreDbg(tim0);
+    ok(`SPACE-4: the reset did not bring the next sound: ${tim0} → ${tim1}`, !!tim0 && !!tim1 && tim1!==tim0);
+    notes.push(`next player's sound: ${tim0} → ${tim1}`);
     ok(`CONTROL: ${id} set to ${far} did not take (${ps[0].get()})`, took);
     ok(`the reset: ${id} ${back} ≠ ${v0}`, Math.abs(back-v0)<1e-6);
     notes.push(`reset: ${id} ${far} → ${back.toFixed(3)} (before anyone played ${(+v0).toFixed(3)})`); }
@@ -51,5 +57,23 @@ export async function checkSpaceStand(){
   const hid=await until(()=>document.body.classList.contains('space-nocursor'), STAND.cursorMs+2500); press('pointermove', 310, 300);
   ok('the pointer did not hide at rest', hid); ok('a move did not bring the pointer back', !document.body.classList.contains('space-nocursor'));
   notes.push(`idle music ${vol.toFixed(3)}, reach ${reach}`);
+  /* SPACE-4: the demo play — a phrase starts: its notes go out as the solo's (role ld) through the camera's own path; the stand still counts
+     nobody (the drawn hand is not a person); the waiting screen draws the demo's hand; a real hand ends it at once */
+  try{
+    const g0=BUS.seq('notes'), tD=performance.now(); demoStartDbg();
+    const ons=()=>BUS.since('notes', g0).items.filter(x=>x.kind==='on' && x.role==='ld');
+    const heard=await until(()=>ons().length>=3, 6000);
+    ok(`the demo played no notes within 6 s: ${ons().length} (camera frames reach the filter: ${demoDbg().note})`, heard);
+    ok('the demo hand counted as a person: '+JSON.stringify(demoDbg()), demoDbg().real===0 && standDbg().mode==='wait' && standIdle());
+    ok('the waiting screen does not show the demo hand', !!demoNow());
+    notes.push(`demo: ${ons().length} notes in ${((performance.now()-tD)/1000).toFixed(1)} s`);
+    demoFilter({ landmarks:[[]], handednesses:[[]] }, performance.now());
+    ok('a real hand did not end the demo: '+JSON.stringify(demoDbg()), !demoDbg().on && !demoNow());
+    const g1=BUS.seq('notes'); await wait(1500);
+    const after=BUS.since('notes', g1).items.filter(x=>x.kind==='on' && x.role==='ld').length;
+    ok('notes kept coming after the demo ended: '+after, after===0);
+    demoStartDbg(); demoEnable(false); ok('the operator\'s switch off did not stop it', !demoDbg().on);
+  } finally{ demoEnable(true); demoFilter({ landmarks:[] }, performance.now()); }
+  ok('the phrase is 10–15 s: '+DEMO_MS, DEMO_MS>=10000 && DEMO_MS<=15000);
   return { pass:!d.length, diffs:d, note:notes.join('; ') };
 }
