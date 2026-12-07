@@ -3695,6 +3695,36 @@ async function spacePlayerApp(){
   ok('CONTROL: ratio and floor 0 keep every hand', keep([hand(.3,.6,.10), hand(.7,.4,.04), hand(.5,.5,.02)], { ratio:0, floor:0 })==='0,1,2');
   return { cases:n, total:d.length, differences:d };
 }
+/* SPACE-6: a stand's lesson (apps/space/learnlaw.js, learnNew(step, true)) on made-up hands: a player who does each thing goes raise → pinch →
+   fingers → height → effects → done → end, «done» lasting standDoneMs; one who only stands there is never held — each step passes after
+   standStepMs; without an effects hand the effects step is skipped; never a step of part 2's choice (volume, depth, fxmore, menu). CONTROL:
+   Night's own lesson (stand off) stops at «done» after height and waits there for the choice. */
+async function spaceLessonApp(){
+  const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
+  const { LEARN, learnNew, learnStep }=await import(new URL('../apps/space/learnlaw.js', import.meta.url).href), DT=50;
+  /* one frame's input for the step now: the player does it (good) or only holds the hand up (idle); fx = an effects hand in view */
+  const input=(st, t, good, fx=true)=>{ const S=st.step, ph=Math.floor(t/400)%4, on=(t%400)<300;
+    const hand={ whole:true, size:0.2, note:false, fingers:[], bands:[], vol:null, depth:null };
+    if(good && S!=='raise' && S!=='effects' && on){ hand.note=true; hand.fingers= S==='fingers' ? [ph] : [0]; hand.bands= S==='height' ? [ph%3] : [0]; hand.vol=.5; hand.depth=.5; }
+    return { dt:DT, hand, other:false, k:4, fx: fx && good && S==='effects' ? { amts:{ 0:Math.min(1, t/4000) } } : fx ? { amts:{} } : null, nofx:!fx, any:true, ctl:false, more:false, tap:false }; };
+  const run=(stand, good, fx, ms=150000)=>{ let s=learnNew('raise', stand), t0=0; const seq=[['raise',0]];
+    for(let t=0;t<ms && s.step!=='end';t+=DT){ const was=s.step; s=learnStep(s, input(s, t-t0, good, fx)); if(s.step!==was){ seq.push([s.step, t+DT]); t0=t+DT; } }
+    return { seq, steps:seq.map(x=>x[0]), last:s.step }; };
+  const A=run(true, true, true);
+  ok('a player who plays: '+A.steps.join(' → '), A.steps.join()===[...LEARN.stand, 'done', 'end'].join());
+  const dA=A.seq.find(x=>x[0]==='done'), eA=A.seq.find(x=>x[0]==='end'), dur=dA && eA ? eA[1]-dA[1] : -1;
+  ok('«done» lasts standDoneMs: '+dur, Math.abs(dur-LEARN.standDoneMs)<=DT);
+  const B=run(true, false, true), gaps=B.seq.slice(1, LEARN.stand.length).map((x,i)=>x[1]-B.seq[i+1-1][1]);
+  ok('one who only stands: '+B.steps.join(' → '), B.steps.join()===[...LEARN.stand, 'done', 'end'].join());
+  ok('…each step passes after standStepMs at most: '+gaps.join(), gaps.length===LEARN.stand.length-1 && gaps.slice(1).every(g=>g<=LEARN.standStepMs+DT));
+  const C=run(true, true, false);
+  ok('no effects hand: '+C.steps.join(' → '), C.steps.join()===[...LEARN.stand.filter(x=>x!=='effects'), 'done', 'end'].join());
+  const part2=['volume','depth','fxmore','menu'];
+  ok('never part 2\'s choice: '+[...A.steps, ...B.steps, ...C.steps].filter(x=>part2.includes(x)).join(), ![...A.steps, ...B.steps, ...C.steps].some(x=>part2.includes(x)));
+  const N=run(false, true, true, 60000);
+  ok('CONTROL: Night\'s own lesson stops at «done» and waits: '+N.steps.join(' → ')+' / '+N.last, N.steps.join()===[...LEARN.steps, 'done', 'end'].join() && N.seq.find(x=>x[0]==='end')[1]-N.seq.find(x=>x[0]==='done')[1]>LEARN.standDoneMs+1000 && !N.steps.includes('effects'));
+  return { cases:n, total:d.length, differences:d };
+}
 async function spaceDemoApp(){
   const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
   const { DEMO, DEMO_MS, DEMO_PLAY_MS, demoPose, demoDue }=await import(new URL('../apps/space/pure/demo.js', import.meta.url).href);
@@ -3824,6 +3854,7 @@ const ROWS=[
   ['SPACE stand loop (app)',    ()=>spaceStandApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-2
   ['SPACE one player (app)',    ()=>spacePlayerApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-3
   ['SPACE demo play (app)',    ()=>spaceDemoApp(),   r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-4
+  ['SPACE lesson per player (app)', ()=>spaceLessonApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-6
 ];
 
 out(`[probe-data] running ${ROWS.length} checks (40 s to 2 min, depending on the machine; T2 is the longest) — one line per check as it finishes`);

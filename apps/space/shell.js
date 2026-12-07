@@ -16,7 +16,7 @@ import { bedNext, BED_PRESETS } from './pure/bed.js';
 import { bedSetMode, bedModeOf, bedSetVolume, bedVolumeOf, bedSetAnswer, bedAnswerOf, bedTick, bedSetLight, bedViewOver, bedEngineReady } from './bed.js';   // NIGHT-3 stage 4: the music bed (NIGHT-4: v2, Lighter)
 import { t, L, onLangChange } from '../../core/i18n.js';
 import { svgIcon } from '../../core/icons.js';
-import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, STAND } from './stand.js';
+import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, standOnPlayer, standWaiting, STAND } from './stand.js';
 import { demoReal } from './demo.js';   // SPACE-4: the stand counts real hands only (never the demo's drawn one)   // SPACE-2: the stand loop
 import { nightView, setNightView, chainKeyOf, setVolFloor, setHoldFollows } from '../../core/state.js';
 import { scaleById, scaleView } from '../../core/scales.js';   // NIGHT-7c: the profile's own view for the music before the profile applies
@@ -41,7 +41,7 @@ import { noticeOf, noticeShow, noticeHide } from './notice.js';
 import { roomMusicNote } from './roomdoors.js';   // RAIN-4
 import { QUALITIES, qualityFrom, qualityState, firstQualityOf } from './pure/quality.js';   // NIGHT-16: one quality choice
 import { filmUiWire, filmUiTick, filmBusy, filmCardOpen, filmTip } from './filmui.js';   // SHARE-3: the players' clip button
-import { learnWire, learnFrame, learnBegin, learnEnd, learnWant, learnOn, learnMenu } from './learn.js';   // NIGHT-17 stage 3: the in-play lesson
+import { learnWire, learnFrame, learnBegin, learnEnd, learnWant, learnOn, learnMenu, learnStand } from './learn.js';   // NIGHT-17 stage 3: the in-play lesson
 
 const $=id=>document.getElementById(id), READ=BUS.reader();
 /* NIGHT-1 stage 2: what this app never plays leaves the graph (the sound stays the same to rounding; row «NIGHT lean path»). Its chain has no drive, brightness or tremolo; its one role is solo */
@@ -168,7 +168,8 @@ function wire(){
   for(const b of $('nightQualSeg').children) b.onclick=()=>{ qualitySet(b.dataset.q).then(()=>render()); render(); };
   $('nightHowTo').onclick=()=>{ infoShow(false); learnEnd(); learnBegin(); };   // NIGHT-17: the in-play lesson, not the cards
   cardsWire(); noticeWire(); coachWire(); setTabsWire(); learnWire(); standWire();
-  standOnReset(()=>{ if(!D) return; D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); render(); });   // SPACE-4: each new player hears the next sound
+  standOnReset(()=>{ if(learnOn()) learnEnd(); if(!D) return; D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); render(); });   // SPACE-4: each new player hears the next sound; SPACE-6: their lesson ends
+  standOnPlayer(()=>{ if(!D || !standLesson) return; learnEnd(); learnBegin(undefined, { stand:true }); });   // SPACE-6: each new player gets the short lesson
   /* SHARE-3: the clip button — while its card plays the clip, the room and the hands are silent (the sleep timer's level comes back after); the room cannot change while it records */
   filmUiWire({ mute:v=>outputFade(v ? 0 : lastFade, v ? 0.12 : 0.4), changed:()=>render() });
   document.addEventListener('night-room-music', ()=>{ if(!labelsStale) render(); });   // UI-1: a room's music applied (a switch, the start) — Sound, Music and Mood read what plays
@@ -184,7 +185,7 @@ function tick(now){
   raf=0; if(!on) return;
   const hv=READ.get('handsView'), n= Array.isArray(hv) ? hv.length : 0;
   st=showStep(st, n, now);
-  $('nightShell').classList.toggle('show', standOps(now) && st.shown && !info && !asleep && !calActive() && !cardsOpen() && !filmCardOpen() && (!learnOn() || learnMenu()));   // NIGHT-17: the lesson hides the controls but in its last step
+  $('nightShell').classList.toggle('show', standOps(now) && st.shown && !info && !asleep && !calActive() && !cardsOpen() && !filmCardOpen() && (!learnOn() || learnMenu() || learnStand()));   // NIGHT-17: the lesson hides the controls but in its last step; SPACE-6: the operator's controls show over a stand's lesson
   filmUiTick(now, { ready:false, hands:n, coach:!!coachShown() });   // SHARE-3: the one-time hint; SPACE-2: never at a stand
   if(startDue){ startDue=false; startFlow(); }
   /* SPACE-2: no coaching line and no calibration offer at a stand (coachNow stays for the operator's later panel) */
@@ -193,7 +194,7 @@ function tick(now){
   if(AC) BUS.set('audioClock', clockNow());   // NIGHT-6 slice 1: the room shows the bed's events when they are heard
   leadParkTick();   // NIGHT-1: a silent flute's bank stops being computed
   const fxv=nightFxNow(); BUS.set('nightFx', fxv);   // C5: the effects hand's values for the forest's visuals (rings, colour, tremble)
-  learnFrame(now, { fx:fxv, paused:info || asleep || calActive() || cardsOpen() || filmCardOpen() || !!noticeOf() || scenePausing() || document.body.classList.contains('dark-on') });   // NIGHT-17
+  learnFrame(now, { fx:fxv, paused:info || asleep || calActive() || cardsOpen() || filmCardOpen() || !!noticeOf() || scenePausing() || document.body.classList.contains('dark-on') || standWaiting() });   // NIGHT-17; SPACE-6: unseen while the waiting screen shows
   standFrame(now, { hands:demoReal(), paused:asleep || calActive() || !!noticeOf() || scenePausing() });   // SPACE-2: waiting ↔ play, the reset
   { const idle=standIdle(); if(idle!==musicIdle){ musicIdle=idle; musicStand(); } }   // SPACE-3: the music waits quietly while nobody is there
   reachKeep();   // SPACE-3
@@ -243,6 +244,9 @@ const musicNow=()=> musicHold ? 'off' : musicModeOf(load(MUSIC_KEYS.mode));
 let musicIdle=false, musicBase=null;
 function musicStand(){ if(musicBase==null) musicBase=bedVolumeOf();   // the level before the stand first scaled it
   const v=parseFloat(load(MUSIC_KEYS.vol)), base=Number.isFinite(v) ? v : musicBase; bedSetVolume(base*(musicIdle ? STAND.idleMusic : 1)); }
+/* SPACE-6: a stand's lesson for each new player — on for the guests; a ?probe page starts without it (the rows play with the stand), spaceLessonDbg turns it on */
+let standLesson=!new URLSearchParams(location.search).has('probe');
+export const spaceLessonDbg=v=>{ if(v!=null) standLesson=!!v; return standLesson; };   // probe only (and the operator's later panel)
 export const spaceTimbreDbg=id=>{ if(!D) return null; if(id) D.setTimbre(id); return D.timbre(); };   // probe only: the sound now (set it back)
 export const spaceMusicDbg=()=>({ idle:musicIdle, base:musicBase, reach:forestNow().reach });   // probe only (reach: the forest depth's current value, not the hand's aim)
 function musicLevel(){ const v=parseFloat(load(MUSIC_KEYS.vol)); if(Number.isFinite(v)) bedSetVolume(v); }

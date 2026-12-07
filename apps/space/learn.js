@@ -23,7 +23,7 @@ import { drawGhost, spark, ease } from './learnhand.js';
 const $=id=>document.getElementById(id), dist=(a,b)=>Math.hypot(a.x-b.x, a.y-b.y), READ=BUS.reader();
 const REDEMO=9000, GHOST_A=0.5;   // the movement is shown again when nothing sounds for a while; the silhouette's opacity
 const KEY='handsong.nightLesson';
-let st=null, side='R', fxSide=null, last=0, demoT=0, fade=0, shownKey='', ctx=null, C=null, cT=-1e9, dirty=false, more=false, tap=false, want=false, auto=null, away=false, p2=false;
+let stand=false, st=null, side='R', fxSide=null, last=0, demoT=0, fade=0, shownKey='', ctx=null, C=null, cT=-1e9, dirty=false, more=false, tap=false, want=false, auto=null, away=false, p2=false;
 const query=()=>{ try{ return new URLSearchParams(location.search); }catch(e){ return new URLSearchParams(); } };
 const asked=()=>query().get('learn');
 const load=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -32,18 +32,20 @@ export const learnWant=v=>{ want=!!v; };   // «How to play» (true), Begin (fal
 export const learnDue=()=> want || asked()!=null || ((auto!=null ? auto : !query().has('probe')) && unseen());
 export const learnOn=()=>!!st;
 export const learnMenu=()=>!!st && st.step==='menu';   // the last step: the controls may show
+export const learnStand=()=>!!st && stand;   // SPACE-6: a stand's lesson runs (for one player)
 const plays=s=>handFn.ld[s]==='note' || handFn.ld[s]==='hold';
-/* → true when it began (a hand that plays notes must exist: the right one first) */
-export function learnBegin(step){
+/* → true when it began (a hand that plays notes must exist: the right one first). SPACE-6: o.stand = a stand's lesson for one player (LEARN.stand,
+   no Skip, no choice, nothing remembered on this device) */
+export function learnBegin(step, o={}){
   if(!plays('R') && !plays('L')) return false;
   side= plays('R') ? 'R' : 'L'; fxSide= handFn.ld.L==='fx' ? 'L' : handFn.ld.R==='fx' ? 'R' : null;
-  st=learnNew(step || (asked()==='2' ? LEARN.more[0] : LEARN.steps[0])); last=0; demoT=0; fade=1; shownKey=''; more=tap=false; C=null; p2=false;
+  stand=!!o.stand; st=learnNew(step || (stand ? LEARN.stand[0] : asked()==='2' ? LEARN.more[0] : LEARN.steps[0]), stand); last=0; demoT=0; fade=1; shownKey=''; more=tap=false; C=null; p2=false;
   document.body.classList.add('night-learning'); $('nightLearn').hidden=false; text(); return true;
 }
 export function learnEnd(){
-  if(st){ try{ localStorage.setItem(KEY,'1'); }catch(e){}
+  if(st && !stand){ try{ localStorage.setItem(KEY,'1'); }catch(e){}
     coachSeeAdd(['raise','pinch','fingers', ...(p2 ? ['depth','fx'] : [])]); }
-  st=null; want=false; document.body.classList.remove('night-learning','night-learn-menu','night-learn-depth','night-learn-echo','night-learn-fxmore');
+  st=null; stand=false; want=false; document.body.classList.remove('night-learning','night-learn-menu','night-learn-depth','night-learn-echo','night-learn-fxmore');
   $('nightLearn').hidden=true; $('nightLearnTags').replaceChildren(); wipe();
 }
 
@@ -75,7 +77,7 @@ function text(){
   if(key===shownKey) return; shownKey=key;
   const T=x=>t('night.learn.'+x).replace(/ —/g, ' —');   // a dash never starts a line
   let a, b;
-  if(st.step==='done'){ a=T('done'); b=T('done.b'); }
+  if(st.step==='done'){ a=T('done'); b= stand ? '' : T('done.b'); }
   else if(ok){ a=T('ok'); b=''; }
   else if(st.help==='fxhand'){ a=T(fxSide==='L' ? 'raiseL' : 'raiseR'); b=T('raise.b'); }
   else if(st.help){ a=T('h.'+st.help); b=T('h.'+st.help+'.b'); }
@@ -87,11 +89,11 @@ function text(){
   else{ a=T(st.step); b=T(st.step+'.b'); }
   $('nightLearnSay').classList.toggle('ok', ok || st.step==='done');
   $('nightLearnA').textContent=a; $('nightLearnB').textContent=b; $('nightLearnB').hidden=!b;
-  const P=(part2 ? LEARN.more : LEARN.steps).filter(s=>fxSide || (s!=='effects' && s!=='fxmore')), at= st.step==='done' ? P.length : P.indexOf(st.step);
+  const P=(stand ? LEARN.stand : part2 ? LEARN.more : LEARN.steps).filter(s=>fxSide || (s!=='effects' && s!=='fxmore')), at= st.step==='done' ? P.length : P.indexOf(st.step);
   $('nightLearnDots').replaceChildren(...marks(P.length, i=>i<at ? 'on' : i===at ? 'now' : ''));
   $('nightLearnDots').hidden= menuShown() || st.step==='done';
-  $('nightLearnSkip').hidden= st.step==='done' || menuShown();
-  $('nightLearnBtns').hidden= st.step!=='done';
+  $('nightLearnSkip').hidden= stand || st.step==='done' || menuShown();
+  $('nightLearnBtns').hidden= stand || st.step!=='done';
   $('nightLearn').classList.toggle('mid', menuShown());
   const B=document.body.classList; B.toggle('night-learn-menu', menuShown()); B.toggle('night-learn-depth', st.step==='depth' && !ok); B.toggle('night-learn-echo', st.step==='effects' && !ok); B.toggle('night-learn-fxmore', st.step==='fxmore' && !ok);
   tags();

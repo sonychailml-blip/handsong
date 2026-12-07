@@ -2,9 +2,10 @@
    a guest never gets Night's controls (no hand for longer than Night's 1.5 s: still hidden — CONTROL: the operator's switch on shows them);
    a press held in the top-left corner opens them; the reset brings the effects back to their values from before anyone played (CONTROL: the
    changed value really took before the reset). Every wait has a limit and fails at it. */
-import { standStart, standDbg, standResetDbg, standOpsDbg, standIdle, STAND } from '../../../apps/space/stand.js';
+import { standStart, standDbg, standResetDbg, standOpsDbg, standIdle, standWaiting, standHandsDbg, STAND } from '../../../apps/space/stand.js';
+import { learnStand, learnOn, learnEnd } from '../../../apps/space/learn.js';   // SPACE-6
 import { bedVolumeOf } from '../../../apps/space/bed.js';
-import { spaceMusicDbg, spaceTimbreDbg } from '../../../apps/space/shell.js';
+import { spaceMusicDbg, spaceTimbreDbg, spaceLessonDbg } from '../../../apps/space/shell.js';
 import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable } from '../../../apps/space/demo.js';
 import { DEMO_MS } from '../../../apps/space/pure/demo.js';
 import { BUS } from '../../../core/pure/bus.js';
@@ -75,5 +76,27 @@ export async function checkSpaceStand(){
     demoStartDbg(); demoEnable(false); ok('the operator\'s switch off did not stop it', !demoDbg().on);
   } finally{ demoEnable(true); demoFilter({ landmarks:[] }, performance.now()); }
   ok('the phrase is 10–15 s: '+DEMO_MS, DEMO_MS>=10000 && DEMO_MS<=15000);
+  /* SPACE-6: each new player gets the short lesson (its first line in words, five steps, no Skip); the same player back within resetMs keeps it;
+     the waiting screen hides it; the reset ends it; nothing remembered on this device. CONTROL: the lesson switched off — a new player gets none */
+  const tim2=spaceTimbreDbg(), mem=()=>[localStorage.getItem('handsong.nightLesson'), localStorage.getItem('handsong.nightHints')].join('|'), mem0=mem();
+  try{
+    spaceLessonDbg(true); standHandsDbg(0); await until(()=>standWaiting(), STAND.hintMs+2000); standResetDbg(); const p0=standDbg().players;
+    standHandsDbg(1);
+    ok('a new player got no lesson within 2 s: '+JSON.stringify({ players:standDbg().players, mode:standDbg().mode }), await until(()=>learnStand(), 2000));
+    const a=$('nightLearnA').textContent;
+    ok('the lesson’s first line: «'+a+'»', a===t('night.learn.raiseR') && a.length>3 && !/night\./.test(a));
+    ok('the lesson’s steps: '+$('nightLearnDots').children.length+', Skip shown: '+!$('nightLearnSkip').hidden, $('nightLearnDots').children.length===5 && $('nightLearnSkip').hidden);
+    standHandsDbg(0);
+    ok('the waiting screen did not hide the lesson within hintMs + 2 s', await until(()=>standWaiting() && $('nightLearn').classList.contains('away'), STAND.hintMs+2000));
+    standHandsDbg(1);
+    ok('the same player back: '+JSON.stringify({ players:standDbg().players, lesson:learnStand() }), await until(()=>!standWaiting() && !$('nightLearn').classList.contains('away'), 2000) && standDbg().players===p0+1 && learnStand());
+    standResetDbg(); await frames(2);
+    ok('the reset did not end the lesson', !learnStand() && !learnOn() && $('nightLearn').hidden);
+    ok('the lesson remembered something on this device: '+mem()+' (was '+mem0+')', mem()===mem0);
+    spaceLessonDbg(false); standHandsDbg(0); await until(()=>standWaiting(), STAND.hintMs+2000); standResetDbg(); standHandsDbg(1);
+    await until(()=>standDbg().players===p0+2, 2000); await frames(4);
+    ok('CONTROL: the lesson switched off, yet a new player got it: '+JSON.stringify({ players:standDbg().players, lesson:learnStand() }), standDbg().players===p0+2 && !learnStand());
+    notes.push(`lesson: «${a}», ${$('nightLearnDots').children.length} steps`);
+  } finally{ standHandsDbg(null); spaceLessonDbg(false); if(learnOn()) learnEnd(); spaceTimbreDbg(tim2); }
   return { pass:!d.length, diffs:d, note:notes.join('; ') };
 }

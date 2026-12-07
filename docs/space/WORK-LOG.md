@@ -50,3 +50,13 @@
 - Checks: static PASSED (1 round: a computed import path the checker cannot follow → plain imports) · `[probe-data] PASS — 112 checks, 0 differences`
   (1 round: the two build-text rows) · `--app space --quick` PASS · `smoke-paths --space` PASS (repo page, deploy and preview trees). After: core,
   full, night, light unchanged · space 0d0a5ee4769c3c65.
+
+# SPACE-6 (SPACE track, 2026-12-07): a lesson for each new player, three design proposals — before: core 5d9bb3bf569ead97 · full 0148bb454440c3e3 · night 01e48ab7b26a947a · light eb45619885105c52 · space 0d0a5ee4769c3c65
+- Space: `learnlaw.js` (`LEARN.stand`, `standStepMs`, `standDoneMs`; `learnNew(step, stand)`), `learn.js` (stand mode: no Skip, no choice, no
+  storage; `learnStand`), `stand.js` (`standOnPlayer`, `standWaiting`, `standHandsDbg`; a new player = the first hand after start or reset),
+  `shell.js` (the lesson per player, ended by the reset, unseen under the waiting screen; `spaceLessonDbg`; ?probe starts without it).
+- Rows: data «SPACE lesson per player (app)» (7 cases: a player who plays, one who only stands — never held, no effects hand, never part 2;
+  CONTROL Night's own lesson waits at «done»); browser «SPACE stand page» + new player gets it («Raise your right hand», 5 steps, no Skip),
+  the waiting screen hides it, the same player keeps it, the reset ends it, nothing stored (CONTROL: switched off → none). Fix rounds: 0.
+- Design proposals (mock-ups only, the app unchanged): `tools/.out/space-6/look-{a,b,c}-{wait,start}.png`, `lesson-{a,b}.png`.
+- Checks: static PASSED · `[probe-data] PASS — 113 checks, 0 differences` · `--app space --quick` PASS. After: core, full, night, light unchanged · space a93ef8d5b8f9c508.

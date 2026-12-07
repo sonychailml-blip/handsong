@@ -4,7 +4,9 @@
    - a hand comes → the play: the waiting screen fades out;
    - no hand for STAND.hintMs → the waiting screen fades back in (the sound keeps playing);
    - no hand for STAND.resetMs → the stand resets: the three effects go back to the values they had before anyone played (the hand's own door,
-     fxParamsOf: aim and value together). Nothing here touches the room, the music or the person's notes. */
+     fxParamsOf: aim and value together). Nothing here touches the room, the music or the person's notes.
+   SPACE-6: the first hand after the start or after a reset is a NEW PLAYER (standOnPlayer: the shell starts the lesson for them); a player
+   back within resetMs is the same one. */
 import { t, onLangChange } from '../../core/i18n.js';
 import { chainKeyOf } from '../../core/state.js';
 import { fxParamsOf } from '../../core/gestures/fxhand.js';
@@ -15,21 +17,25 @@ import { demoTick, demoNow } from './demo.js';   // SPACE-4
 
 export const STAND=Object.freeze({ ...LAW, cycleMs:6400, ghostA:0.8, opsHoldMs:1500, opsMs:30000, opsCorner:120, idleMusic:0.35, cursorMs:2500 });
 const $=id=>document.getElementById(id);
-let st=null, snap=null, last=0, at=0, ctx=null, dirty=false, C=null, cT=-1e9, resets=0;
+let st=null, snap=null, last=0, at=0, ctx=null, dirty=false, C=null, cT=-1e9, resets=0, fresh=true, players=0, pin=null;
 const effects=()=>{ const P=profileOf(profileCurrent()); return P && P.effects ? P.effects : []; };
 /* the effect values before anyone played (null until the engine has built the chain) */
 function snapFx(){ const key=chainKeyOf('ld'), o={};
   for(const id of effects()){ const ps=fxParamsOf(key, id); if(!ps.length) return null; o[id]=ps.map(p=>p.get()); }
   return o; }
-let onReset=null;
+let onReset=null, onPlayer=null;
 /* SPACE-4: what else a reset does (the shell: the next sound) */
 export const standOnReset=f=>{ onReset=f; };
-function reset(){ resets++; if(onReset) try{ onReset(); }catch(e){ console.warn('[stand] reset', e); }   // eslint-disable-line no-console
+/* SPACE-6: what a new player's arrival does (the shell: the lesson) */
+export const standOnPlayer=f=>{ onPlayer=f; };
+function reset(){ resets++; fresh=true; if(onReset) try{ onReset(); }catch(e){ console.warn('[stand] reset', e); }   // eslint-disable-line no-console
   if(!snap) return;
   const key=chainKeyOf('ld'); for(const id of Object.keys(snap)){ const ps=fxParamsOf(key, id); ps.forEach((p,i)=>{ if(snap[id][i]!=null) p.set(snap[id][i]); }); } }
 function show(on){ const el=$('spaceWait'); if(!el) return; el.hidden=false; el.classList.toggle('on', on); if(on) at=0; }
 /* SPACE-3: nobody there — before the first player, or resetMs after the last one (the music waits quietly then) */
 export const standIdle=()=>!!st && st.mode==='wait' && st.away>=STAND.resetMs;
+/* SPACE-6: the waiting screen shows (the lesson waits unseen meanwhile) */
+export const standWaiting=()=>!!st && st.mode==='wait';
 /* after Begin: the stand starts waiting */
 export function standStart(){ if(st) return; st=standNew(); last=0; show(true); }
 /* once per screen frame: x = { hands (how many in view), paused (a notice, the calibration…: the waiting screen is not drawn) } */
@@ -37,8 +43,9 @@ export function standFrame(now, x={}){
   if(!st) return;
   const dt= last ? Math.max(0, Math.min(250, now-last)) : 0; last=now;
   if(!st.played && !snap) snap=snapFx();
-  const was=st.mode, r=standStep(st, { dt, hands:x.hands }); st=r.st;
-  if(st.mode!==was) show(st.mode==='wait');
+  const was=st.mode, r=standStep(st, { dt, hands: pin!=null ? pin : x.hands }); st=r.st;
+  if(st.mode!==was){ show(st.mode==='wait');
+    if(st.mode==='play' && fresh){ fresh=false; players++; if(onPlayer) try{ onPlayer(); }catch(e){ console.warn('[stand] player', e); } } }   // eslint-disable-line no-console
   if(r.reset) reset();
   demoTick(now, standIdle());   // SPACE-4: a phrase now and then while nobody is there
   if(st.mode==='wait' && !x.paused){ at+=dt; draw(now); }   // in play the last picture fades out with its layer (the next wait redraws from a wiped canvas)
@@ -70,7 +77,7 @@ function cursorWire(){ const hide=()=>{ if(st) document.body.classList.add('spac
   const wake=()=>{ document.body.classList.remove('space-nocursor'); clearTimeout(curT); curT=setTimeout(hide, STAND.cursorMs); };
   for(const ev of ['pointermove','pointerdown']) addEventListener(ev, wake, { passive:true, capture:true }); wake(); }
 /* probe only */
-export const standDbg=()=>({ ...(st||{ mode:'off' }), snap: snap ? JSON.parse(JSON.stringify(snap)) : null, resets, shown:!!($('spaceWait') && $('spaceWait').classList.contains('on')) });
+export const standDbg=()=>({ ...(st||{ mode:'off' }), snap: snap ? JSON.parse(JSON.stringify(snap)) : null, resets, players, fresh, shown:!!($('spaceWait') && $('spaceWait').classList.contains('on')) });
 /* the operator's way in (until SPACE-4's panel): a press held STAND.opsHoldMs in the top-left corner shows Night's controls for STAND.opsMs; any
    tap on them keeps them; a guest never sees them */
 let opsUntil=-1e9, holdT=0;
@@ -84,3 +91,5 @@ function standOpsWire(){
 /* probe only: the reset now (as at resetMs), and the operator's controls on or off */
 export const standResetDbg=()=>{ reset(); return !!snap; };
 export const standOpsDbg=on=>{ opsUntil= on ? performance.now()+STAND.opsMs : -1e9; };
+/* probe only (SPACE-6): the hands the stand counts, held (n) or the camera's again (null) */
+export const standHandsDbg=n=>{ pin= n==null ? null : +n; };
