@@ -2,7 +2,9 @@
    a guest never gets Night's controls (no hand for longer than Night's 1.5 s: still hidden — CONTROL: the operator's switch on shows them);
    a press held in the top-left corner opens them; the reset brings the effects back to their values from before anyone played (CONTROL: the
    changed value really took before the reset). Every wait has a limit and fails at it. */
-import { standStart, standDbg, standResetDbg, standOpsDbg, STAND } from '../../../apps/space/stand.js';
+import { standStart, standDbg, standResetDbg, standOpsDbg, standIdle, STAND } from '../../../apps/space/stand.js';
+import { bedVolumeOf } from '../../../apps/space/bed.js';
+import { spaceMusicDbg } from '../../../apps/space/shell.js';
 import { chainKeyOf } from '../../../core/state.js';
 import { fxParamsOf } from '../../../core/gestures/fxhand.js';
 import { t } from '../../../core/i18n.js';
@@ -38,5 +40,16 @@ export async function checkSpaceStand(){
     ok(`the reset: ${id} ${back} ≠ ${v0}`, Math.abs(back-v0)<1e-6);
     notes.push(`reset: ${id} ${far} → ${back.toFixed(3)} (before anyone played ${(+v0).toFixed(3)})`); }
   else d.push('no effect to reset: '+JSON.stringify(snap));
+  /* SPACE-3: nobody there — the music at STAND.idleMusic of its level; the hand's reach half the room; the pointer hidden at rest, back on a move */
+  ok('nobody there, yet not idle', standIdle());
+  const M=await until(()=>spaceMusicDbg().idle, 3000) && spaceMusicDbg(), vol=bedVolumeOf();
+  ok(`the music while idle: ${vol}, its level ${M && M.base}`, M && M.base>0 && Math.abs(vol-M.base*STAND.idleMusic)<1e-9);
+  ok('CONTROL: the idle music is not its full level', M && Math.abs(vol-M.base)>1e-6);
+  const reach=spaceMusicDbg().reach;   // the current value (the aim held from the profile's chain stays 1 and is never re-applied without a transport)
+  ok('the hand’s reach in the room: '+reach, reach!=null && Math.abs(reach-0.5)<1e-6);
+  document.body.classList.remove('space-nocursor'); press('pointermove', 300, 300);
+  const hid=await until(()=>document.body.classList.contains('space-nocursor'), STAND.cursorMs+2500); press('pointermove', 310, 300);
+  ok('the pointer did not hide at rest', hid); ok('a move did not bring the pointer back', !document.body.classList.contains('space-nocursor'));
+  notes.push(`idle music ${vol.toFixed(3)}, reach ${reach}`);
   return { pass:!d.length, diffs:d, note:notes.join('; ') };
 }

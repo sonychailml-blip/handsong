@@ -16,7 +16,7 @@ import { bedNext, BED_PRESETS } from './pure/bed.js';
 import { bedSetMode, bedModeOf, bedSetVolume, bedVolumeOf, bedSetAnswer, bedAnswerOf, bedTick, bedSetLight, bedViewOver, bedEngineReady } from './bed.js';   // NIGHT-3 stage 4: the music bed (NIGHT-4: v2, Lighter)
 import { t, L, onLangChange } from '../../core/i18n.js';
 import { svgIcon } from '../../core/icons.js';
-import { standStart, standFrame, standWire, standOps } from './stand.js';   // SPACE-2: the stand loop
+import { standStart, standFrame, standWire, standOps, standIdle, STAND } from './stand.js';   // SPACE-2: the stand loop
 import { nightView, setNightView, chainKeyOf, setVolFloor, setHoldFollows } from '../../core/state.js';
 import { scaleById, scaleView } from '../../core/scales.js';   // NIGHT-7c: the profile's own view for the music before the profile applies
 import { profileOf } from '../../core/profile.js';
@@ -73,7 +73,7 @@ const room=()=>(roomById(sceneRoom())||ROOMS[0]).record, nature=()=>room().natur
 const roomSound=()=>{ const v=parseFloat(load(KEY.roomSound)); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : nature().level; };
 /* NIGHT-4: a weak device (≤ 2 GB or ≤ 2 cores, as the browser reports) gets the music bed's lighter variant whatever the setting */
 const WEAK=!!((navigator.deviceMemory && navigator.deviceMemory<=2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency<=2));
-export const REACH=1;   // the hand's reach in the room (Forest depth's `reach`): always the whole range, whatever the calibration and settings (user, NIGHT-5)
+export const REACH=0.5;   // the hand's reach in the room (Forest depth's `reach`) — SPACE-3: half of Night's whole range (a player stands farther than at a laptop; a hall wants a drier sound)
 
 /* the doors (ui.js): timbres() / timbre() / setTimbre(id) / timbreName(id); moods() / mood() / setMood(id); hand() 'right'|'left' /
    setHand(v); noteMode() 'note'|'hold' / setNoteMode(v); backgrounds() / bg() / setBg(m); plain() (no glass blur);
@@ -193,6 +193,8 @@ function tick(now){
   const fxv=nightFxNow(); BUS.set('nightFx', fxv);   // C5: the effects hand's values for the forest's visuals (rings, colour, tremble)
   learnFrame(now, { fx:fxv, paused:info || asleep || calActive() || cardsOpen() || filmCardOpen() || !!noticeOf() || scenePausing() || document.body.classList.contains('dark-on') });   // NIGHT-17
   standFrame(now, { hands:n, paused:asleep || calActive() || !!noticeOf() || scenePausing() });   // SPACE-2: waiting ↔ play, the reset
+  { const idle=standIdle(); if(idle!==musicIdle){ musicIdle=idle; musicStand(); } }   // SPACE-3: the music waits quietly while nobody is there
+  reachKeep();   // SPACE-3
   BUS.set('nightSky', { mood:D.mood(), sleep:sleepProgress(sleep.t0, sleep.mins, now), wind:windNow() });   // RUN 9: the forest's palette (mood), the night's depth (sleep), the wind
   bars(now, Array.isArray(hv) ? hv : [], fxv);   // RUN 8 (slice 3)
   if(sleep.mins){ const L=sleepLevel(sleep.t0, sleep.mins, now);
@@ -235,6 +237,11 @@ function coachNow(now){
 const early={ on:false, raf:0 };
 let musicHold=false;   // probe only (nightMusicHoldDbg): the rows run with the bed silent
 const musicNow=()=> musicHold ? 'off' : musicModeOf(load(MUSIC_KEYS.mode));
+/* SPACE-3: the music's level for the stand — the chosen level (this device's, else the room's own) while someone plays, STAND.idleMusic of it while nobody is there (the bed's own 1.2-s glide) */
+let musicIdle=false, musicBase=null;
+function musicStand(){ if(musicBase==null) musicBase=bedVolumeOf();   // the level before the stand first scaled it
+  const v=parseFloat(load(MUSIC_KEYS.vol)), base=Number.isFinite(v) ? v : musicBase; bedSetVolume(base*(musicIdle ? STAND.idleMusic : 1)); }
+export const spaceMusicDbg=()=>({ idle:musicIdle, base:musicBase, reach:forestNow().reach });   // probe only (reach: the forest depth's current value, not the hand's aim)
 function musicLevel(){ const v=parseFloat(load(MUSIC_KEYS.vol)); if(Number.isFinite(v)) bedSetVolume(v); }
 function nightView0(){ const P=profileOf('profile.space'), s=P && P.moods ? scaleById(P.moods[0]) : null; if(!s) return null;
   return P.key ? scaleView(s, undefined, undefined, P.key.tonic, P.key.cents) : scaleView(s); }   // the very object CUR() gives once the profile has set its mood and key
@@ -357,6 +364,8 @@ async function measure(){
 }
 /* the room's reach (Forest depth, its 4th parameter) — set on the instance like a fixed value (the hand never aims at it) */
 function reachSet(v){ const I=fxInstance(chainKeyOf('ld'),'fdepth'); if(I && I.params[3]) I.params[3].setNorm(Math.max(0, Math.min(1, +v||0))); }
+/* SPACE-3: REACH kept every frame — the chain may not exist yet when the face comes on, and a rebuilt chain starts at the default (1) */
+function reachKeep(){ const I=fxInstance(chainKeyOf('ld'),'fdepth'); if(I && I.params[3] && Math.abs(I.params[3].cur-REACH)>1e-6) reachSet(REACH); }
 /* RUN 9 (slice 3): the WIND the forest's leaves sway with — the ambience's level (0 when off) and the gust of its wind sweep (its own 0.06-Hz
    drift, read from the audio clock and the sweep's start: the leaves move with what is heard; reading the clock touches no sound) */
 function windNow(){ const I=amb && AC ? ambienceInfo() : null; if(!I || !I.on) return { level:0, gust:0 };

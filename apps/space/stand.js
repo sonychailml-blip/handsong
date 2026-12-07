@@ -12,7 +12,7 @@ import { profileCurrent, profileOf } from '../../core/profile.js';
 import { drawGhost, ease } from './learnhand.js';
 import { STAND as LAW, standNew, standStep } from './pure/stand.js';
 
-export const STAND=Object.freeze({ ...LAW, cycleMs:6400, ghostA:0.8, opsHoldMs:1500, opsMs:30000, opsCorner:120 });
+export const STAND=Object.freeze({ ...LAW, cycleMs:6400, ghostA:0.8, opsHoldMs:1500, opsMs:30000, opsCorner:120, idleMusic:0.35, cursorMs:2500 });
 const $=id=>document.getElementById(id);
 let st=null, snap=null, last=0, at=0, ctx=null, dirty=false, C=null, cT=-1e9, resets=0;
 const effects=()=>{ const P=profileOf(profileCurrent()); return P && P.effects ? P.effects : []; };
@@ -23,6 +23,8 @@ function snapFx(){ const key=chainKeyOf('ld'), o={};
 function reset(){ resets++; if(!snap) return;
   const key=chainKeyOf('ld'); for(const id of Object.keys(snap)){ const ps=fxParamsOf(key, id); ps.forEach((p,i)=>{ if(snap[id][i]!=null) p.set(snap[id][i]); }); } }
 function show(on){ const el=$('spaceWait'); if(!el) return; el.hidden=false; el.classList.toggle('on', on); if(on) at=0; }
+/* SPACE-3: nobody there — before the first player, or resetMs after the last one (the music waits quietly then) */
+export const standIdle=()=>!!st && st.mode==='wait' && st.away>=STAND.resetMs;
 /* after Begin: the stand starts waiting */
 export function standStart(){ if(st) return; st=standNew(); last=0; show(true); }
 /* once per screen frame: x = { hands (how many in view), paused (a notice, the calibration…: the waiting screen is not drawn) } */
@@ -53,7 +55,12 @@ function draw(now){
   drawGhost(ctx, { side:'R', x:W/2-unit*.4, y:H*(.40+P.dy), unit, amt:P.amt }, k, P.alpha*STAND.ghostA, c.ghost, c.acc, c.acc);
 }
 function text(){ const el=$('spaceWaitText'); if(el) el.textContent=t('space.wait'); }
-export function standWire(){ onLangChange(text); text(); standOpsWire(); }
+export function standWire(){ onLangChange(text); text(); standOpsWire(); cursorWire(); }
+/* SPACE-3: the mouse pointer hides after cursorMs without moving (shown again by any move or press) */
+let curT=0;
+function cursorWire(){ const hide=()=>{ if(st) document.body.classList.add('space-nocursor'); };
+  const wake=()=>{ document.body.classList.remove('space-nocursor'); clearTimeout(curT); curT=setTimeout(hide, STAND.cursorMs); };
+  for(const ev of ['pointermove','pointerdown']) addEventListener(ev, wake, { passive:true, capture:true }); wake(); }
 /* probe only */
 export const standDbg=()=>({ ...(st||{ mode:'off' }), snap: snap ? JSON.parse(JSON.stringify(snap)) : null, resets, shown:!!($('spaceWait') && $('spaceWait').classList.contains('on')) });
 /* the operator's way in (until SPACE-4's panel): a press held STAND.opsHoldMs in the top-left corner shows Night's controls for STAND.opsMs; any

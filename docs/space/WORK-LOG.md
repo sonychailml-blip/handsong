@@ -21,3 +21,12 @@
   browser «SPACE stand page» (waiting, line in words, the hand drawn, no controls for a guest — CONTROL the operator's switch shows them —, the
   corner press, the reset — CONTROL the changed value took). Screenshots: laptop (ru) and 1920×1080 (en) — the line moved lower after the first look.
 - Checks: static PASSED · probe-data: 109 of 110 rows pass, «OLD NAME gone» failed on this log's own wording, fixed and rerun (pass) · `--app space --quick` PASS (2 rows). After: core, full, night, light unchanged · apps/space 474f0c89f26a8e26.
+
+# SPACE-3 (SPACE track, 2026-12-07): one player, the music from the hand, the pointer, a drier hall — before: core 5d9bb3bf569ead97 · full 0148bb454440c3e3 · night 01e48ab7b26a947a · light eb45619885105c52 · space 474f0c89f26a8e26
+- `pure/player.js` (PLAYER ratio 0.55, floor 0.035; size = wrist → middle-finger base with the frame's aspect) through boot's existing
+  `frameFilter` (main.js; core unchanged). `stand.js`: `standIdle`, the pointer hidden after cursorMs. `shell.js`: the music at
+  STAND.idleMusic of its level while idle (the base read once before the first scaling), REACH 0.5 kept every frame (`reachKeep`).
+- Found by the row: the forest's reach read through `fxParamsOf().get()` gives the hand's AIM (1, from the profile's chain), not the value
+  (0.5); the row reads the value (`spaceMusicDbg().reach`). Rows: data «SPACE one player (app)» (9 cases, CONTROL ratio/floor 0 keep all);
+  browser «SPACE stand page» + idle music (CONTROL: not the full level), reach, pointer hides and comes back. Fix rounds: 2.
+- Checks: static PASSED · `[probe-data] PASS — 111 checks, 0 differences` · `--app space --quick` PASS. After: core, full, night, light unchanged · space d44ef05b0d9200e7.

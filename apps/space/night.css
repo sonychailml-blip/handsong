@@ -518,3 +518,5 @@ body.night-learn-depth #nightForestBar .night-bar-track, body.night-learn-echo #
 .space-wait-text{ position:absolute; left:0; right:0; bottom:var(--space-wait-y); margin:0; padding:0 var(--night-pad); text-align:center; font-family:var(--night-font-display); font-weight:var(--night-fw-light);
   font-size:var(--space-fs-wait); line-height:var(--night-lh-learn); color:var(--night-ink); text-shadow:var(--night-shadow); }
 .space-demo{ max-width:var(--space-demo-w); margin:0 auto var(--night-gap); font-size:var(--night-fs-value); line-height:var(--night-lh); color:var(--night-ink); }
+/* SPACE-3: the mouse pointer hidden while it rests (stand.js) */
+body.space-nocursor, body.space-nocursor *{ cursor:none !important; }

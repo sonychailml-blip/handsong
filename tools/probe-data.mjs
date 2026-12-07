@@ -3674,6 +3674,27 @@ async function spaceStandApp(){
   ok('CONTROL: nobody played — modes '+[...new Set(C.modes)]+', resets '+C.resets.length, C.modes.every(m=>m==='wait') && !C.resets.length && A.resets.length!==C.resets.length);
   return { cases:n, total:d.length, differences:d };
 }
+/* SPACE-3: one player (apps/space/pure/player.js) — the player's two hands stay; someone behind (smaller than ratio × the largest) and a lone
+   far passer-by (below floor) are dropped; every per-hand list is filtered alike; nothing dropped = the very same result; the frame's aspect
+   is used (a palm lying sideways). CONTROL: with ratio and floor 0 every hand stays (the drops above are the filter's). */
+async function spacePlayerApp(){
+  const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
+  const P=await import(new URL('../apps/space/pure/player.js', import.meta.url).href), A=16/9;
+  const hand=(x, y, size, sideways=false)=>{ const lm=Array.from({ length:21 }, ()=>({ x, y, z:0 })); lm[9]= sideways ? { x:x+size/A, y, z:0 } : { x, y:y-size, z:0 }; return lm; };
+  const keep=(hs, o)=>P.playerKeep(hs, A, o).join();
+  ok('the player’s two hands: '+keep([hand(.3,.6,.10), hand(.7,.6,.08)]), keep([hand(.3,.6,.10), hand(.7,.6,.08)])==='0,1');
+  ok('someone behind dropped: '+keep([hand(.3,.6,.10), hand(.7,.4,.04)]), keep([hand(.3,.6,.10), hand(.7,.4,.04)])==='0');
+  ok('the one behind first in the list: '+keep([hand(.7,.4,.04), hand(.3,.6,.10)]), keep([hand(.7,.4,.04), hand(.3,.6,.10)])==='1');
+  ok('a far passer-by alone: '+keep([hand(.5,.5,.02)]), keep([hand(.5,.5,.02)])==='');
+  ok('a player alone at about two metres: '+keep([hand(.5,.5,.05)]), keep([hand(.5,.5,.05)])==='0');
+  ok('a palm lying sideways measured with the aspect: '+P.handSizeOf(hand(.5,.5,.1,true), A).toFixed(3), Math.abs(P.handSizeOf(hand(.5,.5,.1,true), A)-0.1)<1e-9);
+  const res={ landmarks:[hand(.3,.6,.10), hand(.7,.4,.04)], handedness:['R','L'], worldLandmarks:['w0','w1'], other:5 }, f=P.playerFilter(res, A);
+  ok('the lists filtered alike: '+JSON.stringify([f.handedness, f.worldLandmarks, f.other, f.landmarks.length]), f.landmarks.length===1 && f.handedness.join()==='R' && f.worldLandmarks.join()==='w0' && f.other===5 && res.landmarks.length===2);
+  const two={ landmarks:[hand(.3,.6,.10), hand(.7,.6,.09)], handedness:['R','L'] };
+  ok('nothing dropped: the same result object', P.playerFilter(two, A)===two && P.playerFilter(null, A)===null);
+  ok('CONTROL: ratio and floor 0 keep every hand', keep([hand(.3,.6,.10), hand(.7,.4,.04), hand(.5,.5,.02)], { ratio:0, floor:0 })==='0,1,2');
+  return { cases:n, total:d.length, differences:d };
+}
 const ROWS=[
   ...REG.rows({ node:true }).map(r=>[r.name, r.run, r.read]),
   ['LIC1 licence register',     ()=>LIC.run(),          r=>({ cases:r.cases, diff:r.total, list:r.differences })],
@@ -3778,6 +3799,7 @@ const ROWS=[
   ['CAL0 hand measuring (tool)', ()=>handStatsCalc(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // CORE-1 CP1
   ['CAL1-3 hand calibration (core)', ()=>handCalCore(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // CORE-1 CP2
   ['SPACE stand loop (app)',    ()=>spaceStandApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-2
+  ['SPACE one player (app)',    ()=>spacePlayerApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-3
 ];
 
 out(`[probe-data] running ${ROWS.length} checks (40 s to 2 min, depending on the machine; T2 is the longest) — one line per check as it finishes`);

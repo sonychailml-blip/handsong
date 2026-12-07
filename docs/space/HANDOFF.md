@@ -18,5 +18,10 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   finger touches the thumb), one big line «Raise your hand — and play»; a hand → play; no hand 3 s → waiting again; 15 s → the three effects back
   to their values from before anyone played (`fxParamsOf`, the hand's own door). Guests get no controls, coaching lines, calibration offer,
   lesson or clip hint; the operator: a press held 1.5 s in the top-left corner shows Night's controls for 30 s. Rows: data «SPACE stand loop
-  (app)», browser «SPACE stand page». Texts en/ru only (the other six fall back to English until SPACE-5). Next: SPACE-3 (one player, the
-  music from the hand, full screen / cursor / awake, the sound for a hall).
+  (app)», browser «SPACE stand page». Texts en/ru only (the other six fall back to English until SPACE-5).
+- `SPACE-3` (2026-12-07): one player — boot's `frameFilter` (an existing core door) keeps only hands ≥ 55 % of the largest and ≥ 0.035 frame
+  heights (`pure/player.js`; someone behind or a far passer-by plays nothing); the music at 35 % of its level while nobody is there (before the
+  first player, 15 s after the last; the bed's own 1.2-s glide back); the forest's reach 0.5 (Night: 1) — a drier sound for a player who stands
+  farther (kept every frame: the chain may not exist when the face comes on); the pointer hides after 2.5 s at rest. Full screen on Begin and the
+  screen kept awake were already Night's. Rows: data «SPACE one player (app)»; browser «SPACE stand page» + music, reach, pointer. Next: SPACE-4
+  (the operator panel, «your logo here», a counter) or SPACE-5 (the link) — the founder chooses.

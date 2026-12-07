@@ -1087,6 +1087,11 @@ NIGHT-11 part 5 — THE SCENE'S PIXEL BUDGET (audit P4).
 - const (6): `PIX_LEVELS`, `PIX_STEP`, `GUARD`, `ratioOld`, `bufferOf`, `guardNew`
 - fn (3): `sceneRatio`, `stepsOf`, `guardNext`
 
+## apps/space/pure/player.js
+SPACE-3 — ONE PLAYER (pure; the data row «SPACE one player (app)»): of the hands the camera found, keep those of the person in front — a hand at least `ratio` of the largest one's size (the player'…
+- const (2): `PLAYER`, `handSizeOf`
+- fn (2): `playerKeep`, `playerFilter`
+
 ## apps/space/pure/quality.js
 NIGHT-16 — THE QUALITY CHOICE: one control, heaviest to lightest.
 - const (4): `QUALITIES`, `qualityFrom`, `qualityState`, `firstQualityOf`
@@ -1476,7 +1481,7 @@ DESIGN-1 part C: THE SETTINGS IN THREE SHORT TABS — Sound · Picture · Hands 
 
 ## apps/space/shell.js
 RUN 7 (C6 + C11, Night plan §5; docs/night/QUALITY.md points 4, 5, 6, 9, 10) — THE NIGHT SHELL (DOM side; the logic is core/nightui.js).
-- const (11): `LEAN_PATH`, `MUSIC_KEYS`, `musicModeOf`, `firstGpu`, `REACH`, `nightAudioSessionDbg`, `nightEarlyDbg`, `qualityOf`, `nightClockDbg`, `nightShellDbg`, `nightSleepDbg`
+- const (12): `LEAN_PATH`, `MUSIC_KEYS`, `musicModeOf`, `firstGpu`, `REACH`, `spaceMusicDbg`, `nightAudioSessionDbg`, `nightEarlyDbg`, `qualityOf`, `nightClockDbg`, `nightShellDbg`, `nightSleepDbg`
 - fn (5): `nightShellWire`, `nightShellFace`, `nightMusicHoldDbg`, `qualitySet`, `nightLabelsDbg`
 
 ## apps/space/sound/ambience.js
@@ -1500,7 +1505,7 @@ SPEED (the founder, 2026-11-23): every speed change can be undone at once.
 
 ## apps/space/stand.js
 SPACE-2 — THE STAND LOOP: the waiting screen, the play, the return.
-- const (5): `STAND`, `standDbg`, `standOps`, `standResetDbg`, `standOpsDbg`
+- const (6): `STAND`, `standIdle`, `standDbg`, `standOps`, `standResetDbg`, `standOpsDbg`
 - fn (3): `standStart`, `standFrame`, `standWire`
 
 ## apps/space/start.js
@@ -2711,7 +2716,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_551 modules, 4571 exported names._
+_552 modules, 4577 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 
