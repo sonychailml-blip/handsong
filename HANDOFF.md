@@ -1,6 +1,6 @@
 # HANDOFF — Handsong, the index (read at the start of every session, then your track's handoff)
 
-Two apps, one engine. Rules: `CLAUDE.md`. Every run belongs to one track: `CORE-n`, `FULL-n`, `NIGHT-n`, `SITE-n` or `LIGHT-n`, counted separately (`NIGHT-0` is history, so Night starts at `NIGHT-1`).
+Two apps, one engine. Rules: `CLAUDE.md`. Every run belongs to one track: `CORE-n`, `FULL-n`, `NIGHT-n`, `SITE-n`, `LIGHT-n` or `SPACE-n`, counted separately (`NIGHT-0` is history, so Night starts at `NIGHT-1`).
 
 | Track | Folder | Read | Where it stands |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Two apps, one engine. Rules: `CLAUDE.md`. Every run belongs to one track: `CORE-
 | **NIGHT** | `apps/night/` | `docs/night/HANDOFF.md`, `BACKLOG.md`, `WORK-LOG.md`, `STAGE4-NIGHT-plan.md`, `QUALITY.md` | ✅ **Released** (`RELEASE-1`, 2026-11): the forest and the rain are live at https://night.handsong.app. Next: the founder picks from `docs/ROADMAP.md` «After release». |
 | **SITE** | `apps/site/` | `docs/site/HANDOFF.md`, `WORK-LOG.md` | ✅ handsong.app is live (`SITE-1`…`SITE-11`). |
 | **LIGHT** | `apps/light/` | `docs/light/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | ✅ Live at https://play.handsong.app; `LIGHT-1`…`LIGHT-21`. **Clips: `VIDEOS.md` §7.** |
+| **SPACE** | `apps/space/` | `docs/space/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | The stand version, from Night's copy (`SPACE-1`). Next: `SPACE-2`. |
 
 Roadmap: docs/ROADMAP.md — read it before proposing work.
 
@@ -21,10 +22,10 @@ Roadmap: docs/ROADMAP.md — read it before proposing work.
 **Local addresses (Live Server):** `http://127.0.0.1:5500/apps/full/`, `http://127.0.0.1:5500/apps/night/`; add `?probe` for `window.P`.
 
 **History:**
-- `archive/HANDOFF-history.md` — every past record; the whole old handoff is its last section.
-- `archive/WORK-LOG-before-split.md` and `archive/NIGHT-RUN-LOG-2026-10.md` — the frozen logs, under the old name.
-- `archive/SPLIT-PLAN.md` and `archive/SPLIT-PROGRESS.md` — how the two apps were split.
+- `archive/HANDOFF-history.md` — every past record.
+- `archive/WORK-LOG-before-split.md`, `archive/NIGHT-RUN-LOG-2026-10.md` — frozen logs.
+- `archive/SPLIT-PLAN.md`, `archive/SPLIT-PROGRESS.md` — the split.
 - `archive/CLAUDE-history.md` — the full module map, architecture, known limits and verification steps.
-- `archive/CLEAN-1.md` — the folder tidy-up (2026-11-23): what was moved out, from which stages.
+- `archive/CLEAN-1.md` — the folder tidy-up (2026-11-23).
 
 They keep the old paths and name (`docs/core/STALE-NAMES.md` maps them).

@@ -26,7 +26,7 @@ const filesOf=(level, parts=null)=>Object.entries(NATURAL_TEX[level]||NATURAL_TE
 /* the new files of `level`, once per session (a failed one is forgotten: a later call asks again) → the images by name */
 export function naturalAssets(level='full', parts=null){ return Promise.all(filesOf(level, parts).map(n=>LOADING[n] || (LOADING[n]=fileImage(NTEX[n]).then(img=>{ IMG[n]=img; }, e=>{ delete LOADING[n]; ERR.push(n+': '+String(e&&e.message||e)); })))).then(()=>IMG); }
 export async function naturalHas(level='full', parts=null){ if(typeof navigator==='undefined' || !navigator.serviceWorker || !navigator.serviceWorker.controller || typeof caches==='undefined') return true;
-  if(!(await caches.keys()).some(k=>k.startsWith('handsong-night-precache-'))) return true;   // no precache of this app (the repository's worker): the network serves
+  if(!(await caches.keys()).some(k=>k.startsWith('handsong-space-precache-'))) return true;   // no precache of this app (the repository's worker): the network serves
   for(const n of filesOf(level, parts)) if(!IMG[n] && !(await caches.match(NTEX[n].href))) return false; return true; }
 export const naturalFilesDbg=()=>({ loaded:Object.keys(IMG).sort(), errors:ERR.slice() });
 /* the level's images → { rockC, rockN, barkA, barkB } as three.js textures (the bark atlas cut into its two halves so each can repeat) */

@@ -4,6 +4,11 @@
 
 Each entry starts: track, number, date, tree hashes before and after (`node tools/tree-hash.mjs core apps/full apps/night`). History: `archive/WORK-LOG-before-split.md`. Checkpoints A–E of SPLIT-2 are its last sections.
 
+# CORE-34 (2026-12-07, part of SPACE-1, iteration mode): Space's pinned profile id and its engine-surface lines — data only, no behaviour
+Tree hashes before: core 0dfaf487f1aede59 · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a. After: core 5d9bb3bf569ead97 · apps/full and apps/night unchanged.
+- `core/pure/profile.js` PROFILE_IDS + `profile.space` (appended; rule #37). `core/engine/surface.js`: seven `apps/space/…` lines = Night's (the copy calls
+  what Night calls). No code path changed: Full, Night and Light load no new code; the data row «C0 profile records» reads Space's record too.
+
 # CORE-33 (2026-12-06, part of NIGHT-17, iteration mode): the hold that follows the hand and the effects finger lit only while touching — opt-in, Night turns them on
 Tree hashes before: core 1debf00e0b6ec9e5 · apps/full 0148bb454440c3e3 · apps/night e7939e71d850cdfa. After: core 0dfaf487f1aede59 · apps/full 0148bb454440c3e3 (unchanged) · apps/night 7d6a302ba16be328.
 - The founder (NIGHT-17): Night gets Light's hold (LIGHT-15) and Light's logic for the effects fingers, kept in Night's fireflies look. Both live in core (gestures/hands.js; the fireflies in legacy-ui/views/play.js), so opt-in switches (core rules 4, 5): `state.holdFollows` / `setHoldFollows` (off = the old frozen place) and the Night view's `fxTouch` (absent = the old value glow).

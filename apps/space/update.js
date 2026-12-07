@@ -19,7 +19,7 @@ const muted=()=>{ try{ return !!window.__updateMute; }catch(e){ return false; } 
 const isWaiting=()=>!!(REG && REG.waiting && navigator.serviceWorker.controller);   // the first precache takes over by itself: nothing waits then
 function hideAll(){ clearTimeout(playTimer); playTimer=0; const b=$('nightUpdateStart'); if(b) b.hidden=true; noticeHide('update'); }
 function take(){ const w=REG && REG.waiting; if(!w) return; S.taps++; hideAll();
-  navigator.serviceWorker.addEventListener('controllerchange', ()=>location.reload(), { once:true }); w.postMessage({ type:'handsong-night-update' }); }
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>location.reload(), { once:true }); w.postMessage({ type:'handsong-space-update' }); }
 /* the line for the screen in view: the start screen's own (it stays while the start screen shows), or in play the notice line for SHOW_MS */
 function show(){
   if(!isWaiting() || muted()) return;
@@ -39,11 +39,11 @@ export function updateWire(){
   const register=()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); };
   if(document.readyState==='complete') register(); else addEventListener('load', register, { once:true });
   /* NIGHT-14c: the worker's word that every listed file is in → the page's event (scene/host.js brings a held Detailed back) */
-  navigator.serviceWorker.addEventListener('message', e=>{ if(e.data && e.data.type==='handsong-night-files-in') window.dispatchEvent(new Event('night-files-in')); });
+  navigator.serviceWorker.addEventListener('message', e=>{ if(e.data && e.data.type==='handsong-space-files-in') window.dispatchEvent(new Event('night-files-in')); });
   navigator.serviceWorker.startMessages();
   const b=$('nightUpdateStart'); if(b){ b.onclick=take; const say=()=>{ b.textContent=t('night.update.ready'); }; say(); onLangChange(say); }
   navigator.serviceWorker.ready.then(reg=>{ REG=reg;
-    if(reg.active) reg.active.postMessage({ type:'handsong-night-topup' });
+    if(reg.active) reg.active.postMessage({ type:'handsong-space-topup' });
     follow(reg.installing); if(reg.waiting) offer();
     reg.addEventListener('updatefound', ()=>follow(reg.installing));
     document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return; if(isWaiting()) show();

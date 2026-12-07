@@ -54,7 +54,7 @@ function recToggle(){ if(!rec){ say('start playing first'); return; }
   if(!recOn){ recBuf=[]; recOn=true; rec.port.postMessage({ on:true }); $('nightLabRec').textContent='Stop and save the WAV'; say('recording what you hear…'); return; }
   recOn=false; rec.port.postMessage({ on:false }); $('nightLabRec').textContent='Record what you hear';
   setTimeout(()=>{ const blob=wav(recBuf, AC.sampleRate), a=document.createElement('a'), d=new Date(), p=x=>String(x).padStart(2, '0');
-    a.href=URL.createObjectURL(blob); a.download=`handsong-night-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.wav`; document.body.appendChild(a); a.click(); a.remove();
+    a.href=URL.createObjectURL(blob); a.download=`handsong-space-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.wav`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href), 30000); say(`saved ${(recBuf.reduce((x, c)=>x+c[0].length, 0)/AC.sampleRate).toFixed(1)} s (${(blob.size/1048576).toFixed(1)} MB) to your downloads`); }, 300); }
 function line(){ const S=stats(), E=bed2LofiEngine(), ps=pumpStats(), last=ps.log.length ? ps.log[ps.log.length-1] : null, I=sceneInfo()||{};
   const hands=['Left', 'Right'].filter(k=>HANDS[k] && HANDS[k].lm).length;
@@ -73,7 +73,7 @@ function build(){ if(built) return; built=true;
   for(const [k, t] of NATURE_PARTS) box('n-'+k, t).onchange=e=>{ skip[k]=!e.target.checked; if(!natureSkip({ ...skip })) say('the rain’s nature is not playing'); log.push('switch nature '+k+' '+(e.target.checked ? 'on' : 'OFF')); };
   box('handroom', 'hand’s room: convolution (untick = light delay network)').onchange=e=>{ const I=fxInstance(chainKeyOf('ld'), 'fdepth'); if(I && I.params[4]) I.params[4].setNorm(e.target.checked ? 0 : 1); log.push('switch hand room '+(e.target.checked ? 'convolution' : 'LIGHT')); };
   $('nightLabClose').onclick=()=>labOpen(false); $('nightLabRec').onclick=recToggle;
-  $('nightLabCopy').onclick=async()=>{ const t=['Handsong Night — audio lab log', navigator.userAgent, `latency ${latMs()} ms, rate ${AC ? AC.sampleRate : '-'}`, ...log].join(String.fromCharCode(10)); try{ await navigator.clipboard.writeText(t); say('log copied ('+log.length+' lines)'); }catch(e){ say('copy failed'); } };
+  $('nightLabCopy').onclick=async()=>{ const t=['Handsong Space — audio lab log', navigator.userAgent, `latency ${latMs()} ms, rate ${AC ? AC.sampleRate : '-'}`, ...log].join(String.fromCharCode(10)); try{ await navigator.clipboard.writeText(t); say('log copied ('+log.length+' lines)'); }catch(e){ say('copy failed'); } };
   $('nightLabReset').onclick=()=>{ late=0; longN=0; longMax=0; log.length=0; say('counters reset'); };
   $('nightLabLat').onchange=e=>{ save(KEY.lat, e.target.value==='interactive' ? null : e.target.value); say('reload the page to apply the new buffer'); };
   $('nightLabIdle').onchange=e=>{ const n=+e.target.value; save(KEY.idle, n===3 ? null : String(n)); setIdleSearchEvery(n); say('palm search: every '+n+' frames with no hand'); }; }

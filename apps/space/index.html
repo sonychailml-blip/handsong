@@ -10,8 +10,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <!-- CORE-11: this app's own names in the shared stores (core/storens.js): on one origin with Full it never reads Full's settings or songs -->
-<meta name="handsong-store" content="night">
-<title data-i18n="night.title">Handsong Night</title>
+<meta name="handsong-store" content="space">
+<title data-i18n="night.title">Handsong Space</title>
 <!-- PWA: манифест + светлый theme-color под стартовый экран. start_url/scope в манифесте ОТНОСИТЕЛЬНЫЕ
      ("."), чтобы работало и на GitHub Pages в подпапке, и позже на своём домене (камера/звук/ворклет не
      трогаем). iOS не читает display/icons манифеста — для «на домашний экран» дублируем apple-* мета. -->
@@ -22,24 +22,19 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Handsong Night">
-<meta name="application-name" content="Handsong Night">
+<meta name="apple-mobile-web-app-title" content="Handsong Space">
+<meta name="application-name" content="Handsong Space">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<!-- NIGHT-17 (as Light's LIGHT-25): the link preview messengers and social sites show; the picture: node tools/site-images.mjs --only night-share -->
-<meta name="description" content="Quiet music you play with your hands in front of the camera, in a night forest. Free, in your browser, nothing to install.">
+<!-- SPACE-1: the link preview (words only; its picture and address come with Space's own address) -->
+<meta name="description" content="Music played with the hands in front of a camera: an interactive stand for events and public spaces. Runs in the browser.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Handsong Night">
-<meta property="og:title" content="Handsong Night — quiet music you play with your hands">
-<meta property="og:description" content="A night forest that answers your hands. Free, in your browser, nothing to install.">
-<meta property="og:url" content="https://night.handsong.app/">
-<meta property="og:image" content="https://night.handsong.app/icons/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="hand·song night — quiet music you play with your hands">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="handsong-profile" href="data/night.json">
-<!-- SPLIT-2: read only under ?probe; the shipped build removes this tag and the tools it names -->
-<link rel="handsong-probes" href="../../tools/probes/night.js">
+<meta property="og:site_name" content="Handsong Space">
+<meta property="og:title" content="Handsong Space — music played with the hands, for events and spaces">
+<meta property="og:description" content="A room of light and sound that answers the hands of anyone who walks up.">
+<meta name="twitter:card" content="summary">
+<link rel="handsong-profile" href="data/space.json">
+<!-- SPACE-1: read only under ?probe (Space's own small probe entry); the shipped build removes this tag and the tools it names -->
+<link rel="handsong-probes" href="../../tools/probes/space.js">
 <link rel="stylesheet" href="../../core/tokens.css">
 <link rel="stylesheet" href="../../core/legacy-ui/style.css">
 <link rel="stylesheet" href="night.css">

@@ -5,7 +5,7 @@
 import { idSpace } from './registry.js';
 
 export const PROFILE_FORMAT='handsong/profile', PROFILE_VERSION=1;
-export const PROFILE_IDS=Object.freeze(['profile.full','profile.night','profile.light']);   // pinned: never renamed or reused (CORE-30: + Light)
+export const PROFILE_IDS=Object.freeze(['profile.full','profile.night','profile.light','profile.space']);   // pinned: never renamed or reused (CORE-30: + Light; CORE-34: + Space)
 export const PROFILE_ROLES=Object.freeze(['ld','ch','bs','dr']);
 export const BACKGROUNDS=Object.freeze(['camera','forest','dark']);
 export const LEVEL_DB=24, VOICES_MAX=16;   // RUN 8: voices — how many strikes of a struck timbre may ring at once in this face   // RUN 8: the largest per-timbre trim a profile may set (dB)

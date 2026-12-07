@@ -295,6 +295,9 @@ const NET_LISTED={
   'core/handdet.js':    { importVar:[1,'imports MediaPipe Tasks Vision — CORE-22: from our own copy (core/vendor/mediapipe/, both apps opt in) or, by default, from jsDelivr (register entry mediapipe-tasks-vision; it loads its WASM from the same place — CSP script-src/connect-src); in the worker too'],
                      fetch:[2,'downloads the hand model once (register entry mediapipe-hand-landmarker: CORE-22 our own copy, or by default storage.googleapis.com/mediapipe-models — CSP connect-src) for both models (L1, L2); CORE-18: the same file streamed with its progress when the app asks (one of the two runs)'] },
 };
+/* SPACE-1: apps/space began as a byte copy of apps/night — a Night entry holds for its copy while the copy's file exists; Space's own new call sites fail as usual */
+for(const [f,v] of Object.entries({ ...NET_LISTED })){ const sf='apps/space/'+f.slice('apps/night/'.length);
+  if(f.startsWith('apps/night/') && !NET_LISTED[sf] && existsSync(join(ROOT,sf))) NET_LISTED[sf]=Object.fromEntries(Object.entries(v).map(([k,[c,why]])=>[k,[c,'Space, from Night (SPACE-1): '+why]])); }
 function netSites(m){   // kind → count for one module (external = static import from an http(s) address)
   const n={}; for(const [k,re] of Object.entries(NET_KINDS)){ const c=(m.bare.match(re)||[]).length; if(c) n[k]=c; }
   const ext=m.imports.filter(im=>/^https?:/.test(im.spec)).length+m.dyn.filter(s=>/^https?:/.test(s)).length; if(ext) n.external=ext;
@@ -311,7 +314,7 @@ function netCheck(modsIn){
   return { bad, total };
 }
 /* NIGHT-14: the service workers are classic scripts, not modules of ours — but Night's now fetches (its precache): both join the guard */
-const NET_MODS={ ...mods }; for(const f of ['apps/full/sw.js','apps/night/sw.js','apps/light/sw.js']) NET_MODS[f]={ bare:lex(readFileSync(join(SRC,f),'utf8')).bare, imports:[], dyn:[] };
+const NET_MODS={ ...mods }; for(const f of ['apps/full/sw.js','apps/night/sw.js','apps/light/sw.js','apps/space/sw.js']) NET_MODS[f]={ bare:lex(readFileSync(join(SRC,f),'utf8')).bare, imports:[], dyn:[] };
 const NET=netCheck(NET_MODS);
 fails.push(...NET.bad);
 { /* CONTROL: an unlisted beacon in a listed module, a fetch in a new module and (CORE-22) an import of an address held in a variable must each be caught; a literal import must not count */
@@ -422,7 +425,7 @@ function tokenCheck(css, tok, others){
     if(!defs.has(m[1]) && !RUNTIME_VARS[m[1]]) bad.push(`${f}:${lineAt(t,m.index)}: var(${m[1]}) is not defined in tokens.css — a silent fallback`);
   return bad;
 }
-{ const css=readFileSync(join(ROOT,'core/legacy-ui/style.css'),'utf8'), tok=existsSync(join(ROOT,'core/tokens.css')) ? readFileSync(join(ROOT,'core/tokens.css'),'utf8') : '', ncss=readFileSync(join(ROOT,'apps/night/night.css'),'utf8');
+{ const css=readFileSync(join(ROOT,'core/legacy-ui/style.css'),'utf8'), tok=existsSync(join(ROOT,'core/tokens.css')) ? readFileSync(join(ROOT,'core/tokens.css'),'utf8') : '', ncss=readFileSync(join(ROOT,'apps/night/night.css'),'utf8'), scss=readFileSync(join(ROOT,'apps/space/night.css'),'utf8');
   if(!tok) fails.push('core/tokens.css is missing (UI1b design tokens)');
   /* SPLIT-2: the Full page has only the shared tokens; Night's page has its own too (night.css) */
   const codeIn=re=>{ const o={}; for(const f of files) if(re.test(f)) o[f]=mods[f].bare.length ? mods[f].code : ''; return o; };
@@ -431,16 +434,17 @@ function tokenCheck(css, tok, others){
   fails.push(...tokenCheck(ncss.replace(/@font-face\{[^}]*\}/g,''), tok+'\n'+ncss, { 'apps/night/index.html':readFileSync(join(ROOT,'apps/night/index.html'),'utf8'), ...codeIn(/^(core|apps\/night)\//) }));
   { const lcss=readFileSync(join(ROOT,'apps/light/light.css'),'utf8');   // LIGHT-2: Light's page has its own tokens too (light.css)
     fails.push(...tokenCheck(lcss.replace(/@font-face\{[^}]*\}/g,''), tok+'\n'+lcss, { 'apps/light/index.html':readFileSync(join(ROOT,'apps/light/index.html'),'utf8'), ...codeIn(/^(core|apps\/light)\//) })); }
+  fails.push(...tokenCheck(scss.replace(/@font-face\{[^}]*\}/g,''), tok+'\n'+scss, { 'apps/space/index.html':readFileSync(join(ROOT,'apps/space/index.html'),'utf8'), ...codeIn(/^(core|apps\/space)\//) }));   // SPACE-1: Space's page and its own tokens (its copy of night.css)
   for(const f of files){ const b=mods[f].code;   // JS inline styles: no colour / px spacing literal
     for(const m of b.matchAll(/\.style\.(color|background\w*|borderColor|padding\w*|margin\w*|gap|fontSize|borderRadius|boxShadow|zIndex)\s*=\s*(['"`])([^'"`]*)\2/g))
       if(/#[0-9a-fA-F]{3,8}\b|rgba?\(|\d+px/.test(m[3])) fails.push(`${f}:${lineAt(b,m.index)}: .style.${m[1]} = '${m[3]}' — a design literal in JS; use var(--token)`); }
   /* DRAW1b: the CANVAS palette — no colour literal (in a string or template) in core/legacy-ui/views/*.js or config.js; every cv('name') of core/ names
      a --cv-name defined in tokens.css. CONTROL: a literal in a view and an unknown cv() name must both be caught. */
-  const defsOf=t=>new Set([...t.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/(--[\w-]+)\s*:/g)].map(m=>m[1])), defsAll=defsOf(tok+'\n'+ncss), defsCore=defsOf(tok);   // NIGHT-3: core and Full name only core tokens; Night may name its own (night.css)
+  const defsOf=t=>new Set([...t.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/(--[\w-]+)\s*:/g)].map(m=>m[1])), defsAll=defsOf(tok+'\n'+ncss), defsSpace=defsOf(tok+'\n'+scss), defsCore=defsOf(tok);   // NIGHT-3: core and Full name only core tokens; Night may name its own (night.css)
   const canvasCheck=(texts)=>{ const out=[];
     for(const [f,t] of Object.entries(texts)){
-      if(/^(core\/legacy-ui\/views\/|core\/config\.js$|apps\/night\/(?:scene|rooms)\/)/.test(f)) for(const m of t.matchAll(/(['"`])\s*#[0-9a-fA-F]{3,8}\s*\1|(?<![\w$])(rgba?|hsla?)\(\s*\d/g)) out.push(`${f}:${lineAt(t,m.index)}: a canvas colour literal «${m[0].slice(0,24)}» — use cv('<token>') (tokens.css «canvas»)`);
-      const defs=/^apps\/night\//.test(f) ? defsAll : defsCore;
+      if(/^(core\/legacy-ui\/views\/|core\/config\.js$|apps\/(?:night|space)\/(?:scene|rooms)\/)/.test(f)) for(const m of t.matchAll(/(['"`])\s*#[0-9a-fA-F]{3,8}\s*\1|(?<![\w$])(rgba?|hsla?)\(\s*\d/g)) out.push(`${f}:${lineAt(t,m.index)}: a canvas colour literal «${m[0].slice(0,24)}» — use cv('<token>') (tokens.css «canvas»)`);
+      const defs=/^apps\/night\//.test(f) ? defsAll : /^apps\/space\//.test(f) ? defsSpace : defsCore;
       for(const m of t.matchAll(/(?<![\w$.])cv\(\s*(['"])([\w-]+)\1/g)) if(!defs.has('--cv-'+m[2])) out.push(`${f}:${lineAt(t,m.index)}: cv('${m[2]}') — no token --cv-${m[2]} in ${defs===defsCore ? 'core/tokens.css' : 'tokens.css or night.css'}`); }
     return out; };
   const codeOf={}; for(const f of files) codeOf[f]=mods[f].code;
@@ -524,7 +528,7 @@ for(const f of files) if(SL_SCOPE(f)) fails.push(...statelessCheck(f, mods[f].ba
    imports only pure code. Static and literal dynamic imports. CONTROLS: a core → app, a cross-app and a suite → other app's import must each be caught. */
 const allowedFrom=(f,t)=>{ if(/^(core\/|apps\/[\w-]+\/(?:[\w-]+\/)*)pure\//.test(f) && !/\/pure\//.test(t)) return false;   // NIGHT-3: a room folder's pure/ is pure too
   if(f.startsWith('core/')) return t.startsWith('core/');
-  for(const a of ['full','night','light']){ if(f.startsWith(`apps/${a}/`)) return t.startsWith('core/')||t.startsWith(`apps/${a}/`);
+  for(const a of ['full','night','light','space']){ if(f.startsWith(`apps/${a}/`)) return t.startsWith('core/')||t.startsWith(`apps/${a}/`);
     if(f.startsWith(`tools/probes/${a}`)) return t.startsWith('core/')||t.startsWith(`apps/${a}/`)||t.startsWith('tools/probes/core/')||t.startsWith(`tools/probes/${a}`); }
   if(f.startsWith('tools/probes/core/')) return t.startsWith('core/')||t.startsWith('tools/probes/core/');
   return false; };
@@ -556,11 +560,11 @@ function pagesCheck(pages){ const bad=[]; const idsOf={}; for(const [a,h] of Obj
   const reachOf=entry=>{ const seen=new Set(), st=[entry]; while(st.length){ const f=st.pop(); if(seen.has(f) || !mods[f]) continue; seen.add(f);
       for(const s of [...mods[f].imports.map(i=>i.spec), ...(mods[f].dyn||[])]){ const t=target(f,s); if(t!=null) st.push(t); } } return seen; };
   const lightReach=reachOf('apps/light/main.js');
-  for(const f of files){ const apps= f.startsWith('core/') ? ['full','night', ...(lightReach.has(f) ? ['light'] : [])] : f.startsWith('apps/full/') ? ['full'] : f.startsWith('apps/night/') ? ['night'] : f.startsWith('apps/light/') ? ['light'] : [];   // LIGHT-2: the third page
+  for(const f of files){ const apps= f.startsWith('core/') ? ['full','night','space', ...(lightReach.has(f) ? ['light'] : [])] : f.startsWith('apps/full/') ? ['full'] : f.startsWith('apps/night/') ? ['night'] : f.startsWith('apps/light/') ? ['light'] : f.startsWith('apps/space/') ? ['space'] : [];   // LIGHT-2: the third page
     for(const a of apps) for(const id of new Set(idsRead(mods[f]))) if(!idsOf[a].has(id) && !dynamic.has(id) && !IDS_OPTIONAL.has(id)) bad.push(`${f}: reads #${id}, which the ${a} page does not have`); }
-  if(cspOf(pages.full)!==cspOf(pages.night) || cspOf(pages.full)!==cspOf(pages.light) || !cspOf(pages.full)) bad.push('the Content-Security-Policy line differs between the pages (rule #33)');   // LIGHT-2: three pages
+  if(cspOf(pages.full)!==cspOf(pages.night) || cspOf(pages.full)!==cspOf(pages.light) || cspOf(pages.full)!==cspOf(pages.space) || !cspOf(pages.full)) bad.push('the Content-Security-Policy line differs between the pages (rule #33)');   // LIGHT-2: three pages
   return bad; }
-{ const pages={ full:readFileSync(join(ROOT,'apps/full/index.html'),'utf8'), night:readFileSync(join(ROOT,'apps/night/index.html'),'utf8'), light:readFileSync(join(ROOT,'apps/light/index.html'),'utf8') };
+{ const pages={ full:readFileSync(join(ROOT,'apps/full/index.html'),'utf8'), night:readFileSync(join(ROOT,'apps/night/index.html'),'utf8'), light:readFileSync(join(ROOT,'apps/light/index.html'),'utf8'), space:readFileSync(join(ROOT,'apps/space/index.html'),'utf8') };
   fails.push(...pagesCheck(pages));
   if(!pagesCheck({ ...pages, light:pages.light.replace("default-src 'self'","default-src 'self' https://x.example") }).some(x=>/Content-Security-Policy/.test(x))) fails.push('pages CONTROL: an altered CSP on the Light page was not caught');   // LIGHT-2
   if(!pagesCheck({ ...pages, full:pages.full.replace(/\bid="startBtn"/,'id="startBtnGone"') }).some(x=>/#startBtn\b/.test(x)) || !pagesCheck({ ...pages, night:pages.night.replace("default-src 'self'","default-src 'self' https://x.example") }).some(x=>/Content-Security-Policy/.test(x)))
@@ -570,7 +574,7 @@ function pagesCheck(pages){ const bad=[]; const idsOf={}; for(const [a,h] of Obj
    core's own gesture state machine (Light has its copy) or another app. CONTROL: a reach set holding the recorder must fail. */
 { const reach=(entry)=>{ const seen=new Set(), st=[entry]; while(st.length){ const f=st.pop(); if(seen.has(f) || !mods[f]) continue; seen.add(f);
       for(const s of [...mods[f].imports.map(i=>i.spec), ...(mods[f].dyn||[])]){ const t=target(f,s); if(t!=null) st.push(t); } } return seen; };
-  const NOT_LIGHT=/^core\/(legacy-ui|song|live|freeze)\/|^core\/(recorder|arrange|autosave|clip|frzqueue|render|handcal)\.js$|^core\/gestures\/(hands|roles|looper|expr)\.js$|^core\/gestures\.js$|^apps\/(full|night)\//;
+  const NOT_LIGHT=/^core\/(legacy-ui|song|live|freeze)\/|^core\/(recorder|arrange|autosave|clip|frzqueue|render|handcal)\.js$|^core\/gestures\/(hands|roles|looper|expr)\.js$|^core\/gestures\.js$|^apps\/(full|night|space)\//;
   const own=set=>[...set].filter(f=>NOT_LIGHT.test(f)), R=reach('apps/light/main.js');
   if(!R.size) fails.push('Light on its own: apps/light/main.js was not found');
   for(const f of own(R)) fails.push(`Light on its own: apps/light/main.js reaches ${f} — Full's or Night's code`);

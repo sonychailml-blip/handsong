@@ -58,7 +58,7 @@ export function rainAssets(level='full'){
 
 /* RAIN-R1: the level's city files here without the network? (a build's precache lists them «on demand»: cached once fetched). No precache (the
    repository, no worker) → true: the network serves them. The start waits on this, or on the prefetch, before Begin works (main.js) */
-const RAIN_PRECACHE_PREFIX='handsong-night-precache-';   // sw.js PREFIX
+const RAIN_PRECACHE_PREFIX='handsong-space-precache-';   // sw.js PREFIX
 export async function rainHas(level='full'){
   if(typeof navigator==='undefined' || !navigator.serviceWorker || !navigator.serviceWorker.controller || typeof caches==='undefined') return true;
   if(!(await caches.keys()).some(k=>k.startsWith(RAIN_PRECACHE_PREFIX))) return true;

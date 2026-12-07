@@ -117,7 +117,7 @@ export function forestAssets(level='full'){
    (the repository, Live Server) the network serves them as before → true. FOREST-2 (the founder's Detailed shown as Standard on Live Server): the
    repository's worker controls the page too but keeps NO precache (sw.js PRECACHE null) — no precache of this app at all means the network serves
    every file → true (a build's worker always has one) */
-export const NIGHT_PRECACHE_PREFIX='handsong-night-precache-';   // sw.js PREFIX
+export const NIGHT_PRECACHE_PREFIX='handsong-space-precache-';   // sw.js PREFIX
 export async function forestHas(level='full'){
   if(typeof navigator==='undefined' || !navigator.serviceWorker || !navigator.serviceWorker.controller || typeof caches==='undefined') return true;
   if(!(await caches.keys()).some(k=>k.startsWith(NIGHT_PRECACHE_PREFIX))) return true;

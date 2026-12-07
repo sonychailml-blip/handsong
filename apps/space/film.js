@@ -12,7 +12,7 @@ import { sceneFrameTap } from './scene/host.js';
 import { mp4Write, mp4Read } from './pure/mp4.js';
 import { filmBars } from './filmbars.js';
 
-export const FILM=Object.freeze({ maxSec:60, fps:30, keyEvery:60, mark:'Handsong Night · handsong.app', queueMax:8, displayMs:16, aacRates:[44100, 48000] });
+export const FILM=Object.freeze({ maxSec:60, fps:30, keyEvery:60, mark:'Handsong Space · handsong.app', queueMax:8, displayMs:16, aacRates:[44100, 48000] });
 /* SHARE-2: three trial qualities for the founder to compare by eye — the frame's size (the room's drawing size, or the screen's up to 1920 on the long side),
    bits per pixel, the encoder's mode (realtime favours speed, quality favours the picture) */
 export const FILM_Q=Object.freeze({ a:Object.freeze({ name:'A: room size, about 2.5 Mbit/s, fast (as before)', size:'room', bpp:0.10, min:2.5e6, max:12e6, mode:'realtime', rate:'variable' }),
@@ -66,7 +66,7 @@ async function recStop(st, stopMs){
   const type=String(st.rec.mimeType||st.type||'video/mp4'), blob=new Blob(st.chunks, { type:type.split(';')[0] }), sec=Math.max(0, ((st.lastT||st.t0)-st.t0)/1000+1/FILM.fps);
   return { blob, name:clipName(), info:{ way:'recorder', sec:+sec.toFixed(2), frames:st.frames, dropped:0, size:st.size, codec:type, kb:Math.round(blob.size/1024), hands:st.overlay, quality:st.qKey, kbps:Math.round(blob.size*8/1000/Math.max(0.1, sec)),
     sound:'the browser\'s own MP4 recorder (sound from the master)', soundSec:null, finishMs:Math.round(now()-stopMs), err:st.err } }; }
-const clipName=()=>{ const d=new Date(), p=n=>String(n).padStart(2, '0'); return `handsong-night-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp4`; };
+const clipName=()=>{ const d=new Date(), p=n=>String(n).padStart(2, '0'); return `handsong-space-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp4`; };
 
 /* start: throws a short reason when it cannot. o.onStop(reason) — called when it stops by itself (the 60-s cap) */
 export async function filmStart(o={}){
@@ -128,7 +128,7 @@ export async function filmStop(){ const st=S; if(!st) throw new Error('not recor
     let e=st.audio.length; while(e>k && first+(e-1-k)*pkt>=vEndUs) e--;   // nothing past the last frame
     if(k<e) audio={ rate, channels:st.acfg.channels, asc:st.acfg.asc, bitrate:160000, frame, skip, lead:Math.max(0, first), samples:st.audio.slice(k, e), startMs:Math.round(first/1000) }; }
   const bytes=mp4Write({ width:st.size[0], height:st.size[1], avcC:st.vcfg.avcC, samples:st.video }, audio), check=mp4Read(bytes);
-  const d=new Date(), p=n=>String(n).padStart(2, '0'), name=`handsong-night-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp4`;
+  const d=new Date(), p=n=>String(n).padStart(2, '0'), name=`handsong-space-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp4`;
   const vd=check.tracks[0], sec=vd.durations.reduce((a, b)=>a+b, 0)/vd.scale, ad=check.tracks[1], asec= ad ? ad.durations.reduce((a, b)=>a+b, 0)/ad.scale : 0;
   return { blob:new Blob([bytes], { type:'video/mp4' }), name, info:{ way:'codecs', sec:+sec.toFixed(2), frames:st.video.length, dropped:st.dropped, size:st.size, codec:st.codec, kb:Math.round(bytes.length/1024), hands:st.overlay, quality:st.qKey, kbps:Math.round(bytes.length*8/1000/Math.max(0.1, (st.video[st.video.length-1].ts)/1e6)),
     sound: audio ? `${asec.toFixed(2)} s of sound (${audio.samples.length} AAC packets, ${audio.rate} Hz), starts ${audio.startMs} ms after the first frame` : (st.err || 'none'), soundSec:+asec.toFixed(2), finishMs:Math.round(now()-stopMs), err:st.err } }; }
@@ -137,6 +137,6 @@ export async function filmStop(){ const st=S; if(!st) throw new Error('not recor
 export function filmCanShare(){ try{ return !!(navigator.canShare && navigator.canShare({ files:[new File([new Uint8Array(8)], 'clip.mp4', { type:'video/mp4' })] })); }catch(e){ return false; } }
 /* hand the clip over: the share sheet where it takes files (call it from a tap), else a download */
 export async function filmShare(blob, name){ const file=new File([blob], name, { type:'video/mp4' });
-  if(navigator.canShare && navigator.canShare({ files:[file] })){ try{ await navigator.share({ files:[file], title:'Handsong Night' }); return 'shared'; }catch(e){ if(e && e.name==='AbortError') return 'cancelled'; } }
+  if(navigator.canShare && navigator.canShare({ files:[file] })){ try{ await navigator.share({ files:[file], title:'Handsong Space' }); return 'shared'; }catch(e){ if(e && e.name==='AbortError') return 'cancelled'; } }
   filmSave(blob, name); return 'saved'; }
 export function filmSave(blob, name){ const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 8000); }

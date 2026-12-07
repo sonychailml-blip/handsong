@@ -209,7 +209,7 @@ $('nightBegin').onclick=()=>{ const go=$('startBtn').onclick; begun=true; firstR
 $('nightStartHowTo').onclick=()=>{ if(!$('start').classList.contains('on') || cardsOpen()) return; learnWant(true); $('nightBegin').onclick(); };   // NIGHT-17: starts the app with the in-play lesson (Begin's own handler, in this tap — rule #1)
 /* NIGHT-11 part 3: the room the face will show begins opening now, so its first (cold) shader compile overlaps the model and the camera prompt; the
    choice read as ui.js reads it (this device's, else the profile's first); the face's own call finds it opening and leaves it */
-function forestEarly(){ const P=profileOf('profile.night'), B=P && P.backgrounds; if(!B) return; let st=null; try{ st=localStorage.getItem('handsong.nightBg'); }catch(e){}
+function forestEarly(){ const P=profileOf('profile.space'), B=P && P.backgrounds; if(!B) return; let st=null; try{ st=localStorage.getItem('handsong.nightBg'); }catch(e){}
   if((B.includes(st) ? st : B[0])==='forest') setBackground('forest'); }   // NIGHT-7c: the audio context first (rule #1), then full screen (only with the camera already granted — NIGHT-8b), then the music
 /* NIGHT-2: once the camera runs after a Begin: the calibration offer for a camera not offered yet, then the first cards when due. NIGHT-7b: the
    cards alone — the old ghost hand is gone; they count as seen only once they close (finished or skipped) */
@@ -234,7 +234,7 @@ const early={ on:false, raf:0 };
 let musicHold=false;   // probe only (nightMusicHoldDbg): the rows run with the bed silent
 const musicNow=()=> musicHold ? 'off' : musicModeOf(load(MUSIC_KEYS.mode));
 function musicLevel(){ const v=parseFloat(load(MUSIC_KEYS.vol)); if(Number.isFinite(v)) bedSetVolume(v); }
-function nightView0(){ const P=profileOf('profile.night'), s=P && P.moods ? scaleById(P.moods[0]) : null; if(!s) return null;
+function nightView0(){ const P=profileOf('profile.space'), s=P && P.moods ? scaleById(P.moods[0]) : null; if(!s) return null;
   return P.key ? scaleView(s, undefined, undefined, P.key.tonic, P.key.cents) : scaleView(s); }   // the very object CUR() gives once the profile has set its mood and key
 function musicEarly(){
   const m=musicNow(); if(m==='off' || early.raf || on) return;
@@ -345,7 +345,7 @@ async function measure(){
       rows.push(`${steps[s][0]}: dropouts ${Number.isFinite(u0) ? Math.round((pb()-u0)*60/sec) : '—'}/min · detection ${((r.camera.framesDetected-d0)/sec).toFixed(1)}/s, ${r.stages.detect.mean} ms (track ${r.stages.detTrack.mean}, search ${r.stages.detSearch.mean}) · hand → sound ${r.handToSoundWithWaitMs} ms · camera ${r.camera.fps} fps · picture ${sc.webgl ? sc.fps+' fps' : 'no WebGL'}`
         +(sc.webgl ? ` · frame ${sc.frameMs} ms, draws ${sc.calls}, triangles ${sc.triangles}, programs ${sc.programs}, textures ${(sc.texBytes/1048576).toFixed(1)} MB, picture ${G.buffer ? G.buffer.join('×') : '—'} (guard step ${G.step}/${G.steps})` : ''));   /* NIGHT-11 part 5: the buffer and the guard */ }
     const O=sceneInfo().openings, op=o=>`${o.level==='full' ? 'high' : 'medium'} ${o.ms} ms (${o.programs} programs)`;
-    const text=['Handsong Night — device measurement', navigator.userAgent, (latReport().gpu||{}).renderer||'', ...rows,
+    const text=['Handsong Space — device measurement', navigator.userAgent, (latReport().gpu||{}).renderer||'', ...rows,
       (G=>`resolution guard: ${G.steps} step(s) on this screen at the level now; lowered ${G.downs} time(s), raised ${G.ups}; picture ${G.buffer ? G.buffer.join('×') : '—'}`)(sceneInfo().guard||{}),   // NIGHT-11 part 5
       O.length ? `openings: first ${op(O[0])}; later ${O.slice(1).map(op).join(', ')||'none'}` : 'openings: none',
       `device: ${navigator.deviceMemory||'?'} GB, ${navigator.hardwareConcurrency||'?'} cores, ${devicePixelRatio} device px per CSS px, screen ${screen.width}×${screen.height}`, await persistInfo()].join('\n');   // NIGHT-15: the storage line

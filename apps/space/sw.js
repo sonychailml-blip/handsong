@@ -1,7 +1,7 @@
 /* NIGHT-14 — NIGHT'S PRECACHE. In the repository PRECACHE is null and this worker does what the old one did: nothing is cached, every request goes
    to the network (it exists so the app is installable). tools/build.mjs writes the build's list into PRECACHE (tools/precache.mjs): the version (a
    hash of the list) and every file [path from the scope, SHA-256, bytes, group, stage], stage 0 (what Night needs to START) first. Then:
-   - install: the START files into the cache «handsong-night-precache-<version>», POOL at a time (NIGHT-14b: one at a time took minutes on a phone);
+   - install: the START files into the cache «handsong-space-precache-<version>», POOL at a time (NIGHT-14b: one at a time took minutes on a phone);
      a file this cache already holds with its hash is kept (an install cut short — the tab closed, the network gone — goes on from there next visit,
      nothing downloaded twice); one an older cache holds with the same hash is copied (an update downloads only what changed); every fetched file is
      checked against its hash (once more with cache 'reload', then the install fails and the running version stays: never a mix of old and new
@@ -15,7 +15,7 @@
      is checked against its hash and kept in this version's cache (copied on an update like the later files), so a room met once opens offline.
    - activate: older precaches are deleted. A build without the list (PRECACHE null) clears every precache of this app: the way back. */
 const PRECACHE=null;
-const PREFIX='handsong-night-precache-', POOL=6;
+const PREFIX='handsong-space-precache-', POOL=6;
 const NAME=PRECACHE ? PREFIX+PRECACHE.version : null;
 const SCOPE=self.registration.scope;
 const FILES=PRECACHE ? PRECACHE.files : [];
@@ -48,8 +48,8 @@ async function fill(files, { fetch:get=true, strict=true }={}){
   return failed;
 }
 let topping=null;
-/* NIGHT-14c: a top-up that leaves nothing missing tells the pages ('handsong-night-files-in': a held Detailed may come back, scene/host.js) */
-const topUp=()=>topping || (topping=fill(FILES.filter(f=>f[4]!==2), { strict:false }).then(async failed=>{ if(!failed.length) for(const c of await self.clients.matchAll({ type:'window' })) c.postMessage({ type:'handsong-night-files-in' }); return failed; })
+/* NIGHT-14c: a top-up that leaves nothing missing tells the pages ('handsong-space-files-in': a held Detailed may come back, scene/host.js) */
+const topUp=()=>topping || (topping=fill(FILES.filter(f=>f[4]!==2), { strict:false }).then(async failed=>{ if(!failed.length) for(const c of await self.clients.matchAll({ type:'window' })) c.postMessage({ type:'handsong-space-files-in' }); return failed; })
   .catch(()=>[]).finally(()=>{ topping=null; }));
 self.addEventListener('install', e=>{ if(!PRECACHE){ self.skipWaiting(); return; }
   e.waitUntil((async ()=>{
@@ -62,8 +62,8 @@ self.addEventListener('activate', e=>e.waitUntil((async ()=>{
   await self.clients.claim();
 })()));
 self.addEventListener('message', e=>{ const t=e.data && e.data.type;
-  if(t==='handsong-night-update') self.skipWaiting();
-  else if(t==='handsong-night-topup' && PRECACHE) e.waitUntil(topUp()); });
+  if(t==='handsong-space-update') self.skipWaiting();
+  else if(t==='handsong-space-topup' && PRECACHE) e.waitUntil(topUp()); });
 self.addEventListener('fetch', e=>{
   if(!PRECACHE) return;   // no list: the network, as before
   const q=e.request; if(q.method!=='GET' || q.headers.has('range')) return;

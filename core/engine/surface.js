@@ -25,6 +25,13 @@ const SURFACE={
   'apps/night/audiolab.js':['AC', 'setLatencyHint', 'masterOut', 'fxInstance'],   // CORE-27 / AUDIO-3: the development audio lab
   'apps/night/film.js':['AC', 'masterOut'],   // SHARE-1: a clip's sound read on the audio thread from the master
   'apps/night/roomdoors.js':['timbreInstall', 'setTimbreTrim', 'setNightStrikes'],   // RAIN-4: a room's own timbres (Night's session records) and their levels and caps
+  'apps/space/bed.js':['AC', 'engineCtx'],   // CORE-34 (SPACE-1): Space began as a byte copy of Night — the same calls, listed for its own files
+  'apps/space/roomswitch.js':['ambienceOn', 'ambienceInfo'],
+  'apps/space/lifecycle.js':['AC'],
+  'apps/space/shell.js':['outputFade', 'ambienceOn', 'ambienceRetune', 'ambienceTick', 'fxInstance', 'setTimbreTrim', 'setLowPower', 'setNightStrikes', 'AC', 'leadOn', 'leadOff', 'timbreIdx', 'ambienceInfo', 'setLeanPath', 'leadParkTick'],
+  'apps/space/audiolab.js':['AC', 'setLatencyHint', 'masterOut', 'fxInstance'],
+  'apps/space/film.js':['AC', 'masterOut'],
+  'apps/space/roomdoors.js':['timbreInstall', 'setTimbreTrim', 'setNightStrikes'],
   'core/clip.js':['createRecordingTap'],
   'apps/full/demo.js':['AC', 'initAudio'],
   'core/freeze/registry.js':['AC', 'frzReader', 'frzReady', 'frzStoreCount', 'frzStoreDbg', 'frzStoreDel', 'frzStorePut', 'fxSnapshot',

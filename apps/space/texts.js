@@ -12,6 +12,7 @@ import KA from './lang/ka.js';
 
 export const NIGHT_TEXTS=Object.freeze({
   en:Object.freeze({
+    'night.title':'Handsong Space',   // SPACE-1: the tab's name (core's dictionary says Night; this app's text wins)
     'night.privacyLine':'Your camera picture never leaves this device.',
     'night.q.standard':'Standard',
     'night.q.detailed':'Detailed — for strong devices',
@@ -78,7 +79,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.rain.coach.depth':'Close to the camera: wipe the glass. Farther away: light a window.',
     'night.rain.fxHint':'Your other hand: touch a finger to your thumb and move it — index Echo, middle Warm or Bright, ring Wave: more cars below.',
     'night.card.home.t':'Full screen',
-    'night.card.home.b':'On iPhone and iPad, full screen comes from the Home Screen: tap Share, then “Add to Home Screen”. Handsong Night then opens from its own icon, without Safari’s bars.',
+    'night.card.home.b':'On iPhone and iPad, full screen comes from the Home Screen: tap Share, then “Add to Home Screen”. Handsong Space then opens from its own icon, without Safari’s bars.',
     'night.fs.enter':'Full screen',
     'night.fs.exit':'Leave full screen',
     'night.cal.offerB':'One step, about 10 seconds: show the camera the hand you play with. Then the sound will follow its movement more closely.',
@@ -144,6 +145,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.learn.play':'Play',
   }),
   ru:Object.freeze({
+    'night.title':'Handsong Space',   // SPACE-1
     'night.privacyLine':'Изображение с камеры никогда не покидает это устройство.',
     'night.q.standard':'Обычная',
     'night.q.detailed':'Подробная — для мощных устройств',
@@ -157,7 +159,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.load.warm':'Почти готово…',
     'night.load.camera':'Включаю камеру…',
     'night.load.modelFail':'Модель рук не загрузилась до конца. Проверьте связь и нажмите «{again}».',
-    'night.load.noAudio':'Этот браузер не умеет играть звук, поэтому Handsong Night здесь не запустится. Откройте страницу в Safari или Chrome.',
+    'night.load.noAudio':'Этот браузер не умеет играть звук, поэтому Handsong Space здесь не запустится. Откройте страницу в Safari или Chrome.',
     'night.cam.denied.phone':'Камера для этой страницы запрещена. Откройте настройки сайта в браузере (значок рядом с адресом или меню), разрешите камеру и снова нажмите «{begin}».',
     'night.cam.denied.pc':'Доступ к камере для этой страницы запрещён. Нажмите значок камеры или замка в адресной строке, разрешите камеру и снова нажмите «{begin}».',
     'night.cam.busy.phone':'Камера занята. Закройте другие приложения, которые её используют, и снова нажмите «{begin}».',
@@ -208,7 +210,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.rain.coach.depth':'Ближе к камере — протрите стекло. Дальше — зажгите окно.',
     'night.rain.fxHint':'Вторая рука: прижмите палец к большому и ведите — указательный: эхо, средний: тепло или яркость, безымянный: волна — больше машин внизу.',
     'night.card.home.t':'Во весь экран',
-    'night.card.home.b':'На iPhone и iPad весь экран даёт экран «Домой»: нажмите «Поделиться», затем «На экран „Домой“». Тогда Handsong Night откроется со своего значка, без панелей Safari.',
+    'night.card.home.b':'На iPhone и iPad весь экран даёт экран «Домой»: нажмите «Поделиться», затем «На экран „Домой“». Тогда Handsong Space откроется со своего значка, без панелей Safari.',
     'night.fs.enter':'Во весь экран',
     'night.fs.exit':'Выйти из полноэкранного режима',
     'night.cal.offerB':'Один шаг, около 10 секунд: покажите камере руку, которой играете. Тогда звук будет точнее следовать за её движением.',

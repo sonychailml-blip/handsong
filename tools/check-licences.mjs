@@ -37,9 +37,9 @@ function walk(dir, out=[]){
     if(statSync(join(ROOT,rel)).isDirectory()){ if(!SKIP_DIRS.has(n)) walk(rel,out); } else out.push(rel); }
   return out;
 }
-const PAGE=/(^|\/)index\.html$|^apps\/night\/licences\.html$|^apps\/site\/.+\.html$/, MANIFEST=/(^|\/)manifest\.json$/;   // SITE-1: every page of the brand site (its 404 too)
+const PAGE=/(^|\/)index\.html$|^apps\/(night|space)\/licences\.html$|^apps\/site\/.+\.html$/, MANIFEST=/(^|\/)manifest\.json$/;   // SITE-1: every page of the brand site (its 404 too)
 const SITE_DIR='apps/site/';   // SITE-1: served at the root of its own domain — a root-absolute address there means a file of apps/site/
-const isShippedText=f=>/^apps\/site\/.+\.(html|css|js)$/.test(f)||/^(index\.html|apps\/(full|night|light)\/(index\.html|sw\.js|manifest\.json|night\.css|light\.css)|apps\/night\/licences\.html|core\/legacy-ui\/style\.css|core\/tokens\.css)$/.test(f)||/^(core|apps\/(full|night|light))\/.+\.js$/.test(f)&&!/\/vendor\//.test(f)||/^(core|apps\/(full|night|light))\/data\/.+\.json$/.test(f);   // LIGHT-2: + the third app
+const isShippedText=f=>/^apps\/site\/.+\.(html|css|js)$/.test(f)||/^(index\.html|apps\/(full|night|light|space)\/(index\.html|sw\.js|manifest\.json|night\.css|light\.css)|apps\/(night|space)\/licences\.html|core\/legacy-ui\/style\.css|core\/tokens\.css)$/.test(f)||/^(core|apps\/(full|night|light|space))\/.+\.js$/.test(f)&&!/\/vendor\//.test(f)||/^(core|apps\/(full|night|light|space))\/data\/.+\.json$/.test(f);   // LIGHT-2; SPACE-1: + the third app
 const isRefText=f=>/^docs\/night\/prototypes\/.+\.html$/.test(f);   // RUN 5: reference prototypes — their addresses must be «reference» entries
 export function gather(){
   const files=walk('').sort(), texts={};
@@ -107,7 +107,7 @@ export function check(inp){
   for(const it of items) if((it.urls||[]).length && !urlUsed.get(it.id)) diff.push(`entry ${it.id}: none of its addresses is used any more — remove the entry`);
   // (3) files that are not our code, data or docs
   const fileOwner=f=>items.find(it=>(it.files||[]).includes(f));
-  for(const f of files){ if(!(/^(core|apps\/(full|night))\/vendor\//.test(f)||!OWN_EXT.has(extname(f).toLowerCase()))) continue; cases++;   // CORE-22: core/vendor/ too (MediaPipe's files)
+  for(const f of files){ if(!(/^(core|apps\/(full|night|space))\/vendor\//.test(f)||!OWN_EXT.has(extname(f).toLowerCase()))) continue; cases++;   // CORE-22: core/vendor/ too (MediaPipe's files)
     if(!fileOwner(f)) diff.push(`${f}: a file that is not our code — not in the register (${REG_FILE})`); }
   // (4) packages of the developer tools
   for(const [key,p] of Object.entries(lock.packages||{})){ if(!key) continue; cases++;

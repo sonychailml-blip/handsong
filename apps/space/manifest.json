@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Handsong Night",
-  "short_name": "Handsong Night",
-  "description": "Quiet music you play with your hands in front of the camera.",
+  "name": "Handsong Space",
+  "short_name": "Handsong Space",
+  "description": "Music played with the hands in front of a camera: an interactive stand.",
   "lang": "en",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

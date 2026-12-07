@@ -1,7 +1,7 @@
 {
   "format": "handsong/profile",
   "version": 1,
-  "id": "profile.night",
+  "id": "profile.space",
   "name": {"en": "Night", "ru": "Night"},
   "roles": ["ld"],
   "handFn": {"ld": {"L": "fx", "R": "note"}},

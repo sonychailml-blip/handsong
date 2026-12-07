@@ -843,6 +843,695 @@ handsong.app (SITE-1): the language.
 SITE-9: the page-view counter's queue (Vercel Web Analytics; register entry «vercel-web-analytics», decision Q14): calls made before /_vercel/insights/script.js loads are queued.
 - exports: none
 
+## apps/space/audiolab.js
+AUDIO-3 — THE AUDIO LAB (development edition only; the founder hunts the rain's dropouts).
+- const (4): `LAB_LATENCY`, `labDbg`, `labWavDbg`, `labRecNodeDbg`
+- fn (2): `labOpen`, `labWire`
+
+## apps/space/bed.js
+NIGHT-3 stage 4: THE MUSIC BED's DOOR AND ITS v1 DRIVER (live) — the state the Music button and the settings set (off / still / drift / glimmer, the volume, the response switch, all remembered by t…
+- const (11): `BED_SEED`, `BED_ENGINES`, `bedEngineReady`, `bedTakesDrone`, `bedModeOf`, `bedVolumeOf`, `bedAnswerOf`, `bedEngineOf`, `bedPaletteOf`, `bedLightOf`, `bedDbg`
+- fn (11): `bedViewOver`, `bedSetMode`, `bedSetVolume`, `bedSetAnswer`, `bedSetEngine`, `bedSetPalette`, `bedSetLight`, `bedHold`, `bedResume`, `bedTick`, `bedPlan`
+
+## apps/space/bed2.js
+NIGHT-4: THE MUSIC BED v2's DRIVER (live and offline).
+- const (18): `BED2_AHEAD`, `LOFI_AHEAD`, `bed2LofiEngine`, `lofiAheadDbg`, `bedBrushDbg`, `jazzMoodOf`, `bedJazzDbg`, `bed2LofiSet`, `bed2BuskSet`, `bed2LofiMissed`, `bed2LofiDbg`, `bed2ViewOver`, `bed2Failed`, `bed2SamplerSet`, `bed2Dbg`, `bed2StatsLive`, `bed2NodeDbg`, `bed2ViewDbg`
+- fn (6): `bed2Load`, `bed2On`, `bed2Off`, `bed2Volume`, `bed2Tick`, `bed2Plan`
+- → ./sound/bed2.js (1): `bed2Stats`
+
+## apps/space/calib.js
+NIGHT-2 stage 2: the hand's calibration screens over CORE-1's engine (core/handcal.js; design docs/night/design/NIGHT-2-calibration/DESIGN.md).
+- const (8): `CAL_KEY`, `CAL_OPEN`, `travelS`, `travelPos`, `fxV`, `fxPos`, `calActive`, `calDbg`
+- fn (11): `calWire`, `calOfferIfNew`, `calDueNow`, `calOffered`, `calStep`, `calSideApply`, `calSideSet`, `calResetAll`, `calAbort`, `calSettingsRender`, `calTick`
+
+## apps/space/camera.js
+NIGHT-10 — CHOOSING THE CAMERA (Settings → Camera).
+- const (3): `CAM_KEY`, `camEnvDbg`, `camDbg`
+- fn (3): `camRestore`, `camWire`, `camRender`
+
+## apps/space/cards.js
+NIGHT-7 — THE FIRST CARDS: after the calibration offer on a first start (and from Settings → «How to play»), four short cards with simple drawn pictures, written from the real gestures (core/gestur…
+- const (7): `cardsEnvNow`, `CARDS_KEY`, `cardsDue`, `cardsDone`, `cardsOpen`, `cardsDbg`, `cardsEnvDbg`
+- fn (2): `cardsShow`, `cardsWire`
+
+## apps/space/coach.js
+NIGHT-11 part 4 — PLAY FIRST, TEACH INSIDE: the DOM side of the one coaching line (the law: pure/coach.js).
+- const (4): `coachTextOf`, `coachShown`, `coachDbg`, `coachSpeedDbg`
+- fn (6): `coachBegin`, `coachTick`, `coachWire`, `coachSeeAdd`, `coachShowDbg`, `coachResetDbg`
+
+## apps/space/contact.js
+STATS-1 — «WRITE TO US» in Settings: the address as selectable text, a copy button and a mail link (a convenience: many players have no mail app set up, so the address itself comes first).
+- const (1): `contactDbg`
+- fn (1): `contactWire`
+
+## apps/space/early.js
+CORE-20 (audit P1) — MEDIAPIPE'S BINARY EARLY, NEVER AGAINST THE PAGE'S OWN FILES.
+- exports: none
+
+## apps/space/edition.js
+NIGHT-7b — NIGHT'S EDITION: the build's (core/edition.js: 'release' in a players' build) or, on any page, «?release» in the address — so the players' settings can be checked on Live Server without …
+- const (2): `NIGHT_EDITION`, `devItems`
+
+## apps/space/film.js
+SHARE-1 — FILMING A CLIP WHILE PLAYING (way A, the founder 2026-11-26: start and stop by the person, the screen's shape, 60 s at most, the mark on the whole clip; docs/night/SHARE-PLAN.md).
+- const (4): `FILM`, `FILM_Q`, `filmWayDbg`, `filmState`
+- fn (6): `filmSupport`, `filmStart`, `filmStop`, `filmCanShare`, `filmShare`, `filmSave`
+
+## apps/space/filmbars.js
+SHARE-2 — THE BARS IN A CLIP: the depth bar and the three effects bars are page markup (shell.js sets them), so a clip filmed from the canvases would not show what the hands change.
+- fn (1): `filmBars`
+
+## apps/space/filmlab.js
+SHARE-1 — THE CLIP TEST (development edition only; the founder checks way A before the players' record button is built).
+- const (1): `filmLabDbg`
+- fn (2): `filmLabOpen`, `filmLabWire`
+
+## apps/space/filmui.js
+SHARE-3 — THE PLAYERS' CLIP BUTTON (the founder's choices: docs/night/SHARE-PLAN.md «The players' interface», «The look: Counter inside»).
+- const (6): `CLIP`, `filmBusy`, `filmCardOpen`, `filmUiDbg`, `filmUiTapDbg`, `filmUiBlobDbg`
+- fn (4): `filmTip`, `filmUiTick`, `filmUiWire`, `filmUiSetDbg`
+
+## apps/space/forestlabel.js
+FOREST-2 (the founder: «so I can see what is drawn»): a small label in the corner, ONLY when the address carries a forest switch (?forest=…) — «level: Detailed · forest: roots», the level the room …
+- fn (1): `forestLabelWire`
+
+## apps/space/fullscreen.js
+NIGHT-7c — FULL SCREEN on computers and Android (Chrome, Edge, Firefox; iPadOS Safari through its prefixed door).
+- const (10): `fsApi`, `fsOn`, `fsStandalone`, `FS_RETRIES`, `fsStarted`, `fsOnChange`, `fsAsking`, `fsCanToggle`, `fsDbg`, `fsAskAlwaysDbg`
+- fn (3): `fsBegin`, `fsCamera`, `fsToggle`
+
+## apps/space/guard.js
+NIGHT-11 part 2 (audit P2, W5) — AN HONEST START, before any module runs.
+- exports: none
+
+## apps/space/icons.js
+NIGHT-7c — NIGHT'S OWN DRAWN ICONS (our own work, rule #32), added to the shared table through core's door (CORE-15) before the page's markup is filled (main.js imports this right after the texts).
+- const (1): `NIGHT_ICONS`
+
+## apps/space/lang/de.js
+LANG-1 — Night's texts in German (informal «du»).
+- default (1): `default`
+
+## apps/space/lang/es.js
+LANG-1 — Night's texts in Spanish (informal «tú»).
+- default (1): `default`
+
+## apps/space/lang/fr.js
+LANG-1 — Night's texts in French («vous»).
+- default (1): `default`
+
+## apps/space/lang/it.js
+LANG-1 — Night's texts in Italian (informal «tu»).
+- default (1): `default`
+
+## apps/space/lang/ka.js
+LANG-1 — Night's texts in Georgian (the polite plural, თქვენ).
+- default (1): `default`
+
+## apps/space/lang/pt.js
+LANG-1 — Night's texts in Portuguese («você», neutral wording close to Brazil's).
+- default (1): `default`
+
+## apps/space/learn.js
+NIGHT-17 stage 3 — THE IN-PLAY LESSON (Light's LIGHT-30/31/32 lesson, Night's own copy: apps never import each other).
+- const (6): `learnWant`, `learnDue`, `learnOn`, `learnMenu`, `learnDbg`, `learnAutoDbg`
+- fn (4): `learnBegin`, `learnEnd`, `learnFrame`, `learnWire`
+
+## apps/space/learnhand.js
+NIGHT-17 (a copy of Light's LIGHT-30 file: apps never import each other; + a soft glow) — THE SHOWING HAND of the in-play lesson (learn.js): a soft light silhouette that shows a movement once.
+- const (1): `ease`
+- fn (3): `ghostPoints`, `drawGhost`, `spark`
+
+## apps/space/learnlaw.js
+NIGHT-17 (a copy of Light's LIGHT-30/31 law; part 2's «reverb» is Night's «depth») — THE IN-PLAY LESSON'S LAW (pure, no DOM): steps the person does with their own hands while Night plays as always.
+- const (2): `LEARN`, `learnNew`
+- fn (1): `learnStep`
+
+## apps/space/lifecycle.js
+NIGHT-11 part 1 — WHEN THE PHONE LOOKS AWAY (audit W1, W2, W3).
+- const (3): `lifeDbg`, `lifeLockDropDbg`, `lifeOldDbg`
+- fn (1): `lifeStart`
+
+## apps/space/main.js
+SPLIT-2: the Night app's entry: its shell, its rooms, its profile (NIGHT-7b: the ghost light is gone — the first cards replace it).
+- const (2): `START_ROOM_MS`, `startRoomDbg`
+
+## apps/space/notice.js
+NIGHT-11 — ONE NOTICE LINE for what needs the person's tap now: the sound stopped by the phone («Tap to continue»), the camera that stopped (part 1), a start problem shown in the forest.
+- const (3): `NOTICE_PRI`, `noticeOf`, `noticeDbg`
+- fn (3): `noticeShow`, `noticeHide`, `noticeWire`
+
+## apps/space/persist.js
+NIGHT-15: ASK ONCE TO KEEP NIGHT'S FILES (pure/persist.js decides).
+- const (1): `persistDbg`
+- fn (3): `persistAsk`, `persistSoon`, `persistInfo`
+
+## apps/space/pure/ambience.js
+THE AMBIENCE'S SEEDED LAWS (RUN 7, C4c; docs/night/QUALITY.md points 1, 5, 8; Night's own since CORE-7): pure (rule #36), node-tested (data row «NIGHT cricket schedule (app)»).
+- const (1): `NATURE_CRICKETS`
+- fn (3): `windNoise`, `cricketStream`, `chirpShape`
+
+## apps/space/pure/bed.js
+NIGHT-3 stage 4: THE MUSIC BED's LAW — what plays and when, as numbers (pure, rule #36; data row «NIGHT music bed law (app)»).
+- const (5): `BED_OFF`, `BED_ANSWER`, `bedNext`, `padRange`, `chordPcs`
+- fn (5): `voiceLead`, `rootWeights`, `bedInit`, `bedSoon`, `bedStep`
+
+## apps/space/pure/bed2.js
+NIGHT-4: THE MUSIC BED v2's LAW — what plays and when, as numbers (pure, rule #36; data row «NIGHT music bed v2 law (app)»).
+- const (4): `BED2_SEED`, `bed2Reg`, `BED2_WORK`, `BED2_TABLE`
+- fn (9): `bed2Fold`, `bed2Density`, `bed2Init`, `bed2Soon`, `bed2LoopReg`, `bed2Voice`, `bed2Step`, `bed2Work`, `bed2Tables`
+
+## apps/space/pure/bedjazz.js
+RAIN-4: THE JAZZ BED's LAW — late-night jazz in the rain, as numbers (pure, rule #36; data row «RAIN jazz bed (app)»).
+- const (4): `JAZZ_SEED`, `JAZZ_N`, `JAZZ_REG`, `jazzDegrees`
+- fn (4): `jazzVoicing`, `jazzBassStep`, `jazzInit`, `jazzStep`
+
+## apps/space/pure/bedscore.js
+RAIN-4b: A COMPOSED PIECE PLAYED FROM ITS SCORE (pure, rule #36; data row «RAIN jazz bed (app)»).
+- const (4): `SCORE_FORMAT`, `scoreBars`, `scoreChords`, `scoreSeconds`
+- fn (3): `scoreCheck`, `scoreInit`, `scoreStep`
+
+## apps/space/pure/brook.js
+NIGHT-8: THE STREAM'S MURMUR — the law and the synthesis, pure (rule #36; data row «NIGHT stream sound (app)»), run unchanged by the nature worklet (apps/night/worklets/nature-worklet.js) and by th…
+- const (2): `BROOK`, `brookStats`
+- fn (4): `checkBrookVoices`, `brookNew`, `brookRender`, `brookOut`
+
+## apps/space/pure/brookrec.js
+NIGHT-8b: THE STREAM FROM A RECORDING — the law, pure (rule #36; data row «NIGHT stream recording (app)»), run unchanged by the nature worklet (apps/night/worklets/nature-worklet.js) and by the lis…
+- const (3): `BROOK_REC`, `recMinLen`, `recStats`
+- fn (2): `recNew`, `recOut`
+
+## apps/space/pure/camera.js
+NIGHT-10 — THE CAMERAS AS THE PERSON READS THEM (pure, rule #36; data row «NIGHT camera names (app)»).
+- const (2): `cleanCamName`, `camMobile`
+- fn (1): `cameraNames`
+
+## apps/space/pure/coach.js
+NIGHT-11 part 4 — PLAY FIRST, TEACH INSIDE (REVIEW-1 wow-gap §1).
+- const (4): `COACH`, `COACH_IDS`, `COACH_KEY`, `coachNew`
+- fn (3): `coachSeen`, `coachStep`, `coachOrderOk`
+
+## apps/space/pure/cycle.js
+RUN 9 — THE NIGHT over the forest, as numbers.
+- const (7): `NIGHT`, `CLOUD_PASSES`, `sleepProgress`, `MOOD_TC`, `RARE`, `EMBLEM_AT`, `emblemPoints`
+- fn (4): `nightAt`, `nightDeep`, `rareInit`, `rareStep`
+
+## apps/space/pure/fsicons.js
+NIGHT-8b — THE FULL-SCREEN SIGN, pure data (apps/night/icons.js draws it filled): the plain standard sign, four separate corner brackets with square corners (thin round-joined strokes read as a pin…
+- const (2): `FS_ENTER`, `FS_EXIT`
+
+## apps/space/pure/handlight.js
+NIGHT-13 — THE HAND'S LIGHT: WHERE IT SITS AND HOW BRIGHT (pure, rule #36; data row «NIGHT hand light anchor (app)»).
+- const (4): `HANDLIGHT`, `handLightK`, `HANDLIGHT_GLOW_OLD`, `handLightNew`
+- fn (3): `handLightGlow`, `handLightRatios`, `handLightStep`
+
+## apps/space/pure/heard.js
+NIGHT-6 slice 1 — WHEN A SOUND IS HEARD, on the page's clock.
+- const (1): `heardMs`
+
+## apps/space/pure/homehint.js
+NIGHT-7c — WHO GETS THE «ADD TO HOME SCREEN» CARD (pure: the data row and the cards row feed it made-up devices).
+- fn (1): `homeHintFor`
+
+## apps/space/pure/inapp.js
+NIGHT-11 part 2 — LINKS OPENED INSIDE A MESSENGER (audit W4).
+- const (3): `IN_APPS`, `QUICK_DENY_MS`, `quickDeny`
+- fn (1): `inAppOf`
+
+## apps/space/pure/layers.js
+RAIN-3: A ROOM's LAYERED RECORDINGS — near and far, crossfaded by the focus — and its EVENT SOUNDS on a seeded schedule (pure, rule #36; data row «RAIN nature (app)»), run unchanged by the nature w…
+- const (3): `LAYERS`, `layerMinLen`, `layersStats`
+- fn (11): `layersEvents`, `layersNew`, `layersRec`, `layersPasses`, `layersTrams`, `layersDensity`, `layersFocus`, `layersRain`, `layersSkip`, `layersOn`, `layersOut`
+
+## apps/space/pure/lofi.js
+RAIN-4c / RAIN-4d: THE ROOM'S MUSIC AS LO-FI (pure, rule #36; data row «RAIN lo-fi bed (app)»).
+- const (8): `LOFI_FORMAT`, `LOFI_DRUMS`, `LOFI_LAYERS`, `LOFI_LEVELS`, `LOFI_REG`, `LOFI_GEN`, `lofiBarSec`, `lofiChords`
+- fn (12): `lofiCheck`, `lofiVoice`, `lofiComp`, `passStep`, `lofiSafe`, `lofiInit`, `lofiBarAt`, `lofiGain`, `lofiLevel`, `lofiStop`, `lofiFadeIn`, `lofiStep`
+
+## apps/space/pure/mp4.js
+SHARE-1 — THE MP4 WRITER (ISO/IEC 14496-12 base media file format + 14496-15 for H.264 and 14496-3/-14 for AAC; written from the standards, our own code — rule #32).
+- fn (2): `mp4Write`, `mp4Read`
+
+## apps/space/pure/passes.js
+RAIN-1: PASSING VEHICLES — one law for the picture and the sound (pure, rule #36; data row «RAIN car passes (app)»).
+- const (1): `passBook`
+- fn (8): `passBookSet`, `passBookAt`, `passTraffic`, `passTramEvents`, `passEvents`, `stopVisit`, `stopAt`, `stopSounds`
+
+## apps/space/pure/persist.js
+NIGHT-15: KEEP NIGHT'S FILES — whether to ask the browser for persistent storage (navigator.storage.persist), so a browser short of space does not drop the precache.
+- const (2): `PERSIST_KEY`, `promptsFor`
+- fn (2): `persistPlan`, `persistLine`
+
+## apps/space/pure/pixels.js
+NIGHT-11 part 5 — THE SCENE'S PIXEL BUDGET (audit P4).
+- const (6): `PIX_LEVELS`, `PIX_STEP`, `GUARD`, `ratioOld`, `bufferOf`, `guardNew`
+- fn (3): `sceneRatio`, `stepsOf`, `guardNext`
+
+## apps/space/pure/quality.js
+NIGHT-16 — THE QUALITY CHOICE: one control, heaviest to lightest.
+- const (4): `QUALITIES`, `qualityFrom`, `qualityState`, `firstQualityOf`
+- fn (1): `weakGpu`
+
+## apps/space/pure/room.js
+NIGHT-3: THE ROOM RECORD's shape and validator (pure, rule #36; data row «NIGHT room records» with controls).
+- const (11): `ROOM_FORMAT`, `STILL_LIFE`, `ROOM_IDS`, `ROOM_LEVELS`, `ROOM_ACOUSTICS`, `TINT_INK`, `contrastOf`, `roomLook`, `roomModes`, `roomFov`, `ROOM_DAMAGES`
+- fn (1): `checkRoom`
+
+## apps/space/pure/startdrops.js
+RAIN-R1 — THE RAIN'S START SCREEN IS ALIVE: a few drops slide down the glass over the start still (the forest has its fireflies).
+- const (1): `START_DROPS`
+- fn (2): `startDrops`, `startDropAt`
+
+## apps/space/pure/still.js
+DESIGN-1 part D: THE START SCREEN'S STILL AND THE REVEAL — the law (pure, rule #36; data row «NIGHT start still (app)»).
+- const (9): `STILL`, `STILL_PHASES`, `stillEase`, `stillDot`, `stillFile`, `stillTan`, `stillWidest`, `stillVeilMax`, `DOT`
+- fn (7): `stillPhase`, `stillLook`, `stillFit`, `stillVeil`, `dotFlare`, `dotGate`, `dotFlight`
+
+## apps/space/roomdoors.js
+RAIN-4: A ROOM'S OWN MUSIC — the shell's doors (core/legacy-ui/ui.js shellDoors) seen through the current room.
+- const (1): `roomDoorsDbg`
+- fn (4): `roomTimbresInstall`, `roomDoors`, `roomMusicApply`, `roomMusicNote`
+
+## apps/space/rooms/forest/forest-answers.js
+NIGHT-6 slice 1 — THE FOREST ANSWERS (parts of the night forest room; forest.js builds them; the numbers are ./pure/answers.js): - DEW: points on the low leaves in view, one draw; each twinkles on …
+- fn (1): `buildAnswers`
+
+## apps/space/rooms/forest/forest-canopy.js
+NIGHT-6 slice 7 — THE CANOPY AND THE MOON'S WINDOW (a part of the night forest room; forest.js builds it; the numbers are ./pure/canopy.js): - CROWNS on the trees and the UNDERSTOREY (young trees, …
+- fn (2): `buildCanopy`, `patchDapple`
+
+## apps/space/rooms/forest/forest-cull.js
+FOREST-2e — THE CULL (FOREST-2f: the default; ?forest=nocull without it): objects the player NEVER sees from the fixed view — on every screen shape, through the camera's breathing and its widest le…
+- fn (2): `cullTargets`, `cullApply`
+
+## apps/space/rooms/forest/forest-detail.js
+RUN 9 (slice 3) — THE FOREST'S DETAIL.
+- const (1): `DETAIL`
+- fn (1): `buildDetail`
+
+## apps/space/rooms/forest/forest-floor.js
+NIGHT-6 slice 3 — THE FOREST FLOOR (parts of the night forest room; forest.js builds them; the places are ./pure/floor.js): the herb layer — wood sorrel, broad-leaved herbs, bilberry, wood anemones…
+- fn (2): `plantMaterial`, `buildFloor`
+
+## apps/space/rooms/forest/forest-ground.js
+NIGHT-8 — THE BARE GROUND'S LARGE SCALE (a part of the night forest room; forest.js applies it to the ground's material, after the ground waves and the wet banks).
+- const (1): `GROUND_GRADE`
+- fn (2): `patchGroundMacro`, `patchGroundNight`
+
+## apps/space/rooms/forest/forest-gust.js
+NIGHT-6 slice 6 — THE EFFECTS HAND MOVES THE FOREST (a part of the night forest room; forest.js builds it; the numbers are ./pure/gust.js).
+- fn (1): `buildGust`
+
+## apps/space/rooms/forest/forest-hidden.js
+NIGHT-6 slice 9 — HIDDEN THINGS THE LIGHT FINDS (a part of the night forest room; forest.js builds it; the numbers are ./pure/hidden.js).
+- fn (2): `foxUniforms`, `buildHidden`
+
+## apps/space/rooms/forest/forest-life.js
+RUN 9 (slice 2) — THE FOREST ANSWERS THE PLAYING, softly (never busy).
+- const (1): `WATER_GL`
+- fn (5): `patchGroundWaves`, `patchSway`, `patchWetGround`, `patchSoftEdges`, `buildLife`
+
+## apps/space/rooms/forest/forest-light.js
+SPEED-1 step 5 — THE LIGHT QUALITY'S FOREST (the founder chose all three after looking live, 2026-11-24).
+- const (1): `THIN_MIN`
+- fn (1): `buildLightParts`
+
+## apps/space/rooms/forest/forest-memo.js
+SPEED-1 step 6 — THE FOREST'S PLACES REMEMBERED FOR THE SESSION.
+- const (5): `PLACES_FORMAT`, `PLACES_ONCE`, `PLACES_SKIP`, `WORLDS_KEPT`, `forestMemoDbg`
+- fn (4): `placesKey`, `memoSeed`, `memoExport`, `placeMemo`
+
+## apps/space/rooms/forest/forest-mirror.js
+NIGHT-9 — THE WATER'S MIRROR (a part of the night forest room; forest.js builds it after the paint pass).
+- const (2): `MIRROR_LAYER`, `MIRROR_LOOK`
+- fn (1): `buildMirror`
+
+## apps/space/rooms/forest/forest-natural.js
+FOREST-2 — THE FOREST'S OBJECTS MADE NATURAL (parts of the night forest room, only with the address word ?forest=new; forest.js NEW).
+- const (8): `NATURAL_TEX`, `NATURAL_NEED`, `naturalFilesDbg`, `NAT_UNI`, `NAT_HEAD`, `NAT_PRE`, `NAT_SPOTS`, `NAT_NORMAL`
+- fn (8): `naturalAssets`, `naturalHas`, `naturalTextures`, `cushionGeo2`, `cushionRock`, `natStump`, `natSnag`, `natRock`
+
+## apps/space/rooms/forest/forest-paint.js
+NIGHT-6 slice 8 — THE PAINTED DISTANCE AND THE FILM (the night forest room's picture pass; forest.js builds it; the numbers are ./pure/paint.js).
+- fn (1): `buildPaint`
+
+## apps/space/rooms/forest/forest-rare.js
+RUN 9 (slice 4) — THE FOREST'S RARE EVENTS (every few minutes, never the same kind twice in a row; the schedule is apps/night/pure/cycle.js rareStep, seeded): a FALLING STAR streaks across the sky …
+- const (1): `RARE_LOOK`
+- fn (1): `buildRare`
+
+## apps/space/rooms/forest/forest-stream.js
+NIGHT-6 slice 4 — THE STREAM'S SURROUNDINGS (parts of the night forest room; forest.js builds them; the water's own shader is in forest-life.js; the numbers are ./pure/stream.js): - WET MOSSY ROCKS…
+- fn (1): `buildStream`
+
+## apps/space/rooms/forest/forest-wood.js
+NIGHT-6 slice 5 — MOSS, ROOTS AND FALLEN WOOD (parts of the night forest room; forest.js builds them; the places are ./pure/wood.js): - THE WOOD: roots of the near trees, a log on the bank, a log a…
+- const (3): `gnd7Src`, `lookSrc`, `patchBark`
+- fn (6): `woodUniforms`, `barkAttrs`, `trunkGeo`, `limbGeo`, `buildWood`, `patchShade`
+
+## apps/space/rooms/forest/forest.js
+VIS1c (RUN 6, Night plan §3) — THE NIGHT FOREST ROOM's picture: a scene module built with three.js r128 (vendored, loaded by the scene host apps/night/scene/host.js).
+- const (15): `FOREST_LEVELS`, `FOREST_BOUNDS`, `GROUND_ALBEDO`, `FOREST_TEX`, `forestGroundDbg`, `FOREST_PARTS`, `FOREST_DEFAULT`, `forestNewDbg`, `forestNewAssets`, `forestCullDbg`, `forestCullListDbg`, `forestApartDbg`, `NIGHT_PRECACHE_PREFIX`, `forestAssetsDbg`, `SPEED_BEFORE`
+- fn (3): `forestAssets`, `forestHas`, `buildForest`
+- → ./pure/layout.js (1): `FOREST_SEED`
+
+## apps/space/rooms/forest/pure/answers.js
+NIGHT-6 slice 1 — THE FOREST ANSWERS, as numbers.
+- const (3): `ANSWERS`, `dewLight`, `webLight`
+- fn (5): `dewPlaces`, `webPlaces`, `noteRingAmp`, `swellAt`, `bedClusters`
+
+## apps/space/rooms/forest/pure/canopy.js
+NIGHT-6 slice 7 — THE CANOPY AND THE MOON'S WINDOW, as numbers.
+- const (3): `CANOPY`, `CROWN_ATLAS`, `MOON_VIEW`
+- fn (5): `crownCellUv`, `viewAngles`, `inGap`, `youngLeaf`, `canopyPlaces`
+
+## apps/space/rooms/forest/pure/cull.js
+FOREST-2e — THE CULL LIST, GENERATED by tools/forest-cull.mjs (never by hand): per level, per static instanced mesh, the instances no view ever shows (../forest-cull.js applies it behind ?forest=cu…
+- const (1): `FOREST_CULL`
+
+## apps/space/rooms/forest/pure/fireflies.js
+VIS1c (RUN 6, Night plan §3.1) — the night forest's WILD FIREFLIES and its ground, as numbers.
+- const (4): `FOREST_FLIES`, `holdK`, `RELIEF`, `FOREST_DEPTH`
+- fn (6): `rateK`, `forestGround`, `fliesInit`, `fliesStep`, `fliesDart`, `depthDistance`
+
+## apps/space/rooms/forest/pure/floor.js
+NIGHT-6 slice 3 — THE FOREST FLOOR, as numbers.
+- const (7): `FLOOR_ATLAS`, `HERBS`, `FLOOR`, `fbm`, `moistAt`, `lightAt`, `SIZE`
+- fn (2): `cellUv`, `floorPlaces`
+
+## apps/space/rooms/forest/pure/forestlife.js
+RUN 9 — THE FOREST'S LIFE, as numbers.
+- const (7): `STREAM`, `STREAM_LINE`, `CARVE`, `LIFE`, `pulseOf`, `RINGS`, `ringsNew`
+- fn (6): `streamAt`, `streamNear`, `bankGround`, `lifePlaces`, `ringAdd`, `ringsAge`
+
+## apps/space/rooms/forest/pure/ground.js
+NIGHT-8 — THE BARE GROUND'S LARGE SCALE and its SMALL THINGS, as numbers.
+- const (2): `MACRO`, `LITTER`
+- fn (2): `macroAt`, `litterPlaces`
+
+## apps/space/rooms/forest/pure/gust.js
+NIGHT-6 slice 6 — THE EFFECTS HAND MOVES THE FOREST, as numbers.
+- const (2): `GUST`, `gustNew`
+- fn (5): `gustStep`, `gustBend`, `leafSpawn`, `leafAt`, `wakeOf`
+
+## apps/space/rooms/forest/pure/hidden.js
+NIGHT-6 slice 9 — HIDDEN THINGS THE LIGHT FINDS, as numbers.
+- const (3): `FOX`, `FLOWERS`, `foxTrail`
+- fn (4): `foxTrailStep`, `foxAt`, `flowerPlaces`, `flowerStep`
+
+## apps/space/rooms/forest/pure/layout.js
+NIGHT-6 slice 5 — TODAY'S FOREST'S PLACES, as numbers (pure, rule #36), for whoever needs them outside the room: the bake tool paints the contact shadows under the trunks and rocks (tools/forest-ba…
+- const (3): `FOREST_SEED`, `PAINT_DRAWS`, `ROCKS_TODAY`
+- fn (2): `forestTrunks`, `forestTrunkYaws`
+
+## apps/space/rooms/forest/pure/natural.js
+FOREST-2 — THE FOREST'S OBJECTS MADE NATURAL, as numbers (pure, rule #36; data row «FOREST natural (app)», browser row «FOREST plants clear of solids»).
+- const (8): `NATURAL`, `GROWERS`, `flareLobes`, `ROOT_RINGS`, `stumpShape`, `stumpRadius`, `EYE_Y`, `fernSpot`
+- fn (20): `rootGround`, `rootsOrganic`, `rootTopAt`, `solidsOf`, `solidHit`, `clearSpot`, `rootHit`, `stumpHit`, `shroomsFree`, `growersOn`, `sightBlock`, `keepSize`, `solids3Of`, `inSolid3`, `withCones`, `frondPoints`, `fineFrondPoints`, `herbPoints`, `cardSpot`, `spraysClear`
+
+## apps/space/rooms/forest/pure/paint.js
+NIGHT-6 slice 8 — THE PAINTED DISTANCE AND THE FILM, as numbers.
+- const (3): `PAINT`, `strokeR`, `breathAt`
+- fn (2): `strokeTaps`, `vignetteAt`
+
+## apps/space/rooms/forest/pure/relief.js
+NIGHT-9 — THE GROUND'S ROOT BULGES AND OCCLUSION, as numbers (pure, rule #36; data row «FOREST relief (app)»).
+- const (2): `ROOTS`, `AO`
+- fn (2): `groundRoots`, `groundOcclusion`
+
+## apps/space/rooms/forest/pure/room.js
+NIGHT-3: THE FOREST ROOM'S RECORD — what the room is, as data (pure, rule #36; checked by apps/night/pure/room.js, data row «NIGHT room records»).
+- const (1): `FOREST_ROOM`
+
+## apps/space/rooms/forest/pure/sil.js
+NIGHT-13: THE FOREGROUND SILHOUETTES — dark fronds and a branch held in the corners of the view (pure, rule #36).
+- const (2): `SIL_TALL`, `FOREST_SIL`
+- fn (1): `silScreen`
+
+## apps/space/rooms/forest/pure/spacing.js
+FOREST-2e — PLANTS APART (the founder: a young spruce and a big fern grew from almost the same spot, their textures merged).
+- const (3): `SPACING`, `spruceBase`, `LEFT_PAIR`
+- fn (5): `spruceReach`, `inSpruce`, `sprucesMerge`, `fernInSpruces`, `mergedPairs`
+
+## apps/space/rooms/forest/pure/spruce.js
+FOREST-2b «spruce» — FOREST-1's YOUNG SPRUCES, brought back (the founder liked them on captures but never saw them in the app: the level bug).
+- const (4): `SPRUCES`, `FOLIAGE_ATLAS`, `LOWER`, `SPRUCE`
+- fn (7): `foliageCellUv`, `viewAt`, `inMiddle`, `cardBasis`, `youngSpruces`, `sprucesAt`, `spruceBlocks`
+
+## apps/space/rooms/forest/pure/stream.js
+NIGHT-6 slice 4 — THE STREAM'S LIFE, as numbers.
+- const (3): `STREAM_LIFE`, `streamLength`, `STREAM_SOUND`
+- fn (7): `outOfWater`, `streamRocks`, `streamPebbles`, `floatersInit`, `floatAt`, `mistStrips`, `streamVoices`
+
+## apps/space/rooms/forest/pure/trunkbase.js
+FOREST-2c «roots» — A TRUNK AND ITS ROOTS AS ONE SURFACE (pure, rule #36).
+- const (1): `TRUNK_BASE`
+- fn (4): `seenTrunks`, `inv4`, `trunkLocal`, `trunkBase`
+
+## apps/space/rooms/forest/pure/water.js
+NIGHT-9 — THE STREAM'S FLOW, as numbers (pure, rule #36; data row «FOREST water flow (app)»).
+- const (1): `WATER_FLOW`
+- fn (2): `waterWidth`, `waterSpeed`
+
+## apps/space/rooms/forest/pure/wood.js
+NIGHT-6 slice 5 — MOSS, ROOTS AND FALLEN WOOD, as numbers.
+- const (6): `WOOD`, `trunkRadius`, `trunkOuter`, `barkUvGap`, `barkMossUnit`, `blobDark`
+- fn (8): `flareAt`, `barkMoss`, `barkUv`, `woodPieces`, `nearTrees`, `twigShape`, `woodPlaces`, `shadeBlobs`
+
+## apps/space/rooms/forest/standin.js
+NIGHT-3: the forest's 2D STAND-IN — the «low» level and the fallback without WebGL (or after a lost context): the night's two colours and a soft glow at each hand (the playing hand lime, the effect…
+- fn (1): `standInForest`
+
+## apps/space/rooms/index.js
+NIGHT-3: THE ROOMS — the order a player meets them (ids, rule #37) and each room's parts: its record (data), its 2D stand-in, and its scene code, loaded only when the room is first opened.
+- const (5): `ROOMS`, `roomsAll`, `roomById`, `roomAdd`, `roomRemove`
+
+## apps/space/rooms/rain/ep-worklet.js
+AUDIO-4 — THE BED'S ELECTRIC PIANO IN ONE NODE («rain-ep»; loaded by rooms/rain/lofi.js).
+- exports: none
+
+## apps/space/rooms/rain/heard.js
+NIGHT-15: THE RAIN ROOM HEARD WITHOUT ITS PICTURE (Dark, Camera, the 2D stand-in, an opening).
+- const (1): `RAIN_FOCUS`
+- fn (1): `rainHeard`
+
+## apps/space/rooms/rain/install.js
+RAIN-R1: THE RAIN ROOM, A REAL ROOM (the founder: the free part is the forest AND the rain).
+- const (1): `RAIN`
+- fn (1): `rainSetup`
+
+## apps/space/rooms/rain/lofi.js
+RAIN-4c / RAIN-4d: THE LO-FI BED'S SOUND (the rain room's; the player is apps/night/pure/lofi.js, the driver apps/night/bed2.js).
+- const (3): `LOFI_MIX`, `NYLON`, `EP_LONG`
+- fn (2): `nylonBuffer`, `lofiEngine`
+
+## apps/space/rooms/rain/pure/busker.js
+RAIN-7: THE STREET MUSICIAN under the café's awning, playing along with our music — a pure seeded law (rule #36; data row «RAIN street law (app)»).
+- const (2): `BUSK`, `buskOn`
+- fn (1): `buskNotes`
+
+## apps/space/rooms/rain/pure/city.js
+RAIN-0b: THE VIEW LAW — the eye on the 8th floor, looking slightly down and diagonally along the boulevard (concept §3), as ONE pure projection used by the painting, the depth map, the lights, the …
+- const (22): `CAM`, `STREET`, `BEND`, `bendX`, `BAKE_EXT`, `BLOCKS`, `FLOOR`, `FAR`, `camBasis`, `project`, `vanishing`, `DEPTH`, `hillsAt`, `RAIN_CITY_SEED`, `LAMP_ROWS`, `NEAR_TREES`, `TRAFFIC`, `DENS_MARGIN`, `RAIN_TRAFFIC`, `EAR`, `trafficAt`, `trafficDensity`
+- fn (9): `projectXYZ`, `projectTo`, `rayOf`, `depthOf`, `sceneAt`, `cityWindows`, `cityLamps`, `lampLitAt`, `cityTrees`
+
+## apps/space/rooms/rain/pure/drops.js
+RAIN-0b: THE DROPS ON THE PANE — a stateful simulation, so drops see each other (pure, rule #36; data row «RAIN glass law (app)»).
+- const (4): `DROPS`, `PANE_EXT`, `dropsLedger`, `dropStretch`
+- fn (6): `dropsNew`, `dropsRegion`, `dropAdd`, `dropsStep`, `laneStep`, `laneAt`
+
+## apps/space/rooms/rain/pure/far.js
+RAIN-5d: LIFE AT EVERY DISTANCE — a pure seeded law of time (rule #36; data row «RAIN far life (app)»).
+- const (6): `FAR_LIFE`, `slope`, `roadLen`, `blink`, `twinkle`, `LAMP_FLICKER`
+- fn (8): `hillTop`, `roadAt`, `farCars`, `cableAt`, `farEvents`, `farEventAt`, `smokerGlow`, `lampFlickerAt`
+
+## apps/space/rooms/rain/pure/focus.js
+RAIN-0: DEPTH IS FOCUS — the law (pure, rule #36; data row «RAIN focus law (app)»).
+- const (6): `FOCUS`, `LAYER_DEPTH`, `focusDepth`, `focusPlateau`, `blurAt`, `focusBlur`
+- fn (2): `focusTarget`, `focusStep`
+
+## apps/space/rooms/rain/pure/fxlaw.js
+RAIN-6 (item 7): THE EFFECTS HAND IN THE RAIN — pure (rule #36; data row «RAIN effects hand (app)»).
+- const (9): `RAIN_FX`, `rainOf`, `streakOf`, `soundOf`, `lampOf`, `neonOf`, `windowsOf`, `tintOf`, `easeTo`
+
+## apps/space/rooms/rain/pure/glass.js
+RAIN-0: THE GLASS's law (pure, rule #36; data row «RAIN glass law (app)») — THE WIPE MAP: a grid over the pane (view-angle units, as the windows) holding how much of the MIST (inside, on the room's…
+- const (4): `GLASS`, `midAt`, `wipeStamp`, `wipeAt`
+- fn (4): `wipeNew`, `wipeStroke`, `wipeStep`, `wipeCell`
+
+## apps/space/rooms/rain/pure/life.js
+RAIN-5 / RAIN-5b: LIFE ON THE STREET — who is out in the rain, as a pure seeded law of time (rule #36; data row «RAIN life law (app)»).
+- const (14): `LK`, `ACC`, `SIGNS`, `UMB`, `WEAR`, `WEAR_MIN`, `wearCode`, `wearParts`, `LIFE`, `CAT`, `STREAMS`, `streamK`, `GUST`, `PEOPLE`
+- fn (9): `wearFor`, `outfitOf`, `catAt`, `streamSegs`, `gustFlip`, `lifePeople`, `stayAt`, `lifeAt`, `lifeCyclists`
+
+## apps/space/rooms/rain/pure/lofi/after-the-rain.js
+RAIN-4d: «After the rain» — warm lo-fi in C Mixolydian, 76 bpm, 16th swing 0.57.
+- default (1): `default`
+
+## apps/space/rooms/rain/pure/lofi/evening-boulevard.js
+RAIN-4d: «Evening boulevard» — the most groove, C Dorian, 82 bpm, 16th swing 0.58.
+- default (1): `default`
+
+## apps/space/rooms/rain/pure/lofi/late-night.js
+RAIN-4d: «Late night» — dreamy lo-fi in C Lydian, 70 bpm, a light 16th swing (0.55), sparse.
+- default (1): `default`
+
+## apps/space/rooms/rain/pure/room.js
+RAIN-0: THE RAIN ROOM'S RECORD (docs/night/design/RAIN/CONCEPT.md, PLAN.md) — what the room is, as data (pure, rule #36; checked by apps/night/pure/room.js).
+- const (1): `RAIN_ROOM`
+
+## apps/space/rooms/rain/pure/scores/after-the-rain.js
+RAIN-4b: «After the rain» — an easy, lightly swung groove in C Mixolydian (swing 0.56), 66 bpm, 32 bars: intro 4, A 8, B 8, A 8, ending 4 (the room loops A B A).
+- default (1): `default`
+
+## apps/space/rooms/rain/pure/scores/evening-boulevard.js
+RAIN-4b: «Evening boulevard» — a medium swing in C Dorian, swung eighths (0.64), 72 bpm, 32 bars: intro 4, A 8, B 8, A 8, ending 4 (the room loops A B A).
+- default (1): `default`
+
+## apps/space/rooms/rain/pure/scores/late-night.js
+RAIN-4b: «Late night» — a slow ballad in C Lydian, straight eighths, 64 bpm, 32 bars: intro 4, A 8, B 8, A 8, ending 4 (the room loops A B A).
+- default (1): `default`
+
+## apps/space/rooms/rain/pure/shown.js
+RAIN-5: THE MUSIC SHOWN WHEN HEARD (PLAN slice 8; pure, rule #36; data row «RAIN life law (app)» proves the timing).
+- const (3): `SHOWN`, `flashOf`, `breathOf`
+- fn (1): `showDue`
+
+## apps/space/rooms/rain/pure/sky.js
+RAIN-5c: THE SKY OVER THE CITY — a pure seeded law of time (rule #36; data row «RAIN sky law (app)»).
+- const (1): `SKY`
+- fn (2): `skyEvents`, `skyAt`
+
+## apps/space/rooms/rain/pure/sleep.js
+RAIN-6b (8): THE CITY FALLS ASLEEP WITH YOU — the sleep timer in the rain, a pure law (rule #36; data row «RAIN sleep (app)»).
+- const (4): `SLEEP_CITY`, `sleepWinKeep`, `sleepTraffic`, `sleepPerson`
+- fn (2): `sleepWinAt`, `sleepMine`
+
+## apps/space/rooms/rain/pure/vehicles.js
+RAIN-6b (1, 3): THE VEHICLES' BODIES and THE TAXI — a pure seeded law (rule #36; data row «RAIN vehicles (app)»).
+- const (6): `VK`, `VEH`, `vehColour`, `sheenAt`, `taxiAt`, `SWEEP`
+- fn (3): `vehType`, `vehicleItems`, `sweepAt`
+
+## apps/space/rooms/rain/pure/vehmesh.js
+RELEASE-1 (B): THE VEHICLES IN 3D — low-poly bodies as plain arrays (rule #36: pure, no Web Audio, no DOM, no WebGL): a car of each type (pure/vehicles.js VEH.types: sedan, hatchback, estate, small…
+- const (4): `VEH3`, `carLamps`, `VEH_PAINT`, `TAXI_PAINT`
+- fn (3): `carMesh`, `tramMesh`, `streamMesh`
+
+## apps/space/rooms/rain/pure/windows.js
+RAIN-0: THE WINDOWS — their places, which one a note lights, and how a lit window fades (pure, rule #36; data rows «RAIN window pick (app)», «RAIN window fade (app)»).
+- const (13): `RAIN_SEED`, `windowsLayout`, `winQuad`, `winCover`, `PICK_REACH`, `TRACE`, `AMB_LEVEL`, `windowLight`, `WINLIFE`, `winGarland`, `winOnOff`, `FLY_SHAPES`, `WIN_VIS`
+- fn (9): `winQuadSd`, `farLights`, `windowPick`, `traceLevel`, `winEvents`, `winEventAt`, `flyCommon`, `flyWindow`, `winVisOf`
+
+## apps/space/rooms/rain/rain-city.js
+RAIN-0b: THE STAND-IN CITY's prepared picture and its DEPTH MAP, painted ONCE on the GPU (an opening, a resize, a mood): one ray per pixel through the view law (pure/city.js — this shader is its po…
+- const (3): `FAR_SOFT`, `BAKED_F`, `CITY_F`
+- fn (1): `cityUniforms`
+
+## apps/space/rooms/rain/rain-glass.js
+RAIN-0: THE RAIN ROOM'S SHADERS (our own, written from the physics: a drop is a small strong lens that shows the view upside down and wide, darker at its rim; a running drop leaves a wet lane and b…
+- const (17): `QUAD_V`, `BLUR_F`, `DOWN_F`, `VIEW_F`, `WIN_V`, `WIN_F`, `LIGHT_V`, `LIGHT_F`, `DROP_V`, `DROP_F`, `glassShader`, `LIFE_DN`, `LIFE_V`, `LIFE_F`, `VEH_V`, `VEH_F`, `VEHCOMP_F`
+
+## apps/space/rooms/rain/rain.js
+RAIN-0 — THE RAIN ROOM's picture (docs/night/design/RAIN/CONCEPT.md; the plan and what is still a placeholder: PLAN.md).
+- const (3): `RAIN_LEVELS`, `FINGER_GAP`, `BOKEH`
+- fn (3): `rainAssets`, `rainHas`, `buildRain`
+
+## apps/space/rooms/rain/sampled.js
+RAIN-4b: THE RECORDED VERSION of the rain room's pieces — the score's events played on CC0 recordings (rooms/rain/samples/: VSCO-2 CE's contrabass pizzicato, VCSL's TX81Z FM piano and soft-mallet v…
+- const (1): `SAMPLED`
+- fn (2): `sampledLoad`, `sampledPlay`
+
+## apps/space/rooms/rain/standin.js
+RAIN-0: the rain room's 2D STAND-IN — the «low» level and the fallback without WebGL (or after a lost context): the night sky over the city's warm glow, and a soft glow at each hand (the playing ha…
+- fn (1): `standInRain`
+
+## apps/space/roomswitch.js
+NIGHT-3 stage 5 part 2: THE ROOM SWITCH — one door for everything a room change touches, in this order: the music bed fades out and holds (it takes the new room's recipes while silent); the picture…
+- const (10): `ROOM_KEY`, `ROOM_NAME_MS`, `roomCurrent`, `roomNature`, `natureModule`, `natureLayersDbg`, `glowFollowDbg`, `roomNext`, `roomSwitchDbg`, `natureAmbDbg`
+- fn (11): `natureLoad`, `natureRecOf`, `natureRecPcm`, `natureRecStereo`, `natureDensity`, `natureFocus`, `natureSkip`, `natureRain`, `natureLight`, `roomRestore`, `roomSwitch`
+
+## apps/space/scalepick.js
+CORE-20: Night fetches only the modes it plays — every room's moods and the page profile's moods (core/scalepick.js reads the profile) — and what they need.
+- exports: none
+
+## apps/space/scene/host.js
+THE SCENE HOST and Night's BACKGROUNDS (VIS1b, RUN 6; Night's own since CORE-8 — the shared UI reaches it through hooks.scene).
+- const (37): `BACKGROUNDS`, `sceneRoomAdd`, `sceneRoomRemove`, `sceneRooms`, `sceneRoom`, `sceneRoomSet`, `SCENE_LEVEL_DEFAULT`, `SCENE_FADE`, `scenePausing`, `sceneParDbg`, `COMPILE_LOG`, `sceneFrameTap`, `sceneFlyPick`, `sceneFlyAt`, `sceneFlyLand`, `sceneRestDbg`, `sceneLitDbg`, `sceneHeardDbg`, `backgroundOf`, `sceneLightInPlace`, `setSceneLight`, `sceneLevel`, `sceneShadowDbg`, `sceneOptDbg`, `sceneInfo`, `sceneRoomDbg`, `sceneLostDbg`, `sceneStartNote`, `sceneStartLevelDbg`, `sceneHoldDbg`, `sceneGuardDbg`, `sceneLevelDbg`, `sceneHeldDbg`, `sceneProgramsDbg`, `sceneClockDbg`, `sceneBedDbg`, `sceneOpenDbg`
+- fn (11): `loadThree`, `sceneOpen`, `sceneFadeOut`, `sceneSwitch`, `sceneClose`, `sceneRest`, `setBackground`, `setSceneLevel`, `sceneSnapDbg`, `sceneShotDbg`, `sceneLoseDbg`
+
+## apps/space/scene/lightskip.js
+SPEED-1 step 2 — DARK POINT LIGHTS SKIPPED (the host applies it to every room at its opening; `?speedoff` leaves it out).
+- const (2): `SKIP`, `lightSkipDbg`
+- fn (2): `skipDarkLights`, `lightSkipInfo`
+
+## apps/space/settabs.js
+DESIGN-1 part C: THE SETTINGS IN THREE SHORT TABS — Sound · Picture · Hands (the markup in index.html: #nightSetTabs, the panes [data-pane]).
+- const (2): `SET_TABS`, `setTabOf`
+- fn (2): `setTab`, `setTabsWire`
+
+## apps/space/shell.js
+RUN 7 (C6 + C11, Night plan §5; docs/night/QUALITY.md points 4, 5, 6, 9, 10) — THE NIGHT SHELL (DOM side; the logic is core/nightui.js).
+- const (11): `LEAN_PATH`, `MUSIC_KEYS`, `musicModeOf`, `firstGpu`, `REACH`, `nightAudioSessionDbg`, `nightEarlyDbg`, `qualityOf`, `nightClockDbg`, `nightShellDbg`, `nightSleepDbg`
+- fn (5): `nightShellWire`, `nightShellFace`, `nightMusicHoldDbg`, `qualitySet`, `nightLabelsDbg`
+
+## apps/space/sound/ambience.js
+THE ROOMS' AMBIENCE (RUN 7, C4c; Night's own since CORE-7): drone + wind + distant crickets + one soft echo (NIGHT-8: + the stream), built from a room's NATURE recipe (the forest's: apps/night/room…
+- const (4): `NATURE_WORKLET`, `BROOK_SLEEP_S`, `AMB_SWAP`, `LAYERS_WORKLET`
+- fn (15): `buildAmbience`, `ambienceSchedule`, `ambienceTune`, `ambienceSet`, `ambienceRoom`, `ambienceBrook`, `ambienceBrookLight`, `ambienceBrookStats`, `ambienceBrookRec`, `ambienceLayers`, `ambienceLayersDensity`, `ambienceLayersRec`, `ambienceLayersFocus`, `ambienceLayersStats`, `ambienceLayersRain`
+
+## apps/space/sound/bed.js
+NIGHT-3 stage 4: THE MUSIC BED's SOUND — built once on the first On into the master's input (the sleep fade and the limiter cover it; live sound, never a track — rule #31), from a room's bed recipe B.
+- const (1): `BED_POOL`
+- fn (8): `buildBed`, `bedVoice`, `bedVoicePark`, `bedFilter`, `bedGround`, `bedGlim`, `bedLevel`, `bedPark`
+
+## apps/space/sound/bed2.js
+NIGHT-4: THE MUSIC BED v2's NODE — one AudioWorkletNode («night-bed», apps/night/worklets/bed-worklet.js) into the master's input (the sleep fade and the limiter cover it; live sound, never a track…
+- const (3): `BED2_WORKLET`, `BED2_POOLS`, `BED2_DIV`
+- fn (4): `buildBed2`, `bed2Post`, `bed2Park`, `bed2Stats`
+
+## apps/space/speed.js
+SPEED (the founder, 2026-11-23): every speed change can be undone at once.
+- const (3): `speedOff`, `speedOffDbg`, `ONE_HAND_SEARCH`
+
+## apps/space/start.js
+NIGHT-11 part 2 — THE START'S OWN WORDS (audit W4, W9).
+- const (5): `START_OLD`, `FLOW_OLD`, `startEnv`, `startEnvDbg`, `startDbg`
+- fn (4): `inAppShow`, `startWire`, `startFailText`, `startSay`
+
+## apps/space/still.js
+DESIGN-1 part D: THE START SCREEN'S STILL, ITS LIGHTS AND THE REVEAL (the law: pure/still.js).
+- fn (3): `stillRoomSet`, `stillWire`, `stillDbg`
+
+## apps/space/texts.js
+NIGHT-7 — NIGHT'S OWN TEXTS, both languages.
+- const (2): `NIGHT_TEXTS`, `NIGHT_LANGS`
+
+## apps/space/tint.js
+DESIGN-1 part B: THE ROOM'S TINT ON THE INTERFACE — the current room's record names its `tint` token (its light colour in night.css; the data row «NIGHT room tint» checks dark ink on it and it on t…
+- const (1): `tintNow`
+- fn (1): `tintApply`
+
+## apps/space/update.js
+NIGHT-14 — «A NEW VERSION IS READY».
+- const (1): `updateDbg`
+- fn (1): `updateWire`
+
+## apps/space/worklets/bed-worklet.js
+NIGHT-4: THE MUSIC BED v2 — one AudioWorklet processor «night-bed» holding every voice of the bed and its own reverb (design: docs/night/design/NIGHT-3-rooms/PLAN.md §4b; the law apps/night/pure/be…
+- exports: none
+
+## apps/space/worklets/film-worklet.js
+SHARE-1 — «night-film-tap»: the heard sound for a clip, read ON THE AUDIO THREAD (the main thread's long tasks — the hands' detection — made a main-thread capture drop whole buffers).
+- exports: none
+
+## apps/space/worklets/lab-worklet.js
+AUDIO-3 — THE AUDIO LAB's two processors (development edition only; loaded by apps/night/audiolab.js when the founder opens the lab): «night-glitch»: no input, no output (an automatically pulled no…
+- exports: none
+
+## apps/space/worklets/nature-worklet.js
+NIGHT-8: THE NATURE WORKLET «night-nature» — the stream's murmur (the law and the synthesis: apps/night/pure/brook.js, imported unchanged, so the listening render tools/brook-render.mjs hears exact…
+- exports: none
+
 ## core/arrange.js
 Размер такта (metre) приходит через ctx.metre из loop.metre — модуль остаётся чистым (без импорта состояния).
 - const (8): `PROGRESSIONS`, `HARMONIES`, `RHYTHMS`, `subOf`, `gridOk`, `rhythmFits`, `rhythmsForMetre`, `BASS_MODES`
@@ -1997,7 +2686,17 @@ NIGHT-3 stage 5 part 2: THE TEST ROOM — a development room players never see, 
 UI-1 — «NIGHT labels follow the room»: the founder entered the rain and the Sound button still read «Firefly» while another timbre played.
 - fn (1): `checkNightLabels`
 
-_399 modules, 3579 exported names._
+## tools/probes/space.js
+SPACE-1: the probe entry of the Space page (?probe): its own rows behind its own small lock.
+- const (2): `all`, `api`
+- fn (2): `space`, `install`
+- → ./space/identity.js (1): `checkSpaceIdentity`
+
+## tools/probes/space/identity.js
+SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — its profile (profile.space) applied, its own storage namespace, its own name on the page and in the manifest, no Night name o…
+- fn (1): `checkSpaceIdentity`
+
+_548 modules, 4558 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

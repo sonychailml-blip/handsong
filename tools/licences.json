@@ -136,7 +136,10 @@
         "apps/full/icons/icon-512-maskable.png",
         "apps/night/icons/icon-192.png",
         "apps/night/icons/icon-512.png",
-        "apps/night/icons/icon-512-maskable.png"
+        "apps/night/icons/icon-512-maskable.png",
+        "apps/space/icons/icon-192.png",
+        "apps/space/icons/icon-512.png",
+        "apps/space/icons/icon-512-maskable.png"
       ],
       "replace": "kept — the user's chosen Night design (RUN 7); the earlier «H» icons were replaced"
     },
@@ -165,7 +168,8 @@
       "licence": "own-work",
       "source": "composed by tools/site-images.mjs --only night-share (NIGHT-17) from our own forest render (tools/.site-src/forest-raw.png, as the site's og.jpg — register «site-pictures»); the emblem drawn by code; the text set in Literata and Inter (register: the site's fonts)",
       "files": [
-        "apps/night/icons/og.jpg"
+        "apps/night/icons/og.jpg",
+        "apps/space/icons/og.jpg"
       ],
       "replace": "kept — our own composition (renew: node tools/site-images.mjs --only night-share)"
     },
@@ -217,7 +221,34 @@
         "apps/night/rooms/forest/tex/shade-512.png",
         "apps/night/rooms/forest/tex/web-1024.png",
         "apps/night/rooms/forest/tex/web-256.png",
-        "apps/night/rooms/forest/tex/web-512.png"
+        "apps/night/rooms/forest/tex/web-512.png",
+        "apps/space/rooms/forest/tex/crown-1024.png",
+        "apps/space/rooms/forest/tex/crown-256.png",
+        "apps/space/rooms/forest/tex/crown-512.png",
+        "apps/space/rooms/forest/tex/dapple-1024.png",
+        "apps/space/rooms/forest/tex/dapple-256.png",
+        "apps/space/rooms/forest/tex/dapple-512.png",
+        "apps/space/rooms/forest/tex/floor-1024.png",
+        "apps/space/rooms/forest/tex/floor-2048.png",
+        "apps/space/rooms/forest/tex/floor-512.png",
+        "apps/space/rooms/forest/tex/ground-1024.png",
+        "apps/space/rooms/forest/tex/ground-2048.png",
+        "apps/space/rooms/forest/tex/ground-512.png",
+        "apps/space/rooms/forest/tex/groundn-1024.png",
+        "apps/space/rooms/forest/tex/groundn-2048.png",
+        "apps/space/rooms/forest/tex/groundn-512.png",
+        "apps/space/rooms/forest/tex/groundm-1024.png",
+        "apps/space/rooms/forest/tex/groundm-256.png",
+        "apps/space/rooms/forest/tex/groundm-512.png",
+        "apps/space/rooms/forest/tex/moon-128.png",
+        "apps/space/rooms/forest/tex/moon-256.png",
+        "apps/space/rooms/forest/tex/moon-512.png",
+        "apps/space/rooms/forest/tex/shade-1024.png",
+        "apps/space/rooms/forest/tex/shade-2048.png",
+        "apps/space/rooms/forest/tex/shade-512.png",
+        "apps/space/rooms/forest/tex/web-1024.png",
+        "apps/space/rooms/forest/tex/web-256.png",
+        "apps/space/rooms/forest/tex/web-512.png"
       ],
       "replace": "kept — our own generated material (NIGHT-6: the user's rule that what never changes is prepared ahead as files)"
     },
@@ -234,7 +265,12 @@
         "apps/night/rooms/forest/still/still-reduced.webp",
         "apps/night/rooms/forest/still/still-sil.webp",
         "apps/night/rooms/rain/still/still-full.webp",
-        "apps/night/rooms/rain/still/still-reduced.webp"
+        "apps/night/rooms/rain/still/still-reduced.webp",
+        "apps/space/rooms/forest/still/still-full.webp",
+        "apps/space/rooms/forest/still/still-reduced.webp",
+        "apps/space/rooms/forest/still/still-sil.webp",
+        "apps/space/rooms/rain/still/still-full.webp",
+        "apps/space/rooms/rain/still/still-reduced.webp"
       ],
       "replace": "kept — our own generated material (regenerate: node tools/night-still.mjs [--room rain] whenever a room's look changes)"
     },
@@ -247,7 +283,8 @@
       "licence": "CC0-1.0",
       "source": "jackthemurray, «stream-river-water-up-close», Freesound https://freesound.org/people/jackthemurray/sounds/433589/ — mirrored on Wikimedia Commons as «433589 jackthemurray stream-river-water-up-close.wav» (https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav), Creative Commons Zero 1.0 Public Domain Dedication (http://creativecommons.org/publicdomain/zero/1.0/). Our edit (2026-11-11, ffmpeg with LAME, dev tools outside the repo): 0.5–68.4 s, the two channels averaged to one, rumble below 55 Hz removed, +24 dB, low-passed at 11 kHz, MP3 80 kbit/s mono 48 kHz.",
       "files": [
-        "apps/night/rooms/forest/sound/stream.mp3"
+        "apps/night/rooms/forest/sound/stream.mp3",
+        "apps/space/rooms/forest/sound/stream.mp3"
       ]
     },
     {
@@ -264,7 +301,13 @@
         "apps/night/rooms/forest/scan/litter-col-1024.jpg",
         "apps/night/rooms/forest/scan/litter-col-2048.jpg",
         "apps/night/rooms/forest/scan/litter-nor-1024.jpg",
-        "apps/night/rooms/forest/scan/litter-nor-2048.jpg"
+        "apps/night/rooms/forest/scan/litter-nor-2048.jpg",
+        "apps/space/rooms/forest/scan/litter-arm-1024.jpg",
+        "apps/space/rooms/forest/scan/litter-arm-512.jpg",
+        "apps/space/rooms/forest/scan/litter-col-1024.jpg",
+        "apps/space/rooms/forest/scan/litter-col-2048.jpg",
+        "apps/space/rooms/forest/scan/litter-nor-1024.jpg",
+        "apps/space/rooms/forest/scan/litter-nor-2048.jpg"
       ],
       "replace": "kept while the user compares it with our baked floor (NIGHT-9); CC0 photo material"
     },
@@ -289,7 +332,10 @@
       "files": [
         "apps/night/rooms/rain/sound/pane.mp3",
         "apps/night/rooms/rain/sound/street.mp3",
-        "apps/night/rooms/rain/sound/cars.mp3"
+        "apps/night/rooms/rain/sound/cars.mp3",
+        "apps/space/rooms/rain/sound/pane.mp3",
+        "apps/space/rooms/rain/sound/street.mp3",
+        "apps/space/rooms/rain/sound/cars.mp3"
       ]
     },
     {
@@ -301,7 +347,8 @@
       "licence": "CC0-1.0",
       "source": "hanzla101, «Sound of a tram passing by. tram_15», Freesound https://freesound.org/people/hanzla101/sounds/774109/ (Creative Commons 0; preview SHA-1 b3145c8abe045ecaa67a93d02b77f4d90773539b); Valerie-Vivegnis, «260705- Tram passing by - Liège, Belgium (Stereo, to the right)», Freesound https://freesound.org/people/Valerie-Vivegnis/sounds/861335/ (Creative Commons 0; preview SHA-1 ff12d6f8ba40409389e5d63b9cf98a5d746ca35c). A third candidate kept in the design sources (alexdarek, «Tram passing through the switch», https://freesound.org/people/alexdarek/sounds/698204/, CC0, preview SHA-1 1bee669fe5d92cebdf2488dc54a1d3961fe245d0; tools/design/rain/sound/tram/, never shipped). Our edit (ffmpeg, a dev tool outside the repo; CC0 allows it): tram.mp3 = 774109 mono 0-23.2 s (×0.6, a 0.6-s fade out), 0.2 s of silence, 861335 mono (×1.2, 0.4-s fade in, 0.6-s fade out); 48 kHz mono MP3 64 kbit/s; its [start, length, peak] table in the room's recipe. The bell, the curve's squeal and the rail clacks are synthesised (apps/night/pure/layers.js).",
       "files": [
-        "apps/night/rooms/rain/sound/tram.mp3"
+        "apps/night/rooms/rain/sound/tram.mp3",
+        "apps/space/rooms/rain/sound/tram.mp3"
       ]
     },
     {
@@ -322,7 +369,17 @@
         "apps/night/rooms/rain/city/reduced/evening.webp",
         "apps/night/rooms/rain/city/reduced/after.webp",
         "apps/night/rooms/rain/city/reduced/lit.webp",
-        "apps/night/rooms/rain/city/reduced/depth.png"
+        "apps/night/rooms/rain/city/reduced/depth.png",
+        "apps/space/rooms/rain/city/full/late.webp",
+        "apps/space/rooms/rain/city/full/evening.webp",
+        "apps/space/rooms/rain/city/full/after.webp",
+        "apps/space/rooms/rain/city/full/lit.webp",
+        "apps/space/rooms/rain/city/full/depth.png",
+        "apps/space/rooms/rain/city/reduced/late.webp",
+        "apps/space/rooms/rain/city/reduced/evening.webp",
+        "apps/space/rooms/rain/city/reduced/after.webp",
+        "apps/space/rooms/rain/city/reduced/lit.webp",
+        "apps/space/rooms/rain/city/reduced/depth.png"
       ],
       "replace": "to be replaced by the user's own authored design (Q13; the room's look pass, PLAN.md slice 10, works on this bake)"
     },
@@ -385,7 +442,49 @@
         "apps/night/rooms/rain/samples/vib-E5.mp3",
         "apps/night/rooms/rain/samples/vib-F2.mp3",
         "apps/night/rooms/rain/samples/vib-F4.mp3",
-        "apps/night/rooms/rain/samples/vib-G3.mp3"
+        "apps/night/rooms/rain/samples/vib-G3.mp3",
+        "apps/space/rooms/rain/samples/bass-A1.mp3",
+        "apps/space/rooms/rain/samples/bass-As0.mp3",
+        "apps/space/rooms/rain/samples/bass-C1.mp3",
+        "apps/space/rooms/rain/samples/bass-Cs2.mp3",
+        "apps/space/rooms/rain/samples/bass-D1.mp3",
+        "apps/space/rooms/rain/samples/bass-E0.mp3",
+        "apps/space/rooms/rain/samples/bass-E1.mp3",
+        "apps/space/rooms/rain/samples/bass-E2.mp3",
+        "apps/space/rooms/rain/samples/bass-Fs1.mp3",
+        "apps/space/rooms/rain/samples/bass-G0.mp3",
+        "apps/space/rooms/rain/samples/bass-Gs1.mp3",
+        "apps/space/rooms/rain/samples/bass-Gs2.mp3",
+        "apps/space/rooms/rain/samples/ep-C2.mp3",
+        "apps/space/rooms/rain/samples/ep-C3.mp3",
+        "apps/space/rooms/rain/samples/ep-C4.mp3",
+        "apps/space/rooms/rain/samples/ep-C5.mp3",
+        "apps/space/rooms/rain/samples/ep-C6.mp3",
+        "apps/space/rooms/rain/samples/ep-E2.mp3",
+        "apps/space/rooms/rain/samples/ep-E3.mp3",
+        "apps/space/rooms/rain/samples/ep-E4.mp3",
+        "apps/space/rooms/rain/samples/ep-E5.mp3",
+        "apps/space/rooms/rain/samples/hat-foot.mp3",
+        "apps/space/rooms/rain/samples/hat-tick.mp3",
+        "apps/space/rooms/rain/samples/kick.mp3",
+        "apps/space/rooms/rain/samples/ride-tip.mp3",
+        "apps/space/rooms/rain/samples/ride-wash.mp3",
+        "apps/space/rooms/rain/samples/swish-1.mp3",
+        "apps/space/rooms/rain/samples/swish-2.mp3",
+        "apps/space/rooms/rain/samples/tap-1.mp3",
+        "apps/space/rooms/rain/samples/tap-2.mp3",
+        "apps/space/rooms/rain/samples/tap-3.mp3",
+        "apps/space/rooms/rain/samples/vib-A2.mp3",
+        "apps/space/rooms/rain/samples/vib-A4.mp3",
+        "apps/space/rooms/rain/samples/vib-B3.mp3",
+        "apps/space/rooms/rain/samples/vib-C3.mp3",
+        "apps/space/rooms/rain/samples/vib-C5.mp3",
+        "apps/space/rooms/rain/samples/vib-D4.mp3",
+        "apps/space/rooms/rain/samples/vib-E3.mp3",
+        "apps/space/rooms/rain/samples/vib-E5.mp3",
+        "apps/space/rooms/rain/samples/vib-F2.mp3",
+        "apps/space/rooms/rain/samples/vib-F4.mp3",
+        "apps/space/rooms/rain/samples/vib-G3.mp3"
       ],
       "replace": "kept — CC0 recordings (the founder asked for recorded instruments)"
     },
@@ -444,7 +543,9 @@
       "source": "https://github.com/mrdoob/three.js (npm three@0.128.0, build/three.min.js; sha256 9274bbce…1ce2)",
       "files": [
         "apps/night/vendor/three-r128/three.min.js",
-        "apps/night/vendor/three-r128/LICENSE"
+        "apps/night/vendor/three-r128/LICENSE",
+        "apps/space/vendor/three-r128/three.min.js",
+        "apps/space/vendor/three-r128/LICENSE"
       ],
       "notes": "Vendored with its LICENSE (VIS1b, RUN 6): loaded LAZILY from our own origin by apps/night/scene/host.js (a dynamic import of the UMD file, which sets globalThis.THREE) only when Night shows the Forest background — never in Full. No CSP change."
     },
@@ -474,7 +575,10 @@
       "files": [
         "apps/night/fonts/andika/Andika-Regular.woff2",
         "apps/night/fonts/andika/Andika-Bold.woff2",
-        "apps/night/fonts/andika/OFL.txt"
+        "apps/night/fonts/andika/OFL.txt",
+        "apps/space/fonts/andika/Andika-Regular.woff2",
+        "apps/space/fonts/andika/Andika-Bold.woff2",
+        "apps/space/fonts/andika/OFL.txt"
       ],
       "notes": "RUN 7 (C11, the user's design choice): chosen for Night's text because Atkinson Hyperlegible (and Next) have NO Cyrillic (checked: Latin and Latin-ext subsets only); Andika is designed by SIL for literacy and low vision (distinct letterforms) and covers Cyrillic. Self-hosted, served from our own origin.",
       "replace": "kept — the font of the user's chosen Night design (RUN 7, BACKLOG §7.19); not to be replaced"
@@ -492,7 +596,10 @@
         "apps/night/fonts/literata/literata-300-cyrillic.woff2",
         "apps/night/fonts/literata/OFL.txt",
         "apps/light/fonts/literata/literata-300-latin.woff2",
-        "apps/light/fonts/literata/OFL.txt"
+        "apps/light/fonts/literata/OFL.txt",
+        "apps/space/fonts/literata/literata-300-latin.woff2",
+        "apps/space/fonts/literata/literata-300-cyrillic.woff2",
+        "apps/space/fonts/literata/OFL.txt"
       ],
       "notes": "RUN 7 (C11): Fraunces (the Moonglass proposal) has no Cyrillic (checked: vietnamese, latin-ext, latin only); Literata is a warm, soft book serif with a true Light weight and Cyrillic. Self-hosted, served from our own origin. LIGHT-2: the latin weight-300 file, unmodified, is Light's wordmark (apps/light/fonts/literata/).",
       "replace": "kept — the font of the user's chosen Night design (RUN 7, BACKLOG §7.19); not to be replaced"
@@ -508,7 +615,10 @@
       "files": [
         "apps/night/fonts/noto-georgian/noto-sans-georgian-georgian-400-normal.woff2",
         "apps/night/fonts/noto-georgian/noto-sans-georgian-georgian-700-normal.woff2",
-        "apps/night/fonts/noto-georgian/OFL.txt"
+        "apps/night/fonts/noto-georgian/OFL.txt",
+        "apps/space/fonts/noto-georgian/noto-sans-georgian-georgian-400-normal.woff2",
+        "apps/space/fonts/noto-georgian/noto-sans-georgian-georgian-700-normal.woff2",
+        "apps/space/fonts/noto-georgian/OFL.txt"
       ],
       "notes": "LANG-1 (the founder: Georgian with a free OFL font, a fallback only): Andika and Literata have no Georgian. Used through @font-face with the Georgian unicode-range only, after Andika and Literata in Night's font stacks, so it is fetched only when a Georgian letter shows. SHA-256: 400 c2ee028964d2538739995beea3980b5558502423ef383934ce65dc4ce3bf4e10, 700 cca38349f7db358904741b60115c9fe71dfa34f3ca5c6ed2725c89e93392673e. Self-hosted, served from our own origin.",
       "replace": "kept — a fallback for the Georgian letters of the user's chosen Night design"
@@ -742,7 +852,10 @@
       "files": [
         "apps/night/rooms/forest/new/bark-1024x512.jpg",
         "apps/night/rooms/forest/new/rock-col-512.jpg",
-        "apps/night/rooms/forest/new/rock-nor-512.jpg"
+        "apps/night/rooms/forest/new/rock-nor-512.jpg",
+        "apps/space/rooms/forest/new/bark-1024x512.jpg",
+        "apps/space/rooms/forest/new/rock-col-512.jpg",
+        "apps/space/rooms/forest/new/rock-nor-512.jpg"
       ],
       "replace": "kept — CC0 photo material composed by us (FOREST-2: the founder asked for natural objects; the rocks are FOREST-1's, which he liked)"
     },
@@ -767,7 +880,10 @@
       "files": [
         "apps/night/rooms/forest/new/foliage-2048.png",
         "apps/night/rooms/forest/new/foliage-1024.png",
-        "apps/night/rooms/forest/new/foliage-512.png"
+        "apps/night/rooms/forest/new/foliage-512.png",
+        "apps/space/rooms/forest/new/foliage-2048.png",
+        "apps/space/rooms/forest/new/foliage-1024.png",
+        "apps/space/rooms/forest/new/foliage-512.png"
       ],
       "replace": "kept — CC0 photo material composed by us (FOREST-1: the founder asked for CC0 alpha foliage cards)"
     },

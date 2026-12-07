@@ -15,7 +15,7 @@
           it:{ slow:'Ancora in caricamento. Controlla la connessione o ricarica la pagina.', fail:'Qualcosa non si è caricato. Controlla la connessione, poi ricarica la pagina.', reload:'Ricarica' },
           ka:{ slow:'ჯერ კიდევ იტვირთება. შეამოწმეთ კავშირი ან გადატვირთეთ გვერდი.', fail:'რაღაც ვერ ჩაიტვირთა. შეამოწმეთ კავშირი და გადატვირთეთ გვერდი.', reload:'გადატვირთვა' } };
   var q=location.search, SLOW_MS=12000, m=/[?&]probe\b/.test(q) && /[?&]bootslow=(\d+)/.exec(q); if(m) SLOW_MS=+m[1];
-  function lang(){ try{ var s=localStorage.getItem('handsong.night.lang'); if(s && T[s]) return s; }catch(e){}
+  function lang(){ try{ var s=localStorage.getItem('handsong.space.lang'); if(s && T[s]) return s; }catch(e){}
     var L=(navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language||'']; for(var i=0;i<L.length;i++){ var c=String(L[i]).slice(0,2).toLowerCase(); if(T[c]) return c; } return 'en'; }
   try{ document.documentElement.setAttribute('lang', lang()); }catch(e){}
   /* DESIGN-1 part D: which level's still the start screen shows from the first paint (night.css: html[data-still]) — the stored picture level */
