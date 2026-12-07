@@ -3,6 +3,12 @@
    of a Night-like page (its words fed in) must fail. */
 import { profileCurrent } from '../../../core/profile.js';
 import { STORE_NS } from '../../../core/storens.js';
+import ES from '../../../apps/space/lang/es.js';
+import PT from '../../../apps/space/lang/pt.js';
+import DE from '../../../apps/space/lang/de.js';
+import FR from '../../../apps/space/lang/fr.js';
+import IT from '../../../apps/space/lang/it.js';
+import KA from '../../../apps/space/lang/ka.js';
 const judge=x=>{ const d=[];
   if(x.profile!=='profile.space') d.push('profile '+x.profile);
   if(x.ns!=='space') d.push('storage namespace '+x.ns);
@@ -16,5 +22,13 @@ export async function checkSpaceIdentity(){
   const d=judge(x);
   const ctl=judge({ profile:'profile.night', ns:'night', title:'Handsong Night', text:'Handsong Night', appName:'Handsong Night' });
   if(ctl.length<5) d.push('CONTROL: a Night page read as Space ('+ctl.length+' of 5 caught)');
-  return { pass:!d.length, diffs:d, note:`${x.profile}, namespace ${x.ns}, title «${x.title}»; control caught ${ctl.length} of 5` };
+  /* SPACE-5: the stand's own texts in all eight languages, each its own (not English left in), and the link preview names Space's address */
+  const langs=Object.entries({ es:ES, pt:PT, de:DE, fr:FR, it:IT, ka:KA });
+  const EN={ 'space.begin':'Start the stand', 'space.wait':'Raise your hand — and play' }, keys=['space.demo','space.stepLight','space.stepStand','space.begin','space.wait'];
+  const badText=(D, k)=>{ const v=D[k]; return typeof v!=='string' || v.length<3 || v===EN[k] || /space\./.test(v); };
+  for(const [l, D] of langs) for(const k of keys) if(badText(D, k)) d.push(`${l} ${k}: ${JSON.stringify(D[k])}`);
+  const og=(document.querySelector('meta[property="og:url"]')||{}).content||'', img=(document.querySelector('meta[property="og:image"]')||{}).content||'';
+  if(!/^https:\/\/space\.handsong\.app\/$/.test(og) || !img.startsWith(og)) d.push(`link preview: ${og} · ${img}`);
+  { const caught=keys.filter(k=>badText({ ...EN, 'space.demo':'space.demo' }, k)).length; if(caught!==keys.length) d.push(`CONTROL: English left in, a raw key and missing texts — ${caught} of ${keys.length} caught`); }
+  return { pass:!d.length, diffs:d, note:`${x.profile}, namespace ${x.ns}, title «${x.title}»; control caught ${ctl.length} of 5; texts in ${langs.length+2} languages; preview ${og}` };
 }

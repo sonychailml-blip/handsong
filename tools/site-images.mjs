@@ -12,7 +12,8 @@
                                                 SITE-8: video = the home page's clip and its poster, apps/site/video/;
                                                 SITE-13: also the guide's chord lessons; --piece chords2 = only that clip;
                                                 share = Handsong's own link picture, apps/light/icons/og.jpg — LIGHT-25;
-                                                night-share = Handsong Night's link picture, apps/night/icons/og.jpg — NIGHT-17) */
+                                                night-share = Handsong Night's link picture, apps/night/icons/og.jpg — NIGHT-17;
+                                                space-share = Handsong Space's, apps/space/icons/og.jpg — SPACE-5) */
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat, copyFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -147,12 +148,15 @@ async function share(){
 }
 /* NIGHT-17: Handsong Night's link picture (under a night.handsong.app link): 1200 × 630, the forest frame (the cached render, as the site's og.jpg)
    under Night's emblem (the green-lit centre, as its app icon), the wordmark, «night» and two lines; ≤ 150 KB */
-async function nightShare(){
+/* SPACE-5: the same composition for Handsong Space (apps/space/icons/og.jpg): its own word and lines; Night's call passes nothing and draws as before */
+const NIGHT_SHARE=Object.freeze({ tag:'night-share', word:'NIGHT', l1:'Quiet music you play with your hands', l2:'A night forest · free · in your browser', out:'apps/night/icons/og.jpg' });
+const SPACE_SHARE=Object.freeze({ tag:'space-share', word:'SPACE', l1:'Music played with the hands, for events and spaces', l2:'An interactive stand · a camera and a screen', out:'apps/space/icons/og.jpg' });
+async function nightShare(o=NIGHT_SHARE){
   if(!(await exists(RAW))) await renderForest();
   const ctx=await browser.newContext({ viewport:{ width:1200, height:800 }, deviceScaleFactor:1 }), p=await ctx.newPage(); await p.goto(`${base}/apps/site/404.html`);
   await p.evaluate(async ()=>{ for(const [fam,file,w] of [['Literata','literata-latin','300 400'],['Inter','inter-latin','400 600']]){
     const f=new FontFace(fam, `url(/apps/site/fonts/${file}.woff2)`, { weight:w }); await f.load(); document.fonts.add(f); } });
-  const r=await p.evaluate(async BUDGET=>{
+  const r=await p.evaluate(async ([BUDGET, O])=>{
     const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src='/tools/.site-src/forest-raw.png'; });
     const W=1200, H=630, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
     const sh=img.height*0.9, sw=sh*W/H, sx=Math.max(0, Math.min(img.width-sw, img.width*0.47-sw/2)), sy=Math.max(0, Math.min(img.height-sh, img.height*0.55-sh/2));
@@ -164,13 +168,13 @@ async function nightShare(){
       g.beginPath(); g.arc(ox+x*1.6, oy+y*1.6, rr*0.8, 0, 7); g.fill(); }
     g.shadowBlur=18; g.shadowColor='rgba(0,0,0,0.6)'; g.fillStyle='#f3f4f6'; g.textAlign='center'; g.textBaseline='alphabetic';
     g.font='300 104px Literata'; g.letterSpacing='4px'; g.fillText('hand·song', 600, 340);
-    g.font='400 30px Inter'; g.letterSpacing='14px'; g.fillStyle='#d9f3a0'; g.fillText('NIGHT', 607, 392);
-    g.font='400 32px Inter'; g.letterSpacing='0.5px'; g.fillStyle='#e6e8ec'; g.fillText('Quiet music you play with your hands', 600, 462);
-    g.font='400 23px Inter'; g.fillStyle='#c9d0da'; g.fillText('A night forest · free · in your browser', 600, 506);
+    g.font='400 30px Inter'; g.letterSpacing='14px'; g.fillStyle='#d9f3a0'; g.fillText(O.word, 607, 392);
+    g.font='400 32px Inter'; g.letterSpacing='0.5px'; g.fillStyle='#e6e8ec'; g.fillText(O.l1, 600, 462);
+    g.font='400 23px Inter'; g.fillStyle='#c9d0da'; g.fillText(O.l2, 600, 506);
     const size=u=>Math.floor((u.length-u.indexOf(',')-1)*3/4);
-    for(let q=0.9;q>0.3;q-=0.04){ const u=c.toDataURL('image/jpeg', q); if(size(u)<=BUDGET) return { u, q:+q.toFixed(2), n:size(u) }; } return null; }, 150*1024);
-  if(!r) throw new Error('night-share: no encoding under 150 KB');
-  await writeFile(path.join(ROOT,'apps/night/icons/og.jpg'), dataBuf(r.u)); log(`night-share: apps/night/icons/og.jpg quality ${r.q}, ${r.n} bytes`); await ctx.close();
+    for(let q=0.9;q>0.3;q-=0.04){ const u=c.toDataURL('image/jpeg', q); if(size(u)<=BUDGET) return { u, q:+q.toFixed(2), n:size(u) }; } return null; }, [150*1024, o]);
+  if(!r) throw new Error(o.tag+': no encoding under 150 KB');
+  await writeFile(path.join(ROOT,o.out), dataBuf(r.u)); log(`${o.tag}: ${o.out} quality ${r.q}, ${r.n} bytes`); await ctx.close();
 }
 async function capture(name, url, ready){
   const ctx=await browser.newContext({ viewport:{ width:390, height:607 }, deviceScaleFactor:2, locale:'en-US', isMobile:true, hasTouch:true });
@@ -205,5 +209,6 @@ try{
   if(want('icons')) await icons();
   if(ONLY==='video') await videos();
   if(ONLY==='night-share') await nightShare();   // NIGHT-17: only when asked
+  if(ONLY==='space-share') await nightShare(SPACE_SHARE);   // SPACE-5
   if(ONLY==='share') await share();   // LIGHT-25: only when asked   // SITE-8: only when asked (it needs the clip from tools/perform)
 } finally { await browser.close().catch(()=>{}); srv.close(); }

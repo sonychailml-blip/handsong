@@ -19,8 +19,9 @@ import { readPrecache, rehashPrecache } from './precache.mjs';   // NIGHT-14
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), CDN_DIR=path.join(ROOT,'tools','.cdn-cache');
 const argv=process.argv.slice(2), out=s=>console.log(s), NO_CONTROL=argv.includes('--no-control');
 /* the tree's entry pages: moved with the layout */
-const PAGES={ full:'apps/full/', night:'apps/night/', light:'apps/light/' };   // LIGHT-2: + the third app
-const BEGIN={ full:'#startBtn', night:'#nightBegin', light:'#startBtn' };
+const PAGES={ full:'apps/full/', night:'apps/night/', light:'apps/light/', space:'apps/space/' };   // LIGHT-2: + the third app   // SPACE-5: + Space (Night's copy: Night's checks)
+const BEGIN={ full:'#startBtn', night:'#nightBegin', light:'#startBtn', space:'#nightBegin' };
+const nightLike=app=>app==='night' || app==='space';
 const BUILD=argv.includes('--build'), BUILD_DIR=path.join(ROOT,'tools','.build');
 /* NIGHT-7: kind 'deploy' = built exactly as Vercel's production build (VERCEL_ENV=production) */
 function build(app, kind){ const dir=path.join(BUILD_DIR,`${app}-${kind}`), a=['tools/build.mjs','--out',dir]; if(kind==='preview') a.push('--probes');
@@ -98,9 +99,9 @@ async function run(app, dir, prefix, breakWorklet=false, measureOn=true, query='
       if(fr.ac!=='running') miss('audio is '+fr.ac);
       if(fr.csp.length) miss('CSP violation: '+fr.csp.slice(0,3).join('; '));
       if(app==='full' && !fr.lit) miss('the first frame drew nothing on the canvas');
-      if(app==='night' && !fr.scene && !fr.lit) miss('neither the room nor the canvas drew anything'); }
+      if(nightLike(app) && !fr.scene && !fr.lit) miss('neither the room nor the canvas drew anything'); }
     if(app==='full'){ if(seen.some(([u])=>/three\.min\.js|\.woff2|\/apps\/night\//.test(u))) miss('Full requested the forest library, its fonts or a Night file'); }
-    if(app==='night'){ await page.waitForTimeout(1500);
+    if(nightLike(app)){ await page.waitForTimeout(1500);
       const f=await page.evaluate(async ()=>{ await document.fonts.ready; return [...document.fonts].filter(x=>x.status==='loaded').map(x=>x.family.replace(/"/g,'')); });
       if(!f.includes('Andika')) miss('the Andika font did not load: '+f.join(','));
       if(!seen.some(([u,st])=>/three\.min\.js/.test(u)&&st===200)) miss('the forest library did not load');
@@ -569,7 +570,17 @@ if(argv.includes('--light-precache')){ const f=await lightPrecacheRow(build('lig
 { const i=argv.indexOf('--only'); if(i>=0){ const list=argv[i+1].split(',').map(x=>x.split('@')), j=argv.indexOf('--repeat'), N=j>=0 ? +argv[j+1] : 1; let f=0;
     for(let k=0;k<N;k++) for(const [app,prefix] of list){ const t0=Date.now(), b=await run(app,ROOT,prefix||'/'); out(`[smoke] --only ${app}@${prefix||'/'} ${k+1}/${N}: ${b.length?'stalled or failed':'ok'} in ${((Date.now()-t0)/1000).toFixed(0)} s`); if(b.length) f++; }
     out(`[smoke] --only ${argv[i+1]}: ${f} of ${N*list.length} failed (a diagnosis, not a verdict of the whole test)`); process.exit(f?1:0); } }
-for(const app of ['full','night','light']) for(const prefix of ['/','/some/sub/']) if((await run(app,ROOT,prefix)).length) fails++;   // LIGHT-2: + Light
+/* SPACE-5: the client link's tree (Vercel production: the release edition, no probes; root and a sub-folder; a precache list) and its preview */
+async function spaceBuilt(){ let f=0; const prev=build('space','preview'), dep=build('space','deploy'), ed=await readFile(path.join(dep,'core/edition.js'),'utf8');
+  if(!/EDITION='release'/.test(ed)){ out('[smoke] space deploy: NOT A PASS — not the release edition'); f++; }
+  for(const prefix of ['/','/some/sub/']) if((await run('space',dep,prefix,false,false)).length) f++;
+  if((await run('space',prev,'/')).length) f++; f+=await probeGate('space',dep,false); f+=await probeGate('space',prev,true);
+  if(!/const PRECACHE=\{"version"/.test(readFileSync(path.join(dep,'sw.js'),'utf8'))){ out('[smoke] space deploy: NOT A PASS — its sw.js carries no precache list'); f++; }
+  return f; }
+/* --space (SPACE-5): only Space — its repo page (root and a sub-folder) and its built trees; a diagnosis before a Space publish, never a verdict of the whole test */
+if(argv.includes('--space')){ let f=0; for(const prefix of ['/','/some/sub/']) if((await run('space',ROOT,prefix)).length) f++; f+=await spaceBuilt();
+  out(`[smoke] --space: ${f ? 'NOT A PASS — '+f+' target(s) failed' : 'PASS — Space from the repo and built'} (Space only, not a verdict of the whole test)`); process.exit(f ? 1 : 0); }
+for(const app of ['full','night','light','space']) for(const prefix of ['/','/some/sub/']) if((await run(app,ROOT,prefix)).length) fails++;   // LIGHT-2: + Light   // SPACE-5: + Space
 if((await run('night',ROOT,'/',false,false,'?release')).length) fails++;   // NIGHT-7b: ?release on Live Server = the players' settings
 if((await statsPage('repo tree',ROOT)).length) fails++;
 if((await roomPage('repo tree',ROOT,'/apps/night/')).length) fails++;
@@ -596,7 +607,8 @@ if(BUILD){ fails+=await redirectCheck();
   { const dep=build('night','deploy'), ed=await readFile(path.join(dep,'core/edition.js'),'utf8');   // NIGHT-7: the tree Vercel's production makes for Night: the release edition, no probes
     if(!/EDITION='release'/.test(ed)){ out('[smoke] night deploy: NOT A PASS — not the release edition'); fails++; }
     if((await run('night',dep,'/',false,false)).length) fails++; fails+=await probeGate('night',dep,false);
-    fails+=await precacheRows(dep); fails+=await updateRows(dep); } }   // NIGHT-14, NIGHT-14d
+    fails+=await precacheRows(dep); fails+=await updateRows(dep); }   // NIGHT-14, NIGHT-14d
+  fails+=await spaceBuilt(); }
 if(!NO_CONTROL){ const c=await run('full',prodFull||ROOT,'/',true); const caught=c.some(x=>/ks-worklet/.test(x));
   out(`[smoke] CONTROL (a missing worklet must fail): ${caught?'caught':'NOT CAUGHT — the test cannot fail'}`); if(!caught) fails++; }
 out(`[smoke] ${fails?'NOT A PASS — '+fails+' target(s) failed':'PASS — every target loaded, control caught'}`);

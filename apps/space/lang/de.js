@@ -205,4 +205,10 @@ export default Object.freeze({
   'night.learn.menu2.b':'Die runden Knöpfe tragen ihre Namen. Tippe irgendwo, um fertig zu sein',
   'night.learn.more':'Weiter',
   'night.learn.play':'Spielen',
+  // SPACE-5: the stand's own texts
+  'space.demo':'Eine Demo des Stands. Nach «Stand starten» arbeitet der Bildschirm wie vor Ort: Er wartet, ein Gast hebt die Hand und spielt, und wenn er geht, kehrt der Bildschirm von selbst zum Warten zurück.',
+  'space.stepLight':'Beleuchte die Hände der spielenden Person von vorn, nicht von hinten.',
+  'space.stepStand':'Stell die Kamera so auf, dass die spielende Person etwa einen Meter entfernt steht und beide Hände im Bild sind.',
+  'space.begin':'Stand starten',
+  'space.wait':'Heb die Hand – und spiel',
 });

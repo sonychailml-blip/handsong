@@ -205,4 +205,10 @@ export default Object.freeze({
   'night.learn.menu2.b':'Os botões redondos têm seus nomes. Toque na tela para terminar',
   'night.learn.more':'Mais',
   'night.learn.play':'Tocar',
+  // SPACE-5: the stand's own texts
+  'space.demo':'Uma demonstração do estande. Depois de «Iniciar o estande», a tela funciona como num evento: espera, um visitante levanta a mão e toca, e quando ele sai, a tela volta sozinha à espera.',
+  'space.stepLight':'Ilumine pela frente as mãos de quem toca, não por trás.',
+  'space.stepStand':'Posicione a câmera para que quem toca fique a cerca de um metro, com as duas mãos visíveis.',
+  'space.begin':'Iniciar o estande',
+  'space.wait':'Levante a mão e toque',
 });

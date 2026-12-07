@@ -1887,7 +1887,7 @@ async function nightPrecacheList(){
   n++; if(!sw.includes('await fill(FILES.filter(f=>!f[4]));') || !sw.includes("for(const mode of ['force-cache', 'reload'])") || !sw.includes("t==='handsong-night-topup'") || !(await rd('apps/night/update.js')).includes("type:'handsong-night-topup'"))
     miss('the worker lost NIGHT-14b\'s install (the start files only, the browser\'s copy first, the top-up at the page\'s word)');
   const B=await rd('tools/build.mjs');
-  n++; if(!/if\(app==='night'\) pc=writePrecache\(OUT, precachePaths\(OUT, seen, NIGHT_SKIP, NIGHT_INCLUDE\), NIGHT_LATER, NIGHT_DEMAND\)/.test(B)) miss('the build does not write Night\'s list (and only Night\'s)');
+  n++; if(!/if\(NIGHTLIKE\) pc=writePrecache\(OUT, precachePaths\(OUT, seen, inApp\(NIGHT_SKIP\), inApp\(NIGHT_INCLUDE\)\), inApp\(NIGHT_LATER\), inApp\(NIGHT_DEMAND\)\)/.test(B) || !/const NIGHTLIKE=app==='night' \|\| app==='space', inApp=/.test(B)) miss('the build does not write Night\'s list (and only Night\'s and its copy Space\'s, each on its own folder)');   // SPACE-5
   return { cases:n, total:d.length, differences:d, notes };
 }
 /* DESIGN-1 part B — «NIGHT room tint (app)»: every real room names a tint token whose colour (night.css --cv-<token>) is light enough for the
@@ -2730,7 +2730,7 @@ async function nightTwoRooms(){
   /* (6) */
   { const B=await rd('tools/build.mjs'), PC=await import(new URL('./precache.mjs', import.meta.url).href);
     ok('the players\' build does not keep the rain whole (RELEASE-1: its music recordings removed, or the rain)', !/rmSync\(path\.join\(OUT,'apps\/night\/rooms\/rain/.test(B) && /a players' build lacks the rain room's/.test(B) && /a players' build lacks the rain music's recordings/.test(B));
-    ok('the build does not write the on-demand stage', /writePrecache\(OUT, precachePaths\(OUT, seen, NIGHT_SKIP, NIGHT_INCLUDE\), NIGHT_LATER, NIGHT_DEMAND\)/.test(B));
+    ok('the build does not write the on-demand stage', /writePrecache\(OUT, precachePaths\(OUT, seen, inApp\(NIGHT_SKIP\), inApp\(NIGHT_INCLUDE\)\), inApp\(NIGHT_LATER\), inApp\(NIGHT_DEMAND\)\)/.test(B));   // SPACE-5: the lists moved to the app's own folder
     const R='apps/night/rooms/rain/', judge=pats=>{ const dem=p=>pats.some(r=>r.test(p)); const bad=[];
       for(const p of [R+'city/reduced/late.webp', R+'city/windows.json', R+'sound/pane.mp3', R+'timbres/e-piano.json', R+'samples/samples.json', R+'samples/bass-A1.mp3']) if(!dem(p)) bad.push(p+' is not on demand');
       for(const p of [R+'rain.js', R+'pure/room.js', R+'still/still-reduced.webp', R+'still/still-full.webp', 'apps/night/rooms/forest/still/still-reduced.webp', 'apps/night/rooms/forest/tex/floor-1024.png']) if(dem(p)) bad.push(p+' is on demand (a start file)');

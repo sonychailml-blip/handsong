@@ -205,4 +205,10 @@ export default Object.freeze({
   'night.learn.menu2.b':'Los botones redondos llevan su nombre. Toca la pantalla para terminar',
   'night.learn.more':'Más',
   'night.learn.play':'Tocar',
+  // SPACE-5: the stand's own texts
+  'space.demo':'Una demo del stand. Tras «Iniciar el stand», la pantalla funciona como en un evento: espera, un visitante levanta la mano y toca, y cuando se va, vuelve sola a la espera.',
+  'space.stepLight':'Ilumina de frente las manos de quien toca, no desde atrás.',
+  'space.stepStand':'Coloca la cámara para que quien toca quede a un metro, con las dos manos a la vista.',
+  'space.begin':'Iniciar el stand',
+  'space.wait':'Levanta la mano y toca',
 });

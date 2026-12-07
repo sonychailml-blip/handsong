@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lex } from './lex.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const REG_FILE='tools/licences.json', LOCK_FILE='tools/package-lock.json', MD_FILE='THIRD-PARTY-LICENSES.md', NIGHT_PAGE='apps/night/licences.html';   // NIGHT-15: Night's «Licences» page, written with the document
+const REG_FILE='tools/licences.json', LOCK_FILE='tools/package-lock.json', MD_FILE='THIRD-PARTY-LICENSES.md', NIGHT_PAGE='apps/night/licences.html', SPACE_PAGE='apps/space/licences.html';   // NIGHT-15: Night's «Licences» page, written with the document
 const SKIP_DIRS=new Set(['.git','tools','archive','node_modules','dist']);
 const OWN_EXT=new Set(['.js','.mjs','.json','.html','.css','.md','.txt','.xml','']);   // our code, data and docs (SITE-1: + the site's sitemap.xml)
 const CLASSES=new Set(['code','model','service','link','image','font','glyph','sound','ir']);
@@ -45,7 +45,7 @@ export function gather(){
   const files=walk('').sort(), texts={};
   for(const f of files) if(isShippedText(f)||isRefText(f)) texts[f]=readFileSync(join(ROOT,f),'utf8');
   const read=f=>existsSync(join(ROOT,f)) ? readFileSync(join(ROOT,f),'utf8') : null;
-  return { files, texts, reg:JSON.parse(read(REG_FILE)), lock:JSON.parse(read(LOCK_FILE)||'{}'), md:read(MD_FILE), page:read(NIGHT_PAGE) };
+  return { files, texts, reg:JSON.parse(read(REG_FILE)), lock:JSON.parse(read(LOCK_FILE)||'{}'), md:read(MD_FILE), page:read(NIGHT_PAGE), spacePage:read(SPACE_PAGE) };
 }
 /* comments out: JS through the shared lexer, HTML and CSS comments blanked */
 const visMemo=new Map();   // the controls re-check the same texts: lex each file once
@@ -139,7 +139,9 @@ export function check(inp){
   // (7) NIGHT-15: Night's «Licences» page, from the same register
   const page=renderNightLicences(reg); cases++;
   if(inp.page!==page) diff.push(`${NIGHT_PAGE} is out of date (or missing) — run: node tools/check-licences.mjs --write`);
-  return { cases, differences:diff, total:diff.length, md, page, glyphs:use.size, urls:refs.length };
+  const spacePage=renderNightLicences(reg, undefined, 'space');   // SPACE-5: Space's own page, the same law with its own folder and name
+  if(inp.spacePage!=null){ cases++; if(inp.spacePage!==spacePage) diff.push(`${SPACE_PAGE} is out of date — run: node tools/check-licences.mjs --write`); }
+  return { cases, differences:diff, total:diff.length, md, page, spacePage, glyphs:use.size, urls:refs.length };
 }
 
 /* ---------- the human-readable register ---------- */
@@ -180,28 +182,31 @@ export function renderMd(reg, use){
    or apps/night/ (the brand site's own items and our own work are left out). Plain HTML, no script, no address as a link (the sources as text,
    without their scheme), the same CSP line as the app's page. */
 export const NIGHT_CSP=`<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">`;
-export function nightLicenceItems(reg, has=()=>true){   // has(file): the build keeps only what its tree holds (a players' build has no development room)
-  const third=it=>!['own-work','AI-generated','n/a'].includes(it.licence), ours=f=>/^(core|apps\/night)\//.test(f) && has(f);
+/* SPACE-5: the apps that carry such a page — their folder and name (Night's output unchanged) */
+export const LICENCE_PAGES=Object.freeze({ night:Object.freeze({ dir:'apps/night', name:'Handsong Night' }), space:Object.freeze({ dir:'apps/space', name:'Handsong Space' }) });
+export function nightLicenceItems(reg, has=()=>true, app='night'){   // has(file): the build keeps only what its tree holds (a players' build has no development room)
+  const dir=LICENCE_PAGES[app].dir+'/', third=it=>!['own-work','AI-generated','n/a'].includes(it.licence), ours=f=>(f.startsWith('core/') || f.startsWith(dir)) && has(f);
   return reg.items.filter(it=>it.use==='shipped' && third(it) && ['code','model','sound','image','font','ir'].includes(it.class) && (it.files||[]).some(ours));
 }
-export function renderNightLicences(reg, has){
+export function renderNightLicences(reg, has, app='night'){
+  const N=LICENCE_PAGES[app].name;
   const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'), bare=x=>esc(String(x).replace(/https?:\/\//g,''));
   const row=it=>`<li><b>${esc(it.name)}</b><br>${esc(it.version)} · <i>${esc(it.licence)}</i><br><small>${bare(it.source)}</small></li>`;
   return ['<!doctype html>','<html lang="en">','<head>','<meta charset="utf-8">',NIGHT_CSP,
-    '<meta name="viewport" content="width=device-width, initial-scale=1">','<meta name="color-scheme" content="dark light">','<title>Licences · Лицензии — Handsong Night</title>',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">','<meta name="color-scheme" content="dark light">','<title>Licences · Лицензии — '+N+'</title>',
     '<style>body{ font:16px/1.5 system-ui, sans-serif; max-width:46em; margin:0 auto; padding:16px; } li{ margin:0 0 1em; } small{ opacity:.8; word-break:break-word; }</style>','</head>','<body>',
     '<!-- Generated from tools/licences.json by node tools/check-licences.mjs --write (and again by tools/build.mjs) — do not edit by hand. -->',
     '<h1>Licences · Лицензии</h1>',
-    '<p>Handsong Night uses these works by others, each under its own licence. Nothing here is sent anywhere.</p>',
-    '<p lang="ru">Handsong Night использует эти чужие работы, каждую по её лицензии. Отсюда ничего никуда не отправляется.</p>',
+    '<p>'+N+' uses these works by others, each under its own licence. Nothing here is sent anywhere.</p>',
+    '<p lang="ru">'+N+' использует эти чужие работы, каждую по её лицензии. Отсюда ничего никуда не отправляется.</p>',
     // LANG-1: the six more languages of Night (the list itself stays as the register writes it)
-    '<p lang="es">Licencias: Handsong Night usa estas obras de otras personas, cada una con su propia licencia. Desde aquí no se envía nada.</p>',
-    '<p lang="pt">Licenças: o Handsong Night usa estas obras de outras pessoas, cada uma sob a própria licença. Nada é enviado daqui.</p>',
-    '<p lang="de">Lizenzen: Handsong Night nutzt diese Werke anderer, jedes unter seiner eigenen Lizenz. Von hier wird nichts gesendet.</p>',
-    '<p lang="fr">Licences : Handsong Night utilise ces œuvres d’autres auteurs, chacune sous sa propre licence. Rien n’est envoyé d’ici.</p>',
-    '<p lang="it">Licenze: Handsong Night usa queste opere di altri, ciascuna con la propria licenza. Da qui non viene inviato nulla.</p>',
-    '<p lang="ka">ლიცენზიები: Handsong Night იყენებს სხვების ამ ნამუშევრებს, თითოეულს თავისი ლიცენზიით. აქედან არაფერი იგზავნება.</p>',
-    '<ul>', ...nightLicenceItems(reg, has).map(row), '</ul>','</body>','</html>',''].join(String.fromCharCode(10));
+    '<p lang="es">Licencias: '+N+' usa estas obras de otras personas, cada una con su propia licencia. Desde aquí no se envía nada.</p>',
+    '<p lang="pt">Licenças: o '+N+' usa estas obras de outras pessoas, cada uma sob a própria licença. Nada é enviado daqui.</p>',
+    '<p lang="de">Lizenzen: '+N+' nutzt diese Werke anderer, jedes unter seiner eigenen Lizenz. Von hier wird nichts gesendet.</p>',
+    '<p lang="fr">Licences : '+N+' utilise ces œuvres d’autres auteurs, chacune sous sa propre licence. Rien n’est envoyé d’ici.</p>',
+    '<p lang="it">Licenze: '+N+' usa queste opere di altri, ciascuna con la propria licenza. Da qui non viene inviato nulla.</p>',
+    '<p lang="ka">ლიცენზიები: '+N+' იყენებს სხვების ამ ნამუშევრებს, თითოეულს თავისი ლიცენზიით. აქედან არაფერი იგზავნება.</p>',
+    '<ul>', ...nightLicenceItems(reg, has, app).map(row), '</ul>','</body>','</html>',''].join(String.fromCharCode(10));
 }
 
 /* ---------- controls: each must make the check fail ---------- */
@@ -236,7 +241,7 @@ export function run(){
 
 /* ---------- command line ---------- */
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
-  if(process.argv.includes('--write')){ const inp=gather(), r=check(inp); writeFileSync(join(ROOT,MD_FILE), r.md); writeFileSync(join(ROOT,NIGHT_PAGE), r.page); console.log(`[check-licences] wrote ${MD_FILE} and ${NIGHT_PAGE}`); }
+  if(process.argv.includes('--write')){ const inp=gather(), r=check(inp); writeFileSync(join(ROOT,MD_FILE), r.md); writeFileSync(join(ROOT,NIGHT_PAGE), r.page); if(existsSync(join(ROOT,SPACE_PAGE))) writeFileSync(join(ROOT,SPACE_PAGE), r.spacePage); console.log(`[check-licences] wrote ${MD_FILE}, ${NIGHT_PAGE} and ${SPACE_PAGE}`); }
   const r=run();
   for(const d of r.differences) console.log('  ✗ '+d);
   console.log(`[check-licences] controls: ${r.controls.map(c=>`${c.name} ${c.caught?'caught':'NOT CAUGHT'}`).join(' · ')}`);

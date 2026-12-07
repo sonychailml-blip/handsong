@@ -40,3 +40,13 @@
   rules, CONTROL); browser «SPACE stand page» + the demo's notes go out as the solo's through the camera's path (3 in 1.0 s), nobody counted,
   a real hand ends it and no note follows, the operator switch, a reset brings the next sound (solo.firefly → solo.breath-flute). Fix rounds: 0.
 - Checks: static PASSED · probe-data PASS · `--app space --quick` PASS. After: core, full, night, light unchanged · space 0b5db39d6a79e2bd.
+
+# SPACE-5 (SPACE track, 2026-12-07): the client link — before: core 5d9bb3bf569ead97 · full 0148bb454440c3e3 · night 01e48ab7b26a947a · light eb45619885105c52 · space 0b5db39d6a79e2bd
+- tools: `build.mjs` (+space: NIGHTLIKE, Night's precache lists moved by `inApp`), `check-licences.mjs` (`LICENCE_PAGES`; Space's page rendered
+  and checked; Night's output unchanged), `smoke-paths.mjs` (Space pages, `spaceBuilt`, `--space`), `site-images.mjs` (`space-share`).
+- Space: six languages' stand texts, link preview tags, `icons/og.jpg` (own composition; register «space-share-picture», «link-space-own»).
+- Rows: data «NIGHT two rooms», «NIGHT precache list» read the build's new precache line (text checks); browser «SPACE is its own app» + the
+  texts in eight languages (CONTROL: English left in, a raw key, missing texts — 5 of 5) and the preview address.
+- Checks: static PASSED (1 round: a computed import path the checker cannot follow → plain imports) · `[probe-data] PASS — 112 checks, 0 differences`
+  (1 round: the two build-text rows) · `--app space --quick` PASS · `smoke-paths --space` PASS (repo page, deploy and preview trees). After: core,
+  full, night, light unchanged · space 0d0a5ee4769c3c65.

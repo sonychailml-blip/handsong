@@ -31,3 +31,8 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   hand ends it at once; the stand counts real hands only (`demoReal`). Each reset (15 s after a player) moves to the next sound. Operator
   switch `demoEnable` (no panel yet). Rows: data «SPACE demo play (app)», browser «SPACE stand page» + demo notes, real hand, next sound.
   Next: SPACE-5 (the link: build, smoke-paths, own Vercel project and address, translations, preview picture).
+- `SPACE-5` (2026-12-07): the client link, ready to deploy — `HANDSONG_APP=space` builds Space as Night (release edition on Vercel
+  production, «Licences» page, precache on its own folder); `smoke-paths --space` (repo page + deploy + preview; also in `--build`); the
+  stand's texts in es/pt/de/fr/it/ka; the link preview: `icons/og.jpg` (`site-images.mjs --only space-share`), og:url/og:image
+  https://space.handsong.app/ (register «link-space-own»). ⛳ The founder: a Vercel project `handsong-space` on this repo, env
+  `HANDSONG_APP=space`, production branch `space-release`, domain space.handsong.app; publish `git push origin dev:space-release`.

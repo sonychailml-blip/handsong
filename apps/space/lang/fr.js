@@ -205,4 +205,10 @@ export default Object.freeze({
   'night.learn.menu2.b':'Les boutons ronds portent leur nom. Touchez l’écran pour terminer',
   'night.learn.more':'Suite',
   'night.learn.play':'Jouer',
+  // SPACE-5: the stand's own texts
+  'space.demo':'Une démo de la borne. Après « Lancer la borne », l’écran fonctionne comme sur place : il attend, un visiteur lève la main et joue, et quand il s’en va, l’écran revient tout seul à l’attente.',
+  'space.stepLight':'Éclairez de face les mains de la personne qui joue, pas de dos.',
+  'space.stepStand':'Placez la caméra pour que la personne qui joue se tienne à environ un mètre, les deux mains dans le cadre.',
+  'space.begin':'Lancer la borne',
+  'space.wait':'Levez la main — et jouez',
 });

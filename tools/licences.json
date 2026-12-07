@@ -168,10 +168,22 @@
       "licence": "own-work",
       "source": "composed by tools/site-images.mjs --only night-share (NIGHT-17) from our own forest render (tools/.site-src/forest-raw.png, as the site's og.jpg — register «site-pictures»); the emblem drawn by code; the text set in Literata and Inter (register: the site's fonts)",
       "files": [
-        "apps/night/icons/og.jpg",
-        "apps/space/icons/og.jpg"
+        "apps/night/icons/og.jpg"
       ],
       "replace": "kept — our own composition (renew: node tools/site-images.mjs --only night-share)"
+    },
+    {
+      "id": "space-share-picture",
+      "name": "Handsong Space's link picture (code id space): shown by messengers and social sites under the stand's link — Night's composition with «space» and its own two lines",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "composed by tools/site-images.mjs --only space-share (SPACE-5) from our own forest render (tools/.site-src/forest-raw.png — register «site-pictures»); the emblem drawn by code; the text set in Literata and Inter (register: the site's fonts)",
+      "files": [
+        "apps/space/icons/og.jpg"
+      ],
+      "replace": "kept — our own composition (renew: node tools/site-images.mjs --only space-share)"
     },
     {
       "id": "light-share-picture",
@@ -825,6 +837,19 @@
         "https://demo.handsong.app"
       ],
       "notes": "SITE-1: opened only by a tap; the site sends nothing."
+    },
+    {
+      "id": "link-space-own",
+      "name": "Handsong Space's own address (our own deployment) — named in its page's link preview (og:url, og:image), read only by the sites that show the preview",
+      "class": "link",
+      "use": "link",
+      "version": "—",
+      "licence": "n/a",
+      "source": "apps/space/index.html (SPACE-5)",
+      "urls": [
+        "https://space.handsong.app"
+      ],
+      "notes": "SPACE-5: the address the founder gives the Space Vercel project; the page itself never fetches it."
     },
     {
       "id": "link-site-socials",

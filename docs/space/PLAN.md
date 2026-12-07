@@ -22,10 +22,11 @@ with a webcam. Things only clients will need later (licence keys, schedules, aut
    lesson's words, coaching lines, calibration offer, clips, sleep timer, install offers.
 3. **SPACE-3** — one player (ignore hands much smaller than the largest — people behind); the music quiet until a hand comes, rising with it;
    full screen, hidden cursor, the screen kept awake; the sound for a hall.
-4. **SPACE-4** — the hidden operator panel (a long press in a corner): room, sound, volume, the language of the line; «your logo here» on the
+4. **SPACE-4** (done as agreed 2026-12-07: the demo play while nobody is there + the next sound for each player). The panel moved later:
+   **later** — the hidden operator panel (a long press in a corner): room, sound, volume, the language of the line; «your logo here» on the
    waiting screen (a picture chosen on this device only); a counter (how many played, how many minutes; nothing sent).
 5. **SPACE-5** — `tools/build.mjs` + `tools/smoke-paths.mjs` learn space; its own Vercel project; address (proposed space.handsong.app); the
-   link preview (picture, address); publish.
+   link preview (picture, address); the stand's texts in the six more languages; publish (branch `space-release`).
 
 ## Later, when clients ask
 Licence key and demo watermark; session reports; schedule; light warning for the operator; 10+ hours reliability and auto-restart; duo;

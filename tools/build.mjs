@@ -1,5 +1,5 @@
 /* SPLIT-2 (plan §6): assembles a deployable tree for ONE app. Node builtins only; no bundling: the tree mirrors the repo, so no import is rewritten and only the page moves up to the root.
-     HANDSONG_APP=full|night node tools/build.mjs [--out DIR] [--probes]
+     HANDSONG_APP=full|night|light|space node tools/build.mjs [--out DIR] [--probes]
    No HANDSONG_APP = failure, never a silent Full (a Vercel project without the variable keeps its old deployment).
    A PREVIEW (VERCEL_ENV=preview, or --probes) keeps `?probe`: the page's probes tag, this app's probe suites, the prints. Production has none of it.
    HANDSONG_EDITION=release writes EDITION='release' into the built copy, which hides the development items of Night's ⓘ card (plan Q3).
@@ -13,11 +13,13 @@ import { renderNightLicences } from './check-licences.mjs';   // NIGHT-15: Night
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), argv=process.argv.slice(2), posix=path.posix;
 const die=s=>{ console.error('[build] FAILED — '+s); process.exit(1); };
-const app=process.env.HANDSONG_APP; if(!['full','night','light'].includes(app)) die('HANDSONG_APP must be full, night or light (Vercel: Settings → Environment Variables)');   // LIGHT-7: + light
-const others=['full','night','light'].filter(a=>a!==app), other=app==='full' ? 'night' : 'full', i=argv.indexOf('--out'), OUT=path.resolve(ROOT, i>=0 ? argv[i+1] : 'dist');
+const APPS=['full','night','light','space'], app=process.env.HANDSONG_APP; if(!APPS.includes(app)) die('HANDSONG_APP must be full, night, light or space (Vercel: Settings → Environment Variables)');   // LIGHT-7: + light   // SPACE-5: + space
+/* SPACE-5: Space is built as Night is (its byte copy): the release edition, the «Licences» page, the precache — the same rules on its own folder */
+const NIGHTLIKE=app==='night' || app==='space', inApp=L=>L.map(r=>new RegExp(r.source.split('apps\\/night').join('apps\\/'+app), r.flags));
+const others=APPS.filter(a=>a!==app), other=app==='full' ? 'night' : 'full', i=argv.indexOf('--out'), OUT=path.resolve(ROOT, i>=0 ? argv[i+1] : 'dist');
 /* NIGHT-7: Night's Vercel PRODUCTION build is the release edition by itself (no development items for players), unless HANDSONG_EDITION=dev */
-const PREVIEW=argv.includes('--probes') || process.env.VERCEL_ENV==='preview', RELEASE=process.env.HANDSONG_EDITION==='release' || (app==='night' && process.env.VERCEL_ENV==='production' && process.env.HANDSONG_EDITION!=='dev');
-const PAGE_LEVEL=['manifest.json','sw.js','icons', ...(app==='night' ? ['licences.html'] : [])], BASE=`apps/${app}`;   // NIGHT-15: Night's «Licences» page sits beside the page
+const PREVIEW=argv.includes('--probes') || process.env.VERCEL_ENV==='preview', RELEASE=process.env.HANDSONG_EDITION==='release' || (NIGHTLIKE && process.env.VERCEL_ENV==='production' && process.env.HANDSONG_EDITION!=='dev');
+const PAGE_LEVEL=['manifest.json','sw.js','icons', ...(NIGHTLIKE ? ['licences.html'] : [])], BASE=`apps/${app}`;   // NIGHT-15: Night's «Licences» page sits beside the page
 const noDocs=f=>!f.toLowerCase().endsWith('.md');
 const copyTree=(from,to,keep=noDocs)=>cpSync(path.join(ROOT,from),path.join(OUT,to),{ recursive:true, filter:s=>statSync(s).isDirectory() || keep(s) });
 
@@ -28,13 +30,13 @@ for(const f of PAGE_LEVEL){ copyTree(`${BASE}/${f}`,f); rmSync(path.join(OUT,BAS
 copyFileSync(path.join(ROOT,'THIRD-PARTY-LICENSES.md'),path.join(OUT,'THIRD-PARTY-LICENSES.md'));
 /* NIGHT-15: Night's «Licences» page lives next to the page (its link is page-relative: «licences.html»), written again from the register here —
    after the development rooms are gone (below), so a players' build lists only what it carries */
-const nightLicences=()=>{ rmSync(path.join(OUT,'apps/night/licences.html'),{ force:true });
-  writeFileSync(path.join(OUT,'licences.html'), renderNightLicences(JSON.parse(readFileSync(path.join(ROOT,'tools/licences.json'),'utf8')), f=>existsSync(path.join(OUT,f)))); };
+const nightLicences=()=>{ rmSync(path.join(OUT,`apps/${app}/licences.html`),{ force:true });
+  writeFileSync(path.join(OUT,'licences.html'), renderNightLicences(JSON.parse(readFileSync(path.join(ROOT,'tools/licences.json'),'utf8')), f=>existsSync(path.join(OUT,f)), app)); };
 if(RELEASE) writeFileSync(path.join(OUT,'core/edition.js'),"export const EDITION='release';\n");
 /* RAIN-R1: the rain is a real room — a players' build carries it (its media are listed on demand: tools/precache.mjs NIGHT_DEMAND). RELEASE-1: its
    recordings (rooms/rain/samples/) too — the lo-fi bed plays its bass, vibraphone and drums from them (rain/lofi.js sampledLoad); a players' build
    without them had no rain music (the founder heard it on the site) */
-if(app==='night') nightLicences();
+if(NIGHTLIKE) nightLicences();
 
 /* the page: its references gain the app's folder; page-level ones and addresses stay. Production loses the probes tag */
 function rebasePage(html){
@@ -71,9 +73,9 @@ const all=listAll(OUT).map(f=>path.relative(OUT,f).replace(/\\/g,'/')).sort();
 if(!PREVIEW){ if(existsSync(path.join(OUT,'tools'))) bad.push('production holds tools/'); if(/handsong-probes/.test(page)) bad.push('production keeps the probes tag'); for(const o of others) if(existsSync(path.join(OUT,'apps',o))) bad.push('production holds the other app '+o); }
 else if(existsSync(path.join(OUT,'apps',other)) && (other==='full' || all.some(f=>f.startsWith('apps/night/')&&f!=='apps/night/data/night.json'))) bad.push('a preview holds more of the other app than the probes need');
 if(!/rel="handsong-profile"/.test(page)) bad.push('the page declares no profile');
-if(RELEASE && app==='night'){ for(const f of ['apps/night/rooms/rain/rain.js', 'apps/night/rooms/rain/install.js', 'apps/night/rooms/rain/still/still-reduced.webp', 'apps/night/rooms/rain/still/still-full.webp', 'apps/night/rooms/rain/city/windows.json'])
+if(RELEASE && NIGHTLIKE){ for(const f of ['rooms/rain/rain.js', 'rooms/rain/install.js', 'rooms/rain/still/still-reduced.webp', 'rooms/rain/still/still-full.webp', 'rooms/rain/city/windows.json'].map(f=>`apps/${app}/`+f))
     if(!existsSync(path.join(OUT, f))) bad.push(`a players' build lacks the rain room's ${f} (RAIN-R1: a real room)`);
-  { const sm=path.join(OUT,'apps/night/rooms/rain/samples'), M=existsSync(path.join(sm,'samples.json')) ? JSON.parse(readFileSync(path.join(sm,'samples.json'),'utf8')) : null;   // RELEASE-1: the music's recordings, every one
+  { const sm=path.join(OUT,`apps/${app}/rooms/rain/samples`), M=existsSync(path.join(sm,'samples.json')) ? JSON.parse(readFileSync(path.join(sm,'samples.json'),'utf8')) : null;   // RELEASE-1: the music's recordings, every one
     if(!M) bad.push("a players' build lacks the rain music's recordings (rooms/rain/samples/samples.json)"); else for(const f of Object.values(M.files)) if(!existsSync(path.join(sm,f.file))) bad.push("a players' build lacks the rain music's "+f.file); } }
 if(bad.length){ for(const b of bad.slice(0,30)) console.error('  '+b); die(bad.length+' problem(s)'); }
 /* LIGHT-7 (the founder: «only what it really has»): Light's tree keeps of core/ only the modules its page reaches (the walk above: static, literal
@@ -103,7 +105,7 @@ for(const m of page.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"/
   if(!closure.length || !html.includes('</head>')) die('no module closure to preload, or the page has no </head>');
   writeFileSync(path.join(OUT,'index.html'), html.replace('</head>', `<!-- CORE-20: the static module closure, preloaded (written by tools/build.mjs) -->\n${tags}\n</head>`)); }
 /* NIGHT-14: Night's precache list, written into its sw.js last (after every change to the tree, so the hashes are the shipped bytes) */
-let pc=null; if(app==='night') pc=writePrecache(OUT, precachePaths(OUT, seen, NIGHT_SKIP, NIGHT_INCLUDE), NIGHT_LATER, NIGHT_DEMAND);   // RAIN-R1: the rain's media on demand
+let pc=null; if(NIGHTLIKE) pc=writePrecache(OUT, precachePaths(OUT, seen, inApp(NIGHT_SKIP), inApp(NIGHT_INCLUDE)), inApp(NIGHT_LATER), inApp(NIGHT_DEMAND));   // RAIN-R1: the rain's media on demand
 else if(app==='light') pc=writePrecache(OUT, precachePaths(OUT, seen), [/^icons\//]);   // LIGHT-10: Light's precache (the install icons later)
 const bytes=all.reduce((n,f)=>n+statSync(path.join(OUT,f)).size,0), h=createHash('sha256'); for(const f of all){ h.update(f); h.update(readFileSync(path.join(OUT,f))); }
 console.log(`[build] PASS — ${app}${pruned?' · '+pruned+' unused core files left out':''}${PREVIEW?' · preview: ?probe kept':' · production: no probes'}${RELEASE?' · release edition':''} · ${all.length} files, ${(bytes/1048576).toFixed(1)} MB, ${seen.size} loads resolved, ${closure.length} modules preloaded${pc ? ` · precache ${pc.version}: ${pc.n} files, ${(pc.simdBytes/1048576).toFixed(1)} MB cached, ${(pc.startBytes/1048576).toFixed(1)} MB of it to start, ${(pc.demandBytes/1048576).toFixed(1)} MB on demand (${(pc.bytes/1048576).toFixed(1)} MB listed with both MediaPipe builds)` : ''} · tree ${h.digest('hex').slice(0,16)} → ${path.relative(ROOT,OUT).replace(/\\/g,'/')}`);

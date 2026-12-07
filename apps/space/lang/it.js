@@ -205,4 +205,10 @@ export default Object.freeze({
   'night.learn.menu2.b':'I pulsanti rotondi hanno il loro nome. Tocca lo schermo per finire',
   'night.learn.more':'Avanti',
   'night.learn.play':'Suona',
+  // SPACE-5: the stand's own texts
+  'space.demo':'Una demo della postazione. Dopo «Avvia la postazione» lo schermo funziona come sul posto: aspetta, un visitatore alza la mano e suona, e quando se ne va lo schermo torna da solo in attesa.',
+  'space.stepLight':'Illumina da davanti le mani di chi suona, non da dietro.',
+  'space.stepStand':'Posiziona la fotocamera in modo che chi suona stia a circa un metro, con entrambe le mani nell’inquadratura.',
+  'space.begin':'Avvia la postazione',
+  'space.wait':'Alza la mano e suona',
 });
