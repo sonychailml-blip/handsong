@@ -7,10 +7,10 @@
    x (per frame) = { dt, hand: null | { whole, size (palm / picture height), note, fingers:[sounding], bands:[…], vol, depth (null: silent) },
    other (only the other hand is in view), k (fingers that have a note here), fx: null | { amts:{ finger:value } (the pinched ones) },
    nofx (no hand does effects), any (a hand in view), ctl (the buttons show), more / tap (the person's choice / tap this frame) }.
-   SPACE-6: a stand's lesson (learnNew(step, true)) runs LEARN.stand — part 1, then the effects hand — with no choice: each step passes by
+   SPACE-6: a stand's lesson (learnNew(step, true)) runs LEARN.stand — part 1, then the effects hand (echo, then the other two fingers; SPACE-8) — with no choice: each step passes by
    itself after standStepMs, `done` («You are playing!») ends after standDoneMs. */
 export const LEARN=Object.freeze({ steps:Object.freeze(['raise','pinch','fingers','height']), more:Object.freeze(['volume','depth','effects','fxmore','menu']),
-  stand:Object.freeze(['raise','pinch','fingers','height','effects']), standStepMs:15000, standDoneMs:3000,   // SPACE-6: each new player at a stand
+  stand:Object.freeze(['raise','pinch','fingers','height','effects','fxmore']), standStepMs:15000, standDoneMs:3000,   // SPACE-6: each new player at a stand
   minMs:1200, seenMs:500, okMs:900, doneMs:12000, bands:3, helpMs:7000, badMs:1300, awayMs:2500, noHandMs:9000, limitMs:26000, moreMs:40000, menuMs:20000, menuMinMs:1500,
   near:0.55, edge:0.15, far:0.045, need:Object.freeze({ volume:0.4, depth:0.3, effects:0.25, fxmore:0.2 }) });
 export const learnNew=(step='raise', stand=false)=>({ step, stand, t:0, held:0, seen:0, bad:0, away:0, ok:0, got:[], help:null, quiet:0, carry:null, rng:{}, prog:0, shown:0 });

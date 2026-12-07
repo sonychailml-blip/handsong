@@ -69,3 +69,9 @@
   headline, the steps, no raw key, the words on the screen and left of the hand. Fix rounds: 2 (static: px and line-height literals → tokens;
   data «OLD NAME gone»: a look's name in the handoff).
 - Screens checked by eye: TV en / fr / ka, laptop ru, phone de (`tools/.out/space-7/`).
+
+# SPACE-8 (SPACE track, 2026-12-08): the whole hand, the other effect fingers — before: space 5d2194d67ae19188 (core, full, night, light as SPACE-7)
+- `shell.js`: `tips` only when this device stored «tips» (was: unless it stored «all»). `learnlaw.js`: `LEARN.stand` + `fxmore`.
+- Rows: data «SPACE lesson per player (app)» (the good player moves the middle finger in `fxmore`; «never part 2» without fxmore); browser
+  «SPACE stand page» + the hand's points by default, six lesson steps. Fix rounds: 0.
+- Checks: static PASSED · `--only SPACE` 4 rows pass · `--app space --quick` PASS. Core, full, night, light unchanged.

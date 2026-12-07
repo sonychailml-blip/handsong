@@ -84,7 +84,7 @@ export function nightShellWire(doors){ D=doors; wire(); calWire(D, { leave:()=>i
   camWire({ after:()=>{ if(calOfferIfNew(()=>{})) infoShow(false); } }); }   // NIGHT-10: a camera not offered yet gets the calibration offer after a switch
 export function nightShellFace(p){
   on=p && p.shell==='night'; $('nightShell').hidden=!on;
-  setNightView(on ? { glow:p.noteField==='glow', plain:p.labels==='plain', fieldAll:load(KEY.field)==='1', tips:load(KEY.joints)!=='all', fxTouch:true } : null);   // RUN 8: tips — fingertips only (dev switch); NIGHT-17: an effects finger lights only while it touches the thumb (CORE-33)
+  setNightView(on ? { glow:p.noteField==='glow', plain:p.labels==='plain', fieldAll:load(KEY.field)==='1', tips:load(KEY.joints)==='tips', fxTouch:true } : null);   // RUN 8: tips — fingertips only (dev switch); NIGHT-17: an effects finger lights only while it touches the thumb (CORE-33)
   document.body.classList.toggle('night-plain', on && !!(D && D.plain()));
   /* NIGHT-3 stage 4: the music bed (its mode before the ambience: with the bed on, the drone stays out) */
   if(on){ musicLevel(); bedSetAnswer(load(KEY.musicAnswer)==='1'); const m=musicNow();
@@ -173,7 +173,7 @@ function wire(){
   /* SHARE-3: the clip button — while its card plays the clip, the room and the hands are silent (the sleep timer's level comes back after); the room cannot change while it records */
   filmUiWire({ mute:v=>outputFade(v ? 0 : lastFade, v ? 0.12 : 0.4), changed:()=>render() });
   document.addEventListener('night-room-music', ()=>{ if(!labelsStale) render(); });   // UI-1: a room's music applied (a switch, the start) — Sound, Music and Mood read what plays
-  /* NIGHT-2: the background and the hand's points in settings (fingertips only, the default, or all points) */
+  /* NIGHT-2: the background and the hand's points in settings (fingertips only, or all points — SPACE-8: all by default at a stand) */
   for(const b of $('nightBgSeg').children) b.onclick=()=>{ if(!D) return; D.setBg(b.dataset.bg); render(); };
   for(const b of $('nightHandSeg').children) b.onclick=()=>{ if(!D) return; calSideSet(b.dataset.hand); render(); };   // saved: the last choice wins
   for(const b of $('nightDotsSeg').children) b.onclick=()=>{ const tips=b.dataset.dots==='tips'; save(KEY.joints, tips ? 'tips' : 'all'); if(nightView) setNightView({ ...nightView, tips }); render(); };

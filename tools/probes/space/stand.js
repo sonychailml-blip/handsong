@@ -9,7 +9,7 @@ import { spaceMusicDbg, spaceTimbreDbg, spaceLessonDbg } from '../../../apps/spa
 import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable } from '../../../apps/space/demo.js';
 import { DEMO_MS } from '../../../apps/space/pure/demo.js';
 import { BUS } from '../../../core/pure/bus.js';
-import { chainKeyOf } from '../../../core/state.js';
+import { chainKeyOf, nightView } from '../../../core/state.js';
 import { fxParamsOf } from '../../../core/gestures/fxhand.js';
 import { t } from '../../../core/i18n.js';
 
@@ -19,6 +19,8 @@ async function until(f, ms){ const t0=performance.now(); while(performance.now()
 const press=(type, x, y)=>{ const e=new Event(type, { bubbles:true }); Object.defineProperty(e, 'clientX', { value:x }); Object.defineProperty(e, 'clientY', { value:y }); document.body.dispatchEvent(e); };
 export async function checkSpaceStand(){
   const d=[], notes=[], ok=(what,c)=>{ if(!c) d.push(what); }, $=id=>document.getElementById(id), shown=()=>$('nightShell').classList.contains('show');
+  /* SPACE-8: a stand shows the whole hand by default (Night: fingertips only) — unless this device chose fingertips */
+  ok('the hand’s points: '+JSON.stringify(nightView && nightView.tips)+' (stored '+localStorage.getItem('handsong.nightJoints')+')', !!nightView && nightView.tips===(localStorage.getItem('handsong.nightJoints')==='tips'));
   standStart();
   ok('the stand did not start waiting within 3 s: '+JSON.stringify(standDbg().mode), await until(()=>standDbg().mode==='wait' && $('spaceWait').classList.contains('on'), 3000));
   /* SPACE-7: look B — the headline's two lines, the steps, no raw key; the words on the screen, left of the showing hand (a wide screen) */
@@ -89,7 +91,7 @@ export async function checkSpaceStand(){
     ok('a new player got no lesson within 2 s: '+JSON.stringify({ players:standDbg().players, mode:standDbg().mode }), await until(()=>learnStand(), 2000));
     const a=$('nightLearnA').textContent;
     ok('the lesson’s first line: «'+a+'»', a===t('night.learn.raiseR') && a.length>3 && !/night\./.test(a));
-    ok('the lesson’s steps: '+$('nightLearnDots').children.length+', Skip shown: '+!$('nightLearnSkip').hidden, $('nightLearnDots').children.length===5 && $('nightLearnSkip').hidden);
+    ok('the lesson’s steps: '+$('nightLearnDots').children.length+', Skip shown: '+!$('nightLearnSkip').hidden, $('nightLearnDots').children.length===6 && $('nightLearnSkip').hidden);   // SPACE-8: + the effects hand's other fingers
     standHandsDbg(0);
     ok('the waiting screen did not hide the lesson within hintMs + 2 s', await until(()=>standWaiting() && $('nightLearn').classList.contains('away'), STAND.hintMs+2000));
     standHandsDbg(1);
