@@ -1,0 +1,23 @@
+{
+  "format": "handsong/profile",
+  "version": 1,
+  "id": "profile.night",
+  "name": {"en": "Night", "ru": "Night"},
+  "roles": ["ld"],
+  "handFn": {"ld": {"L": "fx", "R": "note"}},
+  "noteModes": ["note", "hold"],
+  "key": {"tonic": 9, "cents": 0},
+  "moods": ["major-penta", "minor-penta", "egyptian"],
+  "timbres": ["solo.firefly", "solo.breath-flute", "solo.handpan", "solo.singing-bowl"],
+  "effects": ["cecho", "ctone", "cwave"],
+  "scene": "room.forest",
+  "backgrounds": ["forest", "dark", "camera"],
+  "shell": "night",
+  "noteField": "glow",
+  "labels": "plain",
+  "recording": false,
+  "ambience": "ambience.forest",
+  "levels": {"solo.firefly": 16.06, "solo.breath-flute": -2, "solo.handpan": -2, "solo.singing-bowl": -2},
+  "voices": {"solo.firefly": 8, "solo.handpan": 4, "solo.singing-bowl": 3},
+  "volume": {"left": 0.30}
+}

@@ -1,0 +1,510 @@
+/* SPLIT-2: Night's own tokens, fonts and rules, moved word for word from the shared files. This file loads LAST on its page: the cascade order is what it was. */
+:root{
+  /* RUN 7 (C11) — THE NIGHT FACE: the user's design choice (BACKLOG §7.19) = B · Moonglass for everything (palette, controls in a glass
+     capsule, cards, layouts) + the C · Hush emblem (five dots in an arc, the centre one glowing in Moonglass's firefly lime). Fonts: Literata
+     Light (titles, wordmark) and Andika (text) — OFL, self-hosted (@font-face below), both with Cyrillic. Glass = a blur over the scene;
+     its PLAIN fallback (--night-glass-plain, no blur) on the Dark background, the minimal scene level and the low-power choice. */
+  /* DESIGN-1: COLOUR ROLES — every interface colour of Night is one of these (the values are today's palette, unchanged). base: the night behind
+     everything; surface: the glass of cards and the capsule (its plain fallback without blur); raised: a control's own faint fill; hairline: the thin
+     lines; ink and ink-dim: text; brand: the product's own light (Begin, the main button of a card, the emblem's glowing dot, the wordmark's «night»)
+     and the ink on it; tint: THE CURRENT ROOM'S light (its record's `tint`, set by apps/night/tint.js; eased over a room switch's fades) — every
+     small accent of the interface (icon dots, switches, slider fills, links, a chosen segment, the bars, the card pictures' light) — and the ink on it. */
+  --night-base:#060a12; --night-ink:#e6ecf5; --night-ink-dim:#8f9bb0;
+  --night-brand:var(--night-tint); --night-on-brand:var(--night-on-tint);   /* UI-1: the brand's light IS the room's tint (Begin, the emblem's dot, the subtitle, the start's dot): lime in the forest, amber in the rain */
+  --night-tint:#c8f56a; --night-on-tint:#0b1205;   /* the forest's tint (its record); a room's own replaces it at run time */
+  --night-accent:var(--night-tint);   /* the accent parts of the drawn icons (core/icons.js reads this name): they follow the room */
+  --night-surface:rgba(20,28,44,.52); --night-surface-plain:rgba(12,17,28,.94); --night-hairline:rgba(200,215,240,.20); --night-raised:rgba(255,255,255,.06);
+  --night-emblem-dot:rgba(230,236,245,.85);
+  --night-tint-ms:calc(var(--night-scene-out) + var(--night-scene-in));   /* a room switch's two fades: the tint eases over both */
+  --night-font-display:"Literata", "Night Georgian", "Iowan Old Style", Georgia, serif; --night-font-body:"Andika", "Night Georgian", system-ui, "Segoe UI", sans-serif;   /* LANG-1: Georgian letters from Noto Sans Georgian (the faces below cover only its range) */
+  --night-fw-light:300; --night-fw-regular:400; --night-fw-bold:700; --night-lh:1.45; --night-lh-tight:1.1; --night-track-wide:.12em;
+  --night-fs-title:28px; --night-fs-body:17px; --night-fs-value:15px; --night-fs-label:13px; --night-fs-small:12px; --night-fs-mark:30px;
+  --night-btn:56px; --night-ibtn:46px; --night-gap:12px; --night-gap-sm:6px; --night-pad:18px; --night-pad-lg:24px; --night-edge:14px;
+  --night-r-capsule:28px; --night-r-card:24px; --night-r-pill:999px;
+  --night-blur:blur(16px) saturate(1.2); --night-blur-card:blur(18px) saturate(1.2);
+  --night-tint-ring:0 0 0 3px color-mix(in srgb, var(--night-tint) 16%, transparent); --night-tint-glow:0 0 14px color-mix(in srgb, var(--night-tint) 55%, transparent); --night-shadow:0 10px 40px rgba(0,0,0,.45);
+  --night-fade:300ms; --night-slow:900ms; --night-ease:cubic-bezier(.2,.7,.2,1);
+  --night-scene-out:500ms; --night-scene-in:800ms; --night-name-fade:600ms;   /* NIGHT-3 stage 5 part 2: a room switch (host.js SCENE_FADE) and the room's name */
+  --night-icon:24px; --night-brand-glow-f:drop-shadow(0 0 6px var(--night-brand)); --night-tint-glow-f:drop-shadow(0 0 6px var(--night-tint));
+  /* RUN 8 (slice 3): the slim bars that show the forest's depth and the three effects while the hands play (Moonglass) */
+  --night-bar-w:6px; --night-bar-h:min(30vh, 200px); --night-bar-gap:16px; --night-bar-ico:20px; --night-warm:#ffb45a; --night-cold:#e6fff2;
+  /* SHARE-3: the clip button's ring, the countdown's figure over the room, the veil behind the clip's card */
+  --night-rec-ring:2px; --night-rec-breathe:2.8s; --night-rec-glow:0 0 10px color-mix(in srgb, var(--night-tint) 45%, transparent); --night-count:170px; --night-fs-count:104px; --night-fs-rec:18px; --night-lh-none:1; --night-fs-rec-end:20px; --night-clip-r:14px; --night-clip-h:min(52vh, 440px);
+  --night-text-glow:0 2px 18px rgba(0,0,0,.6); --night-veil-dim:rgba(6,10,18,.55);
+  /* VIS1c (RUN 6): the NIGHT FOREST room (apps/night/rooms/forest/; moved from core/tokens.css at NIGHT-3) — the «Rooms of light» prototype's colours, read by the 3D room as its base
+     colours (textures add small numeric jitter around them). The firefly greens are the hand's light; the halo / mask entries are alpha
+     ramps of white used as light masks (sprites, mist), not visible colours on their own. */
+  --cv-forest-fog:#060e18; --cv-forest-sky:#1b2a46; --cv-forest-under:#040604; --cv-forest-moon:#6b84bd; --cv-forest-moonhalo:#9fb4dd;
+  --cv-forest-ground:#17160f; --cv-forest-soil-night:#8c7862; --cv-forest-moss:#30481c; --cv-forest-soil:#46321e; --cv-forest-leaf:#2b2213; --cv-forest-bark:#2e251e;
+  --cv-forest-bark-dark:rgba(8,6,5,.55); --cv-forest-bark-light:rgba(110,95,75,.28); --cv-forest-fern:#2c4a1e; --cv-forest-frond:#233a1a;
+  --cv-forest-rock:#272b22; --cv-forest-rock-grey:#33363a; --cv-forest-rock-warm:#3a3027; --cv-forest-rock-lichen:#6a7264; --cv-forest-mist:#8aa2c8; --cv-forest-fly:#d6ff7a; --cv-forest-wild:#c8ff78; --cv-forest-light:#c6ff7a;
+  /* RUN 9: the moods' looks (the room record's looks) — Glow = the base set above + haze / cloud; Dusk and Mist their own sets */
+  --cv-forest-haze:#8aa2c8; --cv-forest-cloud:#1a2234; --cv-forest-shroom:#7dffc4; --cv-forest-bloom:#b9a8ff;
+  --cv-forest-stem:#3b3a30; --cv-forest-water:#03070c; --cv-forest-streambed:#2e2a23;   /* RUN 9 (slice 2): the mushrooms' stems, the stream's deep colour */
+  /* NIGHT-6 slice 5: the wood — lichen, end grain (light and its rings), bracket fungi (and their pale rim), dead wood's grey */
+  --cv-forest-lichen:#3f493c; --cv-forest-grain:#6b5236; --cv-forest-grain-dark:#33251a; --cv-forest-fungus:#5c4630; --cv-forest-fungus-rim:#8a7a60; --cv-forest-deadwood:#5e5950;
+  --cv-forest-star:#cfd9ff; --cv-forest-leafglow:#030604;
+  --cv-forest-foxfire:#34d39a; --cv-forest-bud:#18240f; --cv-forest-nightbloom:#d6e6ff;   /* NIGHT-6 slice 9: foxfire's glow, the night flowers' bud and bloom */   /* NIGHT-6 slice 7: the stars in the canopy's gap; the leaves' faint moonlit glow */
+  --cv-forest-grass:#22361a; --cv-forest-grass-dry:#38381c; --cv-forest-leaf-fall:#2c2012; --cv-forest-moth:#d9d2bd; --cv-forest-sil:#020403;   /* slice 3 */
+  --cv-forest-dusk-fog:#110c1c; --cv-forest-dusk-sky:#3a2c55; --cv-forest-dusk-under:#070508; --cv-forest-dusk-moon:#c79a78;
+  --cv-forest-dusk-moonhalo:#e2b78f; --cv-forest-dusk-haze:#9c88b4; --cv-forest-dusk-cloud:#2a2238;
+  --cv-forest-dusk-shroom:#ffb070; --cv-forest-dusk-bloom:#ff8fc8;
+  --cv-forest-misty-fog:#111920; --cv-forest-misty-sky:#2c3a48; --cv-forest-misty-under:#06080a; --cv-forest-misty-moon:#8fa4bf;
+  --cv-forest-misty-moonhalo:#b8c8dc; --cv-forest-misty-haze:#aebdcc; --cv-forest-misty-cloud:#202b36;
+  --cv-forest-misty-shroom:#a8e8ff; --cv-forest-misty-bloom:#e8f2ff;
+  --cv-forest-warm:#ffb45a; --cv-forest-cold:#e6fff2;   /* RUN 7 (C5): Warmth / Brightness — the light's two ends (the lime between) */
+  --cv-forest-tint:#c8f56a;   /* DESIGN-1: the forest's light on the interface (its record's tint; --night-tint's default above must equal it) */
+  --cv-forest-core:#f6ffd0; --cv-forest-halo:#9be04a; --cv-forest-trail:#c8ff70; --cv-forest-fx:#9fd0ff;
+  /* RAIN-0: the room «Rain» (a development room; docs/night/design/RAIN/CONCEPT.md §8, the style bible): its amber on the interface, its windows,
+     lamps and playing light; then each mood's sky, cloud underside, cloud body, hills' haze, stone, plaster, wet asphalt and the pane's mist */
+  --cv-rain-tint:#f4c98a; --cv-rain-honey:#ffb95e; --cv-rain-amber:#f29a3a; --cv-rain-lamp:#ffc27a; --cv-rain-light:#ffd9a0; --cv-rain-fx:#e86a92; --cv-rain-pane:#0d0f16; --cv-rain-head:#fff0d6; --cv-rain-tail:#ff3c2d; --cv-rain-go:#4ef0a6; --cv-rain-spark:#d4e8ff; --cv-rain-flash:#b9c6ff;
+  /* RAIN-5c: the moon through the clouds, the searchlight, a far aircraft's lights, the garlands and the pictogram signs */
+  --cv-rain-moon:#ece6d6; --cv-rain-beam:#cdd6e2; --cv-rain-nav-red:#ff4a3a; --cv-rain-nav-green:#5dff8a; --cv-rain-nav-white:#ffffff; --cv-rain-garland-a:#ffcf6a; --cv-rain-garland-b:#ff6f6f; --cv-rain-garland-c:#7fd8ff; --cv-rain-garland-d:#b6ff8a; --cv-rain-sign:#9fe8ff; --cv-rain-sign-warm:#ffb56b; --cv-rain-cross:#5dff9a; --cv-rain-walk-red:#ff3b30; --cv-rain-walk-green:#3dff9c; --cv-rain-ember:#ff7a2a; --cv-rain-turn:#ffab2e;
+  --cv-rain-sky:#1b1a2b; --cv-rain-glow:#8a5a44; --cv-rain-cloud:#5a3a4a; --cv-rain-haze:#2b2536; --cv-rain-stone:#2a2220; --cv-rain-plaster:#6b5440; --cv-rain-asphalt:#121621; --cv-rain-mist:#b9a48e;
+  --cv-rain-eve-sky:#23203a; --cv-rain-eve-glow:#a06a48; --cv-rain-eve-cloud:#6a4456; --cv-rain-eve-haze:#352c40; --cv-rain-eve-stone:#2e2523; --cv-rain-eve-plaster:#76593f; --cv-rain-eve-asphalt:#141826; --cv-rain-eve-mist:#c2aa90;
+  --cv-rain-after-sky:#171a2c; --cv-rain-after-glow:#6f5560; --cv-rain-after-cloud:#453848; --cv-rain-after-haze:#272838; --cv-rain-after-stone:#262224; --cv-rain-after-plaster:#5e4c42; --cv-rain-after-asphalt:#0f1420; --cv-rain-after-mist:#a8a8b4;
+  --cv-share-mark:rgba(236,230,220,.62); --cv-share-shadow:rgba(0,0,0,.5);   /* SHARE-1: the clip's quiet corner mark */
+  --z-night:18;
+}
+/* DESIGN-1: the tint is a registered colour, so a room switch EASES it (the root's transition) instead of snapping */
+@property --night-tint{ syntax:'<color>'; inherits:true; initial-value:#c8f56a; }
+:root{ transition:--night-tint var(--night-tint-ms) var(--night-ease); }
+/* RUN 7 (C11): the Night face's fonts, self-hosted from our own origin (CSP default-src 'self'), register entries font-andika / font-literata
+   (LIC1). Andika ships UNMODIFIED (its licence reserves the name); Literata as its latin + cyrillic subsets (no reserved name). */
+/* LANG-1: Georgian (Mkhedruli, Mtavruli, Asomtavruli/Nuskhuri) — Noto Sans Georgian, OFL-1.1, unmodified fontsource subsets; fetched only when a Georgian letter shows */
+@font-face{ font-family:"Night Georgian"; font-style:normal; font-weight:400; font-display:swap; src:url(fonts/noto-georgian/noto-sans-georgian-georgian-400-normal.woff2) format("woff2"); unicode-range:U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F; }
+@font-face{ font-family:"Night Georgian"; font-style:normal; font-weight:700; font-display:swap; src:url(fonts/noto-georgian/noto-sans-georgian-georgian-700-normal.woff2) format("woff2"); unicode-range:U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F; }
+@font-face{ font-family:"Andika"; font-style:normal; font-weight:400; font-display:swap; src:url(fonts/andika/Andika-Regular.woff2) format("woff2"); }
+@font-face{ font-family:"Andika"; font-style:normal; font-weight:700; font-display:swap; src:url(fonts/andika/Andika-Bold.woff2) format("woff2"); }
+@font-face{ font-family:"Literata"; font-style:normal; font-weight:300; font-display:swap; src:url(fonts/literata/literata-300-cyrillic.woff2) format("woff2");
+  unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face{ font-family:"Literata"; font-style:normal; font-weight:300; font-display:swap; src:url(fonts/literata/literata-300-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    /* C0 (RUN 6): the Night profile (profile.js, body.night) — one role, nothing recorded: the role, split, recording, backing, clip and Loop
+     controls are not offered (!important: applySplit writes inline display) */
+  body.night #instrBtn, body.night #instrBtnL, body.night #instrBtnR, body.night #splitBtn, body.night #recBtn, body.night #jamBtn,
+  body.night #clipBtn, body.night #audioBtn, body.night #loopPanelBtn, body.night #loopTransport{ display:none !important; }
+  body.bg-room #canvas{ mix-blend-mode:screen; }   /* RUN 8: the opaque 2D canvas lets the room show through (its black adds nothing) */
+/* RUN 7 (C6 + C11): THE NIGHT SHELL in the user's design — Moonglass: round buttons in a frosted-glass capsule (portrait: at the bottom;
+   landscape: on the right), the ⓘ card, the emblem and the wordmark. Glass blurs the scene behind it; its plain fallback (body.night-plain:
+   the Dark background, the minimal scene level, low power) and browsers without backdrop-filter get the same readability with no blur. */
+#nightShell{ position:fixed; inset:0; z-index:var(--z-night); pointer-events:none; font-family:var(--night-font-body); color:var(--night-ink);
+  -webkit-user-select:none; user-select:none; }
+#nightShell[hidden]{ display:none; }
+#nightShell [hidden]{ display:none !important; }   /* NIGHT-7b: hidden always hides here (a class's display once kept the closed cards on screen) */
+#nightShell button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.svgi{ display:block; width:100%; height:100%; overflow:visible; }
+.night-glass{ background:var(--night-surface); -webkit-backdrop-filter:var(--night-blur); backdrop-filter:var(--night-blur); border:1px solid var(--night-hairline); }
+body.night-plain .night-glass{ background:var(--night-surface-plain); -webkit-backdrop-filter:none; backdrop-filter:none; }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .night-glass{ background:var(--night-surface-plain); } }
+.night-fade{ position:absolute; inset:0; opacity:0; visibility:hidden; transition:opacity var(--night-fade) var(--night-ease), visibility 0s linear var(--night-fade); }
+#nightShell.show .night-fade{ opacity:1; visibility:visible; transition:opacity var(--night-fade) var(--night-ease), visibility 0s; }
+#nightShell.show .night-ctl, #nightShell.show .night-ibtn{ pointer-events:auto; }
+.night-idle{ position:absolute; top:12%; left:0; right:0; margin:0; text-align:center; color:var(--night-ink-dim); font-size:var(--night-fs-body); letter-spacing:.04em; }
+.night-ibtn{ position:absolute; top:max(var(--night-edge), env(safe-area-inset-top)); right:max(var(--night-edge), env(safe-area-inset-right));
+  width:var(--night-ibtn); height:var(--night-ibtn); border-radius:var(--night-r-pill); display:flex; align-items:center; justify-content:center; }
+.night-ibtn .svgi{ width:52%; height:52%; }
+.night-ibtn.night-fsbtn{ right:auto; left:max(var(--night-edge), env(safe-area-inset-left)); }   /* NIGHT-7c: full screen, the other top corner */
+/* SHARE-3: the clip button left of Settings — shown with the controls, and always while counting, recording or hinting (.live); the ring fills over the minute */
+#nightShell .night-ibtn.night-recbtn{ right:calc(max(var(--night-edge), env(safe-area-inset-right)) + var(--night-ibtn) + var(--night-gap)); color:var(--night-ink); overflow:visible;
+  opacity:0; visibility:hidden; transition:opacity var(--night-fade) var(--night-ease), visibility 0s linear var(--night-fade), border-color var(--night-fade), box-shadow var(--night-fade); }
+#nightShell.show .night-recbtn, #nightShell .night-recbtn.live{ opacity:1; visibility:visible; pointer-events:auto;
+  transition:opacity var(--night-fade) var(--night-ease), visibility 0s, border-color var(--night-fade), box-shadow var(--night-fade); }
+#nightShell .night-recbtn.hint{ border-color:var(--night-tint); box-shadow:var(--night-tint-ring); }
+.night-rec-ring{ position:absolute; left:-4px; top:-4px; width:calc(100% + 8px); height:calc(100% + 8px); overflow:visible; pointer-events:none; transform:rotate(-90deg); }
+.night-rec-ring circle{ fill:none; stroke-width:var(--night-rec-ring); }
+.night-rec-track{ stroke:color-mix(in srgb, var(--night-ink) 16%, transparent); opacity:0; transition:opacity var(--night-fade); }
+.night-rec-arc{ stroke:var(--night-tint); stroke-linecap:round; stroke-dasharray:0 158; }
+.night-recbtn.rec .night-rec-track{ opacity:1; }
+.night-recbtn.end .night-rec-track{ stroke:color-mix(in srgb, var(--night-tint) 35%, transparent); }
+.night-rec-ico{ display:flex; width:52%; height:52%; } .night-rec-ico .svgi{ width:100%; height:100%; }   /* the span is the 52 % box, as Settings' svg is (.night-ibtn .svgi would shrink it twice) */
+/* the resting button breathes a light rim (opacity only: drawn once, the compositor fades it); none while counting or recording */
+.night-recbtn::after{ content:""; position:absolute; inset:-1px; border-radius:inherit; border:1px solid var(--night-tint); box-shadow:var(--night-rec-glow); opacity:0; pointer-events:none; will-change:opacity; }
+#nightShell.show .night-recbtn:not(.rec):not(.live)::after, #nightShell .night-recbtn.hint::after{ animation:night-rec-breathe var(--night-rec-breathe) ease-in-out infinite alternate; }
+@keyframes night-rec-breathe{ from{ opacity:.12; } to{ opacity:.8; } }
+@media (prefers-reduced-motion:reduce){ #nightShell.show .night-recbtn:not(.rec):not(.live)::after, #nightShell .night-recbtn.hint::after{ animation:none; opacity:.5; } } .night-rec-ico[hidden], .night-rec-sec[hidden]{ display:none; }
+.night-rec-sec{ font-family:var(--night-font-display); font-weight:var(--night-fw-light); font-size:var(--night-fs-rec); line-height:var(--night-lh-none); font-variant-numeric:tabular-nums; }
+.night-recbtn.end .night-rec-sec{ color:var(--night-tint); font-size:var(--night-fs-rec-end); }
+#nightShell .night-rectip{ position:absolute; top:calc(max(var(--night-edge), env(safe-area-inset-top)) + var(--night-ibtn) + var(--night-gap)); right:max(var(--night-edge), env(safe-area-inset-right));
+  width:max-content; max-width:min(320px, calc(100vw - 2 * var(--night-edge))); margin:0; box-sizing:border-box; padding:var(--night-gap) var(--night-pad); border-radius:var(--night-r-card);
+  color:var(--night-ink); font-size:var(--night-fs-value); line-height:var(--night-lh); pointer-events:none; box-shadow:var(--night-shadow); }
+#nightShell .night-rectip[hidden]{ display:none; }
+/* SHARE-3: the countdown — the figure in the room-name face, a thin ring melting; not filmed */
+#nightShell .night-count{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:var(--night-count); height:var(--night-count); display:flex; align-items:center; justify-content:center; pointer-events:none; }
+#nightShell .night-count[hidden]{ display:none; }
+.night-count svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; transform:rotate(-90deg); }
+.night-count circle{ fill:none; stroke:var(--night-tint); stroke-opacity:.75; stroke-width:var(--night-rec-ring); stroke-linecap:round; }
+#nightCountN{ font-family:var(--night-font-display); font-weight:var(--night-fw-light); font-size:var(--night-fs-count); line-height:var(--night-lh-none); color:var(--night-ink); text-shadow:var(--night-text-glow); }
+/* SHARE-3: the clip's card over a dimmed room */
+#nightShell .night-clipveil{ position:absolute; inset:0; background:var(--night-veil-dim); pointer-events:auto; }
+#nightShell .night-clipveil[hidden]{ display:none; }
+.night-card.night-clipcard{ width:min(600px, calc(100vw - 28px)); display:flex; flex-direction:column; gap:var(--night-gap); }
+.night-card.night-clipcard[hidden]{ display:none; }
+.night-clip-head{ display:flex; align-items:center; gap:var(--night-gap); }
+.night-clip-title{ font-family:var(--night-font-display); font-weight:var(--night-fw-light); font-size:calc(var(--night-fs-body) * 1.5); color:var(--night-ink); }
+.night-clip-len{ flex:1 1 auto; color:var(--night-ink-dim); font-size:var(--night-fs-value); }
+.night-clip-view{ position:relative; align-self:center; max-width:100%; border-radius:var(--night-clip-r); overflow:hidden; border:1px solid var(--night-hairline); }
+#nightClipVideo{ display:block; max-width:100%; max-height:var(--night-clip-h); width:auto; height:auto; background:var(--night-base); }
+.night-clip-mute{ position:absolute; left:var(--night-gap-sm); top:var(--night-gap-sm); width:36px; height:36px; padding:0; border-radius:var(--night-r-pill); display:flex; align-items:center; justify-content:center; color:var(--night-ink); }
+.night-clip-mute .svgi{ width:55%; height:55%; }
+.night-clip-prog{ position:absolute; left:0; right:0; bottom:0; height:3px; background:color-mix(in srgb, var(--night-ink) 16%, transparent); }
+#nightClipProg{ display:block; height:100%; width:0; background:var(--night-tint); }
+.night-card p.night-clip-saved{ margin:0; display:flex; align-items:center; justify-content:center; gap:var(--night-gap-sm); font-size:var(--night-fs-label); }
+.night-card p.night-clip-saved[hidden]{ display:none; }
+.night-clip-ok{ display:flex; width:18px; height:18px; flex:none; }
+.night-btns.night-clip-btns{ margin-top:0; }
+#nightShell .night-clip-btns .night-btn{ display:flex; align-items:center; justify-content:center; gap:var(--night-gap-sm); }
+#nightShell .night-clip-btns .night-btn[hidden]{ display:none; }
+.night-clip-bi{ display:flex; width:20px; height:20px; }
+.night-ctl{ position:absolute; left:var(--night-edge); right:var(--night-edge); bottom:max(var(--night-edge), env(safe-area-inset-bottom)); max-width:520px;
+  margin:0 auto; padding:var(--night-pad); border-radius:var(--night-r-capsule); display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:var(--night-gap) var(--night-gap-sm); box-shadow:var(--night-shadow); }
+/* NIGHT-3 stage 4: 3 + 3 places (user, 2026-11-03), in both orientations; with five buttons the top row's two sit in the middle.
+   NIGHT-3 stage 5 part 2: the Room button is first; while it is hidden (one room) Music starts the top row in the middle, as before */
+.night-ctl > .night-rb{ grid-column:span 2; }
+.night-ctl > .night-rb[hidden]{ display:none !important; }
+.night-ctl > #nightRoom[hidden] + .night-rb{ grid-column:2 / span 2; }
+/* NIGHT-3 stage 5 part 2: the room's picture is veiled while a room opens and fades in once it has drawn (host.js); the room's name */
+#scene{ transition:opacity var(--night-scene-in) var(--night-ease); }
+#scene.veil{ opacity:0; transition:opacity var(--night-scene-out) var(--night-ease); }
+.night-roomname{ position:absolute; top:42%; left:0; right:0; margin:0; text-align:center; pointer-events:none; color:var(--night-ink); font-family:var(--night-font-display);
+  font-weight:var(--night-fw-light); font-size:var(--night-fs-title); letter-spacing:var(--night-track-wide); opacity:0; transition:opacity var(--night-name-fade) var(--night-ease); }
+.night-roomname.on{ opacity:1; }
+/* NIGHT-11: the notice line (apps/night/notice.js) — in the middle, above everything else of the shell; while it shows, the other lines give way */
+#nightShell .night-notice{ position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); width:min(520px, calc(100vw - 4 * var(--night-edge))); margin:0;
+  padding:var(--night-pad); border-radius:var(--night-r-card); border:1px solid var(--night-hairline); text-align:center; color:var(--night-ink); font-size:var(--night-fs-body); line-height:var(--night-lh);
+  pointer-events:auto; cursor:pointer; box-shadow:var(--night-shadow); }
+#nightShell .night-notice[hidden]{ display:none; }
+/* NIGHT-14d: «A new version is ready» on the start screen — at the top, clear of the start card (apps/night/update.js) */
+#start .night-upd{ position:fixed; left:50%; top:var(--night-edge); transform:translateX(-50%); z-index:calc(var(--z-menu) + 1); width:min(520px, calc(100vw - 4 * var(--night-edge))); margin:0;
+  padding:var(--night-pad); border-radius:var(--night-r-card); text-align:center; color:var(--night-ink); font-family:var(--night-font-body); font-size:var(--night-fs-body);
+  line-height:var(--night-lh); cursor:pointer; box-shadow:var(--night-shadow); }
+#start .night-upd[hidden]{ display:none; }
+body.night-notice-on .night-idle, body.night-notice-on .night-hint, body.night-notice-on .night-coach{ visibility:hidden; }
+.night-rb{ display:flex !important; flex-direction:column; align-items:center; gap:var(--night-gap-sm); min-width:0; }
+.night-circ{ width:var(--night-btn); height:var(--night-btn); border-radius:var(--night-r-pill); display:flex; align-items:center; justify-content:center;
+  background:var(--night-raised); border:1px solid var(--night-hairline); transition:border-color var(--night-fade), box-shadow var(--night-fade), color var(--night-fade); }
+.night-circ .svgi{ width:46%; height:46%; }
+.night-rb:focus-visible .night-circ, .night-rb.glint .night-circ{ border-color:var(--night-tint); box-shadow:var(--night-tint-ring); color:var(--night-tint); }
+.night-lab{ font-size:var(--night-fs-label); color:var(--night-ink-dim); line-height:var(--night-lh-tight); }
+.night-val{ font-size:var(--night-fs-value); line-height:var(--night-lh-tight); text-align:center; max-width:100%; overflow:hidden; display:-webkit-box;
+  -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow-wrap:anywhere; }
+.night-vol{ grid-column:1/-1; display:flex; align-items:center; gap:var(--night-gap); padding:0 var(--night-gap-sm); }
+.night-vol[hidden]{ display:none; }
+.night-vol input{ flex:1; min-width:0; accent-color:var(--night-tint); }
+.night-vol-in{ position:relative; flex:1; min-width:0; display:flex; align-items:center; }
+.night-vico{ display:flex; width:var(--night-icon); height:var(--night-icon); color:var(--night-ink-dim); }
+.night-card{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(440px, calc(100vw - 28px)); max-height:calc(100vh - 28px);
+  overflow:auto; border-radius:var(--night-r-card); padding:var(--night-pad-lg); pointer-events:auto; box-shadow:var(--night-shadow);
+  -webkit-backdrop-filter:var(--night-blur-card); backdrop-filter:var(--night-blur-card); }
+body.night-plain .night-card{ -webkit-backdrop-filter:none; backdrop-filter:none; }
+.night-card[hidden]{ display:none; }
+.night-card p{ margin:var(--night-gap) 0; color:var(--night-ink-dim); line-height:var(--night-lh); font-size:var(--night-fs-body); }
+.night-ihead{ display:flex; justify-content:space-between; align-items:flex-start; gap:var(--night-gap); margin:0 0 var(--night-gap-sm); }
+.night-ibtn-in{ position:static; flex:none; }
+.night-mark{ display:flex; flex-direction:column; align-items:flex-start; gap:var(--night-gap-sm); }
+.emblem{ display:block; width:110px; height:22px; overflow:visible; }
+.emblem-dot{ fill:var(--night-emblem-dot); }
+.emblem-glow{ fill:var(--night-brand); filter:var(--night-brand-glow-f); }
+.night-word{ font-family:var(--night-font-display); font-weight:var(--night-fw-light); font-size:var(--night-fs-mark); letter-spacing:var(--night-track-wide);
+  line-height:var(--night-lh-tight); color:var(--night-ink); }
+.night-word-dot{ color:var(--night-ink-dim); }
+.night-sub{ font-size:var(--night-fs-small); letter-spacing:.5em; color:var(--night-brand); }
+.night-tg{ display:grid !important; grid-template-columns:var(--night-icon) 1fr auto; gap:var(--night-gap); align-items:center; width:100%; text-align:left;
+  padding:var(--night-gap) 0 !important; border-top:1px solid var(--night-hairline) !important; font-size:var(--night-fs-value); }
+.night-tsw{ width:2.4em; height:1.3em; border-radius:var(--night-r-pill); border:1px solid var(--night-hairline); position:relative; display:block; }
+.night-tsw span{ position:absolute; top:.17em; left:.17em; width:.9em; height:.9em; border-radius:var(--night-r-pill); background:var(--night-ink-dim);
+  transition:transform var(--night-fade) var(--night-ease), background var(--night-fade); }
+.night-tg.on .night-tsw{ border-color:var(--night-tint); }
+.night-tg.on .night-tsw span{ transform:translateX(1.1em); background:var(--night-tint); }
+.night-lnk{ display:block; margin:var(--night-gap) 0 0 !important; color:var(--night-tint) !important; font-size:var(--night-fs-value); text-align:left; }
+.night-lnk[hidden]{ display:none; }
+.night-dev{ color:var(--night-ink-dim) !important; font-size:var(--night-fs-small); }
+.night-measure{ margin:var(--night-gap-sm) 0 0; white-space:pre-wrap; font-size:var(--night-fs-small); color:var(--night-ink-dim); user-select:text; -webkit-user-select:text; }
+.night-measure[hidden]{ display:none; }
+.night-veil{ position:absolute; inset:0; background:var(--c-black); opacity:0; pointer-events:none; display:flex; align-items:center; justify-content:center; }
+#nightShell.asleep .night-veil{ pointer-events:auto; }
+.night-veil-msg{ color:var(--night-ink-dim); font-size:var(--night-fs-body); }
+.night-veil-msg[hidden]{ display:none; }
+/* RUN 8 (slice 3): the bars while the hands play — slim Moonglass tracks: the forest's depth on the playing hand's side, the three effects on the
+   effects hand's side (apps/night/shell.js: the value, .left / .right from where the hand is, .act on the finger in use, .on while that hand is seen) */
+.night-bars{ position:absolute; top:50%; transform:translateY(-50%); display:flex; gap:var(--night-bar-gap); opacity:0; pointer-events:none;
+  transition:opacity var(--night-slow) var(--night-ease); }
+.night-bars.on{ opacity:1; transition:opacity var(--night-fade) var(--night-ease); }
+.night-bars.left{ left:max(var(--night-edge), env(safe-area-inset-left)); }
+.night-bars.right{ right:max(var(--night-edge), env(safe-area-inset-right)); }
+.night-bars.rev{ flex-direction:row-reverse; }   /* NIGHT-17: the echo (index) bar on the index finger's side */
+.night-bar{ display:flex; flex-direction:column; align-items:center; gap:var(--night-gap-sm); color:var(--night-ink-dim); transition:color var(--night-fade); }
+.night-bar-ico{ display:flex; width:var(--night-bar-ico); height:var(--night-bar-ico); }
+.night-bar-track{ position:relative; display:block; width:var(--night-bar-w); height:var(--night-bar-h); border-radius:var(--night-r-pill); background:var(--night-raised);
+  border:1px solid var(--night-hairline); transition:border-color var(--night-fade), box-shadow var(--night-fade); }
+.night-bar-fill{ position:absolute; left:0; right:0; bottom:0; height:0; border-radius:var(--night-r-pill); background:var(--night-tint); }
+.night-bar-mid{ position:absolute; left:calc(-1 * var(--night-gap-sm)); right:calc(-1 * var(--night-gap-sm)); top:50%; height:1px; background:var(--night-hairline); }
+.night-bar-two.warm .night-bar-fill{ background:var(--night-warm); }
+.night-bar-two.cold .night-bar-fill{ background:var(--night-cold); }
+.night-bar-lab{ font-size:var(--night-fs-small); line-height:var(--night-lh-tight); text-align:center; max-width:5.5em; }
+.night-bar.act{ color:var(--night-tint); }
+.night-bar.act .night-bar-track{ border-color:var(--night-tint); box-shadow:var(--night-tint-glow); }
+.night-hint{ position:absolute; left:50%; top:12%; transform:translateX(-50%); width:min(560px, calc(100vw - 4 * var(--night-edge))); margin:0;
+  padding:var(--night-gap) var(--night-pad); border-radius:var(--night-r-card); text-align:center; color:var(--night-ink); font-size:var(--night-fs-value); line-height:var(--night-lh); }
+.night-hint[hidden]{ display:none; }
+/* one message at a time: while the low-light message shows (latmeter.js sets body.dark-on) the Night lines at the top give way */
+body.dark-on .night-idle, body.dark-on .night-hint, body.dark-on .night-coach{ visibility:hidden; }
+/* NIGHT-11 part 4: the coaching line, where the idle line sits (centred); while it shows the idle line gives way — one message at a time */
+#nightShell .night-coach{ position:absolute; left:50%; top:12%; transform:translateX(-50%); width:max-content; max-width:min(560px, calc(100vw - 4 * var(--night-edge))); margin:0;
+  padding:var(--night-gap) var(--night-pad); border-radius:var(--night-r-card); border:1px solid var(--night-hairline); text-align:center; color:var(--night-ink); font-size:var(--night-fs-value); line-height:var(--night-lh); pointer-events:none; }
+#nightShell .night-coach.night-coach-ask{ pointer-events:auto; }
+#nightShell .night-coach[hidden], #nightShell .night-coach [hidden]{ display:none; }
+.night-coach p{ margin:0; }
+.night-coach .night-btns{ margin-top:var(--night-gap); justify-content:center; }
+body.night-coach-on .night-idle{ visibility:hidden; }
+/* NIGHT-2: THE SETTINGS CARD — sections Hand and View, two named sliders without numbers, segments, and the about lines at the bottom */
+.night-set-title{ font-family:var(--night-font-display); font-weight:var(--night-fw-light); font-size:calc(var(--night-fs-body) * 1.5); line-height:var(--night-lh-tight); color:var(--night-ink); }
+.night-sec{ min-width:0; }
+.night-sec-h{ margin:var(--night-pad) 0 var(--night-gap-sm); font-size:var(--night-fs-small); font-weight:var(--night-fw-regular); letter-spacing:.08em; text-transform:uppercase; color:var(--night-ink-dim); }
+.night-calrow{ display:flex; justify-content:space-between; align-items:baseline; gap:var(--night-gap); font-size:var(--night-fs-value); }
+.night-calrow .night-lnk{ margin:0 !important; flex:none; }
+.night-card p.night-note{ font-size:var(--night-fs-small); margin:var(--night-gap-sm) 0; }
+.night-note[hidden]{ display:none; }
+.night-sl{ margin:var(--night-gap) 0 var(--night-pad); }
+.night-sl-lab{ display:flex; justify-content:space-between; align-items:baseline; gap:var(--night-gap); font-size:var(--night-fs-value); margin-top:var(--night-gap); }
+.night-sl-lab .night-lnk{ margin:0 !important; font-size:var(--night-fs-small); text-align:right; }
+.night-sl input{ display:block; width:100%; margin:var(--night-gap-sm) 0 0; accent-color:var(--night-tint); }
+.night-sl-ends{ display:flex; justify-content:space-between; font-size:var(--night-fs-small); color:var(--night-ink-dim); margin-top:var(--night-gap-sm); }
+.night-sl.off input, .night-sl.off .night-sl-ends{ opacity:.45; }
+.night-seg{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:var(--night-gap-sm) 0 var(--night-gap); border:1px solid var(--night-hairline); border-radius:var(--night-r-pill); overflow:hidden; }
+.night-seg-2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+#nightShell .night-seg button{ padding:var(--night-gap-sm); text-align:center; font-size:var(--night-fs-value); min-height:40px; }
+#nightShell .night-seg button.on{ background:var(--night-tint); color:var(--night-on-tint); }
+#nightShell .night-seg button[hidden]{ display:none; }
+.night-set .night-vol{ padding:0; margin:0 0 var(--night-gap); }
+.night-set .night-vol .night-lab{ flex:none; min-width:9em; }   /* NIGHT-3 stage 5: the Music section's two sliders start at one line */
+.night-btns{ display:flex; flex-wrap:wrap; gap:var(--night-gap); margin-top:var(--night-pad); }
+#nightShell .night-btn{ flex:1 1 auto; white-space:nowrap; min-height:48px; padding:0 var(--night-gap); border-radius:var(--night-r-pill); border:1px solid var(--night-hairline); background:var(--night-raised); font-size:var(--night-fs-body); }
+#nightShell .night-btn.go{ background:var(--night-brand); color:var(--night-on-brand); border:0; font-weight:var(--night-fw-bold); }
+.night-about{ margin-top:var(--night-pad); padding-top:var(--night-gap); border-top:1px solid var(--night-hairline); }
+.night-about .night-mark{ margin-bottom:var(--night-gap-sm); }
+/* NIGHT-2: THE HAND'S CALIBRATION — the camera picture on its own canvas over the scene, a dashed frame, one line with the progress at the bottom, Cancel at the top;
+   one card for the offer, the result and a failure. While it shows, the low-light message gives way (the step's own line and «low-rate» speak for it). */
+.night-cal{ position:absolute; inset:0; pointer-events:auto; }
+.night-cal[hidden]{ display:none; }
+.night-cal-pic{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.night-cal-frame{ position:absolute; inset:7%; border:1.5px dashed var(--night-hairline); border-radius:var(--night-r-card); pointer-events:none; }
+.night-cal-frame.warn{ border-color:var(--night-warm); }
+#nightShell .night-cal-cancel{ position:absolute; top:max(var(--night-edge), env(safe-area-inset-top)); right:max(var(--night-edge), env(safe-area-inset-right)); padding:var(--night-gap-sm) var(--night-pad);
+  border-radius:var(--night-r-pill); font-size:var(--night-fs-value); background:var(--night-surface); border:1px solid var(--night-hairline); }
+body.night-plain #nightShell .night-cal-cancel{ background:var(--night-surface-plain); }
+.night-cal-strip{ position:absolute; left:var(--night-edge); right:var(--night-edge); bottom:max(var(--night-edge), env(safe-area-inset-bottom)); max-width:560px; margin:0 auto;
+  padding:var(--night-pad); border-radius:var(--night-r-card); box-shadow:var(--night-shadow); }
+.night-cal-say{ margin:0; font-size:var(--night-fs-body); line-height:var(--night-lh); color:var(--night-ink); }
+.night-cal-bar{ height:6px; margin-top:var(--night-gap); border-radius:var(--night-r-pill); background:var(--night-raised); border:1px solid var(--night-hairline); overflow:hidden; }
+.night-cal-bar i{ display:block; height:100%; width:0; background:var(--night-tint); transition:width 120ms linear; }
+.night-cal [hidden]{ display:none !important; }
+.night-card p.night-cal-title{ margin:0 0 var(--night-gap); font-family:var(--night-font-display); font-weight:var(--night-fw-light); font-size:calc(var(--night-fs-body) * 1.5); color:var(--night-ink); }
+.night-card p.night-cal-text{ margin:0; color:var(--night-ink); }
+.night-card p.night-cal-note{ margin:var(--night-gap) 0 0; font-size:var(--night-fs-small); white-space:pre-line; }
+body.night-cal #darkHint{ display:none !important; }
+@media (orientation:landscape){
+  .night-ctl{ left:auto; right:max(var(--night-edge), env(safe-area-inset-right)); bottom:auto; top:50%; transform:translateY(-50%); width:min(300px, 36vw);
+    margin:0; }
+  .night-ibtn{ right:auto; left:max(var(--night-edge), env(safe-area-inset-left)); }
+  .night-ibtn.night-fsbtn{ left:auto; right:max(var(--night-edge), env(safe-area-inset-right)); }
+  /* SHARE-3: Settings sits top-left here — the clip button goes to its right, its tip under it */
+  #nightShell .night-ibtn.night-recbtn{ right:auto; left:calc(max(var(--night-edge), env(safe-area-inset-left)) + var(--night-ibtn) + var(--night-gap)); }
+  #nightShell .night-rectip{ right:auto; left:max(var(--night-edge), env(safe-area-inset-left)); }
+  .night-idle{ top:8%; }   /* NIGHT-11 part 4: centred (it sat off-centre, across the moon) */
+  /* NIGHT-13: the coaching line stays between the two groups of bars (the wider group — three effects — counted on both sides, as the line is centred) */
+  #nightShell .night-coach{ top:8%; max-width:min(560px, calc(100vw - 2 * (var(--night-side) + var(--night-fxw) + var(--night-gap)))); }
+  .night-hint{ top:auto; bottom:max(var(--night-edge), env(safe-area-inset-bottom)); }   /* RUN 8: below the bars (a short screen) */
+  .night-bars{ --night-bar-h:min(24vh, 200px); }
+  :root{ --night-side:max(var(--night-edge), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --night-fxw:calc(3 * 5.5 * var(--night-fs-small) + 2 * var(--night-bar-gap)); }
+  .night-card{ width:min(760px, calc(100vw - 28px)); display:grid; grid-template-columns:1fr 1fr; column-gap:var(--night-pad-lg); align-content:start; }
+  .night-card .night-ihead{ grid-column:1/-1; }
+  .night-card p{ margin:var(--night-gap-sm) 0; }
+  .night-about{ grid-column:1/-1; }
+  .night-set > .night-sec:first-of-type{ grid-row:span 2; }   /* NIGHT-3 stage 5: Hand on the left, Music and View stacked on the right */
+  .night-sec-h{ margin-top:var(--night-gap); }
+  .night-card.night-cal-card{ display:block; width:min(440px, calc(100vw - 28px)); }
+  .night-cal-strip{ max-width:60vw; padding:var(--night-gap) var(--night-pad); }
+  /* NIGHT-2: the low-light message in the free area left of the capsule, where the idle line sits (its OK no longer lands on «Sound») */
+  body.night #darkHint{ left:0; right:calc(36vw + 28px); width:max-content; max-width:calc(64vw - 28px - 2 * var(--night-edge)); margin:0 auto; transform:none; }
+}
+/* In Night the Full app's top bar and its menus stay out of the way (the dev edition reaches Full through ⓘ). */
+body.night #bar, body.night #status{ display:none !important; }   /* the technical status line (scale · tuning · steps) is Full's */
+/* RUN 7 (C7): the Night start — the start card restyled in a Night boot (Moonglass glass card on the night); Full's start untouched. */
+.night-only{ display:none !important; }
+body.night-boot .night-only{ display:revert !important; }
+body.night-boot #start{ background:transparent; }   /* DESIGN-1 part D: the room's still shows behind the start card (.night-still) */
+body.night-boot #start .startCard{ background:var(--night-surface-plain); border:1px solid var(--night-hairline); border-radius:var(--night-r-card); box-shadow:var(--night-shadow);
+  color:var(--night-ink); font-family:var(--night-font-body); }
+body.night-boot #start .startCard > h1, body.night-boot #start .startTag, body.night-boot #start .startBtns, body.night-boot #fsBtnStart, body.night-boot #installBtn,
+body.night-boot #installHint, body.night-boot #learnMsg, body.night-boot #start .startFoot > p:not(.startLang){ display:none !important; }
+body.night-boot .night-start-head{ display:flex !important; flex-direction:column; align-items:center; gap:var(--night-gap-sm); margin:0 0 var(--night-gap); }
+.night-start-head .emblem{ width:150px; height:30px; }
+.night-start-head > [data-svg="emblem"]{ display:block; width:150px; height:30px; }   /* NIGHT-8b: its place kept before the drawing comes (no jump on the first paint) */
+.night-steps{ list-style:none; margin:var(--night-gap) 0; padding:0; text-align:left; }
+body.night-boot .night-steps{ display:flex !important; flex-direction:column; gap:var(--night-gap); }
+.night-steps li{ display:grid; grid-template-columns:var(--night-icon) 1fr; gap:var(--night-gap); align-items:start; color:var(--night-ink-dim); font-size:var(--night-fs-value); line-height:var(--night-lh); }
+.night-steps .night-vico{ color:var(--night-tint); }
+.night-begin{ width:100%; padding:var(--night-gap) var(--night-pad) !important; margin:var(--night-gap) 0 !important; border:0 !important; border-radius:var(--night-r-pill) !important;
+  background:var(--night-brand) !important; color:var(--night-on-brand) !important; font-family:var(--night-font-body); font-weight:var(--night-fw-bold); font-size:var(--night-fs-body); cursor:pointer; }
+body.night-boot #start .startFoot{ border-top-color:var(--night-hairline); color:var(--night-ink-dim); }
+body.night-boot #privacyNote summary{ color:var(--night-ink-dim); }
+body.night-boot #start .startLang [data-icon]{ display:none; }
+body.night-boot #langSel{ background:var(--night-raised); color:var(--night-ink); border:1px solid var(--night-hairline); }
+/* LANG-FIX: the open list is drawn by the system, which cannot draw a translucent background (it fell back to white behind light text): a dark
+   control (color-scheme) and opaque option colours from the night palette; the chosen one in the room's tint */
+body.night-boot #langSel{ color-scheme:dark; }
+body.night-boot #langSel option{ background:var(--night-base); color:var(--night-ink); }
+body.night-boot #langSel option:checked{ background:var(--night-tint); color:var(--night-on-tint); }
+
+/* NIGHT-7: the start screen's privacy line; the first cards (their pictures: our own line drawings, apps/night/cards.js) */
+/* NIGHT-11 part 2: Begin reads as loading until it really works (apps/night/guard.js removes the class); the start's messages; a hidden Night-only item stays hidden */
+body.night-loading #nightBegin{ opacity:.5; pointer-events:none; cursor:progress; }
+body.night-boot .night-only[hidden]{ display:none !important; }
+.night-boot-msg{ margin:var(--night-gap) 0 0; color:var(--night-ink); font-size:var(--night-fs-value); line-height:var(--night-lh); text-align:center; }
+.night-boot-msg .night-lnk{ margin:0 0 0 var(--night-gap-sm); }
+.night-inapp{ margin:var(--night-gap) 0; padding:var(--night-gap); border:1px solid var(--night-hairline); border-radius:var(--night-r-card); text-align:left; }
+.night-inapp p{ margin:0 0 var(--night-gap-sm); color:var(--night-ink); font-size:var(--night-fs-value); line-height:var(--night-lh); }
+.night-inapp-url{ display:block; width:100%; box-sizing:border-box; margin:0 0 var(--night-gap-sm); padding:var(--night-gap-sm); border:1px solid var(--night-hairline); border-radius:var(--night-r-pill); background:var(--night-raised); color:var(--night-ink); font-size:var(--night-fs-small); }
+.night-inapp-copy{ width:100%; min-height:44px; border:1px solid var(--night-hairline); border-radius:var(--night-r-pill); background:var(--night-raised); color:var(--night-ink); font-size:var(--night-fs-value); }
+.night-privacy-line{ margin:var(--night-gap) 0 0; color:var(--night-ink-dim); font-size:var(--night-fs-small); text-align:center; }
+/* NIGHT-12: «How to play» under Begin — a quiet link (Begin stays the main action), inactive while Begin loads. NIGHT-17: it starts the app with
+   the in-play lesson (the cards no longer show over the start card; their lift rules are gone) */
+#nightStartHowTo{ display:block; margin:0 auto !important; min-height:44px; padding:0 var(--night-pad); border:0; background:none; color:var(--night-tint);
+  font-family:var(--night-font-body); font-size:var(--night-fs-value); cursor:pointer; }
+body.night-loading #nightStartHowTo{ opacity:.5; pointer-events:none; }
+.night-card.night-cards{ display:block; width:min(460px, calc(100vw - 28px)); }
+.night-card-pic{ display:flex; justify-content:center; margin:0 0 var(--night-gap); color:var(--night-ink); }
+.night-pic{ width:100%; max-width:340px; height:auto; overflow:visible; }
+.night-cards-foot{ display:flex; align-items:center; justify-content:space-between; gap:var(--night-gap); margin-top:var(--night-gap); }
+.night-cards-dots{ display:flex; gap:var(--night-gap-sm); }
+.night-cards-dot{ width:var(--night-gap-sm); height:var(--night-gap-sm); border-radius:var(--night-r-pill); background:var(--night-hairline); }
+.night-cards-dot.on{ background:var(--night-tint); }
+.night-cards-step{ color:var(--night-ink-dim); font-size:var(--night-fs-small); }
+.np-palm{ fill:currentColor; opacity:.88; }
+.np-limb{ fill:none; stroke:currentColor; stroke-linecap:round; opacity:.88; }
+.np-glow{ fill:var(--night-tint); filter:var(--night-tint-glow-f); }
+.np-dot{ fill:var(--night-ink-dim); }
+.np-line{ fill:none; stroke:var(--night-ink-dim); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.np-dash{ fill:none; stroke:var(--night-ink-dim); stroke-width:2; stroke-dasharray:4 4; }
+.np-hold{ fill:none; stroke:var(--night-tint); stroke-width:5; stroke-linecap:round; opacity:.7; }
+.np-bar{ fill:var(--night-raised); stroke:var(--night-hairline); }
+.np-t1{ fill:var(--night-tint); } .np-t2{ fill:var(--night-warm); } .np-t3{ fill:var(--night-cold); }
+.np-btn{ fill:var(--night-raised); stroke:var(--night-hairline); stroke-width:1.5; }
+.np-ico{ color:var(--night-ink); }
+.np-wave{ fill:none; stroke:var(--night-tint); stroke-width:2; stroke-linecap:round; opacity:.7; } .np-faint{ opacity:.35; }
+/* DESIGN-1 part C: THE SETTINGS IN THREE SHORT TABS (apps/night/settabs.js) — the tab list, one line per control (a short label, the control beside it or under it
+   on a narrow card), a note small and dim under its control. Revert: docs/night/design/DESIGN-1-settings-before.html.
+   NIGHT-13: no «More»; the three panes stacked in one grid cell — a hidden pane keeps its place (invisible, out of the tab order and the accessibility tree),
+   so the card is always the tallest tab's height and does not move when a tab changes. */
+.night-panes{ display:grid; }
+.night-panes > .night-pane{ grid-area:1 / 1; min-width:0; }
+#nightShell .night-panes > .night-pane[hidden]{ display:block !important; visibility:hidden; }   /* beats NIGHT-7b's «#nightShell [hidden]»: the pane keeps its place, still unseen and out of reach */
+.night-tabs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:var(--night-gap-sm) 0 var(--night-gap-sm); border-bottom:1px solid var(--night-hairline); }
+#nightShell .night-tab{ min-height:44px; padding:var(--night-gap-sm); text-align:center; font-size:var(--night-fs-value); color:var(--night-ink-dim); border-bottom:2px solid transparent; margin-bottom:-1px;
+  transition:color var(--night-fade), border-color var(--night-fade); }
+#nightShell .night-tab.on{ color:var(--night-ink); border-bottom-color:var(--night-tint); }
+#nightShell .night-tab:focus-visible{ outline:2px solid var(--night-tint); outline-offset:-2px; }
+.night-row{ display:flex; flex-wrap:wrap; align-items:center; column-gap:var(--night-gap); margin:var(--night-gap) 0 0; }
+.night-row-lab{ flex:1 0 7em; font-size:var(--night-fs-value); }
+.night-row > .night-seg{ flex:1 1 14em; margin:var(--night-gap-sm) 0; }
+.night-row[hidden]{ display:none; }
+.night-card p.night-row-note{ margin:0 0 var(--night-gap-sm); font-size:var(--night-fs-small); color:var(--night-ink-dim); line-height:var(--night-lh); }
+.night-tg-lab{ display:flex; flex-direction:column; gap:calc(var(--night-gap-sm) / 3); min-width:0; }
+.night-tg-note{ font-size:var(--night-fs-small); color:var(--night-ink-dim); line-height:var(--night-lh); }
+#nightCalReset{ margin:var(--night-gap) 0 var(--night-gap-sm) !important; }
+.night-pane .night-sl{ display:grid; grid-template-columns:minmax(7em, max-content) minmax(0,1fr); column-gap:var(--night-gap); align-items:center; margin:var(--night-gap) 0 0; }
+.night-pane .night-sl > .night-sl-lab{ grid-column:1; grid-row:1 / span 2; align-self:start; flex-direction:column; align-items:flex-start; gap:calc(var(--night-gap-sm) / 3); margin:0; }
+.night-pane .night-sl > .night-sl-lab .night-lnk{ text-align:left; }
+.night-pane .night-sl > input{ grid-column:2; grid-row:1; margin:0; }
+.night-pane .night-sl > .night-sl-ends{ grid-column:2; grid-row:2; margin-top:calc(var(--night-gap-sm) / 3); }
+/* NIGHT-13: a phone on its side — while a coaching line shows, the bars' words give way (their icons stay), so the line between them keeps a readable width */
+@media (orientation:landscape) and (max-height:500px){
+  body.night-coach-on{ --night-fxw:calc(3 * var(--night-bar-ico) + 2 * var(--night-bar-gap)); }
+  body.night-coach-on .night-bar-lab{ display:none; }
+}
+@media (orientation:landscape){
+  .night-card.night-set{ display:block; width:min(560px, calc(100vw - 28px)); }   /* one column: a tab is short */
+}
+/* DESIGN-1 part D: THE START SCREEN'S STILL (apps/night/still.js, the law pure/still.js) — a prepared, dim still of the room behind the start card from the first
+   paint (the first room's file per level: html[data-still] from guard.js; another room's set by still.js; the data row «NIGHT start still» keeps these equal
+   to the record), its drifting lights (a 2D canvas), the reveal's mask and its mist over the whole picture (set by still.js), the breathing while a late room is not ready, the emblem's dot */
+:root{ --z-night-still:calc(var(--z-night) - 1); --night-mist:#8fa4c4; --night-breathe:4.5s;
+  /* NIGHT-13: the room's film vignette as a veil over the still (the paint pass's law: k · smoothstep(from, 1, e) over the ellipse 75 % × 70 % at 50 % 46 %; data row «NIGHT start still») */
+  --night-still-veil:radial-gradient(75% 70% at 50% 46%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.0000) 55.00%, rgba(0,0,0,0.0108) 58.75%, rgba(0,0,0,0.0407) 62.50%, rgba(0,0,0,0.0859) 66.25%, rgba(0,0,0,0.1426) 70.00%, rgba(0,0,0,0.2069) 73.75%, rgba(0,0,0,0.2750) 77.50%, rgba(0,0,0,0.3431) 81.25%, rgba(0,0,0,0.4074) 85.00%, rgba(0,0,0,0.4641) 88.75%, rgba(0,0,0,0.5093) 92.50%, rgba(0,0,0,0.5392) 96.25%, rgba(0,0,0,0.5500) 100.00%); }
+/* NIGHT-13: the still is the room's world through a wider lens (68°, 1.85239 : 1 — the record's still.fov and aspect), so the live picture of any screen is a crop
+   of it. Its box is the live canvas's (100vw × 100vh, as #scene); its height = the box × tan(34°) / tan(the live half-angle): 27.5° (×1.29572), 34° below 4 : 5
+   (× 1); centred. Wider than 2.4 : 1 (more than it covers): the width filled. still.js places it to the pixel from the same law on every resize. */
+.night-still{ position:fixed; left:0; top:0; width:100vw; height:100vh; z-index:var(--z-night-still); pointer-events:none; background-color:var(--night-base);
+  background-image:var(--night-still-veil), url(rooms/forest/still/still-reduced.webp); background-repeat:no-repeat; background-position:0 0, 50% 50%; background-size:100% 100%, auto 129.5719%; }
+html[data-still="full"] .night-still{ background-image:var(--night-still-veil), url(rooms/forest/still/still-full.webp); }
+/* RAIN-R1: the visit's start room is the rain (guard.js: html[data-room]) — its own still per level; no film vignette (the rain's picture has none) */
+html[data-room="room.rain"] .night-still{ background-image:linear-gradient(transparent, transparent), url(rooms/rain/still/still-reduced.webp); }
+html[data-room="room.rain"][data-still="full"] .night-still{ background-image:linear-gradient(transparent, transparent), url(rooms/rain/still/still-full.webp); }
+@media not all and (min-aspect-ratio: 4/5){ .night-still{ background-size:100% 100%, auto 100%; } }
+@media (min-aspect-ratio: 12/5){ .night-still{ background-size:100% 100%, 100% auto; } }
+.night-still-mist{ position:fixed; inset:0; z-index:var(--z-night-still); background:var(--night-mist); opacity:var(--still-mist, 0); pointer-events:none; }   /* over the still AND the live room: the room comes out through it */
+.night-still-lights{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.night-still.breathe{ animation:night-still-breathe var(--night-breathe) ease-in-out infinite alternate; }
+@keyframes night-still-breathe{ from{ filter:brightness(.88); } to{ filter:brightness(1.06); } }
+.night-still-dot{ position:fixed; left:0; top:0; z-index:var(--z-night-dot); width:var(--night-gap-sm); height:var(--night-gap-sm); border-radius:var(--night-r-pill); background:var(--night-brand);
+  filter:brightness(var(--dot-glow)); pointer-events:none; will-change:transform, opacity; }
+.night-still-dot::before{ content:''; position:absolute; inset:calc(-180% * var(--dot-halo)); border-radius:var(--night-r-pill); background:var(--night-dot-halo); opacity:var(--dot-halo-a); pointer-events:none; }   /* NIGHT-13: its halo — a soft glow filling its own box (no gap round the dot), grown by still.js (DOT) */
+/* NIGHT-13b: the dot is one element from the Begin tap to its landing: above the start card (its flare sits exactly on the emblem's dot, which steps aside),
+   the reveal and the mist; its trail on a canvas just under it; brightness, halo size and halo strength set by still.js (pure/still.js DOT); reduced motion: none */
+:root{ --z-night-dot:calc(var(--z-menu) + 2); --dot-glow:1; --dot-halo:1; --dot-halo-a:1;
+  --night-dot-halo:radial-gradient(circle closest-side, color-mix(in srgb, var(--night-tint) 60%, transparent), color-mix(in srgb, var(--night-tint) 18%, transparent) 50%, transparent); }
+.night-dot-trail{ position:fixed; left:0; top:0; width:100vw; height:100vh; z-index:var(--z-night-dot); pointer-events:none; }
+.night-start-head .emblem-glow.night-dot-out{ opacity:0; }
+@media (prefers-reduced-motion: reduce){ .night-still.breathe{ animation:none; } }
+a.night-lnk{ text-decoration:none; }
+/* STATS-1: Write to us — the address selectable as one piece, the two buttons under it */
+.night-write{ margin:var(--night-gap-sm) 0 0; }
+.night-write-addr{ display:block; user-select:all; -webkit-user-select:all; color:var(--night-ink); font-size:var(--night-fs-value); overflow-wrap:anywhere; }
+.night-write .night-btns{ margin-top:var(--night-gap-sm); }
+#nightShell a.night-write-mail{ display:inline-flex; align-items:center; justify-content:center; color:var(--night-ink); text-decoration:none; }   /* NIGHT-15: the «Licences» link reads as the other links */
+
+/* FOREST-2: the development label «level · forest» (apps/night/forestlabel.js), only with ?forest=… in the address */
+.forest-label{position:fixed;left:var(--night-gap);bottom:var(--night-gap);z-index:var(--z-diag);padding:var(--night-gap-sm) var(--night-gap);border-radius:var(--night-r-pill);background:var(--night-raised);color:var(--night-ink-dim);font-size:var(--night-fs-small);line-height:var(--night-lh);pointer-events:none;white-space:nowrap}
+/* AUDIO-3: the development audio lab — pinned to the top, small, scrollable, stays while playing */
+#nightLab, #nightFilm{ position:fixed; top:var(--night-gap-sm); left:50%; transform:translateX(-50%); width:min(560px, calc(100vw - 2 * var(--night-gap-sm))); max-height:46vh; overflow:auto;
+  z-index:calc(var(--z-night) + 5); pointer-events:auto; padding:var(--night-gap-sm) var(--night-gap); border-radius:var(--night-r-card); color:var(--night-ink); font-family:var(--night-font-body); font-size:var(--night-fs-small); }
+.night-lab-head{ display:flex; justify-content:space-between; align-items:center; }
+.night-lab-head .night-lnk{ margin:0 !important; }
+.night-lab-count{ margin:var(--night-gap-sm) 0; color:var(--night-tint); }
+.night-lab-btns{ display:flex; flex-wrap:wrap; gap:var(--night-gap-sm); }
+#nightLab .night-btn{ min-height:36px; padding:0 var(--night-gap-sm); border-radius:var(--night-r-pill); border:1px solid var(--night-hairline); background:var(--night-raised); color:var(--night-ink); font-size:var(--night-fs-small); }
+.night-lab-msg, .night-lab-sub{ margin:var(--night-gap-sm) 0; color:var(--night-ink-dim); }
+.night-lab-row{ display:block; margin:var(--night-gap-sm) 0; }
+.night-lab-row select{ color-scheme:dark; background:var(--night-base); color:var(--night-ink); border:1px solid var(--night-hairline); }
+.night-lab-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:0 var(--night-gap); }
+.night-lab-box{ display:flex; gap:var(--night-gap-sm); align-items:center; }
+
+
+/* NIGHT-17 stage 3 — THE IN-PLAY LESSON (apps/night/learn.js): the line where the coaching line sits, in the same glass; the steps as dots; «Skip» in the
+   corner (the controls are hidden while it runs); its canvas over the room; the bar it speaks of glows in the room's tint; the last step's tags */
+:root{ --night-cv-ghost:#e6ecf5; --night-fs-learn:clamp(21px, 3.2vh, 28px); --night-learn-dot:7px; --night-learn-now:22px; --night-learn-tag-pad:5px 11px; --night-lh-learn:1.2; }
+#nightShell .night-learn{ position:absolute; inset:0; pointer-events:none; }
+#nightShell .night-learn[hidden], #nightShell .night-learn [hidden]{ display:none; }
+#nightShell .night-learn.away{ visibility:hidden; }
+.night-learn-cv{ position:absolute; inset:0; width:100%; height:100%; }
+#nightShell .night-learn-say{ position:absolute; left:50%; top:max(7%, calc(env(safe-area-inset-top) + 34px)); transform:translateX(-50%); width:max-content; box-sizing:border-box;
+  max-width:min(620px, calc(100vw - 4 * var(--night-edge))); padding:var(--night-gap) var(--night-pad-lg); border-radius:var(--night-r-card); text-align:center; color:var(--night-ink);
+  text-wrap:balance; transition:border-color var(--night-fade), box-shadow var(--night-fade); }
+#nightShell .night-learn-say.ok{ border-color:var(--night-tint); box-shadow:var(--night-tint-glow); }
+.night-learn-say b{ display:block; font-family:var(--night-font-display); font-weight:var(--night-fw-light); font-size:var(--night-fs-learn); line-height:var(--night-lh-learn); }
+.night-learn-say span{ display:block; margin-top:var(--night-gap-sm); font-size:var(--night-fs-value); line-height:var(--night-lh); color:var(--night-ink-dim); }
+.night-learn-dots{ display:flex; gap:var(--night-gap-sm); justify-content:center; margin-top:var(--night-gap); }
+.night-learn-dots i{ width:var(--night-learn-dot); height:var(--night-learn-dot); border-radius:var(--night-r-pill); background:var(--night-hairline); transition:width var(--night-fade) var(--night-ease), background var(--night-fade); }
+.night-learn-dots i.on, .night-learn-dots i.now{ background:var(--night-tint); }
+.night-learn-dots i.now{ width:var(--night-learn-now); }
+#nightShell .night-learn-btns{ display:flex; gap:var(--night-gap-sm); margin-top:var(--night-gap); pointer-events:auto; }
+#nightShell .night-learn-skip{ position:absolute; top:max(var(--night-edge), env(safe-area-inset-top)); right:max(var(--night-edge), env(safe-area-inset-right)); pointer-events:auto;
+  min-height:40px; padding:0 var(--night-pad); border-radius:var(--night-r-pill); color:var(--night-ink-dim); font-size:var(--night-fs-label); cursor:pointer; }
+#nightShell .night-learn.mid .night-learn-say{ top:38%; }
+body.night-learn-menu .night-idle{ visibility:hidden; }
+.night-learn-tag{ position:absolute; padding:var(--night-learn-tag-pad); border-radius:var(--night-r-pill); color:var(--night-ink); font-size:var(--night-fs-label); white-space:nowrap; transform:translate(-50%,-50%); }
+body.night-learn-depth #nightForestBar .night-bar, body.night-learn-echo #nightFxBars [data-bar="echo"], body.night-learn-fxmore #nightFxBars [data-bar="tone"], body.night-learn-fxmore #nightFxBars [data-bar="wave"]{ color:var(--night-tint); }
+body.night-learn-depth #nightForestBar .night-bar-track, body.night-learn-echo #nightFxBars [data-bar="echo"] .night-bar-track, body.night-learn-fxmore #nightFxBars [data-bar="tone"] .night-bar-track,
+  body.night-learn-fxmore #nightFxBars [data-bar="wave"] .night-bar-track{ border-color:var(--night-tint); box-shadow:var(--night-tint-glow); }
