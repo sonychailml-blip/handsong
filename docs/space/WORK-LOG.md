@@ -60,3 +60,12 @@
   the waiting screen hides it, the same player keeps it, the reset ends it, nothing stored (CONTROL: switched off → none). Fix rounds: 0.
 - Design proposals (mock-ups only, the app unchanged): `tools/.out/space-6/look-{a,b,c}-{wait,start}.png`, `lesson-{a,b}.png`.
 - Checks: static PASSED · `[probe-data] PASS — 113 checks, 0 differences` · `--app space --quick` PASS. After: core, full, night, light unchanged · space a93ef8d5b8f9c508.
+
+# SPACE-7 (SPACE track, 2026-12-08): the chosen look — before: core 5d9bb3bf569ead97 · full 0148bb454440c3e3 · night 01e48ab7b26a947a · light eb45619885105c52 · space a93ef8d5b8f9c508
+- Space: `index.html` (the waiting screen's words and shade; the start card's kicker and third step), `night.css` (look B, portrait, look A's big
+  card; every size a token; Georgian headline ×0.78), `stand.js` (the showing hand right / above; words aside during the demo on a tall screen;
+  the words by data-i18n), `pure/demo.js` (x .70), `icons.js` (`screen`), `texts.js` + `lang/*.js` (11 new keys, `space.demo` shorter).
+- Rows: browser «SPACE is its own app» reads every `space.*` key of the English dictionary (14) in eight languages; «SPACE stand page» the
+  headline, the steps, no raw key, the words on the screen and left of the hand. Fix rounds: 2 (static: px and line-height literals → tokens;
+  data «OLD NAME gone»: a look's name in the handoff).
+- Screens checked by eye: TV en / fr / ka, laptop ru, phone de (`tools/.out/space-7/`).

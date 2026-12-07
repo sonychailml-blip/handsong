@@ -80,10 +80,12 @@
          starts in this click); the privacy notice stays (rule #33). The space before «night» keeps the words apart without the styles. -->
     <div class="night-only night-start-head"><span data-svg="emblem"></span><span class="night-word">hand<span class="night-word-dot">·</span>song</span> <span class="night-sub">space</span></div>
     <!-- SPACE-2: the stand demo's card — what the person will see, how to set the camera, one start button -->
-    <p id="spaceDemo" class="night-only space-demo" data-i18n="space.demo">A demo of the stand.</p>
+    <p class="night-only space-kicker" data-i18n="space.kicker">Stand demo</p>
+    <p id="spaceDemo" class="night-only space-demo" data-i18n="space.demo">The screen waits.</p>
     <ol id="nightFirstSteps" class="night-only night-steps">
       <li><span class="night-vico" data-svg="lantern"></span><span data-i18n="space.stepLight">Light the player’s hands from the front, not from behind.</span></li>
       <li><span class="night-vico" data-svg="hand"></span><span data-i18n="space.stepStand">Set the camera so the player stands about a metre away, both hands in view.</span></li>
+      <li><span class="night-vico" data-svg="screen"></span><span data-i18n="space.stepScreen">A big screen at eye level.</span></li>
     </ol>
     <button id="nightBegin" class="night-only night-begin" data-i18n="space.begin" aria-busy="true">Start the stand</button>
     <!-- NIGHT-12: the same cards as Settings → How to play, over the start screen; closing them returns here (apps/night/shell.js) -->
@@ -655,8 +657,14 @@
     <button id="nightLearnSkip" class="night-learn-skip night-glass" data-i18n="night.card.skip">Skip</button>
     <div id="nightLearnSay" class="night-learn-say night-glass" role="status" aria-live="polite"><b id="nightLearnA"></b><span id="nightLearnB"></span><div id="nightLearnDots" class="night-learn-dots" aria-hidden="true"></div><div id="nightLearnBtns" class="night-btns night-learn-btns" hidden><button id="nightLearnMore" class="night-btn" data-i18n="night.learn.more">More</button><button id="nightLearnPlay" class="night-btn go" data-i18n="night.learn.play">Play</button></div></div>
   </div>
-  <!-- SPACE-2: the waiting screen (apps/space/stand.js) — the showing hand on its own canvas and one big line; it fades with .on -->
-  <div id="spaceWait" class="space-wait" hidden><canvas id="spaceWaitCv" class="space-wait-cv" aria-hidden="true"></canvas><p id="spaceWaitText" class="space-wait-text" role="status" aria-live="polite"></p></div>
+  <!-- SPACE-7: the waiting screen, look B «Poster»: the wordmark, the headline, one line, three steps on a shade at the left; the showing hand on the right (stand.js) -->
+  <div id="spaceWait" class="space-wait" hidden><div class="space-wait-shade" aria-hidden="true"></div><canvas id="spaceWaitCv" class="space-wait-cv" aria-hidden="true"></canvas>
+    <div class="space-wait-mark" aria-hidden="true"><span class="night-word">hand<span class="night-word-dot">·</span>song</span> <span class="night-sub">space</span></div>
+    <div id="spaceWaitText" class="space-wait-text" role="status" aria-live="polite">
+      <h2 class="space-wait-h"><span data-i18n="space.wait1">Play music</span> <em data-i18n="space.wait2">with your hands</em></h2>
+      <p class="space-wait-sub" data-i18n="space.waitSub">No instrument, no lessons. Just raise your hand.</p>
+      <ol class="space-wait-steps"><li><b>1</b><span data-i18n="space.ws1">Raise your hand</span></li><li><b>2</b><span><span data-i18n="space.ws2">Touch your thumb to a finger</span> <small data-i18n="space.ws2b">Each finger is a note</small></span></li><li><b>3</b><span><span data-i18n="space.ws3">Your other hand</span> <small data-i18n="space.ws3b">changes the sound</small></span></li></ol>
+    </div></div>
   <div id="nightClipVeil" class="night-clipveil" hidden></div>
   <div id="nightClip" class="night-card night-glass night-clipcard" role="dialog" aria-modal="true" aria-labelledby="nightClipTitle" hidden>
     <div class="night-clip-head"><span id="nightClipTitle" class="night-clip-title" data-i18n="night.clip.title">Your clip</span><span id="nightClipLen" class="night-clip-len"></span><button id="nightClipClose" class="night-ibtn night-ibtn-in" data-svg="close" data-i18n-title="night.close" title="Close"></button></div>

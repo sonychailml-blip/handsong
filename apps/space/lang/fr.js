@@ -206,9 +206,9 @@ export default Object.freeze({
   'night.learn.more':'Suite',
   'night.learn.play':'Jouer',
   // SPACE-5: the stand's own texts
-  'space.demo':'Une démo de la borne. Après « Lancer la borne », l’écran fonctionne comme sur place : il attend, un visiteur lève la main et joue, et quand il s’en va, l’écran revient tout seul à l’attente.',
+  'space.demo':'L’écran attend. Un visiteur lève la main et joue. Quand il s’en va, l’écran attend de nouveau — tout seul.',
   'space.stepLight':'Éclairez de face les mains de la personne qui joue, pas de dos.',
   'space.stepStand':'Placez la caméra pour que la personne qui joue se tienne à environ un mètre, les deux mains dans le cadre.',
   'space.begin':'Lancer la borne',
-  'space.wait':'Levez la main — et jouez',
+  'space.kicker':'Démo de la borne', 'space.stepScreen':'Un grand écran à hauteur des yeux.', 'space.wait1':'Jouez de la musique', 'space.wait2':'avec vos mains', 'space.waitSub':'Pas d’instrument, pas de cours. Levez simplement la main.', 'space.ws1':'Levez la main', 'space.ws2':'Touchez un doigt avec le pouce', 'space.ws2b':'Chaque doigt est une note', 'space.ws3':'Votre autre main', 'space.ws3b':'change le son',
 });

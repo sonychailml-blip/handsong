@@ -206,9 +206,9 @@ export default Object.freeze({
   'night.learn.more':'Más',
   'night.learn.play':'Tocar',
   // SPACE-5: the stand's own texts
-  'space.demo':'Una demo del stand. Tras «Iniciar el stand», la pantalla funciona como en un evento: espera, un visitante levanta la mano y toca, y cuando se va, vuelve sola a la espera.',
+  'space.demo':'La pantalla espera. Un visitante levanta la mano y toca. Cuando se va, vuelve a esperar sola.',
   'space.stepLight':'Ilumina de frente las manos de quien toca, no desde atrás.',
   'space.stepStand':'Coloca la cámara para que quien toca quede a un metro, con las dos manos a la vista.',
   'space.begin':'Iniciar el stand',
-  'space.wait':'Levanta la mano y toca',
+  'space.kicker':'Demo del stand', 'space.stepScreen':'Una pantalla grande a la altura de los ojos.', 'space.wait1':'Toca música', 'space.wait2':'con tus manos', 'space.waitSub':'Sin instrumento, sin clases. Solo levanta la mano.', 'space.ws1':'Levanta la mano', 'space.ws2':'Junta el pulgar con un dedo', 'space.ws2b':'Cada dedo es una nota', 'space.ws3':'Tu otra mano', 'space.ws3b':'cambia el sonido',
 });

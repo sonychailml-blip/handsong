@@ -5,7 +5,7 @@
 export const DEMO=Object.freeze({
   firstMs:6000,      // the first phrase this long after the stand starts waiting (someone who just opened the link sees it soon)
   gapMs:60000,       // then one phrase a minute at most, counted from the end of the last phrase or the last real hand
-  inMs:900, outMs:900, x:0.44, s:0.16, yIn:0.95,
+  inMs:900, outMs:900, x:0.70, s:0.16, yIn:0.95,   // SPACE-7: on the right, beside the waiting screen's words
   /* [start ms, finger 0…3, height (screen fraction), length ms] — pentatonic: any finger at any height is in the mood */
   phrase:Object.freeze([[0,0,.62,380],[480,1,.62,380],[960,2,.60,380],[1440,1,.57,520],
     [2200,0,.52,380],[2680,2,.50,380],[3160,3,.48,620],[4000,2,.46,380],

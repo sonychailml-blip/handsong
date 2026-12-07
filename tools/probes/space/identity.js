@@ -9,6 +9,7 @@ import DE from '../../../apps/space/lang/de.js';
 import FR from '../../../apps/space/lang/fr.js';
 import IT from '../../../apps/space/lang/it.js';
 import KA from '../../../apps/space/lang/ka.js';
+import { NIGHT_TEXTS } from '../../../apps/space/texts.js';   // SPACE-7: every space.* key of the English dictionary
 const judge=x=>{ const d=[];
   if(x.profile!=='profile.space') d.push('profile '+x.profile);
   if(x.ns!=='space') d.push('storage namespace '+x.ns);
@@ -24,11 +25,12 @@ export async function checkSpaceIdentity(){
   if(ctl.length<5) d.push('CONTROL: a Night page read as Space ('+ctl.length+' of 5 caught)');
   /* SPACE-5: the stand's own texts in all eight languages, each its own (not English left in), and the link preview names Space's address */
   const langs=Object.entries({ es:ES, pt:PT, de:DE, fr:FR, it:IT, ka:KA });
-  const EN={ 'space.begin':'Start the stand', 'space.wait':'Raise your hand — and play' }, keys=['space.demo','space.stepLight','space.stepStand','space.begin','space.wait'];
+  const EN=NIGHT_TEXTS.en, keys=Object.keys(EN).filter(k=>k.startsWith('space.'));
+  if(keys.length<10 || !keys.every(k=>typeof NIGHT_TEXTS.ru[k]==='string' && NIGHT_TEXTS.ru[k]!==EN[k])) d.push('the stand’s keys in English and Russian: '+keys.length);
   const badText=(D, k)=>{ const v=D[k]; return typeof v!=='string' || v.length<3 || v===EN[k] || /space\./.test(v); };
   for(const [l, D] of langs) for(const k of keys) if(badText(D, k)) d.push(`${l} ${k}: ${JSON.stringify(D[k])}`);
   const og=(document.querySelector('meta[property="og:url"]')||{}).content||'', img=(document.querySelector('meta[property="og:image"]')||{}).content||'';
   if(!/^https:\/\/space\.handsong\.app\/$/.test(og) || !img.startsWith(og)) d.push(`link preview: ${og} · ${img}`);
-  { const caught=keys.filter(k=>badText({ ...EN, 'space.demo':'space.demo' }, k)).length; if(caught!==keys.length) d.push(`CONTROL: English left in, a raw key and missing texts — ${caught} of ${keys.length} caught`); }
-  return { pass:!d.length, diffs:d, note:`${x.profile}, namespace ${x.ns}, title «${x.title}»; control caught ${ctl.length} of 5; texts in ${langs.length+2} languages; preview ${og}` };
+  { const caught=keys.filter(k=>badText({ ...EN, [keys[0]]:keys[0] }, k)).length; if(caught!==keys.length) d.push(`CONTROL: English left in, a raw key and missing texts — ${caught} of ${keys.length} caught`); }
+  return { pass:!d.length, diffs:d, note:`${x.profile}, namespace ${x.ns}, title «${x.title}»; control caught ${ctl.length} of 5; ${keys.length} stand texts in ${langs.length+2} languages; preview ${og}` };
 }

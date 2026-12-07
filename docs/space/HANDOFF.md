@@ -42,6 +42,12 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   player (`standOnPlayer`); the shell starts Night's in-play lesson in a stand mode (`learnBegin(_, { stand:true })`, law `LEARN.stand`:
   raise → pinch → fingers → height → effects → «You are playing!» 3 s; each step passes by itself after 15 s; no Skip, no choice, nothing
   stored). The same player back within 15 s keeps it; the waiting screen hides it; the reset ends it. A ?probe page starts without it
-  (`spaceLessonDbg`). Rows: data «SPACE lesson per player (app)», browser «SPACE stand page» + the lesson. Design: three looks (Calm,
+  (`spaceLessonDbg`). Rows: data «SPACE lesson per player (app)», browser «SPACE stand page» + the lesson. Design: three looks (Quiet,
   Poster, Stage) for the waiting screen and the start card, mock-ups over the real room — `tools/.out/space-6/look-*.png`; the founder chooses.
   Next: SPACE-7 — the chosen look built; then the operator panel, «your logo here», the counter.
+- `SPACE-7` (2026-12-08): the chosen look. Waiting screen = look B «Poster» (the founder's choice): wordmark, headline «Play music / with
+  your hands», one line, three numbered steps on a shade at the left, the showing hand and the demo hand on the right (`DEMO.x` .44 → .70);
+  in portrait the words sit at the bottom and step aside while the demo plays (`body.space-demo-on`). Start card = look A: larger on a big
+  screen, a kicker «Stand demo», a shorter lead, a third step «A big screen at eye level» (own icon `screen`). New keys `space.kicker`,
+  `stepScreen`, `wait1/2`, `waitSub`, `ws1–ws3b` in eight languages (`space.wait` retired). Screens: `tools/.out/space-7/*.png`.
+  Next: the operator panel, «your logo here», the counter.

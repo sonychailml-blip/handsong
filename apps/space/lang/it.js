@@ -206,9 +206,9 @@ export default Object.freeze({
   'night.learn.more':'Avanti',
   'night.learn.play':'Suona',
   // SPACE-5: the stand's own texts
-  'space.demo':'Una demo della postazione. Dopo «Avvia la postazione» lo schermo funziona come sul posto: aspetta, un visitatore alza la mano e suona, e quando se ne va lo schermo torna da solo in attesa.',
+  'space.demo':'Lo schermo aspetta. Un visitatore alza la mano e suona. Quando se ne va, lo schermo torna ad aspettare da solo.',
   'space.stepLight':'Illumina da davanti le mani di chi suona, non da dietro.',
   'space.stepStand':'Posiziona la fotocamera in modo che chi suona stia a circa un metro, con entrambe le mani nell’inquadratura.',
   'space.begin':'Avvia la postazione',
-  'space.wait':'Alza la mano e suona',
+  'space.kicker':'Demo della postazione', 'space.stepScreen':'Un grande schermo all’altezza degli occhi.', 'space.wait1':'Suona la musica', 'space.wait2':'con le tue mani', 'space.waitSub':'Nessuno strumento, nessuna lezione. Alza solo la mano.', 'space.ws1':'Alza la mano', 'space.ws2':'Tocca un dito con il pollice', 'space.ws2b':'Ogni dito è una nota', 'space.ws3':'L’altra mano', 'space.ws3b':'cambia il suono',
 });

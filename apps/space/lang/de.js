@@ -206,9 +206,9 @@ export default Object.freeze({
   'night.learn.more':'Weiter',
   'night.learn.play':'Spielen',
   // SPACE-5: the stand's own texts
-  'space.demo':'Eine Demo des Stands. Nach «Stand starten» arbeitet der Bildschirm wie vor Ort: Er wartet, ein Gast hebt die Hand und spielt, und wenn er geht, kehrt der Bildschirm von selbst zum Warten zurück.',
+  'space.demo':'Der Bildschirm wartet. Ein Gast hebt die Hand und spielt. Geht er, wartet der Bildschirm wieder – von selbst.',
   'space.stepLight':'Beleuchte die Hände der spielenden Person von vorn, nicht von hinten.',
   'space.stepStand':'Stell die Kamera so auf, dass die spielende Person etwa einen Meter entfernt steht und beide Hände im Bild sind.',
   'space.begin':'Stand starten',
-  'space.wait':'Heb die Hand – und spiel',
+  'space.kicker':'Stand-Demo', 'space.stepScreen':'Ein großer Bildschirm auf Augenhöhe.', 'space.wait1':'Spiel Musik', 'space.wait2':'mit deinen Händen', 'space.waitSub':'Kein Instrument, kein Unterricht. Heb einfach die Hand.', 'space.ws1':'Heb die Hand', 'space.ws2':'Berühre mit dem Daumen einen Finger', 'space.ws2b':'Jeder Finger ist ein Ton', 'space.ws3':'Deine andere Hand', 'space.ws3b':'verändert den Klang',
 });

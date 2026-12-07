@@ -206,9 +206,9 @@ export default Object.freeze({
   'night.learn.more':'Mais',
   'night.learn.play':'Tocar',
   // SPACE-5: the stand's own texts
-  'space.demo':'Uma demonstração do estande. Depois de «Iniciar o estande», a tela funciona como num evento: espera, um visitante levanta a mão e toca, e quando ele sai, a tela volta sozinha à espera.',
+  'space.demo':'A tela espera. Um visitante levanta a mão e toca. Quando ele sai, a tela volta a esperar sozinha.',
   'space.stepLight':'Ilumine pela frente as mãos de quem toca, não por trás.',
   'space.stepStand':'Posicione a câmera para que quem toca fique a cerca de um metro, com as duas mãos visíveis.',
   'space.begin':'Iniciar o estande',
-  'space.wait':'Levante a mão e toque',
+  'space.kicker':'Demonstração do estande', 'space.stepScreen':'Uma tela grande na altura dos olhos.', 'space.wait1':'Toque música', 'space.wait2':'com as mãos', 'space.waitSub':'Sem instrumento, sem aulas. Só levante a mão.', 'space.ws1':'Levante a mão', 'space.ws2':'Encoste o polegar em um dedo', 'space.ws2b':'Cada dedo é uma nota', 'space.ws3':'A outra mão', 'space.ws3b':'muda o som',
 });

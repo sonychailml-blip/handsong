@@ -21,8 +21,12 @@ export async function checkSpaceStand(){
   const d=[], notes=[], ok=(what,c)=>{ if(!c) d.push(what); }, $=id=>document.getElementById(id), shown=()=>$('nightShell').classList.contains('show');
   standStart();
   ok('the stand did not start waiting within 3 s: '+JSON.stringify(standDbg().mode), await until(()=>standDbg().mode==='wait' && $('spaceWait').classList.contains('on'), 3000));
-  const line=$('spaceWaitText').textContent;
-  ok('the waiting line: «'+line+'»', line===t('space.wait') && line.length>3 && !/space\./.test(line));
+  /* SPACE-7: look B — the headline's two lines, the steps, no raw key; the words on the screen, left of the showing hand (a wide screen) */
+  const line=$('spaceWaitText').innerText, box=$('spaceWaitText').getBoundingClientRect(), wide=innerWidth/innerHeight>STAND.tallAspect;
+  ok('the waiting words: «'+line.replace(/\s+/g,' ').slice(0,80)+'»', line.includes(t('space.wait1')) && line.includes(t('space.wait2')) && line.includes(t('space.ws3b')) && !/space\./.test(line));
+  ok(`the waiting words off the screen or over the hand: ${[box.left, box.top, box.right, box.bottom].map(Math.round)} in ${innerWidth}×${innerHeight}`,
+    box.left>=0 && box.top>=0 && box.bottom<=innerHeight && (wide ? box.right<=innerWidth*.64 : box.right<=innerWidth));
+  notes.push(`waiting words ${Math.round(box.width)}×${Math.round(box.height)} at ${Math.round(box.left)},${Math.round(box.top)} in ${innerWidth}×${innerHeight}`);
   ok('the showing hand drawn: no pixels on its canvas', await until(()=>{ const c=$('spaceWaitCv'); if(!c.width) return false; const g=c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for(let i=3;i<g.length;i+=64) if(g[i]>0) return true; return false; }, 4000));
   /* the guest: no controls, even after Night's 1.5 s without hands */
   standOpsDbg(false); await wait(2200); await frames(3);

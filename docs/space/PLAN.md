@@ -29,7 +29,8 @@ with a webcam. Things only clients will need later (licence keys, schedules, aut
    link preview (picture, address); the stand's texts in the six more languages; publish (branch `space-release`).
 6. **SPACE-6** — a short lesson for each new player (Night's in-play lesson in a stand mode: raise, pinch, fingers, height, the effects hand;
    never holds anyone); three design proposals for the waiting screen and the start card (mock-ups).
-7. **SPACE-7** — the chosen look; then the operator panel, «your logo here», the counter (as listed under SPACE-4).
+7. **SPACE-7** (done 2026-12-08: waiting screen look B, start card look A). Next: the operator panel, «your logo here», the counter (as
+   listed under SPACE-4).
 
 ## Later, when clients ask
 Licence key and demo watermark; session reports; schedule; light warning for the operator; 10+ hours reliability and auto-restart; duo;

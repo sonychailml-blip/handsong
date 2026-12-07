@@ -17,5 +17,7 @@ export const NIGHT_ICONS=Object.freeze({
   'speaker-on':[['line','path',{ d:'M4 10v4h3l5 4V6L7 10H4z' }], ['acc-line','path',{ d:'M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10' }]],
   'speaker-off':[['line','path',{ d:'M4 10v4h3l5 4V6L7 10H4zM16 9.5l5 5M21 9.5l-5 5' }]],
   saved:[['acc-line','path',{ d:'M5 12.5l4.5 4.5L19 7.5' }]],
+  /* SPACE-7: a big screen on its stand, the room's light in it (the start card's third step) */
+  screen:[['tint','rect',{ x:3, y:4.5, width:18, height:12, rx:2, o:.15 }], ['line','rect',{ x:3, y:4.5, width:18, height:12, rx:2 }], ['line','path',{ d:'M8.5 20.5h7M12 16.5v4' }], ['acc','circle',{ cx:12, cy:10.5, r:1.6 }]],
 });
 for(const [name, shapes] of Object.entries(NIGHT_ICONS)){ const why=svgIconAdd(name, shapes); if(why) console.warn('[night] icon:', why); }   // eslint-disable-line no-console

@@ -1,13 +1,12 @@
 /* SPACE-2 — THE STAND LOOP: the waiting screen, the play, the return. Driven once per screen frame by the shell's tick after Begin:
    - waiting: the room lives by itself; a showing hand (learnhand.js, the lesson's own drawing) rises and touches the thumb with each finger
-     in turn, over one big line «Raise your hand — and play»;
+     in turn beside the words (SPACE-7, look B: the headline, a line, three steps at the left; the hand on the right, in portrait above them);
    - a hand comes → the play: the waiting screen fades out;
    - no hand for STAND.hintMs → the waiting screen fades back in (the sound keeps playing);
    - no hand for STAND.resetMs → the stand resets: the three effects go back to the values they had before anyone played (the hand's own door,
      fxParamsOf: aim and value together). Nothing here touches the room, the music or the person's notes.
    SPACE-6: the first hand after the start or after a reset is a NEW PLAYER (standOnPlayer: the shell starts the lesson for them); a player
    back within resetMs is the same one. */
-import { t, onLangChange } from '../../core/i18n.js';
 import { chainKeyOf } from '../../core/state.js';
 import { fxParamsOf } from '../../core/gestures/fxhand.js';
 import { profileCurrent, profileOf } from '../../core/profile.js';
@@ -15,7 +14,7 @@ import { drawGhost, ease } from './learnhand.js';
 import { STAND as LAW, standNew, standStep } from './pure/stand.js';
 import { demoTick, demoNow } from './demo.js';   // SPACE-4
 
-export const STAND=Object.freeze({ ...LAW, cycleMs:6400, ghostA:0.8, opsHoldMs:1500, opsMs:30000, opsCorner:120, idleMusic:0.35, cursorMs:2500 });
+export const STAND=Object.freeze({ ...LAW, tallAspect:1.2, cycleMs:6400, ghostA:0.8, opsHoldMs:1500, opsMs:30000, opsCorner:120, idleMusic:0.35, cursorMs:2500 });
 const $=id=>document.getElementById(id);
 let st=null, snap=null, last=0, at=0, ctx=null, dirty=false, C=null, cT=-1e9, resets=0, fresh=true, players=0, pin=null;
 const effects=()=>{ const P=profileOf(profileCurrent()); return P && P.effects ? P.effects : []; };
@@ -48,6 +47,7 @@ export function standFrame(now, x={}){
     if(st.mode==='play' && fresh){ fresh=false; players++; if(onPlayer) try{ onPlayer(); }catch(e){ console.warn('[stand] player', e); } } }   // eslint-disable-line no-console
   if(r.reset) reset();
   demoTick(now, standIdle());   // SPACE-4: a phrase now and then while nobody is there
+  document.body.classList.toggle('space-demo-on', !!demoNow());   // SPACE-7: a tall screen's words step aside while the demo plays
   if(st.mode==='wait' && !x.paused){ at+=dt; draw(now); }   // in play the last picture fades out with its layer (the next wait redraws from a wiped canvas)
 }
 const seg=(v,a,b)=>ease((v-a)/(b-a));
@@ -66,11 +66,10 @@ function draw(now){
   const c=colours(now), Dm=demoNow(); ctx.setTransform(k,0,0,k,0,0); dirty=true;
   if(Dm){ const amt=Dm.gaps.map(g=>g<0.5 ? 1 : 0);   // SPACE-4: the showing hand IS the demo's hand — where it plays, its finger on the thumb
     drawGhost(ctx, { side:'R', x:Dm.x*W, y:Dm.y*H, unit:Dm.s*H*0.9, amt }, k, STAND.ghostA, c.ghost, c.acc, c.acc); return; }
-  const P=pose(at), unit=Math.min(W*.24, H*.19);
-  drawGhost(ctx, { side:'R', x:W/2-unit*.4, y:H*(.40+P.dy), unit, amt:P.amt }, k, P.alpha*STAND.ghostA, c.ghost, c.acc, c.acc);
+  const P=pose(at), wide=W/H>STAND.tallAspect, unit= wide ? Math.min(W*.13, H*.21) : Math.min(W*.3, H*.15);   // SPACE-7: the right side (wide) or above the words (tall)
+  drawGhost(ctx, { side:'R', x:(wide ? W*.73 : W/2)-unit*.4, y:H*((wide ? .46 : .3)+P.dy), unit, amt:P.amt }, k, P.alpha*STAND.ghostA, c.ghost, c.acc, c.acc);
 }
-function text(){ const el=$('spaceWaitText'); if(el) el.textContent=t('space.wait'); }
-export function standWire(){ onLangChange(text); text(); standOpsWire(); cursorWire(); }
+export function standWire(){ standOpsWire(); cursorWire(); }   // SPACE-7: the words carry data-i18n (the page's own dictionary pass)
 /* SPACE-3: the mouse pointer hides after cursorMs without moving (shown again by any move or press) */
 let curT=0;
 function cursorWire(){ const hide=()=>{ if(st) document.body.classList.add('space-nocursor'); };
