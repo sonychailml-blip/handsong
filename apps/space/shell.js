@@ -16,6 +16,7 @@ import { bedNext, BED_PRESETS } from './pure/bed.js';
 import { bedSetMode, bedModeOf, bedSetVolume, bedVolumeOf, bedSetAnswer, bedAnswerOf, bedTick, bedSetLight, bedViewOver, bedEngineReady } from './bed.js';   // NIGHT-3 stage 4: the music bed (NIGHT-4: v2, Lighter)
 import { t, L, onLangChange } from '../../core/i18n.js';
 import { svgIcon } from '../../core/icons.js';
+import { standStart, standFrame, standWire, standOps } from './stand.js';   // SPACE-2: the stand loop
 import { nightView, setNightView, chainKeyOf, setVolFloor, setHoldFollows } from '../../core/state.js';
 import { scaleById, scaleView } from '../../core/scales.js';   // NIGHT-7c: the profile's own view for the music before the profile applies
 import { profileOf } from '../../core/profile.js';
@@ -39,7 +40,7 @@ import { noticeOf, noticeShow, noticeHide } from './notice.js';
 import { roomMusicNote } from './roomdoors.js';   // RAIN-4
 import { QUALITIES, qualityFrom, qualityState, firstQualityOf } from './pure/quality.js';   // NIGHT-16: one quality choice
 import { filmUiWire, filmUiTick, filmBusy, filmCardOpen, filmTip } from './filmui.js';   // SHARE-3: the players' clip button
-import { learnWire, learnFrame, learnBegin, learnEnd, learnDue, learnWant, learnOn, learnMenu } from './learn.js';   // NIGHT-17 stage 3: the in-play lesson
+import { learnWire, learnFrame, learnBegin, learnEnd, learnWant, learnOn, learnMenu } from './learn.js';   // NIGHT-17 stage 3: the in-play lesson
 
 const $=id=>document.getElementById(id), READ=BUS.reader();
 /* NIGHT-1 stage 2: what this app never plays leaves the graph (the sound stays the same to rounding; row «NIGHT lean path»). Its chain has no drive, brightness or tremolo; its one role is solo */
@@ -165,7 +166,7 @@ function wire(){
   /* NIGHT-16: one quality choice, remembered (Light = Standard's picture + the lighter sound); the first cards again */
   for(const b of $('nightQualSeg').children) b.onclick=()=>{ qualitySet(b.dataset.q).then(()=>render()); render(); };
   $('nightHowTo').onclick=()=>{ infoShow(false); learnEnd(); learnBegin(); };   // NIGHT-17: the in-play lesson, not the cards
-  cardsWire(); noticeWire(); coachWire(); setTabsWire(); learnWire();
+  cardsWire(); noticeWire(); coachWire(); setTabsWire(); learnWire(); standWire();
   /* SHARE-3: the clip button — while its card plays the clip, the room and the hands are silent (the sleep timer's level comes back after); the room cannot change while it records */
   filmUiWire({ mute:v=>outputFade(v ? 0 : lastFade, v ? 0.12 : 0.4), changed:()=>render() });
   document.addEventListener('night-room-music', ()=>{ if(!labelsStale) render(); });   // UI-1: a room's music applied (a switch, the start) — Sound, Music and Mood read what plays
@@ -181,16 +182,17 @@ function tick(now){
   raf=0; if(!on) return;
   const hv=READ.get('handsView'), n= Array.isArray(hv) ? hv.length : 0;
   st=showStep(st, n, now);
-  $('nightShell').classList.toggle('show', st.shown && !info && !asleep && !calActive() && !cardsOpen() && !filmCardOpen() && (!learnOn() || learnMenu()));   // NIGHT-17: the lesson hides the controls but in its last step
-  filmUiTick(now, { ready:!info && !asleep && !calActive() && !cardsOpen() && !noticeOf() && !scenePausing() && !learnOn(), hands:n, coach:!!coachShown() });   // SHARE-3: the one-time hint
+  $('nightShell').classList.toggle('show', standOps(now) && st.shown && !info && !asleep && !calActive() && !cardsOpen() && !filmCardOpen() && (!learnOn() || learnMenu()));   // NIGHT-17: the lesson hides the controls but in its last step
+  filmUiTick(now, { ready:false, hands:n, coach:!!coachShown() });   // SHARE-3: the one-time hint; SPACE-2: never at a stand
   if(startDue){ startDue=false; startFlow(); }
-  coachNow(now);   // NIGHT-11 part 4
+  /* SPACE-2: no coaching line and no calibration offer at a stand (coachNow stays for the operator's later panel) */
   if(amb){ ambienceRetune(); ambienceTick(); }   // the drone follows the mood; the crickets are scheduled ahead
   bedTick();   // NIGHT-3 stage 4: the music bed's next events, ahead on the audio clock
   if(AC) BUS.set('audioClock', clockNow());   // NIGHT-6 slice 1: the room shows the bed's events when they are heard
   leadParkTick();   // NIGHT-1: a silent flute's bank stops being computed
   const fxv=nightFxNow(); BUS.set('nightFx', fxv);   // C5: the effects hand's values for the forest's visuals (rings, colour, tremble)
   learnFrame(now, { fx:fxv, paused:info || asleep || calActive() || cardsOpen() || filmCardOpen() || !!noticeOf() || scenePausing() || document.body.classList.contains('dark-on') });   // NIGHT-17
+  standFrame(now, { hands:n, paused:asleep || calActive() || !!noticeOf() || scenePausing() });   // SPACE-2: waiting ↔ play, the reset
   BUS.set('nightSky', { mood:D.mood(), sleep:sleepProgress(sleep.t0, sleep.mins, now), wind:windNow() });   // RUN 9: the forest's palette (mood), the night's depth (sleep), the wind
   bars(now, Array.isArray(hv) ? hv : [], fxv);   // RUN 8 (slice 3)
   if(sleep.mins){ const L=sleepLevel(sleep.t0, sleep.mins, now);
@@ -215,7 +217,7 @@ function forestEarly(){ const P=profileOf('profile.space'), B=P && P.backgrounds
    cards alone — the old ghost hand is gone; they count as seen only once they close (finished or skipped) */
 /* NIGHT-11 part 4: PLAY FIRST — after Begin nothing is asked and no card shows; the coaching line leads to the first note (coach.js). ?probe&oldflow keeps
    the old order (the calibration offer, then the cards) — the order row's CONTROL */
-function startFlow(){ const first=firstRun; firstRun=false; if(!FLOW_OLD){ if(learnDue()) learnBegin(); return; }   // NIGHT-17: the in-play lesson at the first start (once) or from «How to play»
+function startFlow(){ const first=firstRun; firstRun=false; if(!FLOW_OLD){ standStart(); return; }   // SPACE-2: after Begin the stand waits (no lesson by itself)
   const then=()=>{ if(first) cardsShow(()=>{ cardsDone(STORE); }); };   // NIGHT-8b: full screen needs no end of the flow (the next tap after the camera asks while it is wished)
   if(!calOfferIfNew(then)) then(); }
 /* NIGHT-11 part 4: the coaching line's inputs once a frame — ready while the room shows and nothing else is on screen; paused while detection is;

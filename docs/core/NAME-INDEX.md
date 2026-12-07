@@ -1097,6 +1097,11 @@ NIGHT-3: THE ROOM RECORD's shape and validator (pure, rule #36; data row «NIGHT
 - const (11): `ROOM_FORMAT`, `STILL_LIFE`, `ROOM_IDS`, `ROOM_LEVELS`, `ROOM_ACOUSTICS`, `TINT_INK`, `contrastOf`, `roomLook`, `roomModes`, `roomFov`, `ROOM_DAMAGES`
 - fn (1): `checkRoom`
 
+## apps/space/pure/stand.js
+SPACE-2 — THE STAND'S LAW (pure; the data row «SPACE stand loop (app)»): waiting ↔ play by the hands in view, with its own clock (dt).
+- const (2): `STAND`, `standNew`
+- fn (1): `standStep`
+
 ## apps/space/pure/startdrops.js
 RAIN-R1 — THE RAIN'S START SCREEN IS ALIVE: a few drops slide down the glass over the start still (the forest has its fireflies).
 - const (1): `START_DROPS`
@@ -1492,6 +1497,11 @@ NIGHT-4: THE MUSIC BED v2's NODE — one AudioWorkletNode («night-bed», apps/n
 ## apps/space/speed.js
 SPEED (the founder, 2026-11-23): every speed change can be undone at once.
 - const (3): `speedOff`, `speedOffDbg`, `ONE_HAND_SEARCH`
+
+## apps/space/stand.js
+SPACE-2 — THE STAND LOOP: the waiting screen, the play, the return.
+- const (5): `STAND`, `standDbg`, `standOps`, `standResetDbg`, `standOpsDbg`
+- fn (3): `standStart`, `standFrame`, `standWire`
 
 ## apps/space/start.js
 NIGHT-11 part 2 — THE START'S OWN WORDS (audit W4, W9).
@@ -2691,12 +2701,17 @@ SPACE-1: the probe entry of the Space page (?probe): its own rows behind its own
 - const (2): `all`, `api`
 - fn (2): `space`, `install`
 - → ./space/identity.js (1): `checkSpaceIdentity`
+- → ./space/stand.js (1): `checkSpaceStand`
 
 ## tools/probes/space/identity.js
 SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — its profile (profile.space) applied, its own storage namespace, its own name on the page and in the manifest, no Night name o…
 - fn (1): `checkSpaceIdentity`
 
-_548 modules, 4558 exported names._
+## tools/probes/space/stand.js
+SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
+- fn (1): `checkSpaceStand`
+
+_551 modules, 4571 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

@@ -13,6 +13,12 @@ import KA from './lang/ka.js';
 export const NIGHT_TEXTS=Object.freeze({
   en:Object.freeze({
     'night.title':'Handsong Space',   // SPACE-1: the tab's name (core's dictionary says Night; this app's text wins)
+    /* SPACE-2: the stand — its demo card and the waiting screen's line */
+    'space.demo':'A demo of the stand. After Start the screen works as it would at a venue: it waits, a guest raises a hand and plays, and when they walk away it returns to waiting by itself.',
+    'space.stepLight':'Light the player’s hands from the front, not from behind.',
+    'space.stepStand':'Set the camera so the player stands about a metre away, both hands in view.',
+    'space.begin':'Start the stand',
+    'space.wait':'Raise your hand — and play',
     'night.privacyLine':'Your camera picture never leaves this device.',
     'night.q.standard':'Standard',
     'night.q.detailed':'Detailed — for strong devices',
@@ -146,6 +152,11 @@ export const NIGHT_TEXTS=Object.freeze({
   }),
   ru:Object.freeze({
     'night.title':'Handsong Space',   // SPACE-1
+    'space.demo':'Демо стенда. После «Запустить» экран работает как на площадке: ждёт, гость поднимает руку и играет, а когда он уходит, экран сам возвращается к ожиданию.',
+    'space.stepLight':'Осветите руки играющего спереди, а не сзади.',
+    'space.stepStand':'Поставьте камеру так, чтобы играющий стоял примерно в метре и обе руки были в кадре.',
+    'space.begin':'Запустить стенд',
+    'space.wait':'Поднимите руку — и играйте',
     'night.privacyLine':'Изображение с камеры никогда не покидает это устройство.',
     'night.q.standard':'Обычная',
     'night.q.detailed':'Подробная — для мощных устройств',

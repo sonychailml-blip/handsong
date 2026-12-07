@@ -3655,6 +3655,25 @@ async function shareMp4(){
   notes.push(`${f.length} bytes: ${V.length} frames at six frame gaps, ${A.samples.length} AAC packets with a 40-ms lead and 300 samples skipped; CONTROLS caught: a moved offset, a cut file, a box too long`);
   return { cases:n, total:d.length, differences:d, notes }; }
 
+/* SPACE-2: the stand's law (apps/space/pure/stand.js) on its own clock: waiting at first; a hand → play; no hand → waiting again after exactly
+   hintMs, one reset after exactly resetMs, none again until someone plays; a hand seen for one frame restarts the count. CONTROL: nobody ever
+   plays → never play, never a reset (the played run must differ). */
+async function spaceStandApp(){
+  const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
+  const L=await import(new URL('../apps/space/pure/stand.js', import.meta.url).href), DT=20;
+  const run=(plan, ms)=>{ let s=L.standNew(), resets=[], modes=[]; for(let t=0;t<ms;t+=DT){ const r=L.standStep(s, { dt:DT, hands:plan(t) }); s=r.st; if(r.reset) resets.push(t+DT); modes.push(s.mode); } return { s, resets, modes }; };
+  ok('fresh: waiting', L.standNew().mode==='wait');
+  const A=run(t=>t<5000 ? 1 : 0, 80000), at=k=>A.modes[Math.round(k/DT)-1];
+  ok('a hand → play', at(1000)==='play');
+  ok('still play just before hintMs: '+at(5000+L.STAND.hintMs-DT), at(5000+L.STAND.hintMs-DT)==='play');
+  ok('waiting again at hintMs: '+at(5000+L.STAND.hintMs), at(5000+L.STAND.hintMs)==='wait');
+  ok('one reset at resetMs: '+A.resets, A.resets.length===1 && A.resets[0]===5000+L.STAND.resetMs);
+  const B=run(t=>t<5000 || (t>=15000 && t<15000+DT) ? 1 : 0, 40000);
+  ok('a one-frame hand restarts the count: '+B.resets, B.resets.length===1 && B.resets[0]===15000+DT+L.STAND.resetMs);
+  const C=run(()=>0, 80000);
+  ok('CONTROL: nobody played — modes '+[...new Set(C.modes)]+', resets '+C.resets.length, C.modes.every(m=>m==='wait') && !C.resets.length && A.resets.length!==C.resets.length);
+  return { cases:n, total:d.length, differences:d };
+}
 const ROWS=[
   ...REG.rows({ node:true }).map(r=>[r.name, r.run, r.read]),
   ['LIC1 licence register',     ()=>LIC.run(),          r=>({ cases:r.cases, diff:r.total, list:r.differences })],
@@ -3758,6 +3777,7 @@ const ROWS=[
   ['NIGHT-1 headroom sums (tool)', ()=>headroomCalc(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],
   ['CAL0 hand measuring (tool)', ()=>handStatsCalc(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // CORE-1 CP1
   ['CAL1-3 hand calibration (core)', ()=>handCalCore(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // CORE-1 CP2
+  ['SPACE stand loop (app)',    ()=>spaceStandApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-2
 ];
 
 out(`[probe-data] running ${ROWS.length} checks (40 s to 2 min, depending on the machine; T2 is the longest) — one line per check as it finishes`);

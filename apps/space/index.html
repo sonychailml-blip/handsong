@@ -73,14 +73,16 @@
     <!-- RUN 7 (C7): THE NIGHT START — the same card restyled when the app boots in Night (body.night-boot): the emblem and the wordmark, the
          two setup tips (NIGHT-7b: always shown; no saved flag hides them), «Begin» = the same start handler as Play (rule #1: the sound
          starts in this click); the privacy notice stays (rule #33). The space before «night» keeps the words apart without the styles. -->
-    <div class="night-only night-start-head"><span data-svg="emblem"></span><span class="night-word">hand<span class="night-word-dot">·</span>song</span> <span class="night-sub">night</span></div>
+    <div class="night-only night-start-head"><span data-svg="emblem"></span><span class="night-word">hand<span class="night-word-dot">·</span>song</span> <span class="night-sub">space</span></div>
+    <!-- SPACE-2: the stand demo's card — what the person will see, how to set the camera, one start button -->
+    <p id="spaceDemo" class="night-only space-demo" data-i18n="space.demo">A demo of the stand.</p>
     <ol id="nightFirstSteps" class="night-only night-steps">
-      <li><span class="night-vico" data-svg="lantern"></span><span data-i18n="night.stepLight">Light your hands — a lamp beside you, not behind you.</span></li>
-      <li><span class="night-vico" data-svg="hand"></span><span data-i18n="night.stepStand">Stand your phone or laptop so both hands are free.</span></li>
+      <li><span class="night-vico" data-svg="lantern"></span><span data-i18n="space.stepLight">Light the player’s hands from the front, not from behind.</span></li>
+      <li><span class="night-vico" data-svg="hand"></span><span data-i18n="space.stepStand">Set the camera so the player stands about a metre away, both hands in view.</span></li>
     </ol>
-    <button id="nightBegin" class="night-only night-begin" data-i18n="night.begin" aria-busy="true">Begin</button>
+    <button id="nightBegin" class="night-only night-begin" data-i18n="space.begin" aria-busy="true">Start the stand</button>
     <!-- NIGHT-12: the same cards as Settings → How to play, over the start screen; closing them returns here (apps/night/shell.js) -->
-    <button id="nightStartHowTo" class="night-only night-start-howto" data-i18n="night.howTo">How to play</button>
+    <button id="nightStartHowTo" class="night-only night-start-howto" data-i18n="night.howTo" hidden>How to play</button>
     <!-- NIGHT-11 part 2: «Still loading» or a failed load (apps/night/guard.js); a messenger's own browser: open the page in Chrome or Safari (apps/night/start.js) -->
     <p id="nightBootMsg" class="night-only night-boot-msg" role="alert" hidden><span id="nightBootText"></span> <button id="nightBootReload" class="night-lnk" data-i18n="night.load.reload" hidden>Reload</button></p>
     <div id="nightInApp" class="night-only night-inapp" hidden><p id="nightInAppText"></p><input id="nightInAppUrl" class="night-inapp-url" readonly aria-label="Link"><button id="nightInAppCopy" class="night-inapp-copy" data-i18n="night.inapp.copy">Copy link</button></div>
@@ -648,6 +650,8 @@
     <button id="nightLearnSkip" class="night-learn-skip night-glass" data-i18n="night.card.skip">Skip</button>
     <div id="nightLearnSay" class="night-learn-say night-glass" role="status" aria-live="polite"><b id="nightLearnA"></b><span id="nightLearnB"></span><div id="nightLearnDots" class="night-learn-dots" aria-hidden="true"></div><div id="nightLearnBtns" class="night-btns night-learn-btns" hidden><button id="nightLearnMore" class="night-btn" data-i18n="night.learn.more">More</button><button id="nightLearnPlay" class="night-btn go" data-i18n="night.learn.play">Play</button></div></div>
   </div>
+  <!-- SPACE-2: the waiting screen (apps/space/stand.js) — the showing hand on its own canvas and one big line; it fades with .on -->
+  <div id="spaceWait" class="space-wait" hidden><canvas id="spaceWaitCv" class="space-wait-cv" aria-hidden="true"></canvas><p id="spaceWaitText" class="space-wait-text" role="status" aria-live="polite"></p></div>
   <div id="nightClipVeil" class="night-clipveil" hidden></div>
   <div id="nightClip" class="night-card night-glass night-clipcard" role="dialog" aria-modal="true" aria-labelledby="nightClipTitle" hidden>
     <div class="night-clip-head"><span id="nightClipTitle" class="night-clip-title" data-i18n="night.clip.title">Your clip</span><span id="nightClipLen" class="night-clip-len"></span><button id="nightClipClose" class="night-ibtn night-ibtn-in" data-svg="close" data-i18n-title="night.close" title="Close"></button></div>
@@ -707,7 +711,7 @@
     </section>
     </div>
     <div class="night-about">
-      <span class="night-mark"><span data-svg="emblem"></span><span class="night-word">hand<span class="night-word-dot">·</span>song</span> <span class="night-sub">night</span></span>
+      <span class="night-mark"><span data-svg="emblem"></span><span class="night-word">hand<span class="night-word-dot">·</span>song</span> <span class="night-sub">space</span></span>
       <!-- NIGHT-12 (the founder): no privacy or headphones lines here; the privacy line lives on the start screen only -->
       <button id="nightHowTo" class="night-lnk" data-i18n="night.howTo">How to play</button>
       <!-- NIGHT-15: the third-party licences, a plain page beside this one (written by tools/check-licences.mjs --write and by the build) -->

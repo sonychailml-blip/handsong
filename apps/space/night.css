@@ -508,3 +508,13 @@ body.night-learn-menu .night-idle{ visibility:hidden; }
 body.night-learn-depth #nightForestBar .night-bar, body.night-learn-echo #nightFxBars [data-bar="echo"], body.night-learn-fxmore #nightFxBars [data-bar="tone"], body.night-learn-fxmore #nightFxBars [data-bar="wave"]{ color:var(--night-tint); }
 body.night-learn-depth #nightForestBar .night-bar-track, body.night-learn-echo #nightFxBars [data-bar="echo"] .night-bar-track, body.night-learn-fxmore #nightFxBars [data-bar="tone"] .night-bar-track,
   body.night-learn-fxmore #nightFxBars [data-bar="wave"] .night-bar-track{ border-color:var(--night-tint); box-shadow:var(--night-tint-glow); }
+/* SPACE-2 — the stand: the waiting screen (one big line over the showing hand) and the demo card's lead */
+:root{ --space-fs-wait:clamp(30px, 6vh, 64px); --space-wait-y:10%; --space-demo-w:34em; }
+#nightStartHowTo[hidden]{ display:none; }
+#nightShell .space-wait{ position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity var(--night-slow) var(--night-ease); }
+#nightShell .space-wait.on{ opacity:1; }
+#nightShell .space-wait[hidden]{ display:none; }
+.space-wait-cv{ position:absolute; inset:0; width:100%; height:100%; }
+.space-wait-text{ position:absolute; left:0; right:0; bottom:var(--space-wait-y); margin:0; padding:0 var(--night-pad); text-align:center; font-family:var(--night-font-display); font-weight:var(--night-fw-light);
+  font-size:var(--space-fs-wait); line-height:var(--night-lh-learn); color:var(--night-ink); text-shadow:var(--night-shadow); }
+.space-demo{ max-width:var(--space-demo-w); margin:0 auto var(--night-gap); font-size:var(--night-fs-value); line-height:var(--night-lh); color:var(--night-ink); }
