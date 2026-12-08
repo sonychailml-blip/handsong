@@ -891,7 +891,7 @@ SPACE-11 — THE STAND'S COUNTER (its law: pure/count.js).
 
 ## apps/space/demo.js
 SPACE-4 — THE DEMO PLAY, the page's side (the law: pure/demo.js).
-- const (4): `demoReal`, `demoNow`, `demoEnabled`, `demoDbg`
+- const (5): `demoGhost`, `demoReal`, `demoNow`, `demoEnabled`, `demoDbg`
 - fn (4): `demoFilter`, `demoTick`, `demoEnable`, `demoStartDbg`
 
 ## apps/space/early.js
@@ -933,6 +933,11 @@ NIGHT-7c — FULL SCREEN on computers and Android (Chrome, Edge, Firefox; iPadOS
 ## apps/space/guard.js
 NIGHT-11 part 2 (audit P2, W5) — AN HONEST START, before any module runs.
 - exports: none
+
+## apps/space/handorder.js
+SPACE-15 — WHICH HAND PLAYS, the page's side (the law: pure/handorder.js).
+- const (2): `nearNow`, `handOrderDbg`
+- fn (2): `handOrder`, `handOrderReset`
 
 ## apps/space/icons.js
 NIGHT-7c — NIGHT'S OWN DRAWN ICONS (our own work, rule #32), added to the shared table through core's door (CORE-15) before the page's markup is filled (main.js imports this right after the texts).
@@ -1063,8 +1068,8 @@ RUN 9 — THE NIGHT over the forest, as numbers.
 
 ## apps/space/pure/demo.js
 SPACE-4 — THE DEMO PLAY (pure; the data row «SPACE demo play (app)»): while nobody is there, a short phrase played by a drawn hand, through the same path as a camera's hand (apps/space/demo.js puts…
-- const (4): `DEMO`, `DEMO_PLAY_MS`, `DEMO_MS`, `demoDue`
-- fn (1): `demoPose`
+- const (5): `DEMO`, `DEMO_PLAY_MS`, `DEMO_MS`, `demoDue`, `MOTION`
+- fn (2): `demoPose`, `demoHand`
 
 ## apps/space/pure/fsicons.js
 NIGHT-8b — THE FULL-SCREEN SIGN, pure data (apps/night/icons.js draws it filled): the plain standard sign, four separate corner brackets with square corners (thin round-joined strokes read as a pin…
@@ -1074,6 +1079,11 @@ NIGHT-8b — THE FULL-SCREEN SIGN, pure data (apps/night/icons.js draws it fille
 NIGHT-13 — THE HAND'S LIGHT: WHERE IT SITS AND HOW BRIGHT (pure, rule #36; data row «NIGHT hand light anchor (app)»).
 - const (4): `HANDLIGHT`, `handLightK`, `HANDLIGHT_GLOW_OLD`, `handLightNew`
 - fn (3): `handLightGlow`, `handLightRatios`, `handLightStep`
+
+## apps/space/pure/handorder.js
+SPACE-15 — WHICH HAND PLAYS, AND HOW NEAR (pure; the data row «SPACE hand order (app)»).
+- const (6): `ORDER`, `orderNew`, `orderReset`, `NEAR`, `nearNew`, `nearReset`
+- fn (2): `orderStep`, `nearStep`
 
 ## apps/space/pure/heard.js
 NIGHT-6 slice 1 — WHEN A SOUND IS HEARD, on the page's clock.
@@ -2746,7 +2756,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_558 modules, 4631 exported names._
+_560 modules, 4646 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

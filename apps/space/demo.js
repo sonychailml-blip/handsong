@@ -1,9 +1,10 @@
 /* SPACE-4 — THE DEMO PLAY, the page's side (the law: pure/demo.js). While nobody is there, now and then a short phrase is played by a drawn
-   hand: its pose (core/gestures/pose.js, the probes' own generator) goes into the camera's detection result in boot's frameFilter, so the app
+   hand: its points (SPACE-15: the showing hand's law, learnhand.js — the silhouette the waiting screen draws) go into the camera's detection result in boot's frameFilter, so the app
    hears and shows it exactly as a person's hand — the notes, the forest's light, the music's answer. A real hand ends it at once (that frame
    carries the real hands only; the drawn hand's notes close by the core's own watchdog). The stand counts only real hands (demoReal). */
-import { pose } from '../../core/gestures/pose.js';
-import { demoPose, demoDue } from './pure/demo.js';
+import { viewRect, mirrored } from '../../core/state.js';
+import { demoHand, demoDue } from './pure/demo.js';
+import { ghostPoints } from './learnhand.js';   // SPACE-15: the showing hand's law — the waiting screen's silhouette and these points are one hand
 
 let on=false, t0=0, since=0, real=0, played=false, cur=null, enabled=true, runs=0, last=0;
 /* boot's frameFilter, after the player filter: res → the same result, or one with the drawn hand while a phrase runs and no real hand is here */
@@ -11,9 +12,17 @@ export function demoFilter(res, now){
   const L=res && res.landmarks; real=Array.isArray(L) ? L.length : 0;
   if(real){ if(on) demoStop(); since=0; return res; }
   if(!on) return res;
-  const p=demoPose(now-t0); cur=p;
+  const p=demoHand(now-t0); cur=p;
   if(!p){ demoStop(); return res; }
-  return { ...(res||{}), landmarks:[pose(p)], handednesses:[[{ categoryName:'Right', displayName:'Right', score:1, index:0 }]] };
+  return { ...(res||{}), landmarks:[demoPoints(p, innerWidth, innerHeight)], handednesses:[[{ categoryName:'Right', displayName:'Right', score:1, index:0 }]] };
+}
+/* SPACE-15: the drawn hand on a W × H screen (the waiting screen draws its silhouette from the same o) */
+export const demoGhost=(p, W, H)=>({ side:'R', x:p.x*W, y:p.y*H, unit:p.s*H*0.9, amt:p.amt, roll:p.roll });
+/* → the 21 points in the camera's raw coordinates: screen fractions back through the live crop and mirror (rule #12, as core/gestures/pose.js) */
+function demoPoints(p, W, H){
+  const vr=viewRect, m=mirrored(), lm=ghostPoints(demoGhost(p, W, H)).map(q=>{ const x=q.x/W*(vr.ax1-vr.ax0)+vr.ax0, y=q.y/H*(vr.ay1-vr.ay0)+vr.ay0; return { x: m ? 1-x : x, y, z:0 }; });
+  lm.synthetic=true;   // CORE-1: calibration refuses generated hands
+  return lm;
 }
 function demoStop(){ on=false; cur=null; since=0; }
 /* once per screen frame from the stand: idle = nobody there; starts a phrase when one is due */

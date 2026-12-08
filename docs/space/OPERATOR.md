@@ -36,6 +36,8 @@ For the person who sets up and looks after the stand at an event. Russian: `OPER
 ## How the stand behaves
 - Nobody there: the waiting screen — «Play music with your hands», three steps, a showing hand. Once a minute the demo plays.
 - A hand comes: the screen clears and the person plays. Only the nearest person plays; people behind do not.
+- The first hand in view plays the notes (left or right, either one); the second hand shapes the sound. The depth (moving the hand away from
+  the screen) starts from each player's own nearest reach, so it works wherever they stand.
 - No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new sound, new lesson).
 - Every 10 minutes with nobody there the words fade away for 20 seconds, and they drift a little all the time. This protects
   the screen from burn-in.

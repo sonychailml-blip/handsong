@@ -24,6 +24,7 @@ import { persistSoon } from './persist.js';   // NIGHT-15: ask once to keep the 
 import { forestLabelWire } from './forestlabel.js';   // FOREST-2: «level · forest» in the corner, only with ?forest=…
 import { fsCamera } from './fullscreen.js';   // NIGHT-11 part 3: full screen when the camera runs, while the Begin tap still counts   // NIGHT-11 part 2: the start's own words
 import { playerFilter } from './pure/player.js';   // SPACE-3
+import { handOrder } from './handorder.js';   // SPACE-15
 import { video } from '../../core/vision.js';
 import { demoFilter } from './demo.js';   // SPACE-4
 
@@ -48,7 +49,7 @@ stillWire(()=>{ if(backgroundOf()!=='forest') return 'other'; const I=sceneInfo(
 /* afterDraw: the calibration's picture is drawn in the loop, while the camera snapshot is still open (NIGHT-2 stage 3) */
 const Q=new URLSearchParams(location.search), probeQ=Q.has('probe');
 boot({ profile:'profile.space', afterDraw:()=>calTick(),
-  frameFilter:(res, tA)=>demoFilter(playerFilter(res, video.videoWidth && video.videoHeight ? video.videoWidth/video.videoHeight : 16/9), tA),   // SPACE-3: only the player in front plays; SPACE-4: the demo play while nobody is there
+  frameFilter:(res, tA)=>handOrder(demoFilter(playerFilter(res, video.videoWidth && video.videoHeight ? video.videoWidth/video.videoHeight : 16/9), tA), tA),   // SPACE-3: only the player in front plays; SPACE-4: the demo play while nobody is there; SPACE-15: the first hand plays
   detectPause:scenePausing,   // CORE-12: no camera frame is taken while a room builds (NIGHT-3 stage 5 part 2)
   failText:startFailText, startSay, modelStallMs:probeQ && +Q.get('modelstall') || 0,
   parallel:!START_OLD, earlyModel:!START_OLD, onCamera:()=>{ fsCamera(); persistSoon(); }, freshRetry:true, handFiles:'own', camHold:QUICK_DENY_MS });   // CORE-22: MediaPipe's files from our own origin (the CSP names only 'self')   // CORE-20: a retry never takes a failed preload of early.js   // CORE-19: the camera beside the model, the model before the tap   // CORE-18: Night's start words; ?probe&modelstall=MS the runner's short stall

@@ -32,3 +32,15 @@ export function demoPose(ms){
 }
 /* is a phrase due: idle (nobody there), the stand's waiting time since the last phrase or real hand (sinceMs), whether one played yet */
 export const demoDue=(idle, sinceMs, played)=> !!idle && sinceMs>=(played ? DEMO.gapMs : DEMO.firstMs);
+/* SPACE-15: THE HAND'S MOTION — the drawn hand's points come from the showing hand's law (learnhand.js ghostPoints), the same the waiting
+   screen draws its silhouette with, so the points sit on the hand. A finger curls in over inMs before its note and opens over outMs after
+   it (a touch lands on the note's start, never a jump); the hand leans and sways slowly, and rises in leaning more. → { x, y, s, amt[4],
+   roll (radians), note } or null when the phrase is over */
+export const MOTION=Object.freeze({ inMs:90, outMs:80, lean:0.05, sway:0.04, swayMs:2600, enterLean:0.25 });
+export function demoHand(ms){
+  const p=demoPose(ms); if(!p) return null;
+  const M=MOTION, P=DEMO.phrase, t=ms-DEMO.inMs, amt=[0,0,0,0];
+  for(const [a,f,,len] of P){ const v= t<a-M.inMs || t>a+len+M.outMs ? 0 : t<a ? ease((t-a+M.inMs)/M.inMs) : t<=a+len ? 1 : 1-ease((t-a-len)/M.outMs); if(v>amt[f]) amt[f]=v; }
+  const rise= ms<DEMO.inMs ? 1-ease(ms/DEMO.inMs) : t>=DEMO_PLAY_MS ? ease((t-DEMO_PLAY_MS)/DEMO.outMs) : 0;
+  return { x:p.x, y:p.y, s:p.s, amt, roll:M.lean+M.sway*Math.sin(2*Math.PI*ms/M.swayMs)+M.enterLean*rise, note:p.note };
+}

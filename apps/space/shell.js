@@ -16,6 +16,7 @@ import { bedNext, BED_PRESETS } from './pure/bed.js';
 import { bedSetMode, bedModeOf, bedSetVolume, bedVolumeOf, bedSetAnswer, bedAnswerOf, bedTick, bedSetLight, bedViewOver, bedEngineReady } from './bed.js';   // NIGHT-3 stage 4: the music bed (NIGHT-4: v2, Lighter)
 import { t, L, onLangChange } from '../../core/i18n.js';
 import { svgIcon } from '../../core/icons.js';
+import { handOrderReset } from './handorder.js';   // SPACE-15: each player's own hand order and near point
 import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, standOnPlayer, standWaiting, standOnOps, standOpsShow, STAND } from './stand.js';
 import { opsWire, opsShow, opsFlag, opsFlagSet } from './ops.js';   // SPACE-9: the operator's panel
 import { logoApply } from './logo.js';   // SPACE-10
@@ -77,7 +78,7 @@ const room=()=>(roomById(sceneRoom())||ROOMS[0]).record, nature=()=>room().natur
 const roomSound=()=>{ const v=parseFloat(load(KEY.roomSound)); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : nature().level; };
 /* NIGHT-4: a weak device (≤ 2 GB or ≤ 2 cores, as the browser reports) gets the music bed's lighter variant whatever the setting */
 const WEAK=!!((navigator.deviceMemory && navigator.deviceMemory<=2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency<=2));
-export const REACH=0.5;   // the hand's reach in the room (Forest depth's `reach`) — SPACE-3: half of Night's whole range (a player stands farther than at a laptop; a hall wants a drier sound)
+export const REACH=1;   // the hand's reach in the room (Forest depth's `reach`) — SPACE-15: the whole range again (SPACE-3's half stopped the hand at the bar's middle); each player's own near point keeps it usable from afar
 
 /* the doors (ui.js): timbres() / timbre() / setTimbre(id) / timbreName(id); moods() / mood() / setMood(id); hand() 'right'|'left' /
    setHand(v); noteMode() 'note'|'hold' / setNoteMode(v); backgrounds() / bg() / setBg(m); plain() (no glass blur);
@@ -171,9 +172,9 @@ function wire(){
   for(const b of $('nightQualSeg').children) b.onclick=()=>{ qualitySet(b.dataset.q).then(()=>render()); render(); };
   $('nightHowTo').onclick=()=>{ infoShow(false); learnEnd(); learnBegin(); };   // NIGHT-17: the in-play lesson, not the cards
   cardsWire(); noticeWire(); coachWire(); setTabsWire(); learnWire(); standWire();
-  standOnReset(()=>{ countEnd(); if(learnOn()) learnEnd(); if(!D || !standRotate) return; D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); render(); });   // SPACE-4: each new player hears the next sound (SPACE-9: unless the operator keeps one); SPACE-6: their lesson ends
+  standOnReset(()=>{ countEnd(); handOrderReset(); if(learnOn()) learnEnd(); if(!D || !standRotate) return; D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); render(); });   // SPACE-4: each new player hears the next sound (SPACE-9: unless the operator keeps one); SPACE-6: their lesson ends
   opsWireShell();
-  standOnPlayer(()=>{ countBegin(); if(!D || !standLesson) return; learnEnd(); learnBegin(undefined, { stand:true }); });   // SPACE-6: each new player gets the short lesson
+  standOnPlayer(()=>{ countBegin(); handOrderReset(); if(!D || !standLesson) return; learnEnd(); learnBegin(undefined, { stand:true }); });   // SPACE-6: each new player gets the short lesson
   /* SHARE-3: the clip button — while its card plays the clip, the room and the hands are silent (the sleep timer's level comes back after); the room cannot change while it records */
   filmUiWire({ mute:v=>outputFade(v ? 0 : lastFade, v ? 0.12 : 0.4), changed:()=>render() });
   document.addEventListener('night-room-music', ()=>{ if(!labelsStale) render(); });   // UI-1: a room's music applied (a switch, the start) — Sound, Music and Mood read what plays

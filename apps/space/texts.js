@@ -29,6 +29,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'space.ws3':'Your other hand',
     'space.ws3b':'changes the sound',
     'space.opsHint':'Stand settings: press and hold the top-left corner of the screen.', 'space.ops.title':'Stand settings', 'space.ops.room':'Room', 'space.ops.sound':'Sound', 'space.ops.rotate':'A new sound for each player', 'space.ops.music':'Music level', 'space.ops.lang':'Language', 'space.ops.demo':'Demo play when nobody is there', 'space.ops.lesson':'A short lesson for each player', 'space.ops.more':'More settings', 'space.ops.done':'Done',   // SPACE-9: the operator's panel
+    'space.learn.raise':'Raise a hand', 'space.learn.raiseOther':'Now raise your other hand', 'space.learn.effects':'Your other hand: the index finger is the echo',   // SPACE-15: a stand's lesson names no side (the first hand plays)
     'space.ops.logo':'Client logo', 'space.ops.logoPick':'Choose a picture', 'space.ops.logoOff':'Remove', 'space.ops.logoNote':'Shown in the top corner. It stays on this device.', 'space.ops.logoBad':'This picture could not be read. Try a PNG or JPEG.',   // SPACE-10: the client's logo
     'space.ops.today':'Today', 'space.ops.stats':'Players: {n} · played {m} min · longest {l} min', 'space.ops.save':'Save the report', 'space.ops.clear':'Clear the counts', 'space.ops.clearSure':'Tap again to clear', 'space.ops.countNote':'Numbers only, kept on this device. The report is a file for a spreadsheet.',   // SPACE-11: the counter
     'night.privacyLine':'Your camera picture never leaves this device.',
@@ -179,6 +180,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'space.ws3':'Другая рука',
     'space.ws3b':'меняет звук',
     'space.opsHint':'Настройки стенда: нажмите и подержите левый верхний угол экрана.', 'space.ops.title':'Настройки стенда', 'space.ops.room':'Комната', 'space.ops.sound':'Звук', 'space.ops.rotate':'Новый звук для каждого игрока', 'space.ops.music':'Громкость музыки', 'space.ops.lang':'Язык', 'space.ops.demo':'Демо-игра, когда никого нет', 'space.ops.lesson':'Короткий урок для каждого игрока', 'space.ops.more':'Ещё настройки', 'space.ops.done':'Готово',   // SPACE-9: the operator's panel
+    'space.learn.raise':'Поднимите руку', 'space.learn.raiseOther':'Теперь поднимите вторую руку', 'space.learn.effects':'Вторая рука: указательный — эхо',   // SPACE-15: a stand's lesson names no side (the first hand plays)
     'space.ops.logo':'Логотип клиента', 'space.ops.logoPick':'Выбрать картинку', 'space.ops.logoOff':'Убрать', 'space.ops.logoNote':'Видна в верхнем углу. Хранится только на этом устройстве.', 'space.ops.logoBad':'Эту картинку не удалось прочитать. Попробуйте PNG или JPEG.',   // SPACE-10: the client's logo
     'space.ops.today':'Сегодня', 'space.ops.stats':'Игроков: {n} · сыграно {m} мин · дольше всех {l} мин', 'space.ops.save':'Сохранить отчёт', 'space.ops.clear':'Сбросить счётчик', 'space.ops.clearSure':'Нажмите ещё раз, чтобы сбросить', 'space.ops.countNote':'Только числа, хранятся на этом устройстве. Отчёт — файл для таблицы.',   // SPACE-11: the counter
     'night.privacyLine':'Изображение с камеры никогда не покидает это устройство.',

@@ -9,7 +9,7 @@ const BENT=[[[-0.28,1.24],[-0.35,1.30],[-0.38,1.09]], [[-0.05,1.32],[-0.20,1.36]
 const ANCHOR=[-0.40,1.04];
 const mix=(a,b,u)=>[a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u];
 export const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
-/* o = { side:'L'|'R', x, y (the pinch point, px), unit (palm px), amt:[4] (0 open … 1 touching the thumb) } → 21 points { x, y } */
+/* o = { side:'L'|'R', x, y (the pinch point, px), unit (palm px), amt:[4] (0 open … 1 touching the thumb), roll (extra lean, radians; SPACE-15) } → 21 points { x, y } */
 export function ghostPoints(o){
   const P=RELAX.map(p=>p.slice()), amt=o.amt||[0,0,0,0], pull=[0,1,2,3].map(f=>Math.min(0.3, 0.22*((amt[f-1]||0)+(amt[f+1]||0))));
   let tw=0, tx=0, ty=0;
@@ -18,7 +18,7 @@ export function ghostPoints(o){
     if(a>0){ const w=a*a; tw+=w; tx+=w*BENT[f][2][0]; ty+=w*BENT[f][2][1]; } }
   const amax=Math.max(...amt);
   if(amax>0){ const goal=[tx/tw-0.02, ty/tw-0.05], k=ease(amax); P[4]=mix(RELAX[4], goal, k); P[3]=mix(RELAX[3], [(RELAX[2][0]+goal[0])/2-0.04, (RELAX[2][1]+goal[1])/2], k*0.9); P[2]=mix(RELAX[2], [-0.43,0.47], k*0.6); }
-  const m=o.side==='L' ? -1 : 1, r=0.06*m, c=Math.cos(r), s=Math.sin(r), tr=p=>[p[0]*m*c-p[1]*s, p[0]*m*s+p[1]*c], A=tr(ANCHOR);
+  const m=o.side==='L' ? -1 : 1, r=(0.06+(o.roll||0))*m, c=Math.cos(r), s=Math.sin(r), tr=p=>[p[0]*m*c-p[1]*s, p[0]*m*s+p[1]*c], A=tr(ANCHOR);
   return P.map(p=>{ const q=tr(p); return { x:o.x+(q[0]-A[0])*o.unit, y:o.y-(q[1]-A[1])*o.unit }; });
 }
 const TIP=[8,12,16,20], WIDTH=[.25,.26,.245,.215];

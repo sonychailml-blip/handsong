@@ -79,12 +79,12 @@ function text(){
   let a, b;
   if(st.step==='done'){ a=T('done'); b= stand ? '' : T('done.b'); }
   else if(ok){ a=T('ok'); b=''; }
-  else if(st.help==='fxhand'){ a=T(fxSide==='L' ? 'raiseL' : 'raiseR'); b=T('raise.b'); }
+  else if(st.help==='fxhand'){ a= stand ? t('space.learn.raiseOther') : T(fxSide==='L' ? 'raiseL' : 'raiseR'); b=T('raise.b'); }   // SPACE-15: a stand names no side
   else if(st.help){ a=T('h.'+st.help); b=T('h.'+st.help+'.b'); }
-  else if(st.step==='raise'){ a=T(side==='R' ? 'raiseR' : 'raiseL'); b=T('raise.b'); }
+  else if(st.step==='raise'){ a= stand ? t('space.learn.raise') : T(side==='R' ? 'raiseR' : 'raiseL'); b=T('raise.b'); }
   else if(st.step==='fingers'){ a=T('fingers'); b=T('f'+Math.max(0,tg)); }
   else if(st.step==='depth'){ a=T('depth'); b= sceneRoom()==='room.rain' ? t('night.rain.coach.depth') : T('depth.b'); }   // RAIN-R1: the rain's own words
-  else if(st.step==='effects'){ a=T(fxSide==='L' ? 'effectsL' : 'effectsR'); b=T('effects.b'); }
+  else if(st.step==='effects'){ a= stand ? t('space.learn.effects') : T(fxSide==='L' ? 'effectsL' : 'effectsR'); b=T('effects.b'); }
   else if(menuShown()){ a=T('menu2'); b=T('menu2.b'); }
   else{ a=T(st.step); b=T(st.step+'.b'); }
   $('nightLearnSay').classList.toggle('ok', ok || st.step==='done');

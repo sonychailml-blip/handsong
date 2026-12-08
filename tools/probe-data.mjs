@@ -3778,6 +3778,62 @@ async function spaceDemoApp(){
   ok('then one a minute', demoDue(true, DEMO.gapMs, true) && !demoDue(true, DEMO.gapMs-1, true));
   ok('never while someone is there', !demoDue(false, 1e9, false) && !demoDue(false, 1e9, true));
   ok('CONTROL: after the first phrase the first wait no longer starts one', !demoDue(true, DEMO.firstMs, true));
+  /* SPACE-15: the drawn hand's points (the showing hand's law, learnhand.js) read by the core's pinch rule (ratios to wrist → index base, on
+     below 0.20, off above 0.25): the phrase's notes, each within 40 ms of its start, one finger at a time, the touch at its note's place;
+     no point jumps more than 2 % of the screen's height in 5 ms. CONTROL: the old on/off fingers jump. */
+  const { demoHand, MOTION }=await import(new URL('../apps/space/pure/demo.js', import.meta.url).href);
+  const { ghostPoints }=await import(new URL('../apps/space/learnhand.js', import.meta.url).href);
+  const W=1600, H=900, pts=(p, amt)=>ghostPoints({ side:'R', x:p.x*W, y:p.y*H, unit:p.s*H*0.9, amt:amt||p.amt, roll:p.roll });
+  const ratios=P=>{ const sc=Math.hypot(P[0].x-P[5].x, P[0].y-P[5].y); return [8,12,16,20].map(i=>Math.hypot(P[4].x-P[i].x, P[4].y-P[i].y)/sc); };
+  const walk=bin=>{ const on=new Set(), got=[], bad=[]; let last=null, jump=0;
+    for(let t=0;t<DEMO_MS;t+=5){ const p=demoHand(t); if(!p){ bad.push('null at '+t); break; } const P=pts(p, bin ? p.amt.map(a=>a>=0.5 ? 1 : 0) : null), r=ratios(P);
+      for(let f=0;f<4;f++){ if(on.has(f) ? r[f]>0.25 : r[f]>=0.20) on.delete(f); else if(!on.has(f)){ on.add(f); got.push([f, t, (P[4].x+P[[8,12,16,20][f]].x)/2/W, (P[4].y+P[[8,12,16,20][f]].y)/2/H]); } }
+      if(on.size>1) bad.push(t+': two fingers down');
+      if(last) for(let i=0;i<21;i++) jump=Math.max(jump, Math.hypot(P[i].x-last[i].x, P[i].y-last[i].y)/H); last=P; }
+    return { got, bad, jump }; };
+  const Wk=walk(false), starts=DEMO.phrase.map(q=>DEMO.inMs+q[0]);
+  ok('the drawn hand: '+Wk.bad.slice(0,3).join(' | '), !Wk.bad.length);
+  ok('its notes: '+Wk.got.map(g=>g[0]).join(''), Wk.got.map(g=>g[0]).join()===DEMO.phrase.map(q=>q[1]).join());
+  ok('each touch within 40 ms of its note: '+Wk.got.map((g,i)=>g[1]-starts[i]).join(','), Wk.got.length===starts.length && Wk.got.every((g,i)=>Math.abs(g[1]-starts[i])<=40));
+  ok('each touch at its note’s place (±0.03): '+Wk.got.map((g,i)=>Math.hypot(g[2]-DEMO.x, g[3]-DEMO.phrase[i][2]).toFixed(3)).join(','), Wk.got.every((g,i)=>Math.hypot(g[2]-DEMO.x, g[3]-DEMO.phrase[i][2])<=0.03));
+  ok('no point jumps (largest step '+Wk.jump.toFixed(4)+' of the height in 5 ms)', Wk.jump<0.02);
+  ok('CONTROL: fingers switched on and off jump ('+walk(true).jump.toFixed(4)+')', walk(true).jump>=0.02);
+  ok('the lean sways and the hand rises in leaning more', Math.abs(demoHand(0).roll-MOTION.lean-MOTION.enterLean)<1e-9 && new Set([1500,2150,2800].map(t=>demoHand(t).roll.toFixed(3))).size===3);
+  return { cases:n, total:d.length, differences:d };
+}
+/* SPACE-15: which hand plays (apps/space/pure/handorder.js) — the first hand in view plays, the second shapes; jobs follow each hand's place
+   (MediaPipe's order and labels may flip); a hand lost briefly keeps its job; a lone effects hand takes the notes after promoteMs at rest,
+   never while it pinches. Each player's near point: the play hand's largest smoothed size, the same object until it grows; through the core's
+   calibrated law the depth spans 0…1 within a stand's arm travel. CONTROLS: a jump beyond `match` is a new hand; the old fixed law at a stand's
+   distance is all but full already. */
+async function spaceOrderApp(){
+  const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
+  const K=await import(new URL('../apps/space/pure/handorder.js', import.meta.url).href), Hc=await import(new URL('../core/pure/handcal.js', import.meta.url).href);
+  const hand=(x,y)=>{ const a=new Array(21).fill(null).map(()=>({ x, y, z:0 })); a[0]={ x, y:y+0.05, z:0 }; a[9]={ x, y:y-0.05, z:0 }; return a; };
+  const A=hand(0.3,0.5), B=hand(0.7,0.5), O=K.orderNew(); let t=0; const step=(L, busy=false, rank)=>K.orderStep(O, L, t+=50, ()=>busy, rank).join();
+  ok('one hand plays', step([A])==='play');
+  ok('a second hand shapes', step([A,B])==='play,fx');
+  ok('jobs follow the place, not the order found', step([B,A])==='fx,play');
+  ok('a small move keeps the job', step([hand(0.72,0.52), hand(0.31,0.49)])==='fx,play');
+  { let r=''; for(let i=0;i<8;i++) r=step([hand(0.72,0.52)]); ok('the play hand lost 400 ms: the other stays fx', r==='fx');
+    ok('it comes back playing', step([hand(0.72,0.52), hand(0.31,0.49)])==='fx,play'); }
+  { for(let i=0;i<(K.ORDER.keepMs/50|0)+2;i++) step([hand(0.72,0.52)], true);
+    ok('a lone effects hand that pinches stays fx', step([hand(0.72,0.52)], true)==='fx');
+    let r='', k=0; while(r!=='play' && k<40){ r=step([hand(0.72,0.52)]); k++; }
+    ok('at rest it takes the notes after '+(k*50)+' ms', r==='play' && k*50>=K.ORDER.promoteMs && k*50<=K.ORDER.promoteMs+100); }
+  ok('a new hand then shapes', step([hand(0.72,0.52), hand(0.2,0.5)])==='play,fx');
+  ok('CONTROL: a jump beyond match is a new hand', step([hand(0.72,0.52), hand(0.2+K.ORDER.match+0.05,0.5)])==='play,fx' && O.tracks.length===3);
+  K.orderReset(O); ok('reset: the tracks gone', O.tracks.length===0);
+  ok('two new hands at once: the camera’s play side first', K.orderStep(O, [A,B], t+=50, ()=>false, [1,0]).join()==='fx,play');
+  const N=K.nearNew(), c1=K.nearStep(N, 0.1), c2=K.nearStep(N, 0.099), c3=K.nearStep(N, 0.1005);
+  ok('the first size is the near point', c1 && c1.near===0.1 && c1.noise===K.NEAR.noise);
+  ok('the same object while it holds', c2===c1 && c3===c1);
+  let c4=c1; for(let i=0;i<10;i++) c4=K.nearStep(N, 0.11); ok('it grows to a nearer reach: '+c4.near.toFixed(4), c4!==c1 && c4.near>0.105 && c4.near<=0.11);
+  ok('a bad size changes nothing', K.nearStep(N, NaN)===c4 && K.nearStep(N, 0)===c4);
+  K.nearReset(N); ok('reset: none', N.cam===null && K.nearStep(N, 0.08).near===0.08);
+  const near=0.1, base=Hc.calFarBase(near), dz=r=>Hc.calDepth(r, K.NEAR.noise, Hc.CAL.sensMax, base);
+  ok(`at a stand (near ${near}): the near reach 0, three quarters of it full (${dz(1)}, ${dz(0.74)}, half way ${dz(0.875).toFixed(2)})`, dz(1)===0 && dz(0.74)===1 && dz(0.875)>0.3 && dz(0.875)<0.7);
+  ok('CONTROL: the old fixed law there is all but full already', (0.27-near)/0.19>0.85);
   return { cases:n, total:d.length, differences:d };
 }
 const ROWS=[
@@ -3888,6 +3944,7 @@ const ROWS=[
   ['SPACE demo play (app)',    ()=>spaceDemoApp(),   r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-4
   ['SPACE lesson per player (app)', ()=>spaceLessonApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-6
   ['SPACE counter (app)',      ()=>spaceCountApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-11
+  ['SPACE hand order (app)',   ()=>spaceOrderApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-15
 ];
 
 out(`[probe-data] running ${ROWS.length} checks (40 s to 2 min, depending on the machine; T2 is the longest) — one line per check as it finishes`);

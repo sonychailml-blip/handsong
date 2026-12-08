@@ -28,9 +28,11 @@ const studioBusy=()=> recording || !!activeKind() || arrOpen || rollOpen || edit
 const save=()=>calSave(OPEN.store,OPEN.rec);
 function tell(){ if(!listeners.size) return; const s=handCalState(); for(const f of listeners) try{ f(s); }catch(e){ console.warn('[handcal] listener failed:',e); } }
 
-/* farHold (CORE-6, opt-in): accept a far but steady hold down to the tracking floor; its far end stays trackable (calFarBase). Absent: CORE-1 exactly */
-function handCalOpen({ scope, store=memoryStore, camera=liveCamera, farHold=false }){
-  const L=calLoad(store,scope); OPEN={ scope, store, camera, farHold:!!farHold, rec:L.rec, status:L.status }; RUN=null; runCam=null; proposal=null; last=null; tell();
+/* farHold (CORE-6, opt-in): accept a far but steady hold down to the tracking floor; its far end stays trackable (calFarBase). Absent: CORE-1 exactly.
+   near (CORE-35, opt-in): () => a camera-shaped { near, noise } or null — an app's own near point (a stand: each player's), ahead of the saved one; the same
+   object while it holds (the hand's filter restarts on a new one). The record, handCalRead and the routine never see it. Absent: as before */
+function handCalOpen({ scope, store=memoryStore, camera=liveCamera, farHold=false, near=null }){
+  const L=calLoad(store,scope); OPEN={ scope, store, camera, farHold:!!farHold, near:typeof near==='function' ? near : null, rec:L.rec, status:L.status }; RUN=null; runCam=null; proposal=null; last=null; tell();
   return L.status;
 }
 function handCalRead(){
@@ -78,7 +80,7 @@ function onHandCal(fn){ listeners.add(fn); return ()=>listeners.delete(fn); }
 
 /* ---- read by gestures only ---- */
 /* this camera's point: the proposal in review, otherwise the saved one */
-const calCam=()=>{ const k=cameraKey(); return proposal&&k===runCam ? proposal : OPEN.rec.cameras[k]||null; };
+const calCam=()=>{ const k=cameraKey(); return proposal&&k===runCam ? proposal : (OPEN.near&&OPEN.near()) || OPEN.rec.cameras[k]||null; };   // CORE-35: an app's near point first
 const calOn=()=>OPEN!==null && calCam()!==null;
 const ctlId=(ck,fxId,i)=>ck+'|'+fxId+':'+fxParamKeysOf(fxId)[i];
 /* one step per frame on the hand, outside its pinch-reset smoothing; a long gap or a new near point starts fresh. The time is the hand's own (S.seen, this frame's clock) */

@@ -12,7 +12,7 @@ import { fxParamsOf } from '../../core/gestures/fxhand.js';
 import { profileCurrent, profileOf } from '../../core/profile.js';
 import { drawGhost, ease } from './learnhand.js';
 import { STAND as LAW, standNew, standStep, standRest } from './pure/stand.js';
-import { demoTick, demoNow } from './demo.js';   // SPACE-4
+import { demoTick, demoNow, demoGhost } from './demo.js';   // SPACE-4
 
 export const STAND=Object.freeze({ ...LAW, tallAspect:1.2, cycleMs:6400, ghostA:0.8, opsHoldMs:1500, opsMs:30000, opsCorner:120, idleMusic:0.35, cursorMs:2500 });
 const $=id=>document.getElementById(id);
@@ -65,8 +65,7 @@ function draw(now){
   if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; dirty=false; }
   wipe(); if(!W || !H) return;
   const c=colours(now), Dm=demoNow(); ctx.setTransform(k,0,0,k,0,0); dirty=true;
-  if(Dm){ const amt=Dm.gaps.map(g=>g<0.5 ? 1 : 0);   // SPACE-4: the showing hand IS the demo's hand — where it plays, its finger on the thumb
-    drawGhost(ctx, { side:'R', x:Dm.x*W, y:Dm.y*H, unit:Dm.s*H*0.9, amt }, k, STAND.ghostA, c.ghost, c.acc, c.acc); return; }
+  if(Dm){ drawGhost(ctx, demoGhost(Dm, W, H), k, STAND.ghostA, c.ghost, c.acc, c.acc); return; }   // SPACE-4: the showing hand IS the demo's hand; SPACE-15: its very points
   const P=pose(at), wide=W/H>STAND.tallAspect, unit= wide ? Math.min(W*.13, H*.21) : Math.min(W*.3, H*.15);   // SPACE-7: the right side (wide) or above the words (tall)
   drawGhost(ctx, { side:'R', x:(wide ? W*.73 : W/2)-unit*.4, y:H*((wide ? .46 : .3)+P.dy), unit, amt:P.amt }, k, P.alpha*STAND.ghostA, c.ghost, c.acc, c.acc);
 }

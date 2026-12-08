@@ -12,6 +12,8 @@ import { cv } from '../../core/palette.js';
 import { sx, sy, viewRect, mirrored } from '../../core/state.js';
 import { tintNow } from './tint.js';   // UI-1: the locked hand in the room's tint
 import { devItems } from './edition.js';   // NIGHT-7b: the side's vote count is a development line
+import { nearNow } from './handorder.js';   // SPACE-15
+import { nsKey } from '../../core/storens.js';
 
 const $=id=>document.getElementById(id);
 export const CAL_KEY=Object.freeze({ side:'handsong.nightCalSide', offered:'handsong.nightCalOffered' });
@@ -19,8 +21,12 @@ const load=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 const save=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
 const drop=k=>{ try{ localStorage.removeItem(k); }catch(e){} };
 /* opened once: with no camera record and neutral sliders every gesture is exactly today's (CORE-1 row CAL4); farHold: refused only where tracking can't measure */
-export const CAL_OPEN=Object.freeze({ scope:'night', farHold:true });
+export const CAL_OPEN=Object.freeze({ scope:'night', farHold:true, near:nearNow });   // SPACE-15: each player's own near point (handorder.js)
 handCalOpen(CAL_OPEN);
+/* SPACE-15: a stand's two sensitivities start at the top (the depth and the effects hand move the most) — once per device and after a reset */
+const SENS_KEY='handsong.standSens';
+function sensTop(){ handCalSetDepthSens(CAL.sensMax); handCalSetSens(CAL.sensMax); try{ localStorage.setItem(nsKey(SENS_KEY), '1'); }catch(e){} }
+if((()=>{ try{ return localStorage.getItem(nsKey(SENS_KEY)); }catch(e){ return null; } })()!=='1') sensTop();
 /* a hand smaller than CORE-1's old limit is "far" for the wording; a noise the hold band can't cover gets the note on the result */
 const isFar=size=> size!=null && size<CAL.minNear;
 const shaky=res=> !!res && (res.near<CAL.sizeMin/CAL.farRatio || CAL.bandK*res.noise>CAL.bandMax);
@@ -100,14 +106,14 @@ export const calActive=()=>mode!==null;
 export function calSideApply(){ const s=load(CAL_KEY.side); if((s==='left' || s==='right') && D && D.hand()!==s) D.setHand(s); }
 /* the settings' «Play with»: the roles now and the saved side (the last choice wins, a calibration's or this one) */
 export function calSideSet(v){ if(v!=='left' && v!=='right') return; save(CAL_KEY.side, v); if(D && D.hand()!==v) D.setHand(v); }
-export function calResetAll(){ handCalReset({ all:true }); drop(CAL_KEY.side); const h=OPT.defHand ? OPT.defHand() : 'right'; if(D && D.hand()!==h) D.setHand(h); }
+export function calResetAll(){ handCalReset({ all:true }); sensTop(); drop(CAL_KEY.side); const h=OPT.defHand ? OPT.defHand() : 'right'; if(D && D.hand()!==h) D.setHand(h); }
 /* leaving the face mid-run: the run ends, the roles come back, no callback */
 export function calAbort(){ if(!mode) return; handCalCancel(); undoSide(); onEnd=null; mode=null; $('nightCal').hidden=true; document.body.classList.remove('night-cal'); }
 export function calSettingsRender(){
   const r=handCalRead(), ok=!!r.calibrated, st= r.status==='blocked' ? 'night.cal.blocked' : r.status==='newer' ? 'night.cal.newer' : null;
   $('nightCalState').textContent=t(ok ? 'night.cal.ok' : 'night.cal.none'); $('nightCalGo').textContent=t(ok ? 'night.cal.again' : 'night.cal.set');
   $('nightCalStore').hidden=!st; if(st) $('nightCalStore').textContent=t(st);
-  const tr=$('nightTravel'); tr.disabled=!ok; $('nightTravelRow').classList.toggle('off', !ok); $('nightTravelNeed').hidden=ok;
+  const tr=$('nightTravel'); tr.disabled=false; $('nightTravelRow').classList.remove('off'); $('nightTravelNeed').hidden=true;   // SPACE-15: each player's own near point — the travel works without a calibration
   if(r.global){ tr.value=String(travelPos(r.global.depth)); $('nightFxSens').value=String(fxPos(r.global.fx)); }
   $('nightCalResetQ').hidden=true; $('nightCalReset').hidden=false;
 }

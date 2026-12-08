@@ -4,7 +4,13 @@
 
 Each entry starts: track, number, date, tree hashes before and after (`node tools/tree-hash.mjs core apps/full apps/night`). History: `archive/WORK-LOG-before-split.md`. Checkpoints A–E of SPLIT-2 are its last sections.
 
-# CORE-34 (2026-12-07, part of SPACE-1, iteration mode): Space's pinned profile id and its engine-surface lines — data only, no behaviour
+# CORE-35 (2026-12-08, part of SPACE-15, iteration mode): an app's own near point for the depth — opt-in, Space turns it on
+Tree hashes before: core 5d9bb3bf569ead97 · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a. After: core 80c143de9ad0f7d6 · apps/full and apps/night unchanged.
+- `core/handcal.js`: `handCalOpen({ …, near })` — a function → a camera-shaped `{ near, noise }` or null, read by `calCam` ahead of the saved
+  camera (after a calibration in review). Absent (Full, Night, Light, every probe): `OPEN.near` is null and `calCam` is exactly as before.
+  The record, `handCalRead` and the routine never see it. Checks: data PASS (CAL rows), Space browser quick; Night/Full suites not run (iteration mode).
+
+, part of SPACE-1, iteration mode): Space's pinned profile id and its engine-surface lines — data only, no behaviour
 Tree hashes before: core 0dfaf487f1aede59 · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a. After: core 5d9bb3bf569ead97 · apps/full and apps/night unchanged.
 - `core/pure/profile.js` PROFILE_IDS + `profile.space` (appended; rule #37). `core/engine/surface.js`: seven `apps/space/…` lines = Night's (the copy calls
   what Night calls). No code path changed: Full, Night and Light load no new code; the data row «C0 profile records» reads Space's record too.

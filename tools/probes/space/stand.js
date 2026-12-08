@@ -61,13 +61,13 @@ export async function checkSpaceStand(){
     ok(`the reset: ${id} ${back} ≠ ${v0}`, Math.abs(back-v0)<1e-6);
     notes.push(`reset: ${id} ${far} → ${back.toFixed(3)} (before anyone played ${(+v0).toFixed(3)})`); }
   else d.push('no effect to reset: '+JSON.stringify(snap));
-  /* SPACE-3: nobody there — the music at STAND.idleMusic of its level; the hand's reach half the room; the pointer hidden at rest, back on a move */
+  /* SPACE-3: nobody there — the music at STAND.idleMusic of its level; the hand's reach the whole room (SPACE-15); the pointer hidden at rest, back on a move */
   ok('nobody there, yet not idle', standIdle());
   const M=await until(()=>spaceMusicDbg().idle, 3000) && spaceMusicDbg(), vol=bedVolumeOf();
   ok(`the music while idle: ${vol}, its level ${M && M.base}`, M && M.base>0 && Math.abs(vol-M.base*STAND.idleMusic)<1e-9);
   ok('CONTROL: the idle music is not its full level', M && Math.abs(vol-M.base)>1e-6);
   const reach=spaceMusicDbg().reach;   // the current value (the aim held from the profile's chain stays 1 and is never re-applied without a transport)
-  ok('the hand’s reach in the room: '+reach, reach!=null && Math.abs(reach-0.5)<1e-6);
+  ok('the hand’s reach in the room: '+reach+' (the whole range, SPACE-15)', reach!=null && Math.abs(reach-1)<1e-6);
   document.body.classList.remove('space-nocursor'); press('pointermove', 300, 300);
   const hid=await until(()=>document.body.classList.contains('space-nocursor'), STAND.cursorMs+2500); press('pointermove', 310, 300);
   ok('the pointer did not hide at rest', hid); ok('a move did not bring the pointer back', !document.body.classList.contains('space-nocursor'));
@@ -98,7 +98,7 @@ export async function checkSpaceStand(){
     standHandsDbg(1);
     ok('a new player got no lesson within 2 s: '+JSON.stringify({ players:standDbg().players, mode:standDbg().mode }), await until(()=>learnStand(), 2000));
     const a=$('nightLearnA').textContent;
-    ok('the lesson’s first line: «'+a+'»', a===t('night.learn.raiseR') && a.length>3 && !/night\./.test(a));
+    ok('the lesson’s first line: «'+a+'»', a===t('space.learn.raise') && a.length>3 && !/night\./.test(a));
     ok('the lesson’s steps: '+$('nightLearnDots').children.length+', Skip shown: '+!$('nightLearnSkip').hidden, $('nightLearnDots').children.length===6 && $('nightLearnSkip').hidden);   // SPACE-8: + the effects hand's other fingers
     standHandsDbg(0);
     ok('the waiting screen did not hide the lesson within hintMs + 2 s', await until(()=>standWaiting() && $('nightLearn').classList.contains('away'), STAND.hintMs+2000));
