@@ -20,17 +20,19 @@ For the person who sets up and looks after the stand at an event. Russian: `OPER
 
 ## The stand settings (the operator's panel)
 **Press and hold the top-left corner of the screen for 2 seconds** (a mouse button or a finger). Guests never see this panel.
-- **Room** — Forest or Rain.
-- **Sound** — the instrument. **A new sound for each player** — each new player starts with the next one.
-- **Music level** — the quiet music under the playing. While nobody is there it plays at about a third of this.
-- **Language** — the words on the screen.
-- **Client logo** — **Choose a picture** (PNG with a transparent background, 800 px wide or more). It shows in the top-right
-  corner: large while the stand waits, smaller while someone plays. **Remove** takes it away. It stays on this computer.
-- **Demo play when nobody is there** — once a minute a drawn hand plays a short tune, so passers-by see what to do.
-- **A short lesson for each player** — six short steps over the first minute; each passes by itself.
-- **Today** — players, minutes played, the longest play. **Save the report** puts a file into Downloads (open it in Excel or
-  Google Sheets: one table by day, one by hour). **Clear the counts** — press twice — before a new event.
-- **More settings** — Night's own controls for 30 seconds (screen, quality, camera, hand).
+Five tabs:
+- **Stand** — **Look**: Beam (amber) or Gallery (white, quiet). **Background**: Room (the live room, the default) or Simple (a plain light,
+  lighter for a slow computer; the room is still heard). **Room**: Forest or Rain. **Client logo** — **Choose a picture** (PNG with a
+  transparent background, 800 px wide or more); it shows top-right, large while the stand waits, smaller in play; **Remove** takes it away;
+  it stays on this computer. **Language**. **Quality**: Detailed, Standard or Light. **Full screen**.
+- **Sound** — the instrument; **A new sound for each player**; **Mood**; **Music** (off or its three levels); **Music level** (while nobody
+  is there it plays at about a third of it); **Room sounds**; **Music answers my notes**; **Notes stay in place**.
+- **Guests** — **Demo play when nobody is there** (once a minute a drawn hand plays a short tune); **A short lesson for each player** (six
+  steps over the first minute) and **Busy hours** (three steps); **Hands on screen** (fingertips or all points); **Show the full note field**.
+- **Hands** — **Set up** the hand (once per camera), **Camera** (when there are two or more), **Hand travel**, **Effects sensitivity**,
+  **Reset hand settings**.
+- **Report** — today's players, minutes played, the longest play. **Save the report** puts a file into Downloads (open it in Excel or
+  Google Sheets: one table by day, one by hour). **Clear the counts** — press twice — before a new event. Licences; Write to us.
 - The panel closes by itself after a minute, or with **Done** / the Escape key.
 
 ## How the stand behaves
@@ -70,11 +72,11 @@ only after a person's press.
 ## If something goes wrong
 | What you see | What to do |
 |---|---|
-| Hands do nothing | Check the light (from the front), that the camera sees the player, that nothing covers it. More settings → the settings button → Camera: the right camera. Reload the page (F5) and press Start. |
+| Hands do nothing | Check the light (from the front), that the camera sees the player, that nothing covers it. Settings → Hands → Camera: the right camera. Reload the page (F5) and press Start. |
 | The start card is back | The page reloaded. Press **Start the stand**. |
 | No sound | The computer's and the speakers' volume; the panel's music level; press Start after a reload. |
 | Someone behind plays | Only the nearest person plays; keep the queue 2 m behind the player. |
-| The picture is slow or jerky | More settings → the settings button → Quality: Standard or Light. Close other programs. |
+| The picture is slow or jerky | Settings → Stand → Quality: Standard or Light, or Background: Simple. Close other programs. |
 | Wrong language | The panel → Language. |
 | The panel does not open | Hold 2 seconds inside the very corner (top-left). With a mouse: press and hold the button. |
 | The screen goes dark | The computer's sleep or screen saver — see «The computer». |

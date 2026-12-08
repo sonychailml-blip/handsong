@@ -1007,8 +1007,8 @@ NIGHT-11 — ONE NOTICE LINE for what needs the person's tap now: the sound stop
 
 ## apps/space/ops.js
 SPACE-9 — THE OPERATOR'S PANEL.
-- const (5): `OPS`, `opsFlag`, `opsFlagSet`, `opsOpen`, `opsDbg`
-- fn (2): `opsShow`, `opsWire`
+- const (6): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `opsOpen`, `opsDbg`
+- fn (3): `opsShow`, `opsTab`, `opsWire`
 
 ## apps/space/persist.js
 NIGHT-15: ASK ONCE TO KEEP NIGHT'S FILES (pure/persist.js decides).
@@ -1571,9 +1571,9 @@ NIGHT-7 — NIGHT'S OWN TEXTS, both languages.
 - const (2): `NIGHT_TEXTS`, `NIGHT_LANGS`
 
 ## apps/space/theme.js
-SPACE-18 step 2 — THE STAND'S LOOK.
-- const (5): `THEMES`, `THEME_KEY`, `themeOf`, `themeOnChange`, `themeBg`
-- fn (1): `themeSet`
+SPACE-18 — THE STAND'S LOOK AND ITS BACKGROUND (the operator's panel, Stand tab).
+- const (5): `THEMES`, `THEME_KEY`, `themeOnChange`, `themeOf`, `themeBg`
+- fn (2): `themeSet`, `backdropSet`
 
 ## apps/space/tint.js
 DESIGN-1 part B: THE ROOM'S TINT ON THE INTERFACE — the current room's record names its `tint` token (its light colour in night.css; the data row «NIGHT room tint» checks dark ink on it and it on t…
@@ -2770,7 +2770,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_563 modules, 4663 exported names._
+_563 modules, 4666 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

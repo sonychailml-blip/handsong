@@ -12,12 +12,12 @@ import { outputFade, ambienceOn, ambienceRetune, ambienceTick, fxInstance, setTi
 import { fxDenorm } from '../../core/modules/effects/param.js';
 import { NIGHT_FX } from '../../core/modules/effects/night-fx.js';
 import { ROOMS, roomById } from './rooms/index.js';   // NIGHT-3: the current room's nature recipe (its default level, its wind)
-import { bedNext, BED_PRESETS } from './pure/bed.js';
+import { bedNext, BED_PRESETS, BED_OFF } from './pure/bed.js';
 import { bedSetMode, bedModeOf, bedSetVolume, bedVolumeOf, bedSetAnswer, bedAnswerOf, bedTick, bedSetLight, bedViewOver, bedEngineReady } from './bed.js';   // NIGHT-3 stage 4: the music bed (NIGHT-4: v2, Lighter)
 import { t, L, onLangChange } from '../../core/i18n.js';
 import { svgIcon } from '../../core/icons.js';
 import { handOrderReset } from './handorder.js';   // SPACE-15: each player's own hand order and near point
-import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, standOnPlayer, standWaiting, standOnOps, standOpsShow, STAND } from './stand.js';
+import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, standOnPlayer, standWaiting, standOnOps, STAND } from './stand.js';
 import { opsWire, opsShow, opsFlag, opsFlagSet } from './ops.js';   // SPACE-9: the operator's panel
 import { logoApply } from './logo.js';   // SPACE-10
 import { countBegin, countFrame, countEnd, countWire } from './count.js';   // SPACE-11
@@ -85,7 +85,7 @@ export const REACH=1;   // the hand's reach in the room (Forest depth's `reach`)
    setHand(v); noteMode() 'note'|'hold' / setNoteMode(v); backgrounds() / bg() / setBg(m); plain() (no glass blur);
    firstRun() (C7; absent → the line stays hidden). The ambience (C4c) is driven here: on in a face that has one (profile.ambience), off
    otherwise; its Forest volume is the slider. */
-export function nightShellWire(doors){ D=doors; wire(); calWire(D, { leave:()=>infoShow(false), defHand:()=>defHand, changed:()=>render() });
+export function nightShellWire(doors){ D=doors; wire(); calWire(D, { leave:()=>{ infoShow(false); opsShow(false); }, defHand:()=>defHand, changed:()=>render() });
   camWire({ after:()=>{ if(calOfferIfNew(()=>{})) infoShow(false); } }); }   // NIGHT-10: a camera not offered yet gets the calibration offer after a switch
 export function nightShellFace(p){
   on=p && p.shell==='night'; $('nightShell').hidden=!on;
@@ -224,7 +224,7 @@ $('nightStartHowTo').onclick=()=>{ if(!$('start').classList.contains('on') || ca
 /* NIGHT-11 part 3: the room the face will show begins opening now, so its first (cold) shader compile overlaps the model and the camera prompt; the
    choice read as ui.js reads it (this device's, else the profile's first); the face's own call finds it opening and leaves it */
 function forestEarly(){ const P=profileOf('profile.space'), B=P && P.backgrounds; if(!B) return; let st=null; try{ st=localStorage.getItem('handsong.nightBg'); }catch(e){}
-  if((B.includes(st) ? st : B[0])==='forest') setBackground(themeBg('forest')); }   // SPACE-18 step 3: the look's backdrop unless the look is the room   // NIGHT-7c: the audio context first (rule #1), then full screen (only with the camera already granted — NIGHT-8b), then the music
+  if((B.includes(st) ? st : B[0])==='forest') setBackground(themeBg('forest')); }   // SPACE-18: the plain light when the operator chose it   // NIGHT-7c: the audio context first (rule #1), then full screen (only with the camera already granted — NIGHT-8b), then the music
 /* NIGHT-2: once the camera runs after a Begin: the calibration offer for a camera not offered yet, then the first cards when due. NIGHT-7b: the
    cards alone — the old ghost hand is gone; they count as seen only once they close (finished or skipped) */
 /* NIGHT-11 part 4: PLAY FIRST — after Begin nothing is asked and no card shows; the coaching line leads to the first note (coach.js). ?probe&oldflow keeps
@@ -267,7 +267,14 @@ function opsWireShell(){
     music:musicNowLevel, setMusic:v=>{ save(MUSIC_KEYS.vol, String(v)); musicStand(); },
     demo:demoEnabled, setDemo:v=>{ demoEnable(v); opsFlagSet('demo', !!v); },
     lesson:()=>standLesson, setLesson:v=>{ standLesson=!!v; opsFlagSet('lesson', standLesson); if(!standLesson && learnStand()) learnEnd(); },
-    more:()=>standOpsShow() });
+    /* SPACE-18 step 4: the panel holds every setting — the moved controls drawn by render(), the cameras listed; mood, music, notes, full screen */
+    refresh:()=>{ render(); camRender(); },
+    moods:()=> D && D.moods ? D.moods().map(id=>({ id, name: D.moodName ? D.moodName(id) : t('night.mood.'+id) })) : [], mood:()=> D ? D.mood() : null,
+    setMood:id=>{ if(!D) return; D.setMood(id); roomMusicNote(); render(); },
+    beds:()=>{ const BN=room().music && room().music.bedNames; return [BED_OFF, ...BED_PRESETS].map(id=>({ id, name: BN && BN[id] ? L(BN[id]) : t('night.music.'+id) })); }, bed:bedModeOf,
+    setBed:m=>{ bedSetMode(m, room().bed, room().bed2); save(MUSIC_KEYS.mode, m); if(amb) ambienceOn(true, roomSound()); render(); },
+    notesStay:()=> !!D && D.noteMode()==='hold', setNotesStay:v=>{ if(!D) return; D.setNoteMode(v ? 'hold' : 'note'); render(); },
+    fs:()=>({ can:fsCanToggle(), on:fsOn() }), fsToggle:()=>fsToggle().then(()=>render()) });
   standOnOps(()=>opsShow(true));
 }
 export const spaceTimbreDbg=id=>{ if(!D) return null; if(id) D.setTimbre(id); return D.timbre(); };   // probe only: the sound now (set it back)

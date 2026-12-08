@@ -29,8 +29,9 @@
     if(navigator.webdriver && w!=='random') return ROOMS.forest;
     return r<0.5 ? ROOMS.forest : ROOMS.rain; }
   try{ document.documentElement.setAttribute('data-room', startRoom()); }catch(e){}
-  /* SPACE-18 step 3: the stand's look from the first paint (theme.js keeps it after; the stored name is this app's own) */
-  try{ var th=localStorage.getItem('handsong.space.standTheme'); document.documentElement.setAttribute('data-space-theme', th==='gallery'||th==='room' ? th : 'beam'); }catch(e){}
+  /* SPACE-18: the stand's look and background from the first paint (theme.js keeps them after; the stored names are this app's own) */
+  try{ var th=localStorage.getItem('handsong.space.standTheme'), bk=localStorage.getItem('handsong.space.standBackdrop');
+    document.documentElement.setAttribute('data-space-theme', th==='gallery' ? th : 'beam'); document.documentElement.setAttribute('data-space-bg', bk==='stage' ? bk : 'room'); }catch(e){}
   var done=false, failed=false, slow=false, t0=Date.now();
   function el(id){ return document.getElementById(id); }
   function show(kind){ var L=T[lang()], box=el('nightBootMsg'); if(!box) return false; el('nightBootText').textContent=L[kind]; var b=el('nightBootReload'); b.textContent=L.reload; b.hidden=false; box.hidden=false; box.setAttribute('data-kind', kind); return true; }

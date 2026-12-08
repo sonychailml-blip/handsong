@@ -115,10 +115,16 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
 - `SPACE-18` step 2 (2026-12-08): two looks, picked in the panel («Look»: Beam | Gallery; `theme.js`, `handsong.standTheme`, ids permanent,
   default «beam»). A look is `data-space-theme` on the root; night.css gives «gallery» a white accent (`--space-gallery-brand`). Texts in
   eight languages (`space.ops.look`, `space.theme.*`). Browser «SPACE stand page» + the look switch (CONTROL: the accent differs).
-- `SPACE-18` step 3 (2026-12-08): the looks' own backdrops — `stage.js` draws «Beam» (a warm light onto a ring on the floor, the place to
-  stand) or «Gallery» (a dark hall, soft light, a floor line) on the 2D canvas (no WebGL: the still part cached per size, 48 drifting motes, a
-  brand-coloured light at each hand); the host's new background «stage». A third look «Room» keeps the 3D room's picture. The room asked
-  («forest», the stored choice) becomes «stage» unless the look is Room (`themeBg`, main.js wraps `hooks.scene`; read back as «forest»); the
-  room is still HEARD (its nature follows the hands). Start screen: a CSS hint of the look behind the card (`--space-start-*`); the room's still
-  and its lights only under Room; `guard.js` sets the look before the first paint. Showing hand and lesson hand in `--space-hand`. Browser
-  row: the backdrop per look. Open: Settings card (Night's, «More settings») — the founder asked to rethink it; a proposal is with the founder.
+- `SPACE-18` step 3 (2026-12-08, revised the same day — the founder: «our rooms are beautiful, why hide them behind black»): the LOOK
+  (Beam | Gallery) sets only colours, mark and cards; the BACKGROUND is separate — «Room» (the live room, the default) or «Simple» (`stage.js`:
+  the look's plain light in 2D, no WebGL, the room still heard — for a weak computer). `theme.js` `BACKDROPS`, `handsong.standBackdrop`,
+  `data-space-bg` (set in `guard.js` before the first paint); `themeBg` maps the asked room picture to «stage» only under Simple (main.js wraps
+  `hooks.scene`, read back as «forest»). The start screen shows the room's still as in Night; on Simple a CSS hint of the look. The hand's
+  light: the room's tint on the room, the brand on Simple (`--space-hand`). A look «room» stored by step 3's first form reads as Beam.
+- `SPACE-18` step 4 (2026-12-08, the founder: «make it most convenient for the operator»): ONE operator panel in five tabs — Stand (look,
+  background, room, logo, language, quality, full screen), Sound (sound, new per player, mood, music, music level, room sounds, the music's
+  answer, notes stay), Guests (demo, lesson, busy hours, hand points, note field), Hands (setup, camera, travel, effects, reset), Report
+  (counts, licences, write to us). The controls moved from the inherited settings card keep their ids and wiring; «More settings» is gone;
+  the screen choice, «play with right/left» and «How to play» stay only in the unused inherited card. Cards: warm black (Beam), graphite
+  (Gallery). Phone: tabs in rows of three. Browser «SPACE stand page»: one pane per tab (CONTROL two panes), every setting inside the panel,
+  the background per choice.

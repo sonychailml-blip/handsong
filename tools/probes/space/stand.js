@@ -6,7 +6,7 @@ import { standStart, standDbg, standResetDbg, standOpsDbg, standIdle, standWaiti
 import { learnStand, learnOn, learnEnd } from '../../../apps/space/learn.js';   // SPACE-6
 import { bedVolumeOf } from '../../../apps/space/bed.js';
 import { spaceMusicDbg, spaceTimbreDbg, spaceLessonDbg, MUSIC_KEYS } from '../../../apps/space/shell.js';
-import { opsDbg, opsShow, OPS } from '../../../apps/space/ops.js';   // SPACE-9
+import { opsDbg, opsShow, opsTab, OPS, OPS_TABS } from '../../../apps/space/ops.js';   // SPACE-9; SPACE-18 step 4: the tabs
 import { demoEnabled } from '../../../apps/space/demo.js';
 import { nsKey } from '../../../core/storens.js';
 import { logoOf, logoClear, logoApply, LOGO } from '../../../apps/space/logo.js';   // SPACE-10
@@ -14,7 +14,7 @@ import { countDbg, countClear, COUNT_KEY } from '../../../apps/space/count.js'; 
 import { countParse, countCsv, COUNT } from '../../../apps/space/pure/count.js';
 import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable, demoPointsDbg } from '../../../apps/space/demo.js';
 import { handOrder, handOrderReset } from '../../../apps/space/handorder.js';   // SPACE-17
-import { THEMES, THEME_KEY, themeOf, themeSet } from '../../../apps/space/theme.js';   // SPACE-18
+import { THEMES, THEME_KEY, BACKDROP_KEY, themeOf, themeSet, backdropOf, backdropSet } from '../../../apps/space/theme.js';   // SPACE-18
 import { backgroundOf } from '../../../apps/space/scene/host.js';
 import { hooks } from '../../../core/hooks.js';
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
@@ -156,7 +156,7 @@ async function checkOps(ok, notes, $, shown){
   const P=$('spaceOps'), key=n=>nsKey(OPS.keys[n]), stored=n=>localStorage.getItem(key(n)), was={ demo:stored('demo'), lesson:stored('lesson'), short:stored('short'), rotate:stored('rotate') };
   const music0=localStorage.getItem(MUSIC_KEYS.vol), m0=$('spaceOpsMusic').value, lang0=lang, tim0=spaceTimbreDbg(), lesson0=spaceLessonDbg(), demo0=demoEnabled();
   try{
-    const words=P.innerText;
+    const words=OPS_TABS.map(k=>{ opsTab(k); return P.innerText; }).join(' '); opsTab('stand');   // SPACE-18 step 4: every tab's words
     ok('the panel’s words: «'+words.replace(/\s+/g,' ').slice(0,90)+'»', words.includes(t('space.ops.title')) && words.includes(t('space.ops.rotate')) && !/space\./.test(words));
     const S=[...$('spaceOpsSound').children], other=S.find(b=>b.dataset.id!==tim0);
     ok('the panel lists the sounds: '+S.length, S.length>=2 && S.filter(b=>b.classList.contains('on')).length===1 && !!other);
@@ -181,7 +181,7 @@ async function checkOps(ok, notes, $, shown){
       Sh.click(); }
     /* SPACE-18: the look — one button per theme, the picked one lit, on the root, stored; the interface accent follows it. CONTROL: the accent
        under «Beam» differs from «Gallery» (a switch that changed nothing would pass the rest) */
-    { const th0=themeOf(), had=localStorage.getItem(nsKey(THEME_KEY)), acc=()=>getComputedStyle(document.documentElement).getPropertyValue('--night-brand').trim();
+    { const th0=themeOf(), had=localStorage.getItem(nsKey(THEME_KEY)), bk0=backdropOf(), hadB=localStorage.getItem(nsKey(BACKDROP_KEY)), acc=()=>getComputedStyle(document.documentElement).getPropertyValue('--night-brand').trim();
       const B=[...$('spaceOpsLook').children], by=id=>B.find(b=>b.dataset.id===id);
       try{
         ok('the look buttons: '+B.map(b=>b.dataset.id+'='+b.textContent).join(' '), B.length===THEMES.length && B.every(b=>b.textContent===t('space.theme.'+b.dataset.id)) && B.filter(b=>b.classList.contains('on')).length===1);
@@ -189,12 +189,16 @@ async function checkOps(ok, notes, $, shown){
         ok('CONTROL: the accent is the same in both looks: '+aB, aB!==aG);
         ok('the look «gallery»: '+JSON.stringify({ root:document.documentElement.dataset.spaceTheme, stored:localStorage.getItem(nsKey(THEME_KEY)), lit:by('gallery').classList.contains('on'), acc:aG }),
           document.documentElement.dataset.spaceTheme==='gallery' && localStorage.getItem(nsKey(THEME_KEY))==='gallery' && by('gallery').classList.contains('on') && !by('beam').classList.contains('on'));
-        /* step 3: the looks draw their own backdrop; «Room» shows the room's picture again (the settings read both as the room's) */
-        const ask0=hooks.scene.of(); hooks.scene.set('forest'); by('gallery').click();   // the room's picture asked (the runner starts on Dark), then put back
-        const bg1=backgroundOf(); by('room').click(); const bg2=backgroundOf(); by('beam').click(); const bg3=backgroundOf();
-        ok('the backdrop per look: '+JSON.stringify({ gallery:bg1, room:bg2, beam:bg3 }), bg1==='stage' && bg2==='forest' && bg3==='stage');
+        /* step 3: the background — the live room by default, the plain light when chosen (the settings read both as the room's); a look
+           change alone never changes the background */
+        const ask0=hooks.scene.of(); hooks.scene.set('forest');   // the room's picture asked (the runner starts on Dark), then put back
+        const K=[...$('spaceOpsBack').children], kb=id=>K.find(b=>b.dataset.id===id);
+        kb('room').click(); const bg1=backgroundOf(); by('beam').click(); const bg2=backgroundOf(); kb('stage').click(); const bg3=backgroundOf(); by('gallery').click(); const bg4=backgroundOf(); kb('room').click(); const bg5=backgroundOf();
+        ok('the background per choice: '+JSON.stringify({ room:bg1, roomBeam:bg2, stage:bg3, stageGallery:bg4, back:bg5, root:document.documentElement.dataset.spaceBg, stored:localStorage.getItem(nsKey(BACKDROP_KEY)) }),
+          bg1==='forest' && bg2==='forest' && bg3==='stage' && bg4==='stage' && bg5==='forest' && document.documentElement.dataset.spaceBg==='room' && localStorage.getItem(nsKey(BACKDROP_KEY))==='room' && hooks.scene.of()==='forest');
         hooks.scene.set(ask0);
-      } finally { themeSet(th0); if(had==null) localStorage.removeItem(nsKey(THEME_KEY)); else localStorage.setItem(nsKey(THEME_KEY), had); } }
+      } finally { themeSet(th0); backdropSet(bk0); if(had==null) localStorage.removeItem(nsKey(THEME_KEY)); else localStorage.setItem(nsKey(THEME_KEY), had);
+        if(hadB==null) localStorage.removeItem(nsKey(BACKDROP_KEY)); else localStorage.setItem(nsKey(BACKDROP_KEY), hadB); } }
     /* the music level (the stand keeps its idle share) and the language */
     const M=$('spaceOpsMusic'); M.value='0.3'; M.dispatchEvent(new Event('input'));
     const k=spaceMusicDbg().idle ? STAND.idleMusic : 1, v=bedVolumeOf();
@@ -219,10 +223,21 @@ async function checkOps(ok, notes, $, shown){
       logoKept={ url:logoOf(), h:r0.height }; notes.push(`logo ${L.naturalWidth}×${L.naturalHeight}: waiting ${Math.round(r0.width)}×${Math.round(r0.height)}`);
       $('spaceOpsLogoOff').click();
       ok('Remove left the logo: '+JSON.stringify({ stored:!!logoOf(), shown:!L.hidden }), !logoOf() && L.hidden && $('spaceOpsLogoOff').hidden); }
-    /* «More settings» → Night's controls; Escape closes the panel */
-    $('spaceOpsMore').click();
-    ok('«More settings»: '+JSON.stringify({ panel:opsDbg().open }), !opsDbg().open && P.hidden && await until(shown, 2000));
-    opsShow(true); window.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' }));
+    /* SPACE-18 step 4: five tabs, one pane shown at a time; every setting of the stand inside the panel (the moved controls among them), none left
+       in the inherited card; mood and music listed. CONTROL: two panes shown at once are seen as two */
+    { const shownPanes=()=>[...P.querySelectorAll('[data-pane]')].filter(x=>getComputedStyle(x).visibility!=='hidden' && !x.hidden).map(x=>x.dataset.pane);
+      const per=OPS_TABS.map(k=>{ $('spaceOpsTab-'+k).click(); return shownPanes().join('+'); });
+      ok('one pane per tab: '+per.join(' '), per.join()===OPS_TABS.join() && $('spaceOpsTab-report').getAttribute('aria-selected')==='true');
+      const other=P.querySelector('[data-pane="stand"]'); other.hidden=false; const two=shownPanes().length; other.hidden=true;
+      ok('CONTROL: two panes shown at once counted as '+two, two===2);
+      const IDS=['spaceOpsLook','spaceOpsRoom','spaceOpsLogoPick','spaceOpsLang','nightQualSeg','spaceOpsFs','spaceOpsSound','spaceOpsMood','spaceOpsBed','spaceOpsMusic','nightRoomSound','nightMusicAnswerTg','spaceOpsNotes',
+        'spaceOpsDemo','spaceOpsLesson','spaceOpsShort','nightDotsSeg','nightFieldTg','nightCalGo','nightCamSeg','nightTravel','nightFxSens','nightCalReset','spaceOpsSave','nightLicences','nightWrite'];
+      const out=IDS.filter(id=>!$(id) || !P.contains($(id))), left=IDS.filter(id=>$(id) && $('nightInfo').contains($(id)));
+      ok('settings outside the panel: '+JSON.stringify({ out, left }), !out.length && !left.length);
+      ok('mood and music not listed: '+JSON.stringify({ mood:$('spaceOpsMood').children.length, music:[...$('spaceOpsBed').children].map(b=>b.textContent) }), $('spaceOpsBed').children.length===4 && [...$('spaceOpsBed').children].every(b=>b.textContent && !/night\./.test(b.textContent)) && ($('spaceOpsMoodRow').hidden || $('spaceOpsMood').children.length>=2));
+      ok('the More button is still there', !$('spaceOpsMore'));
+      notes.push('tabs '+per.length); }
+    /* Escape closes the panel */ window.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' }));
     ok('Escape did not close the panel', !opsDbg().open && P.hidden);
     ok('the panel closes by itself after 30–120 s: '+OPS.idleMs, OPS.idleMs>=30000 && OPS.idleMs<=120000);
     notes.push(`panel: ${S.length} sounds, ${$('spaceOpsRoom').children.length} rooms, idle close ${OPS.idleMs/1000} s`);

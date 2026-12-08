@@ -12,6 +12,7 @@
   --night-base:#060a12; --night-ink:#e6ecf5; --night-ink-dim:#8f9bb0;
   --night-brand:var(--space-brand); --night-on-brand:var(--space-on-brand);   /* UI-1: the brand's light IS the room's tint (Begin, the emblem's dot, the subtitle, the start's dot): lime in the forest, amber in the rain */
   --space-brand:#ffc978; --space-on-brand:#1a1206; --space-ui:var(--space-brand); --space-on-ui:var(--space-on-brand); --space-gallery-brand:#f2efe8; --space-gallery-on-brand:#141414;
+  --space-beam-surface:rgba(20,17,14,.6); --space-beam-surface-plain:rgba(13,11,9,.95); --space-gallery-surface:rgba(30,31,33,.6); --space-gallery-surface-plain:rgba(22,23,25,.96);
   --space-start-beam:radial-gradient(ellipse 40% 75% at 72% 0%, rgba(255,214,150,.16), rgba(255,214,150,0) 70%) #040404;
   --space-start-gallery:radial-gradient(circle at 72% 20%, rgba(255,250,240,.14), rgba(255,250,240,0) 62%), linear-gradient(#16181b, #0d0e10 70%, #08090a);   /* SPACE-18: the stand's own light (look «Beam»), no longer the room's tint — the brand stays when the room changes; every interface accent (--space-ui) is the brand: the room's tint (--night-tint, set by tint.js) colours only the room's own drawing — the hand, the glow */
   --night-tint:#c8f56a; --night-on-tint:#0b1205;   /* the forest's tint (its record); a room's own replaces it at run time */
@@ -221,12 +222,15 @@ body.night-plain .night-card{ -webkit-backdrop-filter:none; backdrop-filter:none
 /* SPACE-18: the mark — the open ring with the brand's dot, «space» heavy, «hand·song» small (mark.js draws it) */
 /* SPACE-18 step 2: the looks (theme.js) — «Beam» is the root's own values above; «Gallery» is monochrome with a white accent */
 :root[data-space-theme="gallery"]{ --space-brand:var(--space-gallery-brand); --space-on-brand:var(--space-gallery-on-brand); }
-/* step 3: the showing hand and the lesson's hand in the brand's light; under «Room» in the room's (its tint, as in Night) */
-:root{ --space-hand:var(--night-brand); } :root[data-space-theme="room"]{ --space-hand:var(--night-tint); }
-/* the start screen (for the staff): a quiet hint of the look behind the card — the room's still and its lights only under «Room» */
-:root[data-space-theme="beam"] body.night-boot #start{ background:var(--space-start-beam); }
-:root[data-space-theme="gallery"] body.night-boot #start{ background:var(--space-start-gallery); }
-:root:not([data-space-theme="room"]) .night-still{ visibility:hidden; }
+/* step 4: the cards in the look's own dark — warm black under Beam, graphite under Gallery */
+:root[data-space-theme="beam"]{ --night-surface:var(--space-beam-surface); --night-surface-plain:var(--space-beam-surface-plain); }
+:root[data-space-theme="gallery"]{ --night-surface:var(--space-gallery-surface); --night-surface-plain:var(--space-gallery-surface-plain); }
+/* step 3: the showing hand and the lesson's hand in the room's light (its tint, as in Night); on the plain light in the brand's */
+:root{ --space-hand:var(--night-tint); } :root[data-space-bg="stage"]{ --space-hand:var(--night-brand); }
+/* the start screen (for the staff): the room's still, as in Night; with the plain light, a quiet hint of the look behind the card */
+:root[data-space-bg="stage"][data-space-theme="beam"] body.night-boot #start{ background:var(--space-start-beam); }
+:root[data-space-bg="stage"][data-space-theme="gallery"] body.night-boot #start{ background:var(--space-start-gallery); }
+:root[data-space-bg="stage"] .night-still{ visibility:hidden; }
 .space-mark{ display:inline-flex; align-items:center; gap:var(--space-mark-gap); min-height:var(--space-ring); font-family:var(--night-font-display); font-size:var(--night-fs-mark); line-height:var(--night-lh-none); color:var(--night-ink); }
 .space-ring{ flex:none; width:var(--space-ring); height:var(--space-ring); overflow:visible; }
 .space-mark .space-word{ font-weight:var(--space-fw-mark); letter-spacing:var(--space-track-mark); color:var(--night-ink); }   /* its own ink: the start card (.ov b) colours a bare <b> */
@@ -537,7 +541,7 @@ body.night-learn-depth #nightForestBar .night-bar-track, body.night-learn-echo #
   --space-shade:linear-gradient(90deg, rgba(4,7,9,.88) 0, rgba(4,7,9,.72) 36%, rgba(4,7,9,0) 62%);
   --space-shade-tall:linear-gradient(0deg, rgba(4,7,9,.9) 0, rgba(4,7,9,.75) 40%, rgba(4,7,9,0) 70%); --space-lh-h:1.02; --space-ka-k:.78; --space-lh-step:1.2; --space-lh-num:1;
   --space-card-w:600px; --space-card-pad:44px 48px 36px; --space-card-word:48px; --space-card-kick:14px; --space-card-kick-top:8px;
-  --space-card-lead:21px; --space-card-step:18px; --space-card-go:24px; --space-card-go-pad:20px 24px; --space-card-small:15px; --space-ops-w:600px; --space-ops-ctl:40px; --space-ops-n:3;
+  --space-card-lead:21px; --space-card-step:18px; --space-card-go:24px; --space-card-go-pad:20px 24px; --space-card-small:15px; --space-ops-w:600px; --space-ops-ctl:40px; --space-ops-n:3; --space-ops-tabs:5;
   --space-logo-h:clamp(44px, 11vh, 150px); --space-logo-w:26vw; --space-logo-h-play:clamp(28px, 6vh, 72px); --space-logo-w-play:16vw; --space-logo-a-play:.85; --space-ops-logo-h:48px;
   --space-ring:1.05em; --space-mark-gap:.32em; --space-fw-mark:750; --space-track-mark:-.035em; --space-by-fs:.3em; --space-fw-by:600; --space-track-by:.12em; --space-by-lift:.2em;
   --space-drift-x:1.1vw; --space-drift-y:1.4vh; --space-drift-t:900s; --space-rest-fade:4s; }
@@ -577,6 +581,14 @@ html[lang="ka"] .space-wait-h{ font-size:calc(var(--space-fs-h) * var(--space-ka
 body.space-nocursor, body.space-nocursor *{ cursor:none !important; }
 /* SPACE-9: the operator's panel (ops.js) — one column; the room and sound buttons wrap in rows of three; the start card names the way in */
 .night-card.space-ops{ display:block; width:min(var(--space-ops-w), 94vw); }
+/* SPACE-18 step 4: the panel's five tabs; full screen across the pane; the report's links under its counts */
+.space-ops .space-ops-tabs{ grid-template-columns:repeat(var(--space-ops-tabs), minmax(0,1fr)); margin-top:0; }
+.space-ops .space-ops-wide{ width:100%; margin-top:var(--night-gap); }
+.space-ops .night-pane{ padding-top:var(--night-gap-sm); }
+@media (max-width:560px){ :root{ --space-ops-tabs:3; } .space-ops .space-ops-tabs .night-tab{ min-height:var(--space-ops-ctl); } }   /* a phone: the tabs in rows of three */
+.space-ops [data-pane="report"] .space-ops-count{ border-top:0; margin-top:0; }
+.space-ops-links{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--night-gap); margin-top:var(--night-gap); padding-top:var(--night-gap); border-top:1px solid var(--night-hairline); }
+.space-ops-links .night-write{ flex:1 1 100%; }
 .space-ops-seg{ grid-template-columns:repeat(var(--space-ops-n), minmax(0,1fr)); border-radius:var(--night-r-card); }
 .space-ops .night-vol{ padding:0; margin:var(--night-gap) 0; }
 .space-ops .night-vol .night-lab{ flex:none; min-width:7em; font-size:var(--night-fs-value); color:var(--night-ink); }
