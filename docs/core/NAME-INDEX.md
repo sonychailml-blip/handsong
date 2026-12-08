@@ -979,7 +979,7 @@ NIGHT-17 (a copy of Light's LIGHT-30 file: apps never import each other; + a sof
 
 ## apps/space/learnlaw.js
 NIGHT-17 (a copy of Light's LIGHT-30/31 law; part 2's «reverb» is Night's «depth») — THE IN-PLAY LESSON'S LAW (pure, no DOM): steps the person does with their own hands while Night plays as always.
-- const (2): `LEARN`, `learnNew`
+- const (3): `LEARN`, `learnNew`, `standPlan`
 - fn (1): `learnStep`
 
 ## apps/space/lifecycle.js
@@ -2756,7 +2756,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_560 modules, 4648 exported names._
+_560 modules, 4649 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

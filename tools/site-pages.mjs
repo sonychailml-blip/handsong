@@ -193,7 +193,13 @@ ${P.need.map(s=>`<li>${esc(s)}</li>`).join('\n')}
 ${P.easy.map(([b,s])=>`<li><b>${esc(b)}</b> <span>${esc(s)}</span></li>`).join('\n')}
 </ul></div>
 </div></section>
-<section id="contact" class="wrap band-wrap"><div class="band band-warm"><div class="band-col"><p class="band-h">${esc(P.bandH)}</p><p class="soft">${esc(P.bandP)}</p></div><span class="email email-xl">${LINKS.email}</span></div></section>
+${P.faq ? `<section class="rule"><div class="wrap stack">
+<h2 class="h2">${esc(P.faqH)}</h2>
+<div class="tiles tiles-3">
+${P.faq.map(([h,s])=>`<div class="tile"><h3 class="h4">${esc(h)}</h3><p class="soft">${esc(s)}</p></div>`).join('\n')}
+</div>
+</div></section>
+` : ''}<section id="contact" class="wrap band-wrap"><div class="band band-warm"><div class="band-col"><p class="band-h">${esc(P.bandH)}</p><p class="soft">${esc(P.bandP)}</p></div><span class="email email-xl">${LINKS.email}</span></div></section>
 `;
   return head(lang,page,P.title,P.desc)+appHeader(lang,page)+`<main>\n${body}</main>\n`+footer(lang);
 }

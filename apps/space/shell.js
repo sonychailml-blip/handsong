@@ -174,7 +174,7 @@ function wire(){
   cardsWire(); noticeWire(); coachWire(); setTabsWire(); learnWire(); standWire();
   standOnReset(()=>{ countEnd(); handOrderReset(); if(learnOn()) learnEnd(); if(!D || !standRotate) return; D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); render(); });   // SPACE-4: each new player hears the next sound (SPACE-9: unless the operator keeps one); SPACE-6: their lesson ends
   opsWireShell();
-  standOnPlayer(()=>{ countBegin(); handOrderReset(); if(!D || !standLesson) return; learnEnd(); learnBegin(undefined, { stand:true }); });   // SPACE-6: each new player gets the short lesson
+  standOnPlayer(()=>{ countBegin(); handOrderReset(); if(!D || !standLesson) return; learnEnd(); learnBegin(undefined, { stand:true, short:standShort }); });   // SPACE-6: each new player gets the short lesson
   /* SHARE-3: the clip button — while its card plays the clip, the room and the hands are silent (the sleep timer's level comes back after); the room cannot change while it records */
   filmUiWire({ mute:v=>outputFade(v ? 0 : lastFade, v ? 0.12 : 0.4), changed:()=>render() });
   document.addEventListener('night-room-music', ()=>{ if(!labelsStale) render(); });   // UI-1: a room's music applied (a switch, the start) — Sound, Music and Mood read what plays
@@ -252,7 +252,7 @@ function musicStand(){ if(musicBase==null) musicBase=bedVolumeOf();   // the lev
   const v=parseFloat(load(MUSIC_KEYS.vol)), base=Number.isFinite(v) ? v : musicBase; bedSetVolume(base*(musicIdle ? STAND.idleMusic : 1)); }
 /* SPACE-6: a stand's lesson for each new player — on for the guests; a ?probe page starts without it (the rows play with the stand), spaceLessonDbg turns it on */
 /* SPACE-9: the operator's three switches, stored on this device (ops.js); a ?probe page starts without the lesson unless one was chosen */
-let standLesson=opsFlag('lesson', !new URLSearchParams(location.search).has('probe')), standRotate=opsFlag('rotate', true);
+let standLesson=opsFlag('lesson', !new URLSearchParams(location.search).has('probe')), standRotate=opsFlag('rotate', true), standShort=opsFlag('short', false);   // busy hours: three steps
 export const spaceLessonDbg=v=>{ if(v!=null) standLesson=!!v; return standLesson; };   // probe only
 function opsWireShell(){
   demoEnable(opsFlag('demo', true)); logoApply(); countWire();   // SPACE-10: the client's logo, if this device has one
@@ -261,6 +261,7 @@ function opsWireShell(){
     setRoom:id=>{ if(id!==sceneRoom() && !filmBusy()) roomSwitch(id).then(()=>render()); },
     timbres:()=> D ? D.timbres().map(id=>({ id, name:D.timbreName(id) })) : [], timbre:()=> D ? D.timbre() : null,
     setTimbre:id=>{ if(!D) return; D.setTimbre(id); roomMusicNote(); render(); },
+    short:()=>standShort, setShort:v=>{ standShort=!!v; opsFlagSet('short', standShort); },
     rotate:()=>standRotate, setRotate:v=>{ standRotate=!!v; opsFlagSet('rotate', standRotate); },
     music:musicNowLevel, setMusic:v=>{ save(MUSIC_KEYS.vol, String(v)); musicStand(); },
     demo:demoEnabled, setDemo:v=>{ demoEnable(v); opsFlagSet('demo', !!v); },

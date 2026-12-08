@@ -91,3 +91,9 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   Rows: «SPACE hand order (app)», «SPACE demo play (app)» + the drawn hand read by the core's pinch rule (and its CONTROL).
   15b: the lesson's showing hand is drawn for the hand that really plays (each track votes the camera's left/right; `handSides()`), the other
   one for the effects steps.
+- `SPACE-16` (2026-12-08, the founder: «do all that can be done now», after the market notes `docs/space/MARKET.md`): (1) busy hours — the
+  panel's «Busy hours: three steps instead of six» (shown while the lesson is on; `handsong.space.standShort`): raise → pinch → echo, each step
+  passing after 8 s at most (`LEARN.standShort`, `standShortMs`, `standPlan`), about half a minute. (2) Burn-in: the bars the demo's hand shows
+  drift with the waiting words. (3) The site's Space page answers the venues' questions (SITE-14). Rows: «SPACE lesson per player (app)» +3
+  (busy hours, its CONTROL), browser «SPACE stand page» + the busy-hours switch. Open, the founder's: auto-start after a restart (rule #1), a
+  take-home clip by QR (rule #33), duo play; a real-stand test; the 10-hour soak.

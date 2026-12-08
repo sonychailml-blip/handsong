@@ -177,6 +177,7 @@ i{font-style:italic}
 .col-feats{max-width:720px}
 .stack{padding-top:72px;padding-bottom:72px;display:flex;flex-direction:column;gap:36px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.tiles-3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .tile{padding:24px;border-radius:var(--r-panel);background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .band-wrap{padding-bottom:80px}
 .band{border-radius:var(--r-band);background:var(--panel);border:1px solid var(--line);padding:40px;display:flex;flex-wrap:wrap;gap:20px 24px;align-items:center;justify-content:space-between}

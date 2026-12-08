@@ -122,3 +122,10 @@
   (`demoHand`, `MOTION`)/`stand.js`/`learnhand.js` (`roll`): one hand for the points and the silhouette.
 - Probe: `space/stand.js` reach 1 and the lesson's first line `space.learn.raise`. Data rows: «SPACE hand order (app)» 19 cases, «SPACE demo
   play (app)» 17 cases.
+
+# SPACE-16 (SPACE track, 2026-12-08): busy hours, the bars drift, the venues' questions on the site — tree hashes before: apps/space 76366625fe4387d4 · after: apps/space a580ea75c8caab6a (core 80c143de9ad0f7d6, full 0148bb454440c3e3, night 01e48ab7b26a947a, light eb45619885105c52 unchanged)
+- `learnlaw.js`: `LEARN.standShort` ['raise','pinch','effects'], `standShortMs` 8000, `standPlan(st)`; `learnNew(step, 'short')`. `learn.js`: `learnBegin(_, { stand, short })`, the dots follow the plan.
+- `ops.js` + `index.html`: the toggle `spaceOpsShort` (key `handsong.standShort`, shown while the lesson is on). `shell.js`: `standShort`, passed to each new player's lesson.
+- Texts: `space.ops.short` in eight languages. `night.css`: `.night-bars` join the waiting screen's drift.
+- Data row «SPACE lesson per player (app)» 10 cases (+ busy hours played, busy hours idle ≤ 3 × 8 s, CONTROL the full plan's idle player later). Browser «SPACE stand page» + the busy-hours switch.
+- Checks: static PASSED; data --only SPACE 6 rows 0 differences; NAME-INDEX rewritten; `--app space --quick` PASS (log 2026-12-08T10-57-19-quick).

@@ -129,7 +129,7 @@ export async function checkSpaceStand(){
    sound; the stored switch reads back. Everything set is put back (stored names removed when they were absent). */
 let logoKept=null;   // the logo test's picture, for the play-size check at the end (a player now would spoil the idle checks)
 async function checkOps(ok, notes, $, shown){
-  const P=$('spaceOps'), key=n=>nsKey(OPS.keys[n]), stored=n=>localStorage.getItem(key(n)), was={ demo:stored('demo'), lesson:stored('lesson'), rotate:stored('rotate') };
+  const P=$('spaceOps'), key=n=>nsKey(OPS.keys[n]), stored=n=>localStorage.getItem(key(n)), was={ demo:stored('demo'), lesson:stored('lesson'), short:stored('short'), rotate:stored('rotate') };
   const music0=localStorage.getItem(MUSIC_KEYS.vol), m0=$('spaceOpsMusic').value, lang0=lang, tim0=spaceTimbreDbg(), lesson0=spaceLessonDbg(), demo0=demoEnabled();
   try{
     const words=P.innerText;
@@ -151,6 +151,10 @@ async function checkOps(ok, notes, $, shown){
     const Ls=$('spaceOpsLesson'), l0=spaceLessonDbg(); Ls.click();
     ok('the lesson switch: '+JSON.stringify({ was:l0, now:spaceLessonDbg(), stored:stored('lesson') }), spaceLessonDbg()===!l0 && stored('lesson')===(l0 ? '0' : '1') && Ls.classList.contains('on')===!l0);
     Ls.click();
+    /* SPACE-16: busy hours — the switch shows only while the lesson is on, and is stored */
+    { const Sh=$('spaceOpsShort'), s0=Sh.classList.contains('on'); Sh.click();
+      ok('busy hours: '+JSON.stringify({ was:s0, lit:Sh.classList.contains('on'), stored:stored('short'), shown:!Sh.hidden, lesson:spaceLessonDbg() }), Sh.classList.contains('on')===!s0 && stored('short')===(s0 ? '0' : '1') && Sh.hidden===!spaceLessonDbg());
+      Sh.click(); }
     /* the music level (the stand keeps its idle share) and the language */
     const M=$('spaceOpsMusic'); M.value='0.3'; M.dispatchEvent(new Event('input'));
     const k=spaceMusicDbg().idle ? STAND.idleMusic : 1, v=bedVolumeOf();

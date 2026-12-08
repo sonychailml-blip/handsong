@@ -3730,7 +3730,8 @@ async function spacePlayerApp(){
 /* SPACE-6: a stand's lesson (apps/space/learnlaw.js, learnNew(step, true)) on made-up hands: a player who does each thing goes raise → pinch →
    fingers → height → effects → done → end, «done» lasting standDoneMs; one who only stands there is never held — each step passes after
    standStepMs; without an effects hand the effects step is skipped; never a step of part 2's choice (volume, depth, menu); SPACE-8: the effects hand's echo, then its other two fingers. CONTROL:
-   Night's own lesson (stand off) stops at «done» after height and waits there for the choice. */
+   Night's own lesson (stand off) stops at «done» after height and waits there for the choice. SPACE-16: busy hours ('short') go raise → pinch →
+   echo → done, each step passing after standShortMs at most; CONTROL: the full plan's idle player takes longer than three short steps. */
 async function spaceLessonApp(){
   const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
   const { LEARN, learnNew, learnStep }=await import(new URL('../apps/space/learnlaw.js', import.meta.url).href), DT=50;
@@ -3753,6 +3754,10 @@ async function spaceLessonApp(){
   ok('no effects hand: '+C.steps.join(' → '), C.steps.join()===[...LEARN.stand.filter(x=>x!=='effects' && x!=='fxmore'), 'done', 'end'].join());
   const part2=['volume','depth','menu'];
   ok('never part 2\'s choice: '+[...A.steps, ...B.steps, ...C.steps].filter(x=>part2.includes(x)).join(), ![...A.steps, ...B.steps, ...C.steps].some(x=>part2.includes(x)));
+  const S=run('short', true, true), Si=run('short', false, true), at=(R,k)=>(R.seq.find(x=>x[0]===k)||[0,-1])[1];
+  ok('busy hours, a player who plays: '+S.steps.join(' → '), S.steps.join()===[...LEARN.standShort, 'done', 'end'].join());
+  ok('busy hours, one who only stands: done at '+at(Si,'done')+' ms', Si.steps.join()===[...LEARN.standShort, 'done', 'end'].join() && at(Si,'done')<=LEARN.standShort.length*(LEARN.standShortMs+DT));
+  ok('CONTROL: in the full plan an idle player is not done that soon: '+at(B,'done')+' ms', at(B,'done')>LEARN.standShort.length*(LEARN.standShortMs+DT));
   const N=run(false, true, true, 60000);
   ok('CONTROL: Night\'s own lesson stops at «done» and waits: '+N.steps.join(' → ')+' / '+N.last, N.steps.join()===[...LEARN.steps, 'done', 'end'].join() && N.seq.find(x=>x[0]==='end')[1]-N.seq.find(x=>x[0]==='done')[1]>LEARN.standDoneMs+1000 && !N.steps.includes('effects'));
   return { cases:n, total:d.length, differences:d };

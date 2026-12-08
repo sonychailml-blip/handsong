@@ -575,9 +575,9 @@ body.space-waiting #nightShell .space-logo{ max-height:var(--space-logo-h); max-
 .space-ops-nums{ flex:1 1 14em; margin:var(--night-gap-sm) 0; font-size:var(--night-fs-value); color:var(--night-ink); }
 .night-btns.space-ops-cbtns{ margin-top:var(--night-gap-sm); }
 /* SPACE-12: burn-in care — while waiting, the still words, the wordmark and the logo drift a little over 15 minutes; now and then they rest
-   (body.space-rest, stand.js) and only the living room stays */
+   (body.space-rest, stand.js) and only the living room stays. SPACE-16: the bars the demo's hand shows drift too (`translate` adds to their transform) */
 @keyframes space-drift{ 0%{ translate:0 0; } 25%{ translate:var(--space-drift-x) calc(var(--space-drift-y) * -1); } 50%{ translate:calc(var(--space-drift-x) * -1) var(--space-drift-y); }
   75%{ translate:calc(var(--space-drift-x) * -.5) calc(var(--space-drift-y) * -1); } 100%{ translate:0 0; } }
-body.space-waiting .space-wait-mark, body.space-waiting .space-wait-text, body.space-waiting #nightShell .space-logo{ animation:space-drift var(--space-drift-t) ease-in-out infinite; }
+body.space-waiting .space-wait-mark, body.space-waiting .space-wait-text, body.space-waiting #nightShell .space-logo, body.space-waiting #nightShell .night-bars{ animation:space-drift var(--space-drift-t) ease-in-out infinite; }
 #nightShell .space-wait-mark, #nightShell .space-wait-text{ transition:opacity var(--space-rest-fade) ease; }
 body.space-rest #nightShell .space-wait-mark, body.space-rest #nightShell .space-wait-text, body.space-rest #nightShell .space-logo{ opacity:0; }

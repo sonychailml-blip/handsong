@@ -1,5 +1,5 @@
 /* SPACE-9 — THE OPERATOR'S PANEL. A press held in the top-left corner (stand.js) opens one card with the stand's own settings: the room, the
-   sound (and «a new sound for each player»), the music level, the language, the demo play, the short lesson; «More settings» shows Night's
+   sound (and «a new sound for each player»), the music level, the language, the demo play, the short lesson (and its busy-hours form); «More settings» shows Night's
    controls for STAND.opsMs. It closes by itself after OPS.idleMs without a touch, on Escape, on Done. The shell gives the doors (opsWire(api));
    the switches are stored on this device under the app's own names (nsKey); nothing leaves it. A guest never sees it. */
 import { t, setLang, onLangChange, lang } from '../../core/i18n.js';
@@ -7,7 +7,7 @@ import { nsKey } from '../../core/storens.js';
 import { logoOf, logoFromFile, logoClear } from './logo.js';   // SPACE-10
 import { countToday, countSave, countClear } from './count.js';   // SPACE-11
 
-export const OPS=Object.freeze({ idleMs:60000, sureMs:4000, keys:Object.freeze({ demo:'handsong.standDemo', lesson:'handsong.standLesson', rotate:'handsong.standRotate' }) });
+export const OPS=Object.freeze({ idleMs:60000, sureMs:4000, keys:Object.freeze({ demo:'handsong.standDemo', lesson:'handsong.standLesson', short:'handsong.standShort', rotate:'handsong.standRotate' }) });
 const $=id=>document.getElementById(id);
 const load=k=>{ try{ return localStorage.getItem(nsKey(k)); }catch(e){ return null; } };
 const save=(k,v)=>{ try{ localStorage.setItem(nsKey(k), v); }catch(e){} };
@@ -27,7 +27,7 @@ const tg=(id, on)=>$(id).classList.toggle('on', !!on);
 function render(){ if(!open || !A) return;
   const R=A.rooms(); $('spaceOpsRoomRow').hidden=R.length<2; seg($('spaceOpsRoom'), R, A.room(), A.setRoom);
   seg($('spaceOpsSound'), A.timbres(), A.timbre(), A.setTimbre);
-  tg('spaceOpsRotate', A.rotate()); tg('spaceOpsDemo', A.demo()); tg('spaceOpsLesson', A.lesson());
+  tg('spaceOpsRotate', A.rotate()); tg('spaceOpsDemo', A.demo()); tg('spaceOpsLesson', A.lesson()); tg('spaceOpsShort', A.short()); $('spaceOpsShort').hidden=!A.lesson();
   $('spaceOpsMusic').value=String(A.music()); $('spaceOpsLang').value=lang;
   { const u=logoOf(), pic=$('spaceOpsLogoPic'); pic.hidden=!u; if(u){ if(pic.getAttribute('src')!==u) pic.setAttribute('src', u); } else pic.removeAttribute('src');
     $('spaceOpsLogoOff').hidden=!u; $('spaceOpsLogoBad').hidden=!bad; }
@@ -38,7 +38,7 @@ export function opsWire(api){ A=api; const el=$('spaceOps'); if(!el) return;
   const L=$('langSel'), S=$('spaceOpsLang'); if(L && !S.options.length) for(const o of L.options){ const n=document.createElement('option'); n.value=o.value; n.textContent=o.textContent; S.append(n); }   // the start card's list: one place for the languages
   S.onchange=e=>setLang(e.target.value);
   const flip=(id, get, set)=>{ $(id).onclick=()=>{ set(!get()); render(); }; };
-  flip('spaceOpsRotate', A.rotate, A.setRotate); flip('spaceOpsDemo', A.demo, A.setDemo); flip('spaceOpsLesson', A.lesson, A.setLesson);
+  flip('spaceOpsRotate', A.rotate, A.setRotate); flip('spaceOpsDemo', A.demo, A.setDemo); flip('spaceOpsLesson', A.lesson, A.setLesson); flip('spaceOpsShort', A.short, A.setShort);
   $('spaceOpsMusic').oninput=e=>A.setMusic(+e.target.value);
   $('spaceOpsClose').onclick=()=>opsShow(false); $('spaceOpsDone').onclick=()=>opsShow(false);
   $('spaceOpsMore').onclick=()=>{ opsShow(false); A.more(); };

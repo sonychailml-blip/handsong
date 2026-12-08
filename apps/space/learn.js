@@ -17,7 +17,7 @@ import { BUS } from '../../core/pure/bus.js';
 import { coachSeen, COACH_KEY } from './pure/coach.js';
 import { coachSeeAdd } from './coach.js';
 import { sceneRoom } from './scene/host.js';
-import { LEARN, learnNew, learnStep } from './learnlaw.js';
+import { LEARN, learnNew, learnStep, standPlan } from './learnlaw.js';
 import { drawGhost, spark, ease } from './learnhand.js';
 import { handSides } from './handorder.js';   // SPACE-15
 
@@ -39,12 +39,12 @@ function drawSide(fx){ if(!stand) return fx ? fxSide : side; const S=handSides()
   return fx ? (S.fx || (p==='L' ? 'R' : 'L')) : p; }
 export const learnStand=()=>!!st && stand;   // SPACE-6: a stand's lesson runs (for one player)
 const plays=s=>handFn.ld[s]==='note' || handFn.ld[s]==='hold';
-/* → true when it began (a hand that plays notes must exist: the right one first). SPACE-6: o.stand = a stand's lesson for one player (LEARN.stand,
+/* → true when it began (a hand that plays notes must exist: the right one first). SPACE-6: o.stand = a stand's lesson for one player (LEARN.stand; o.short: LEARN.standShort,
    no Skip, no choice, nothing remembered on this device) */
 export function learnBegin(step, o={}){
   if(!plays('R') && !plays('L')) return false;
   side= plays('R') ? 'R' : 'L'; fxSide= handFn.ld.L==='fx' ? 'L' : handFn.ld.R==='fx' ? 'R' : null;
-  stand=!!o.stand; st=learnNew(step || (stand ? LEARN.stand[0] : asked()==='2' ? LEARN.more[0] : LEARN.steps[0]), stand); last=0; demoT=0; fade=1; shownKey=''; more=tap=false; C=null; p2=false;
+  stand= o.stand ? (o.short ? 'short' : true) : false; st=learnNew(step || (stand ? LEARN.stand[0] : asked()==='2' ? LEARN.more[0] : LEARN.steps[0]), stand); last=0; demoT=0; fade=1; shownKey=''; more=tap=false; C=null; p2=false;
   document.body.classList.add('night-learning'); $('nightLearn').hidden=false; text(); return true;
 }
 export function learnEnd(){
@@ -94,7 +94,7 @@ function text(){
   else{ a=T(st.step); b=T(st.step+'.b'); }
   $('nightLearnSay').classList.toggle('ok', ok || st.step==='done');
   $('nightLearnA').textContent=a; $('nightLearnB').textContent=b; $('nightLearnB').hidden=!b;
-  const P=(stand ? LEARN.stand : part2 ? LEARN.more : LEARN.steps).filter(s=>fxSide || (s!=='effects' && s!=='fxmore')), at= st.step==='done' ? P.length : P.indexOf(st.step);
+  const P=(stand ? standPlan(st) : part2 ? LEARN.more : LEARN.steps).filter(s=>fxSide || (s!=='effects' && s!=='fxmore')), at= st.step==='done' ? P.length : P.indexOf(st.step);
   $('nightLearnDots').replaceChildren(...marks(P.length, i=>i<at ? 'on' : i===at ? 'now' : ''));
   $('nightLearnDots').hidden= menuShown() || st.step==='done';
   $('nightLearnSkip').hidden= stand || st.step==='done' || menuShown();

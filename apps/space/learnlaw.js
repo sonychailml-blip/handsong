@@ -8,15 +8,20 @@
    other (only the other hand is in view), k (fingers that have a note here), fx: null | { amts:{ finger:value } (the pinched ones) },
    nofx (no hand does effects), any (a hand in view), ctl (the buttons show), more / tap (the person's choice / tap this frame) }.
    SPACE-6: a stand's lesson (learnNew(step, true)) runs LEARN.stand — part 1, then the effects hand (echo, then the other two fingers; SPACE-8) — with no choice: each step passes by
-   itself after standStepMs, `done` («You are playing!») ends after standDoneMs. */
+   itself after standStepMs, `done` («You are playing!») ends after standDoneMs. Busy hours (learnNew(step, 'short')): raise → pinch → the echo, each
+   step passing after standShortMs at most. */
 export const LEARN=Object.freeze({ steps:Object.freeze(['raise','pinch','fingers','height']), more:Object.freeze(['volume','depth','effects','fxmore','menu']),
   stand:Object.freeze(['raise','pinch','fingers','height','effects','fxmore']), standStepMs:15000, standDoneMs:3000,   // SPACE-6: each new player at a stand
+  standShort:Object.freeze(['raise','pinch','effects']), standShortMs:8000,   // the operator's «busy hours»: about half a minute
   minMs:1200, seenMs:500, okMs:900, doneMs:12000, bands:3, helpMs:7000, badMs:1300, awayMs:2500, noHandMs:9000, limitMs:26000, moreMs:40000, menuMs:20000, menuMinMs:1500,
   near:0.55, edge:0.15, far:0.045, need:Object.freeze({ volume:0.4, depth:0.3, effects:0.25, fxmore:0.2 }) });
 export const learnNew=(step='raise', stand=false)=>({ step, stand, t:0, held:0, seen:0, bad:0, away:0, ok:0, got:[], help:null, quiet:0, carry:null, rng:{}, prog:0, shown:0 });
 const isFx=s=>s==='effects' || s==='fxmore';
+/* a stand's steps and the longest each may hold a player */
+export const standPlan=st=> st.stand==='short' ? LEARN.standShort : LEARN.stand;
+const standMs=st=> st.stand==='short' ? LEARN.standShortMs : LEARN.standStepMs;
 function next(st, x){
-  const P= st.stand ? LEARN.stand : LEARN.steps.includes(st.step) ? LEARN.steps : LEARN.more; let i=P.indexOf(st.step)+1;
+  const P= st.stand ? standPlan(st) : LEARN.steps.includes(st.step) ? LEARN.steps : LEARN.more; let i=P.indexOf(st.step)+1;
   while(x.nofx && isFx(P[i])) i++;
   return learnNew(i<P.length ? P[i] : P===LEARN.more ? 'end' : 'done', st.stand);
 }
@@ -48,9 +53,9 @@ export function learnStep(st, x){
     else if(x.fx){ for(const [f,v] of Object.entries(x.fx.amts)) s.rng=span(s.rng, f, v); s.prog= s.step==='effects' ? width(s.rng[0]) : Math.max(width(s.rng[1]), width(s.rng[2]), width(s.rng[3])); }
     s.prog=Math.min(1, s.prog/LEARN.need[s.step]); pass= s.prog>=1 && s.t>=LEARN.minMs;
     if(fxs){ s.seen= x.fx ? 0 : s.seen+dt; s.help= !pass && s.seen>=LEARN.awayMs ? 'fxhand' : null; }
-    if(!pass && s.t>=(s.stand ? LEARN.standStepMs : LEARN.moreMs)) return next(s, x); }
+    if(!pass && s.t>=(s.stand ? standMs(s) : LEARN.moreMs)) return next(s, x); }
   if(!fxs) s.help= pass ? null : x.other && !h && s.away>=LEARN.badMs ? 'other' : why && s.bad>=LEARN.badMs ? why
     : !h && s.away>=(s.step==='raise' ? LEARN.noHandMs : LEARN.awayMs) ? 'nohand' : s.step==='pinch' && h && s.quiet>=LEARN.helpMs ? 'near' : null;
   if(pass){ s.ok=1; return s; }
-  return (s.stand ? s.held>=LEARN.standStepMs : LEARN.steps.includes(s.step) && s.held>=LEARN.limitMs) ? next(s, x) : s;
+  return (s.stand ? s.held>=standMs(s) : LEARN.steps.includes(s.step) && s.held>=LEARN.limitMs) ? next(s, x) : s;
 }

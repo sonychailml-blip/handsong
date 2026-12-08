@@ -106,3 +106,8 @@ Trees: apps/site b2624d194f89df02 -> fd06cd176c98b8e7. tools/site/guide.mjs (EN 
 
 # SITE-13 (SITE track, 2026-11-30): the guide's «Chords» section with three lesson videos
 Trees: apps/site fd06cd176c98b8e7 -> 22d66610454499a1. tools/site/guide.mjs (EN + RU), tools/site-pages.mjs (`videos` row), site.css (.gvids), apps/site/video/chords1–3 (+ posters, tools/site-images.mjs --piece), register «site-guide-chord-videos». site-check PASS.
+
+# SITE-14 (SITE track, 2026-12-08): the Space page answers the venues' questions — tree hashes: apps/site after dbc86d09426ee508 (before not taken; core, full, night unchanged)
+- `tools/site/texts.mjs`: `space.faqH`, `space.faq` (six questions, EN/RU: setup, data, the report, failures, visitors, brand) from `docs/space/MARKET.md`.
+- `tools/site-pages.mjs`: the section before the contact band (tiles, `tiles-3`); `apps/site/site.css` `.tiles-3`. Pages rewritten (`--write`).
+- `node tools/site-check.mjs --shots` PASS (every page, both languages, phone and laptop; 5 controls).
