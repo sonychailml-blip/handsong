@@ -175,7 +175,10 @@ let det=null, detGen=0, workerFailDbg=false;
    set by initDetector's o.files, read by both paths and the probes that build a detector themselves */
 let detFiles='cdn';
 const handFilesOf=()=>detFiles;
-const filesOpt=()=>detFiles==='cdn' ? {} : { files:detFiles };
+const filesOpt=()=>({ ...(detFiles==='cdn' ? {} : { files:detFiles }), ...(detMax>2 ? { maxHands:detMax } : {}) });   // CORE-36: + maxHands when more than 2
+/* CORE-36 (opt-in): the most hands detected at once — set by initDetector's o.maxHands (3…4); 2 (the default): as before */
+let detMax=2;
+const handsMax=()=>detMax;
 const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));   // let a message paint before the main thread blocks
 function workerDet(step){
   return new Promise((resolve, reject)=>{
@@ -289,14 +292,14 @@ async function pump(){
     if(job.id<=lastId) PS.dup++;              // a frame detected before (must never happen)
     if(job.id<snapMax) PS.notNewest++;        // a newer snapshot existed (must never happen)
     if(job.id>lastId) lastId=job.id;
-    const policy=opts.hands, action=schedPlan(sched, policy, idleEvery, oneEvery), t0=performance.now();   // CORE-27 / CORE-29: idleEvery, oneEvery (defaults the schedule's own)
+    const policy=opts.hands, action=schedPlan(sched, policy, idleEvery, oneEvery, detMax), t0=performance.now();   // CORE-27 / CORE-29: idleEvery, oneEvery (defaults the schedule's own)
     const r= action==='skip' ? { res:EMPTY, action, n:0, ms:0, w0:t0, w1:t0, bmp:job.bmp }
                              : await d.run({ bmp:job.bmp, t:job.snapT, action, policy });
     if(delayDbg) await new Promise(res=>setTimeout(res, delayDbg));   // probe: a detector slower than the camera that does not block
     const t1=performance.now();
     if(g!==detGen){ if(r.bmp) r.bmp.close(); return; }   // the path was rebuilt meanwhile
     if(action!=='skip') PS.detected++;
-    sched=schedAfter(sched, r.action.split('>').pop(), schedStayDbg && r.n>=2 ? 1 : r.n);   // schedStayDbg = CONTROL: a second hand never switches
+    sched=schedAfter(sched, r.action.split('>').pop(), schedStayDbg && r.n>=2 ? 1 : r.n, detMax);   // schedStayDbg = CONTROL: a second hand never switches
     PS.processed++; PS.log.push({ id:job.id, pf:job.pf, action:r.action, n:r.n }); if(PS.log.length>300) PS.log.shift();
     if(faultDbg==='dupe' && !job.again){ pend={ ...job, bmp:r.bmp, again:true }; return; }   // CONTROL: the same frame goes through once more
     const f={ res:r.res||EMPTY, frame:r.bmp, id:job.id, action:r.action, n:r.n, cap:job.cap, pres:job.pres, vfNow:job.vfNow, snapT:job.snapT, t0, t1, ms:r.ms,
@@ -317,6 +320,7 @@ const MODEL_STALL_MS=20000;
 let detTries=0;
 async function initDetector(msg, o={}){
   if(o.files==='own' || o.files==='cdn') detFiles=o.files;   // CORE-22
+  if(o.maxHands>2) detMax=Math.min(4, o.maxHands|0);   // CORE-36
   const fresh=detTries++>0 && !!o.freshRetry;
   const say=o.say || (k=>msg(t(k)));
   say('load.model');
@@ -543,7 +547,7 @@ function pumpDbg(o={}){
 }
 
 /* Экспорт: детектор живёт здесь; кадры и результаты отдаются стоку (main.js). */
-export { video, canvas, ctx, initVision, initDetector, handFilesOf, camHoldOf, camHoldInfo, startCamera, switchCamera, setHandsSink, pollFrame,
+export { video, canvas, ctx, initVision, initDetector, handFilesOf, handsMax, camHoldOf, camHoldInfo, startCamera, switchCamera, setHandsSink, pollFrame,
   camInfo, camLabel, modelInfo, visionOpts, VISION_DEF, setHandsTracked, setModelDelegate, setCamFps, setDetectPath, setLowLight, lowInfo,
   pathInfo, pumpStats, pumpDbg, pumpStepDbg, detRunDbg, setIdleSearchEvery, setOneHandSearchEvery, searchCadence, lowDbg, camSimDbg, camOpenDbg, camStats, camStatsDbg, setCameraPick, cameraSwitch, cameraList, cameraPickInfo,
   cameraWatch, cameraWatchRetry, cameraWatchDbg };

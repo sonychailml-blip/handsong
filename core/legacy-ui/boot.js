@@ -130,7 +130,7 @@ function startFail(err){
    message as before; the other half goes on and a retry reuses it. opt.onCamera() once the camera runs (both paths). Without the options: the old
    staged order, untouched. */
 let detP=null, detShow=null, detLast='';
-const handFiles=()=>({ ...(OPT.handFiles ? { files:OPT.handFiles } : {}), ...(OPT.camHold>0 ? { camHold:OPT.camHold } : {}) });   // CORE-22 (opt-in): opt.handFiles 'own' — MediaPipe from our origin (absent: the CDN, as before)
+const handFiles=()=>({ ...(OPT.handFiles ? { files:OPT.handFiles } : {}), ...(OPT.camHold>0 ? { camHold:OPT.camHold } : {}), ...(OPT.maxHands>2 ? { maxHands:OPT.maxHands } : {}) });   // CORE-36 (opt-in): opt.maxHands 3…4   // CORE-22 (opt-in): opt.handFiles 'own' — MediaPipe from our origin (absent: the CDN, as before)
 function detStart(){
   if(stage.det) return Promise.resolve();
   if(detP) return detP;

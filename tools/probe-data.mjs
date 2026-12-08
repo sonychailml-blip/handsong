@@ -2376,6 +2376,26 @@ async function oneSearch(){ const d=[], notes=[]; let n=0; const ok=(what, c)=>{
   ok('CONTROL: the default searches every 5th frame with one hand', idx(run('one', 15))!=='[4,9,14]');
   notes.push('one hand: the second hand searched every 3rd frame by default, every 5th by choice (Night, SPEED-1); no hand and two hands unchanged');
   return { cases:n, total:d.length, differences:d, notes }; }
+/* CORE-36 — «CORE-36 more hands (core)»: schedPlan / schedAfter / schedRun's max. Absent (2): every action exactly as before, for every
+   count pattern and policy. max 4: two hands tracked search for more every oneEvery-th frame; three or four → 'trackN' every frame (no search);
+   'trackN' that loses every hand retries a search; a search sees up to four. CONTROL: with max 2 a third hand never makes 'many'. */
+async function moreHands(){ const d=[], notes=[]; let n=0; const ok=(what, c)=>{ n++; if(!c) d.push(what); };
+  const S=await import(new URL('../core/pure/handsched.js', import.meta.url).href), j=a=>a.join(' ');
+  const pats=[[0,0,1,1,2,2,2,1,0,0,2,2,0], [2,2,2,2,2,2,1,1,1,1,0,0,0,3,3,4,4,2], [1,0,1,0,1,2,0,2,1,1,1,1,1,1], [3,3,3,4,4,4,1,0,0,0,0,4]];
+  let same=true; for(const c of pats) for(const policy of S.HAND_POLICIES){ const a=j(S.schedRun(c, { policy })), b=j(S.schedRun(c, { policy, max:2 })); if(a!==b) same=false; }
+  ok('max 2 = the old schedule (every pattern, every policy)', same);
+  { let st=S.schedNew(); for(const [act,k] of [['search',3],['track2',2],['trackN',4]]) st=S.schedAfter(st, act, k); ok('the default keeps 3 or 4 hands as «two»: '+st.mode, st.mode==='two'); }
+  const R=S.schedRun([0,0,2,2,2,2,2,2,2,3,3,3,4,4,2,2,2,0,0], { max:4 });
+  ok('max 4, two hands: track2 with a search every 3rd frame — '+j(R.slice(3,10)), j(R.slice(3,10))==='search track2 track2 search track2 track2 search');
+  ok('max 4, three and four hands: trackN every frame — '+j(R.slice(9,14)), R.slice(10,14).every(x=>x==='trackN'));
+  ok('max 4, back to two: track2 again — '+j(R.slice(14,17)), R.slice(15,17).includes('track2') && !R.slice(15,17).includes('trackN'));
+  const L=S.schedRun([3,3,3,3], { max:4, lost:[2] });
+  ok('trackN that loses every hand retries a search: '+j(L), L[2]==='trackN>search' && L[3]==='trackN');
+  { let st=S.schedNew(); st=S.schedAfter(st, 'search', 4, 4); ok('a search finding four: «many» → trackN', st.mode==='many' && S.schedPlan(st, '2s', 3, 3, 4)==='trackN'); }
+  ok('policy 1 and 2 ignore max: '+j(S.schedRun([3,3,2], { policy:'1', max:4 }))+' / '+j(S.schedRun([0,2,2], { policy:'2', max:4 })), j(S.schedRun([3,3,2], { policy:'1', max:4 }))==='track1 track1 track1' && j(S.schedRun([0,2,2], { policy:'2', max:4 }))==='search search track2');
+  { let st=S.schedNew(); st=S.schedAfter(st, 'search', 3, 2); ok('CONTROL: with max 2 three hands stay «two» (no trackN)', st.mode==='two' && S.schedPlan(st)==='track2'); }
+  notes.push('Space asks for four hands (SPACE-17); Full, Night and Light pass nothing and keep two');
+  return { cases:n, total:d.length, differences:d, notes }; }
 async function rainFocus(){
   const d=[], notes=[]; let n=0; const ok=(what, c)=>{ n++; if(!c) d.push(what); };
   const F=await import(new URL('../apps/night/rooms/rain/pure/focus.js', import.meta.url).href), C=F.FOCUS, CT=await import(new URL('../apps/night/rooms/rain/pure/city.js', import.meta.url).href);
@@ -3827,7 +3847,7 @@ async function spaceOrderApp(){
     let r='', k=0; while(r!=='play' && k<40){ r=step([hand(0.72,0.52)]); k++; }
     ok('at rest it takes the notes after '+(k*50)+' ms', r==='play' && k*50>=K.ORDER.promoteMs && k*50<=K.ORDER.promoteMs+100); }
   ok('a new hand then shapes', step([hand(0.72,0.52), hand(0.2,0.5)])==='play,fx');
-  ok('CONTROL: a jump beyond match is a new hand', step([hand(0.72,0.52), hand(0.2+K.ORDER.match+0.05,0.5)])==='play,fx' && O.tracks.length===3);
+  ok('CONTROL: a jump beyond match is a new hand (the effects hand still kept: it plays)', step([hand(0.72,0.52), hand(0.2+K.ORDER.match+0.05,0.5)])==='play,play' && O.tracks.length===3);
   K.orderReset(O); ok('reset: the tracks gone', O.tracks.length===0);
   ok('two new hands at once: the camera’s play side first', K.orderStep(O, [A,B], t+=50, ()=>false, [1,0]).join()==='fx,play');
   { const S=K.orderNew(); let u=0; const go=(L, sd)=>K.orderStep(S, L, u+=50, ()=>false, null, sd);
@@ -3835,6 +3855,22 @@ async function spaceOrderApp(){
     ok('the play hand’s side by its votes (a one-frame flip changes nothing): '+K.orderSides(S).play, K.orderSides(S).play==='L' && K.orderSides(S).fx===null);
     for(let i=0;i<3;i++) go([A,B], ['L','R']); ok('the effects hand’s side: '+K.orderSides(S).fx, K.orderSides(S).fx==='R' && K.orderSides(S).play==='L');
     const Z=K.orderNew(); K.orderStep(Z, [A], 50); ok('CONTROL: without the camera’s sides, none', K.orderSides(Z).play===null); }
+  /* SPACE-17: more hands — a new hand shapes only when it looks like the lead's other hand; every other one plays */
+  { const M=K.orderNew(); let u=0; const go=(L, sd)=>K.orderStep(M, L, u+=50, ()=>false, null, sd).join();
+    for(let i=0;i<3;i++) go([A], ['R']);
+    ok('another person’s hand on the lead’s side plays: '+go([A,B], ['R','R']), go([A,B], ['R','R'])==='play,play');
+    const M2=K.orderNew(); let v=0; const go2=(L, sd)=>K.orderStep(M2, L, v+=50, ()=>false, null, sd).join();
+    for(let i=0;i<3;i++) go2([A], ['R']);
+    ok('CONTROL: the other side, near and alike, shapes: '+go2([A,B], ['R','L']), go2([A,B], ['R','L'])==='play,fx');
+    ok('a third and a fourth hand play: '+go2([A,B,hand(0.5,0.2),hand(0.5,0.8)], ['R','L','L','R']), go2([A,B,hand(0.5,0.2),hand(0.5,0.8)], ['R','L','L','R'])==='play,fx,play,play');
+    ok('each hand its own track: '+M2.hands.map(k=>k.id).join(), new Set(M2.hands.map(k=>k.id)).size===4 && K.orderLead(M2)===M2.hands[0]);
+    const far=K.orderNew(); let w=0; for(let i=0;i<3;i++) K.orderStep(far, [hand(0.1,0.5)], w+=50, ()=>false, null, ['R']);
+    ok('the other side but far (beyond pair hand sizes) plays', K.orderStep(far, [hand(0.1,0.5), hand(0.1+K.ORDER.pair*0.1+0.05,0.5)], w+=50, ()=>false, null, ['R','L']).join()==='play,play');
+    const big=K.orderNew(); let x=0; const huge=(cx,cy)=>{ const a=hand(cx,cy); a[0]={ x:cx, y:cy+0.1, z:0 }; a[9]={ x:cx, y:cy-0.1, z:0 }; return a; };
+    for(let i=0;i<3;i++) K.orderStep(big, [A], x+=50, ()=>false, null, ['R']);
+    ok('the other side, near, twice the size (someone nearer) plays', K.orderStep(big, [A, huge(0.5,0.5)], x+=50, ()=>false, null, ['R','L']).join()==='play,play');
+    for(let i=0;i<(K.ORDER.keepMs/50|0)+2;i++) go2([hand(0.5,0.2),hand(0.5,0.8)], ['L','R']);
+    ok('the lead gone: the oldest other play hand leads, its side the play side: '+K.orderSides(M2).play, K.orderLead(M2)===M2.hands[0] && M2.hands[0].id===3 && K.orderSides(M2).play==='L'); }
   const N=K.nearNew(), c1=K.nearStep(N, 0.1), c2=K.nearStep(N, 0.099), c3=K.nearStep(N, 0.1005);
   ok('the first size is the near point', c1 && c1.near===0.1 && c1.noise===K.NEAR.noise);
   ok('the same object while it holds', c2===c1 && c3===c1);
@@ -3930,6 +3966,7 @@ const ROWS=[
   ['NIGHT texts in every language (app)', ()=>nightTextsAll(), r=>({ cases:r.cases, diff:r.total, list:r.differences, notes:r.notes })],   // LANG-1
   ['CORE-27 idle search cadence (core)', ()=>idleSearch(), r=>({ cases:r.cases, diff:r.total, list:r.differences, notes:r.notes })],   // CORE-27
   ['CORE-29 one-hand search cadence (core)', ()=>oneSearch(), r=>({ cases:r.cases, diff:r.total, list:r.differences, notes:r.notes })],   // CORE-29
+  ['CORE-36 more hands (core)', ()=>moreHands(), r=>({ cases:r.cases, diff:r.total, list:r.differences, notes:r.notes })],   // CORE-36
   ['RAIN effects hand (app)', ()=>rainFxLaw(), r=>({ cases:r.cases, diff:r.total, list:r.differences, notes:r.notes })],   // RAIN-6
   ['RAIN-7 law (app)', ()=>rain7Law(), r=>({ cases:r.cases, diff:r.total, list:r.differences, notes:r.notes })],   // RAIN-7
   ['RAIN-10 gait, clothes and the lamp (app)', ()=>rain10Gait(), r=>({ cases:r.cases, diff:r.total, list:r.differences, notes:r.notes })],   // RAIN-10

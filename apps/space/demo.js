@@ -39,6 +39,8 @@ export const demoNow=()=> on ? cur : null;
 /* the operator's switch (on by default) */
 export function demoEnable(v){ enabled=!!v; if(!enabled && on) demoStop(); }
 export const demoEnabled=()=>enabled;   // SPACE-9: the operator's panel
+/* probe only (SPACE-17): a drawn hand's camera points for p = { x, y, s, amt[4], roll } (screen fractions), as the demo makes them */
+export const demoPointsDbg=p=>demoPoints(p, innerWidth, innerHeight);
 /* probe only: start a phrase now (as if due) / the state */
 export function demoStartDbg(now=performance.now()){ on=true; t0=now; played=true; runs++; }
 export const demoDbg=()=>({ on, since, real, played, runs, enabled, note: cur ? cur.note : -1 });

@@ -454,6 +454,11 @@ export let phoneInstr='ld';                      // активная роль: '
 export let handFn={ ld:{L:'fx', R:'note'}, bs:{L:'note', R:'note'}, ch:{L:'latch', R:'latch'}, dr:{L:'hit', R:'hit'} };
 export const setHandFn=(role,hand,fn)=>{ handFn[role][hand]=fn; };
 export const handSide=key=> key.slice(0,4)==='Left' ? 'L' : 'R';   // сторона руки из handedness-ключа MediaPipe
+/* CORE-36 (opt-in): each hand its own live voices — a hand's part of a live owner key is its side plus the rest of its hand key ('Right#3' →
+   'R#3'), so several hands on one side play apart. Off (the default): the side alone, exactly as before */
+let ownPerHand=false;
+export const setOwnPerHand=v=>{ ownPerHand=!!v; };
+export const handOwn=key=> ownPerHand ? handSide(key)+key.replace(/^(Left|Right)/, '') : handSide(key);
 export const handFnOf=(key,role)=> (handFn[role] && handFn[role][handSide(key)]) || null;   // запись есть у ВСЕХ четырёх ролей (ударные — с б.4); null остался только у неизвестной роли. До б.4 ударные получали здесь null — аудит перехода в шапке handFn
 export const roleHasTherm=role=> !!(handFn[role] && (handFn[role].L==='therm'||handFn[role].R==='therm'));
 /* «У РОЛИ ЕСТЬ РУКА НА ЭФФЕКТАХ» — ПО РОЛИ, а не «только соло» (слайс б.1). Прежде тут стоял

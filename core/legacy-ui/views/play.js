@@ -4,7 +4,7 @@ import { cv, ROLE_COL } from '../../palette.js';   // DRAW1b: canvas colours are
 import { HANDS, degRaw } from '../../gestures.js';
 import { CUR, IVX, chordLabel, chordNotesStr, leadFreq, bassFreq, centsOf, OCT_ROMAN, supportsChords, typedChords, chordFams, rootName, rectGrid, rectLayout, rectBase, rectBaseMax, rectNoteAt, rectSlotOf, thereminSpan, baseF, regWord, regWordFull, tuningStatus, chordTypeFits, tuningIndexOf } from '../../scales.js';
 import { t, L } from '../../i18n.js';
-import { chainKeyOf, exprDisp, exprBrightDisp, chFitDeg, latchDeg, latchOct, chordFam, chordVar, phoneInstr, rectOctReg, roleHasTherm, roleHasExpr, handFnOf, splitOn, phoneHalves, sx, sy, videoRec, looperMsg, looperClear, handSide, rollOpen, arrOpen } from '../../state.js';
+import { chainKeyOf, exprDisp, exprBrightDisp, chFitDeg, latchDeg, latchOct, chordFam, chordVar, phoneInstr, rectOctReg, roleHasTherm, roleHasExpr, handFnOf, splitOn, phoneHalves, sx, sy, videoRec, looperMsg, looperClear, handOwn, rollOpen, arrOpen } from '../../state.js';
 import { FX_META, FINGER_TIPS, FX_BAR_W, FX_BAR_MAX, CH_PAL_PAD, CH_PAL_GAP, CH_PAL_HEAD_H, palColX, palRowY, rectBandY, palSplitX, CLEAR_HOLD_MS } from '../../config.js';
 import { DRUM_NAMES, chordHold, leadHold, bassHold } from '../../audio.js';
 import { recording, inPB, loop, loopChordDeg, loopChordOct } from '../../recorder.js';
@@ -206,7 +206,7 @@ function latchChordFreqs(){                        // частоты звуча�
    той же функцией, что дала частоту звуку (ENG.bassOn). В ВЕДУЩЕМ режиме ключ роли один и руке не принадлежит ('bass',
    у соло 'lead:M') — список пуст, и ярлык идёт прежней однонотной веткой (так бас выглядел всегда). */
 function handLeadNotes(key,role='ld'){
-  const bs=role==='bs', pre=(bs?'bass:':'lead:')+handSide(key), hold=bs?bassHold:leadHold, fq=bs?bassFreq:leadFreq, out=[];
+  const bs=role==='bs', pre=(bs?'bass:':'lead:')+handOwn(key), hold=bs?bassHold:leadHold, fq=bs?bassFreq:leadFreq, out=[];
   for(const k in hold){
     if(k!==pre && k.slice(0,pre.length+1)!==pre+':')continue;
     const v=hold[k]; if(v.deg>=0) out.push({deg:v.deg,oct:v.oct,f:fq(v.deg,v.oct)});

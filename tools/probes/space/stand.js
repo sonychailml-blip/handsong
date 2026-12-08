@@ -12,7 +12,11 @@ import { nsKey } from '../../../core/storens.js';
 import { logoOf, logoClear, logoApply, LOGO } from '../../../apps/space/logo.js';   // SPACE-10
 import { countDbg, countClear, COUNT_KEY } from '../../../apps/space/count.js';   // SPACE-11
 import { countParse, countCsv, COUNT } from '../../../apps/space/pure/count.js';
-import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable } from '../../../apps/space/demo.js';
+import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable, demoPointsDbg } from '../../../apps/space/demo.js';
+import { handOrder, handOrderReset, handOrderDbg } from '../../../apps/space/handorder.js';   // SPACE-17
+import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
+import { handsMax } from '../../../core/vision.js';
+import { setOwnPerHand } from '../../../core/state.js';
 import { DEMO_MS } from '../../../apps/space/pure/demo.js';
 import { BUS } from '../../../core/pure/bus.js';
 import { chainKeyOf, nightView } from '../../../core/state.js';
@@ -90,6 +94,23 @@ export async function checkSpaceStand(){
     demoStartDbg(); demoEnable(false); ok('the operator\'s switch off did not stop it', !demoDbg().on);
   } finally{ demoEnable(true); demoFilter({ landmarks:[] }, performance.now()); }
   ok('the phrase is 10–15 s: '+DEMO_MS, DEMO_MS>=10000 && DEMO_MS<=15000);
+  /* SPACE-17: up to four hands — the detector asks for four (CORE-36); three right hands of two or three people, through the stand's own labels
+     and the core's hand machine on the probe clock, each pinch plays on its own voice. CONTROL: the core's owners by side (setOwnPerHand(false),
+     the default of the other apps) — the same three hands share one voice per finger */
+  ok('the detector does not ask for four hands: '+handsMax(), handsMax()===4);
+  { const clk={ t:performance.now(), W:innerWidth, H:innerHeight }, R=()=>[{ categoryName:'Right', displayName:'Right', score:1, index:1 }];
+    const mk=(x, on)=>demoPointsDbg({ x, y:0.5, s:0.2, amt:[on ? 1 : 0, 0, 0, 0], roll:0.06 });
+    const feed=on=>{ clk.t+=33; processHandsProbe(handOrder({ landmarks:[mk(0.22, on), mk(0.5, on), mk(0.78, on)], handednesses:[R(), R(), R()] }, clk.t)); };
+    const play=()=>{ const g0=BUS.seq('notes'); let keys=[]; handOrderReset(); handsProbe(clk);
+      try{ for(let i=0;i<6;i++) feed(false); for(let i=0;i<8;i++) feed(true); keys=Object.keys(HANDS); for(let i=0;i<6;i++) feed(false); }
+      finally{ handsProbe(null); handOrderReset(); }
+      const ons=BUS.since('notes', g0).items.filter(x=>x.kind==='on' && x.role==='ld');
+      return { n:ons.length, owners:[...new Set(ons.map(x=>String(x.owner)))], keys }; };
+    const A=play();
+    ok(`three hands pinching: ${A.n} notes from ${A.owners.length} owners (${A.owners.join(' ')}) · keys ${A.keys.join(' ')}`, A.owners.length===3 && A.keys.length===3 && A.keys.filter(k=>k.includes('#')).length===2);
+    setOwnPerHand(false); let B; try{ B=play(); } finally{ setOwnPerHand(true); }
+    ok(`CONTROL: owners by side kept three hands apart: ${B.owners.join(' ')}`, B.owners.length===1);
+    notes.push(`more hands: ${A.n} notes, owners ${A.owners.join(' ')}; by side ${B.n} notes on ${B.owners.join(' ')}`); }
   /* SPACE-6: each new player gets the short lesson (its first line in words, five steps, no Skip); the same player back within resetMs keeps it;
      the waiting screen hides it; the reset ends it; nothing remembered on this device. CONTROL: the lesson switched off — a new player gets none */
   const tim2=spaceTimbreDbg(), mem=()=>[localStorage.getItem('handsong.nightLesson'), localStorage.getItem('handsong.nightHints')].join('|'), mem0=mem();

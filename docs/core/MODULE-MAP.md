@@ -104,6 +104,7 @@ detail: `archive/CLAUDE-history.md` «Module map (full, moved at DOC1)», under 
   `rollView`, `play.js` overlays + play screen + Night's fingertip fireflies and row glow, `stack.js` the compositor: layers scene · background · instrument · overlay; the scene host moved to `apps/night/scene/host.js` at CORE-8); `latmeter.js` latency meter UI (LAT1–LAT3).
 - `core/vision.js` — camera + detection path + frame pump (LAT2), low-light switches, camera restore (rule #34), robust start (0b).
   `core/handdet.js` — the detector (two models, worker-safe). `core/hand-worker.js` — classic worker.
+  CORE-36 (opt-in): `handdet.js` `maxHands` 3…4 — a third model for more hands (`pure/handsched.js` `max`, `vision.handsMax`); `state.setOwnPerHand` / `handOwn` — a live owner key per hand, not per side.
   CORE-22: `core/vendor/mediapipe/<version>/` — MediaPipe's pinned files (library, SIMD and no-SIMD loader + binary, hand model, Apache-2.0 LICENSE; README.md pins each SHA-256); `handdet.js` `MP_SOURCES` / `mpFilesOf('own'|'cdn')`, chosen by boot's `handFiles` → `vision.initDetector(o.files)` → both paths (`handFilesOf()`).
 - `core/gestures.js` — FACADE over `core/gestures/` (`features.js` pure gesture math, `expr.js` expression hand, `fxhand.js` the aim
   `fxParamsOf`, `looper.js`, `roles.js` stateless helpers, `hands.js` the state machine `HANDS`/`processHands`, `pose.js` the pose generator: HAND1 and the probes' hands; NIGHT-7b: the ghost is gone).

@@ -1,7 +1,7 @@
 /* GES1: the hand ROLES and OWNER KEYS — stateless helpers of the gesture machine (gestures/hands.js): depth, voice-mode zones, live owner
    keys, sound + record by role, the finger-action registry, which role a hand plays now, the note volume resolver. No hand table here. */
 import { REV_NEAR, REV_RANGE, volAmp } from '../config.js';
-import { fxChainOf, FX_VOL, handActOf, phoneInstr, handFnOf, playsNotes, splitOn, phoneHalves, sx, handSide, isLeadMode, volFloor } from '../state.js';
+import { fxChainOf, FX_VOL, handActOf, phoneInstr, handFnOf, playsNotes, splitOn, phoneHalves, sx, handSide, handOwn, isLeadMode, volFloor } from '../state.js';
 import { typedChords } from '../scales.js';
 import { WleadOn, WleadOff, WbassOn, WbassOff } from '../recorder.js';
 import { fxInstance, fxHandRange } from '../audio.js';
@@ -31,8 +31,8 @@ const leadZone=z=> melodicZone(z) && isLeadMode(z);
    руки БЕЗ пальца, поэтому смена пальца на лету ведёт ТУ ЖЕ ноту глиссандо, а не переатакует её. Формат совпадает по
    духу с 'loop:N'/'latch' у аккордов. Соло — 'lead:L[:f]' (как было всегда), бас — 'bass:L[:f]' (ключи полифонического
    баса, V2/V3; префикс 'bass:' понимают recorder.isLiveBassOwner, подсветка и ярлык в draw). */
-const soloKey=(key,finger=null)=> 'lead:'+handSide(key)+(finger==null?'':':'+finger);
-const liveKey=(role,key,finger=null)=> role==='bs' ? 'bass:'+handSide(key)+(finger==null?'':':'+finger) : soloKey(key,finger);
+const soloKey=(key,finger=null)=> 'lead:'+handOwn(key)+(finger==null?'':':'+finger);   // CORE-36: handOwn = the side, unless an app keeps each hand apart
+const liveKey=(role,key,finger=null)=> role==='bs' ? 'bass:'+handOwn(key)+(finger==null?'':':'+finger) : soloKey(key,finger);
 /* Ключ ЕДИНСТВЕННОГО голоса роли в ВЕДУЩЕМ режиме. Бас — 'bass', ровно прежний живой ключ баса. Соло — 'lead:M': начинается
    с 'lead:', поэтому его ловят ВСЕ проверки живого соло по префиксу (сброс живых голосов на шве liveWrapRelease,
    softAllOff — «не дорожка», подсветка соло из leadHold), а руке он не принадлежит (буквы L/R нет) — многонотный

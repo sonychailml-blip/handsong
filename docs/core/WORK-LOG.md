@@ -4,13 +4,25 @@
 
 Each entry starts: track, number, date, tree hashes before and after (`node tools/tree-hash.mjs core apps/full apps/night`). History: `archive/WORK-LOG-before-split.md`. Checkpoints A–E of SPLIT-2 are its last sections.
 
+# CORE-36 (2026-12-08, part of SPACE-17, iteration mode): more hands at once — two opt-in options, Space turns both on
+Tree hashes before: core 80c143de9ad0f7d6 · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a. After: core 99607faa72d5effb · apps/full and apps/night unchanged.
+- `maxHands` (3…4): `boot({ maxHands })` → `initDetector(o.maxHands)` → `handdet.createDetector({ maxHands })` (main thread and worker) builds a third
+  model LN (numHands maxHands); `pure/handsched.js` `schedPlan/schedAfter/schedRun(…, max)`: every search on LN, two hands tracked look for more every
+  oneEvery-th frame, three or more → 'trackN' (LN) every frame. Absent (2): no third model, every action as before (data row «CORE-36 more hands
+  (core)»: max 2 = the old schedule for every pattern and policy; CONTROL). `vision.handsMax()` reads it.
+- `state.setOwnPerHand(true)` / `handOwn(key)`: a live solo or bass owner key carries the whole hand key ('Right#3' → 'lead:R#3:0'), so several
+  hands on one side play apart; `roles.soloKey/liveKey` and the play view's `handLeadNotes` read it. Off (the default): the side alone, as before.
+  Positional callers of the changed functions: none pass the new last arguments except `vision.js` pump (schedPlan, schedAfter with detMax);
+  `tools/probes/core/detect.js`, `handstats.js`, the data rows LAT2 / CORE-27 / CORE-29 call with the defaults.
+- Checks: static PASSED; data rows CORE-36, LAT2, CORE-22/27/29 pass; Space browser quick PASS (three hands, three owners; CONTROL by side: one owner). Full quick on a busy machine: one run hit the time limit with every finished row at 0 (77/93); a full run ended with 3 timing differences (LAT1/LAT1b/LAT3: no detection samples within 0.8–0.9 s) that passed in the run before — load noise; a Full run on an idle machine is owed. Night suite not run (iteration mode).
+
 # CORE-35 (2026-12-08, part of SPACE-15, iteration mode): an app's own near point for the depth — opt-in, Space turns it on
 Tree hashes before: core 5d9bb3bf569ead97 · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a. After: core 80c143de9ad0f7d6 · apps/full and apps/night unchanged.
 - `core/handcal.js`: `handCalOpen({ …, near })` — a function → a camera-shaped `{ near, noise }` or null, read by `calCam` ahead of the saved
   camera (after a calibration in review). Absent (Full, Night, Light, every probe): `OPEN.near` is null and `calCam` is exactly as before.
   The record, `handCalRead` and the routine never see it. Checks: data PASS (CAL rows), Space browser quick; Night/Full suites not run (iteration mode).
 
-, part of SPACE-1, iteration mode): Space's pinned profile id and its engine-surface lines — data only, no behaviour
+# CORE-34 (2026-12-07, part of SPACE-1, iteration mode): Space's pinned profile id and its engine-surface lines — data only, no behaviour
 Tree hashes before: core 0dfaf487f1aede59 · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a. After: core 5d9bb3bf569ead97 · apps/full and apps/night unchanged.
 - `core/pure/profile.js` PROFILE_IDS + `profile.space` (appended; rule #37). `core/engine/surface.js`: seven `apps/space/…` lines = Night's (the copy calls
   what Night calls). No code path changed: Full, Night and Light load no new code; the data row «C0 profile records» reads Space's record too.

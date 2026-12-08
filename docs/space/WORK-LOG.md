@@ -129,3 +129,11 @@
 - Texts: `space.ops.short` in eight languages. `night.css`: `.night-bars` join the waiting screen's drift.
 - Data row «SPACE lesson per player (app)» 10 cases (+ busy hours played, busy hours idle ≤ 3 × 8 s, CONTROL the full plan's idle player later). Browser «SPACE stand page» + the busy-hours switch.
 - Checks: static PASSED; data --only SPACE 6 rows 0 differences; NAME-INDEX rewritten; `--app space --quick` PASS (log 2026-12-08T10-57-19-quick).
+
+# SPACE-17 (SPACE track, 2026-12-08; + CORE-36): up to four hands play at once — tree hashes before: core 80c143de9ad0f7d6 · apps/space a580ea75c8caab6a · after: core 99607faa72d5effb (CORE-36) · apps/space fcd2d9b5ae210aaa (full 0148bb454440c3e3, night 01e48ab7b26a947a, light eb45619885105c52 unchanged)
+- `main.js`: `boot({ maxHands:4 })`, `setOwnPerHand(true)`. `pure/handorder.js`: `ORDER.pair` 7, `ORDER.like` 1.5, `orderLead`, track ids, `O.hands`;
+  a new hand is the effects hand only when it looks like the lead's other hand. `handorder.js`: the lead keeps the play label, other play hands
+  'Right#n'; the near point from the lead. `demo.js`: `demoPointsDbg` (probe only). `data/space.json`: voices 16 / 8 / 6.
+- Docs: OPERATOR.md / .ru.md — up to four hands, another person's hand plays notes.
+- Rows: data «SPACE hand order (app)» 29 cases (one old expectation changed: a new hand while the effects hand is only lost a moment now plays);
+  browser «SPACE stand page»: the detector asks for four; three right hands → three owners (CONTROL: owners by side → one).

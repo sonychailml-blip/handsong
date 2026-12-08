@@ -52,7 +52,9 @@ async function modelFetch(url, progress, stallMs, fresh=false){
    preloaded by the page that failed is taken again (absent: exactly as before). CORE-22 (opt-in): files 'own' — MediaPipe from our origin (mpFilesOf).
    CORE-23 (opt-in): hold — an async function awaited before each heavy step (both builds, both warm-ups), so a young camera request's answer
    is not timed behind them (absent: no extra await, exactly as before) */
-export async function createDetector({ delegate='GPU', blank=null, step=null, progress=null, stallMs=0, fresh=false, files:src='cdn', hold=null }={}){
+/* CORE-36 (opt-in): maxHands 3…4 — a third model LN (numHands maxHands) for the schedule's 'search' and 'trackN' (pure/handsched.js); 2 (the
+   default): no third model, every action exactly as before */
+export async function createDetector({ delegate='GPU', blank=null, step=null, progress=null, stallMs=0, fresh=false, files:src='cdn', hold=null, maxHands=2 }={}){
   const at=mpFilesOf(src), { HandLandmarker, FilesetResolver }=await import(at.lib);
   const files=await FilesetResolver.forVisionTasks(at.wasm);
   if(fresh){ files.wasmLoaderPath+='?retry'; files.wasmBinaryPath+='?retry'; }
@@ -64,15 +66,19 @@ export async function createDetector({ delegate='GPU', blank=null, step=null, pr
   const L2=await mk(2);
   if(hold) await hold();
   const L1=await mk(1);
+  const nMax=Math.max(2, Math.min(4, maxHands|0));
+  if(nMax>2 && hold) await hold();
+  const LN= nMax>2 ? await mk(nMax) : null;
   let ts=0, slowMs=0, script=null, scriptI=0, fake=false;
   const nextTs=t=>{ ts=Math.max(ts+1, Math.floor(t)); return ts; };   // VIDEO mode: strictly increasing timestamps per model
   const warmMs={};
   const warmOne=(k,L)=>{ const t0=performance.now(); L.detectForVideo(blank(), nextTs(performance.now())); warmMs[k]=performance.now()-t0; };
-  const warm=()=>{ warmOne('L2',L2); warmOne('L1',L1); };
+  const warm=()=>{ warmOne('L2',L2); warmOne('L1',L1); if(LN) warmOne('LN',LN); };
   /* at start the two warm-ups are two tasks with a yield between them (the step awaits a paint on the main thread): two shorter
      freezes behind the start card instead of one long one */
-  if(blank){ if(step) await step('warm'); if(hold) await hold(); warmOne('L2',L2); if(step) await step('warm2'); if(hold) await hold(); warmOne('L1',L1); }
-  const model=a=> a==='track1' ? L1 : L2;
+  if(blank){ if(step) await step('warm'); if(hold) await hold(); warmOne('L2',L2); if(step) await step('warm2'); if(hold) await hold(); warmOne('L1',L1);
+    if(LN){ if(step) await step('warm3'); if(hold) await hold(); warmOne('LN',LN); } }
+  const model=a=> a==='track1' ? L1 : LN && (a==='search' || a==='trackN') ? LN : L2;
   /* one frame: run `action` ('skip' runs nothing); a tracking action that found no hand retries a search (schedRetry). Returns the
      plain result, the action that finally ran and the model time. Probe hooks: slowMs (busy-wait, a detector slower than the camera)
      script (hand counts per run seen by the SCHEDULE — the result itself stays what the model returned) and fake (a made-up hand is
@@ -80,7 +86,7 @@ export async function createDetector({ delegate='GPU', blank=null, step=null, pr
   function run(src, t, action, policy){
     const t0=performance.now(); let res=EMPTY_RESULT, a=action, n=0;
     const once=x=>{ if(x==='skip') return EMPTY_RESULT; return plainResult(model(x).detectForVideo(src, nextTs(t))); };
-    const count=(r,x)=> script ? Math.min(script[Math.min(scriptI++, script.length-1)], x==='track1'?1:2) : r.landmarks.length;   // the script = hands IN VIEW; L1 sees one
+    const count=(r,x)=> script ? Math.min(script[Math.min(scriptI++, script.length-1)], x==='track1'?1: LN && x!=='track2' ? nMax : 2) : r.landmarks.length;   // the script = hands IN VIEW; L1 sees one
     res=once(a); n=count(res,a);
     const re=schedRetry(a, n, policy);
     if(re){ a=a+'>'+re; res=once(re); n=count(res,re); }
@@ -92,8 +98,8 @@ export async function createDetector({ delegate='GPU', blank=null, step=null, pr
     run, warmMs,
     /* both models move; then both warm up — the first inference after a switch stalls, and MediaPipe prints its processor line (LAT1b)
        only at that first inference: warmed here, the line lands in the switch's own window, not later under the next setting */
-    async setDelegate(d){ await L2.setOptions({ baseOptions:{ delegate:d } }); await L1.setOptions({ baseOptions:{ delegate:d } }); if(blank) warm(); },
+    async setDelegate(d){ await L2.setOptions({ baseOptions:{ delegate:d } }); await L1.setOptions({ baseOptions:{ delegate:d } }); if(LN) await LN.setOptions({ baseOptions:{ delegate:d } }); if(blank) warm(); },
     dbg(o={}){ if('slowMs' in o) slowMs=+o.slowMs||0; if('script' in o){ script=o.script||null; scriptI=0; } if('fake' in o) fake=!!o.fake; },
-    close(){ try{ L2.close(); }catch(e){} try{ L1.close(); }catch(e){} },
+    close(){ try{ L2.close(); }catch(e){} try{ L1.close(); }catch(e){} if(LN) try{ LN.close(); }catch(e){} },
   };
 }

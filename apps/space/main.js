@@ -26,6 +26,7 @@ import { fsCamera } from './fullscreen.js';   // NIGHT-11 part 3: full screen wh
 import { playerFilter } from './pure/player.js';   // SPACE-3
 import { handOrder } from './handorder.js';   // SPACE-15
 import { video } from '../../core/vision.js';
+import { setOwnPerHand } from '../../core/state.js';   // SPACE-17
 import { demoFilter } from './demo.js';   // SPACE-4
 
 for(const R of ROOMS) sceneRoomAdd(R.record.id, { load:R.load, has:R.has, standIn:R.standIn, heard:R.heard, three:()=>import('./vendor/three-r128/three.min.js') });   // NIGHT-3: the rooms, by id (RAIN-R1: the rain's heard)
@@ -48,7 +49,8 @@ stillWire(()=>{ if(backgroundOf()!=='forest') return 'other'; const I=sceneInfo(
   { rest:sceneRest, fly:{ pick:sceneFlyPick, at:sceneFlyAt, land:sceneFlyLand } });   // NIGHT-13: the room's camera held at rest through the hand-over; the firefly the dot becomes
 /* afterDraw: the calibration's picture is drawn in the loop, while the camera snapshot is still open (NIGHT-2 stage 3) */
 const Q=new URLSearchParams(location.search), probeQ=Q.has('probe');
-boot({ profile:'profile.space', afterDraw:()=>calTick(),
+setOwnPerHand(true);   // SPACE-17: each hand its own voices (CORE-36)
+boot({ profile:'profile.space', maxHands:4, afterDraw:()=>calTick(),   // SPACE-17: up to four hands play (CORE-36)
   frameFilter:(res, tA)=>handOrder(demoFilter(playerFilter(res, video.videoWidth && video.videoHeight ? video.videoWidth/video.videoHeight : 16/9), tA), tA),   // SPACE-3: only the player in front plays; SPACE-4: the demo play while nobody is there; SPACE-15: the first hand plays
   detectPause:scenePausing,   // CORE-12: no camera frame is taken while a room builds (NIGHT-3 stage 5 part 2)
   failText:startFailText, startSay, modelStallMs:probeQ && +Q.get('modelstall') || 0,

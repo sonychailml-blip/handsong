@@ -97,3 +97,10 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   drift with the waiting words. (3) The site's Space page answers the venues' questions (SITE-14). Rows: «SPACE lesson per player (app)» +3
   (busy hours, its CONTROL), browser «SPACE stand page» + the busy-hours switch. Open, the founder's: auto-start after a restart (rule #1), a
   take-home clip by QR (rule #33), duo play; a real-stand test; the 10-hour soak.
+- `SPACE-17` (2026-12-08, the founder: «the look as now, more hands recognised, more hands play notes»; + `CORE-36`): up to four hands at once.
+  `main.js`: `boot({ maxHands:4 })` (the detector's third model, CORE-36) and `setOwnPerHand(true)` (each hand its own live voices). The order
+  (`pure/handorder.js`): the oldest play hand is the lead (depth, lesson); a new hand shapes the sound only while none does and it looks like the
+  lead's own other hand (not the lead's camera side, within 7 hand sizes, a like size); every other hand plays notes. Labels: the lead keeps
+  the play label, other play hands get it with their track number ('Right#3'). Voices (profile): firefly 16, handpan 8, singing bowl 6. The
+  player filter already kept every hand of like size (people side by side), unchanged. Rows: «SPACE hand order (app)» 29 cases; browser
+  «SPACE stand page» + four hands asked, three hands on three owners (CONTROL by side: one). Open: the cost of four hands on a real stand computer.
