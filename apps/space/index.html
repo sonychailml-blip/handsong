@@ -72,6 +72,8 @@
      приложение поднимает уже выбор урока — тем же кликом. Демо строёв (demo.js) и мини-учебник (#helpOv)
      живы в коде, но кнопок запуска у них нет — им место внутри обучения, туда и переедут. -->
 <div id="start" class="ov on">
+  <!-- SPACE-18 step 5: the look's own light behind the start card (apps/space/startbg.js) -->
+  <canvas id="spaceStartBg" class="night-only space-start-bg" aria-hidden="true"></canvas>
   <!-- NIGHT-14d: «A new version is ready» on the start screen (apps/night/update.js) — the play's notice line is hidden here -->
   <button id="nightUpdateStart" class="night-upd night-glass" hidden></button>
   <div class="startCard">
@@ -87,15 +89,12 @@
       <li><span class="night-vico" data-svg="hand"></span><span data-i18n="space.stepStand">Set the camera so the player stands about a metre away, both hands in view.</span></li>
       <li><span class="night-vico" data-svg="screen"></span><span data-i18n="space.stepScreen">A big screen at eye level.</span></li>
     </ol>
-    <p class="night-only space-ops-hint" data-i18n="space.opsHint">Stand settings: press and hold the top-left corner of the screen.</p>
     <button id="nightBegin" class="night-only night-begin" data-i18n="space.begin" aria-busy="true">Start the stand</button>
     <!-- NIGHT-12: the same cards as Settings → How to play, over the start screen; closing them returns here (apps/night/shell.js) -->
     <button id="nightStartHowTo" class="night-only night-start-howto" data-i18n="night.howTo" hidden>How to play</button>
     <!-- NIGHT-11 part 2: «Still loading» or a failed load (apps/night/guard.js); a messenger's own browser: open the page in Chrome or Safari (apps/night/start.js) -->
     <p id="nightBootMsg" class="night-only night-boot-msg" role="alert" hidden><span id="nightBootText"></span> <button id="nightBootReload" class="night-lnk" data-i18n="night.load.reload" hidden>Reload</button></p>
     <div id="nightInApp" class="night-only night-inapp" hidden><p id="nightInAppText"></p><input id="nightInAppUrl" class="night-inapp-url" readonly aria-label="Link"><button id="nightInAppCopy" class="night-inapp-copy" data-i18n="night.inapp.copy">Copy link</button></div>
-    <!-- NIGHT-7: the privacy line, always on the start screen (rule #33) -->
-    <p id="nightPrivacyLine" class="night-only night-privacy-line" data-i18n="night.privacyLine">Your camera picture never leaves this device.</p>
     <h1>Hand<span>song</span></h1>
     <p class="startTag" data-i18n="start.tag">Жестовый синтезатор: играйте руками перед камерой.</p>
     <div class="startBtns">
@@ -140,12 +139,15 @@
           <option value="ka">ქართული</option>
         </select>
       </p>
+      <!-- NIGHT-7: the privacy line, always on the start screen (rule #33); SPACE-18 step 5: beside the language, as one quiet line -->
+      <p id="nightPrivacyLine" class="night-only night-privacy-line" data-i18n="night.privacyLine">Your camera picture never leaves this device.</p>
       <p><span data-i18n="foot.feedbackText">First version — bugs and rough edges are likely. Tell me what breaks:</span> <a id="fbLink" rel="noopener"></a></p>
       <p id="startSupport" class="startSupport"><span data-i18n="foot.supportText">Handsong is made by one person, in spare time, and free for everyone. If you'd like to support its development:</span> <a id="donateLink" rel="noopener"></a></p>
       <!-- PRIV1 (rule #33, Q14): the privacy notice — what stays on the device, what the app loads, the named visitor counter -->
       <details id="privacyNote"><summary data-i18n="privacy.title">Privacy</summary>
         <p data-i18n="night.privacyBody">Your camera picture, your sound and your hand movements stay on this device.</p>
         <p data-i18n="night.privacyCount">We count visits anonymously: no cookies, no camera data, no personal data.</p></details>
+      <p class="night-only space-ops-hint" data-i18n="space.opsHint">Stand settings: press and hold the top-left corner of the screen.</p>
     </div>
   </div>
 </div>

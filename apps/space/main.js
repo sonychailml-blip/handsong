@@ -4,6 +4,7 @@ import './texts.js';   // NIGHT-7: Night's own texts join the dictionaries befor
 import './icons.js';   // NIGHT-7c: Night's own drawn icons join the shared table before the markup is filled
 import { themeBg, themeOnChange } from './theme.js';   // SPACE-18 step 2: the stand's look on the root before the first paint
 import './mark.js';   // SPACE-18: Space's own mark (the ring, «space», «hand·song») drawn into its places
+import './startbg.js';   // SPACE-18 step 5: the look's light behind the start card
 import { boot } from '../../core/legacy-ui/boot.js';
 import { shellDoors, setFaceHook } from '../../core/legacy-ui/ui.js';
 import { sceneRoomAdd, setBackground, backgroundOf, sceneInfo, scenePausing, sceneRoom, sceneLevel, sceneRest, sceneFlyPick, sceneFlyAt, sceneFlyLand } from './scene/host.js';

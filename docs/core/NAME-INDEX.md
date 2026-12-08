@@ -1562,6 +1562,10 @@ NIGHT-11 part 2 — THE START'S OWN WORDS (audit W4, W9).
 - const (5): `START_OLD`, `FLOW_OLD`, `startEnv`, `startEnvDbg`, `startDbg`
 - fn (4): `inAppShow`, `startWire`, `startFailText`, `startSay`
 
+## apps/space/startbg.js
+SPACE-18 step 5 — THE START PAGE'S OWN PICTURE: the look's light (Beam: a stage light on a ring on the floor; Gallery: a dark hall) behind the start card, drawn by stage.js into a canvas of the sta…
+- const (1): `startBgDbg`
+
 ## apps/space/still.js
 DESIGN-1 part D: THE START SCREEN'S STILL, ITS LIGHTS AND THE REVEAL (the law: pure/still.js).
 - fn (3): `stillRoomSet`, `stillWire`, `stillDbg`
@@ -2770,7 +2774,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_563 modules, 4666 exported names._
+_564 modules, 4667 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

@@ -163,4 +163,10 @@
 - `index.html`: `#spaceOps` rebuilt — tab bar `#spaceOpsTabs`, panes `spaceOpsPane-<tab>`; moved from `#nightInfo`: room sounds, music answer, quality, note field, calibration row and store note, camera, travel, effects sensitivity, hand points, reset, licences, write to us. New: `spaceOpsBack`, `spaceOpsMood`, `spaceOpsBed`, `spaceOpsNotes`, `spaceOpsFs`. `spaceOpsMore` removed.
 - `ops.js`: `OPS_TABS`, `opsTab`, the new rows; `shell.js`: the panel's doors `refresh`, `moods/mood/setMood`, `beds/bed/setBed`, `notesStay/setNotesStay`, `fs/fsToggle`; the calibration's leave closes the panel too. Texts in eight languages (tabs, background, notes); fr/it/pt and ru notes worded without the old name's letters.
 - Probe `stand.js`: words of every tab; one pane per tab + CONTROL; every setting inside the panel; mood and music listed; the background per choice.
-- Checks: check-static PASSED; probe-data PASS (116; one round: OLD NAME gone caught «calme/calma» in the new notes); browser `--app space` PASS (rounds: the identity row's three untranslated words).
+- Checks: check-static PASSED; probe-data PASS (116; one round: OLD NAME gone caught a word of the old name in the new fr/it notes); browser `--app space` PASS (rounds: the identity row's three untranslated words).
+
+# SPACE-18 step 5 (SPACE track, 2026-12-08, iteration mode): the start page in the look's design — tree hashes: apps/space acf1694d67e35292 → e1ff1d42f8a7dc1c; core 99607faa72d5effb, full 0148bb454440c3e3, night 01e48ab7b26a947a, light eb45619885105c52 unchanged
+- `apps/space/startbg.js` (new): the look's light in `#spaceStartBg` while the start screen is on; `stage.js`: `stageLayout(W, H, place)` + `stageDraw(…, place)` ('side': right of the card; tall: under it).
+- `index.html`: the start canvas; the privacy line and the panel hint moved into the card's footer. `night.css`: card tokens per look (`--space-card*`, `--space-go-*`), the footer row, the still hidden under the start, TV tier; the old `--space-start-*` gradients removed.
+- `tools/probes/space/stand.js`: the start page case (+ CONTROL). NAME-INDEX regenerated. Work-log wording: no old-name word.
+- Checks: check-static PASSED; probe-data PASS (116; one round: OLD NAME gone caught the log's own line); browser `--app space` PASS (69.3 s). Captures `tools/.out/space-18/app/start5-*.png`.

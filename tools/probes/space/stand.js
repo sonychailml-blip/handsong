@@ -16,6 +16,8 @@ import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable, demoPointsDbg }
 import { handOrder, handOrderReset } from '../../../apps/space/handorder.js';   // SPACE-17
 import { THEMES, THEME_KEY, BACKDROP_KEY, themeOf, themeSet, backdropOf, backdropSet } from '../../../apps/space/theme.js';   // SPACE-18
 import { backgroundOf } from '../../../apps/space/scene/host.js';
+import { startBgDbg } from '../../../apps/space/startbg.js';   // SPACE-18 step 5
+import { stageLayout } from '../../../apps/space/stage.js';
 import { hooks } from '../../../core/hooks.js';
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
 import { handsMax } from '../../../core/vision.js';
@@ -237,6 +239,17 @@ async function checkOps(ok, notes, $, shown){
       ok('mood and music not listed: '+JSON.stringify({ mood:$('spaceOpsMood').children.length, music:[...$('spaceOpsBed').children].map(b=>b.textContent) }), $('spaceOpsBed').children.length===4 && [...$('spaceOpsBed').children].every(b=>b.textContent && !/night\./.test(b.textContent)) && ($('spaceOpsMoodRow').hidden || $('spaceOpsMood').children.length>=2));
       ok('the More button is still there', !$('spaceOpsMore'));
       notes.push('tabs '+per.length); }
+    /* SPACE-18 step 5: the start page — the look's light in its own canvas behind the card, stopped once the stand runs; the privacy line, its
+       notice (rule #33) and the way to the panel in the card's footer; on a wide screen the light's floor ring clear of a TV's 720 px card.
+       CONTROL: the live backdrop's own place (the waiting screen's) does fall under that card */
+    { const S=$('start'), C=$('spaceStartBg'), F=S.querySelector('.startFoot'), card=S.querySelector('.startCard');
+      ok('the start canvas: '+JSON.stringify({ inStart:!!C && S.contains(C), beforeCard:!!(C && card && (C.compareDocumentPosition(card) & 4)) }), !!C && S.contains(C) && !!(C.compareDocumentPosition(card) & 4));
+      ok('the start canvas still drawing while the stand runs: '+JSON.stringify(startBgDbg()), !S.classList.contains('on') && !startBgDbg().on);
+      ok('the footer misses the privacy line, its notice or the panel hint', !!F && F.contains($('nightPrivacyLine')) && F.contains($('privacyNote')) && !!F.querySelector('.space-ops-hint'));
+      const W=1920, H=1080, cardR=W/2+360, ring=L=>L.cx-L.fw/2, side=stageLayout(W, H, 'side'), live=stageLayout(W, H);
+      ok('the start light’s ring under the card: '+Math.round(ring(side))+' ≤ '+cardR, ring(side)>cardR && side.cx+side.fw/2<=W);
+      ok('CONTROL: the waiting screen’s ring is clear of the card too ('+Math.round(ring(live))+')', ring(live)<cardR);
+      notes.push('start ring from '+Math.round(ring(side))+' px'); }
     /* Escape closes the panel */ window.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' }));
     ok('Escape did not close the panel', !opsDbg().open && P.hidden);
     ok('the panel closes by itself after 30–120 s: '+OPS.idleMs, OPS.idleMs>=30000 && OPS.idleMs<=120000);

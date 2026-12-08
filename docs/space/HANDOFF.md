@@ -128,3 +128,8 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   the screen choice, «play with right/left» and «How to play» stay only in the unused inherited card. Cards: warm black (Beam), graphite
   (Gallery). Phone: tabs in rows of three. Browser «SPACE stand page»: one pane per tab (CONTROL two panes), every setting inside the panel,
   the background per choice.
+- `SPACE-18` step 5 (2026-12-08, the founder: «I thought we were changing this page's design»): the START PAGE in the look's own design (mocks
+  A/B) — Beam: warm black card, amber hairline, centred, glowing pill button; Gallery: graphite, square corners, left text, dashes. Behind it the
+  look's light (`startbg.js` → `stageDraw(…, 'side')`, ~30 fps, only while `#start.on`), the ring clear of the card; the room's still hidden
+  under it until «Start the stand», then the room opens as before. Footer: privacy line, then language + Privacy, then the panel hint. TV size
+  tier (≥1600×900). Browser «SPACE stand page»: canvas placed and stopped, footer holds rule-#33 items, ring clear of a 720 px card (CONTROL).
