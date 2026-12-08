@@ -144,3 +144,9 @@
 - `apps/space/fonts/inter/` (copied from Light, unmodified); `tools/licences.json` «site-font-inter» lists them; `THIRD-PARTY-LICENSES.md` regenerated.
 - `tools/probes/space/stand.js`: an unused import (`handOrderDbg`) removed. NAME-INDEX regenerated.
 - Checks: check-static PASSED; probe-data PASS (116 checks); browser `--app space` PASS; captures `tools/.out/space-18/app/` (TV, laptop RU, phone KA: start, waiting, panel).
+
+# SPACE-18 step 2 (SPACE track, 2026-12-08, iteration mode): two looks — tree hashes: apps/space 231f42373eda1e38 → 1252e10b2cf88844; core, full, night, light unchanged
+- `apps/space/theme.js` (new): `THEMES` ['beam','gallery'], stored under `handsong.standTheme` (nsKey), applied on the root at import; `main.js` imports it first of the face.
+- `ops.js` + `index.html`: the panel's «Look» row (`spaceOpsLook`). `night.css`: `:root[data-space-theme="gallery"]` (white accent). Texts: `space.ops.look`, `space.theme.beam/gallery` in eight languages.
+- `tools/probes/space/stand.js`: the look case (buttons, root, stored, accent; CONTROL accent differs; restored). NAME-INDEX regenerated.
+- Checks: check-static PASSED; probe-data PASS (116); browser `--app space` PASS. Captures: `tools/.out/space-18/app/tv-en-gallery-*.png`.

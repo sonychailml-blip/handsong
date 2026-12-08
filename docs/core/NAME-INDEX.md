@@ -1565,6 +1565,11 @@ DESIGN-1 part D: THE START SCREEN'S STILL, ITS LIGHTS AND THE REVEAL (the law: p
 NIGHT-7 — NIGHT'S OWN TEXTS, both languages.
 - const (2): `NIGHT_TEXTS`, `NIGHT_LANGS`
 
+## apps/space/theme.js
+SPACE-18 step 2 — THE STAND'S LOOK.
+- const (3): `THEMES`, `THEME_KEY`, `themeOf`
+- fn (1): `themeSet`
+
 ## apps/space/tint.js
 DESIGN-1 part B: THE ROOM'S TINT ON THE INTERFACE — the current room's record names its `tint` token (its light colour in night.css; the data row «NIGHT room tint» checks dark ink on it and it on t…
 - const (1): `tintNow`
@@ -2760,7 +2765,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_561 modules, 4654 exported names._
+_562 modules, 4658 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

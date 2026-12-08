@@ -112,3 +112,6 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   (files kept; a later cleanup). Colour: `--space-brand` amber #ffc978; every interface accent is `--space-ui` (= the brand), the room's tint
   colours only the room's drawing (the hand, its glow). Next: step 2 — the two themes and their switch in the panel; step 3 — the waiting
   screen and the start card in the new look (own backdrops instead of the forest).
+- `SPACE-18` step 2 (2026-12-08): two looks, picked in the panel («Look»: Beam | Gallery; `theme.js`, `handsong.standTheme`, ids permanent,
+  default «beam»). A look is `data-space-theme` on the root; night.css gives «gallery» a white accent (`--space-gallery-brand`). Texts in
+  eight languages (`space.ops.look`, `space.theme.*`). Browser «SPACE stand page» + the look switch (CONTROL: the accent differs).

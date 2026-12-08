@@ -14,6 +14,7 @@ import { countDbg, countClear, COUNT_KEY } from '../../../apps/space/count.js'; 
 import { countParse, countCsv, COUNT } from '../../../apps/space/pure/count.js';
 import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable, demoPointsDbg } from '../../../apps/space/demo.js';
 import { handOrder, handOrderReset } from '../../../apps/space/handorder.js';   // SPACE-17
+import { THEMES, THEME_KEY, themeOf, themeSet } from '../../../apps/space/theme.js';   // SPACE-18
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
 import { handsMax } from '../../../core/vision.js';
 import { setOwnPerHand } from '../../../core/state.js';
@@ -176,6 +177,17 @@ async function checkOps(ok, notes, $, shown){
     { const Sh=$('spaceOpsShort'), s0=Sh.classList.contains('on'); Sh.click();
       ok('busy hours: '+JSON.stringify({ was:s0, lit:Sh.classList.contains('on'), stored:stored('short'), shown:!Sh.hidden, lesson:spaceLessonDbg() }), Sh.classList.contains('on')===!s0 && stored('short')===(s0 ? '0' : '1') && Sh.hidden===!spaceLessonDbg());
       Sh.click(); }
+    /* SPACE-18: the look — one button per theme, the picked one lit, on the root, stored; the interface accent follows it. CONTROL: the accent
+       under «Beam» differs from «Gallery» (a switch that changed nothing would pass the rest) */
+    { const th0=themeOf(), had=localStorage.getItem(nsKey(THEME_KEY)), acc=()=>getComputedStyle(document.documentElement).getPropertyValue('--night-brand').trim();
+      const B=[...$('spaceOpsLook').children], by=id=>B.find(b=>b.dataset.id===id);
+      try{
+        ok('the look buttons: '+B.map(b=>b.dataset.id+'='+b.textContent).join(' '), B.length===THEMES.length && B.every(b=>b.textContent===t('space.theme.'+b.dataset.id)) && B.filter(b=>b.classList.contains('on')).length===1);
+        by('beam').click(); const aB=acc(); by('gallery').click(); const aG=acc();
+        ok('CONTROL: the accent is the same in both looks: '+aB, aB!==aG);
+        ok('the look «gallery»: '+JSON.stringify({ root:document.documentElement.dataset.spaceTheme, stored:localStorage.getItem(nsKey(THEME_KEY)), lit:by('gallery').classList.contains('on'), acc:aG }),
+          document.documentElement.dataset.spaceTheme==='gallery' && localStorage.getItem(nsKey(THEME_KEY))==='gallery' && by('gallery').classList.contains('on') && !by('beam').classList.contains('on'));
+      } finally { themeSet(th0); if(had==null) localStorage.removeItem(nsKey(THEME_KEY)); else localStorage.setItem(nsKey(THEME_KEY), had); } }
     /* the music level (the stand keeps its idle share) and the language */
     const M=$('spaceOpsMusic'); M.value='0.3'; M.dispatchEvent(new Event('input'));
     const k=spaceMusicDbg().idle ? STAND.idleMusic : 1, v=bedVolumeOf();

@@ -11,7 +11,7 @@
      small accent of the interface (icon dots, switches, slider fills, links, a chosen segment, the bars, the card pictures' light) — and the ink on it. */
   --night-base:#060a12; --night-ink:#e6ecf5; --night-ink-dim:#8f9bb0;
   --night-brand:var(--space-brand); --night-on-brand:var(--space-on-brand);   /* UI-1: the brand's light IS the room's tint (Begin, the emblem's dot, the subtitle, the start's dot): lime in the forest, amber in the rain */
-  --space-brand:#ffc978; --space-on-brand:#1a1206; --space-ui:var(--space-brand); --space-on-ui:var(--space-on-brand);   /* SPACE-18: the stand's own light (look «Beam»), no longer the room's tint — the brand stays when the room changes; every interface accent (--space-ui) is the brand: the room's tint (--night-tint, set by tint.js) colours only the room's own drawing — the hand, the glow */
+  --space-brand:#ffc978; --space-on-brand:#1a1206; --space-ui:var(--space-brand); --space-on-ui:var(--space-on-brand); --space-gallery-brand:#f2efe8; --space-gallery-on-brand:#141414;   /* SPACE-18: the stand's own light (look «Beam»), no longer the room's tint — the brand stays when the room changes; every interface accent (--space-ui) is the brand: the room's tint (--night-tint, set by tint.js) colours only the room's own drawing — the hand, the glow */
   --night-tint:#c8f56a; --night-on-tint:#0b1205;   /* the forest's tint (its record); a room's own replaces it at run time */
   --night-accent:var(--space-ui);   /* the accent parts of the drawn icons (core/icons.js reads this name): they follow the room */
   --night-surface:rgba(20,28,44,.52); --night-surface-plain:rgba(12,17,28,.94); --night-hairline:rgba(200,215,240,.20); --night-raised:rgba(255,255,255,.06);
@@ -215,6 +215,8 @@ body.night-plain .night-card{ -webkit-backdrop-filter:none; backdrop-filter:none
 .night-word-dot{ color:var(--night-ink-dim); }
 .night-sub{ font-size:var(--night-fs-small); letter-spacing:.5em; color:var(--night-brand); }
 /* SPACE-18: the mark — the open ring with the brand's dot, «space» heavy, «hand·song» small (mark.js draws it) */
+/* SPACE-18 step 2: the looks (theme.js) — «Beam» is the root's own values above; «Gallery» is monochrome with a white accent */
+:root[data-space-theme="gallery"]{ --space-brand:var(--space-gallery-brand); --space-on-brand:var(--space-gallery-on-brand); }
 .space-mark{ display:inline-flex; align-items:center; gap:var(--space-mark-gap); min-height:var(--space-ring); font-family:var(--night-font-display); font-size:var(--night-fs-mark); line-height:var(--night-lh-none); color:var(--night-ink); }
 .space-ring{ flex:none; width:var(--space-ring); height:var(--space-ring); overflow:visible; }
 .space-mark .space-word{ font-weight:var(--space-fw-mark); letter-spacing:var(--space-track-mark); color:var(--night-ink); }   /* its own ink: the start card (.ov b) colours a bare <b> */

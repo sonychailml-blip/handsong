@@ -1,11 +1,12 @@
 /* SPACE-9 — THE OPERATOR'S PANEL. A press held in the top-left corner (stand.js) opens one card with the stand's own settings: the room, the
-   sound (and «a new sound for each player»), the music level, the language, the demo play, the short lesson (and its busy-hours form); «More settings» shows Night's
+   look (SPACE-18), the sound (and «a new sound for each player»), the music level, the language, the demo play, the short lesson (and its busy-hours form); «More settings» shows Night's
    controls for STAND.opsMs. It closes by itself after OPS.idleMs without a touch, on Escape, on Done. The shell gives the doors (opsWire(api));
    the switches are stored on this device under the app's own names (nsKey); nothing leaves it. A guest never sees it. */
 import { t, setLang, onLangChange, lang } from '../../core/i18n.js';
 import { nsKey } from '../../core/storens.js';
 import { logoOf, logoFromFile, logoClear } from './logo.js';   // SPACE-10
 import { countToday, countSave, countClear } from './count.js';   // SPACE-11
+import { THEMES, themeOf, themeSet } from './theme.js';   // SPACE-18
 
 export const OPS=Object.freeze({ idleMs:60000, sureMs:4000, keys:Object.freeze({ demo:'handsong.standDemo', lesson:'handsong.standLesson', short:'handsong.standShort', rotate:'handsong.standRotate' }) });
 const $=id=>document.getElementById(id);
@@ -26,6 +27,7 @@ function seg(box, items, cur, pick){ const ids=items.map(i=>i.id).join('|');
 const tg=(id, on)=>$(id).classList.toggle('on', !!on);
 function render(){ if(!open || !A) return;
   const R=A.rooms(); $('spaceOpsRoomRow').hidden=R.length<2; seg($('spaceOpsRoom'), R, A.room(), A.setRoom);
+  seg($('spaceOpsLook'), THEMES.map(id=>({ id, name:t('space.theme.'+id) })), themeOf(), themeSet);   // SPACE-18: the stand's look
   seg($('spaceOpsSound'), A.timbres(), A.timbre(), A.setTimbre);
   tg('spaceOpsRotate', A.rotate()); tg('spaceOpsDemo', A.demo()); tg('spaceOpsLesson', A.lesson()); tg('spaceOpsShort', A.short()); $('spaceOpsShort').hidden=!A.lesson();
   $('spaceOpsMusic').value=String(A.music()); $('spaceOpsLang').value=lang;
