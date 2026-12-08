@@ -104,23 +104,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   the play label, other play hands get it with their track number ('Right#3'). Voices (profile): firefly 16, handpan 8, singing bowl 6. The
   player filter already kept every hand of like size (people side by side), unchanged. Rows: «SPACE hand order (app)» 29 cases; browser
   «SPACE stand page» + four hands asked, three hands on three owners (CONTROL by side: one). Open: the cost of four hands on a real stand computer.
-- `SPACE-18` step 1 (2026-12-08, the founder: «Space must stop looking like Night»; proposals `tools/.out/space-18/` — A «Gallery», B «Beam»,
-  C «Pulse»; the founder chose A and B as two themes, step 1 = the mark, the font, the colour): the mark is an open ring with the brand's dot in
-  its gap (the circle a guest steps into) + «space» heavy + a small «hand·song» (`mark.js` draws it into every `[data-space-mark]`: the start
-  card, the waiting screen, the ⓘ card; the dot keeps `emblem-glow`, so the start's dot still flies into the room). One font: Inter (OFL, the
-  same files as Light's, `fonts/inter/`), titles at 400, never thinner (a projector eats thin strokes); Literata and Andika no longer used
-  (files kept; a later cleanup). Colour: `--space-brand` amber #ffc978; every interface accent is `--space-ui` (= the brand), the room's tint
-  colours only the room's drawing (the hand, its glow). Next: step 2 — the two themes and their switch in the panel; step 3 — the waiting
-  screen and the start card in the new look (own backdrops instead of the forest).
-- `SPACE-18` step 2 (2026-12-08): two looks, picked in the panel («Look»: Beam | Gallery; `theme.js`, `handsong.standTheme`, ids permanent,
-  default «beam»). A look is `data-space-theme` on the root; night.css gives «gallery» a white accent (`--space-gallery-brand`). Texts in
-  eight languages (`space.ops.look`, `space.theme.*`). Browser «SPACE stand page» + the look switch (CONTROL: the accent differs).
-- `SPACE-18` step 3 (2026-12-08, revised the same day — the founder: «our rooms are beautiful, why hide them behind black»): the LOOK
-  (Beam | Gallery) sets only colours, mark and cards; the BACKGROUND is separate — «Room» (the live room, the default) or «Simple» (`stage.js`:
-  the look's plain light in 2D, no WebGL, the room still heard — for a weak computer). `theme.js` `BACKDROPS`, `handsong.standBackdrop`,
-  `data-space-bg` (set in `guard.js` before the first paint); `themeBg` maps the asked room picture to «stage» only under Simple (main.js wraps
-  `hooks.scene`, read back as «forest»). The start screen shows the room's still as in Night; on Simple a CSS hint of the look. The hand's
-  light: the room's tint on the room, the brand on Simple (`--space-hand`). A look «room» stored by step 3's first form reads as Beam.
+- `SPACE-18` steps 1–3 (2026-12-08): the ring mark, Inter, the amber brand, the looks Beam | Gallery, the backgrounds Room | Simple — full text moved to `archive/HANDOFF-history.md` («SPACE-18 steps 1–3»).
 - `SPACE-18` step 4 (2026-12-08, the founder: «make it most convenient for the operator»): ONE operator panel in five tabs — Stand (look,
   background, room, logo, language, quality, full screen), Sound (sound, new per player, mood, music, music level, room sounds, the music's
   answer, notes stay), Guests (demo, lesson, busy hours, hand points, note field), Hands (setup, camera, travel, effects, reset), Report
@@ -146,3 +130,8 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   and theme colour #080808, the licences page in the stand's dark (Space only), the start's loading line, messenger box and «Try again» in the
   look's shapes, the waiting line without a lone last word; Night's Andika and Literata removed from Space. Smoke fixed for Space (its font, its
   panel). Open: the 10-hour soak; a real stand; the site's Space page still shows Night's emblem (a SITE run).
+- `SPACE-21` (2026-12-09, the founder: «make sure there is burn-in protection»): the drift now runs ALWAYS, in play too — the room (`#scene`) and
+  the 2D canvas over it (the plain light's beam and ring, the hands' lights, the camera picture) at scale 1.03 (margin 1.5 % > drift 1.1vw/1.4vh:
+  no edge ever shows), the depth bars and the logo, the start card and its light. `drift.js` pins every drift to the document's clock (startTime 0;
+  a room switch makes `#scene` anew — it rejoins the 2D canvas). Probe: in play all drift, margin law (CONTROL scale 1), one clock (CONTROL: a
+  restarted drift seen and pinned back). Waiting words still rest 20 s every 10 min.

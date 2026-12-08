@@ -184,3 +184,10 @@
 - `apps/space/manifest.json`, `index.html`: colour #080808. `night.css`: the loading line, messenger box, «Try again», `.space-wait-sub` wrap.
 - Checks: check-static PASSED; probe-data PASS (116; one round: the precache source row read the old line); browser `--app space` PASS (72.8 s); `smoke-paths --space` PASS (offline included). Captures `tools/.out/space-20/`.
 
+# SPACE-21 (SPACE track, 2026-12-09, iteration mode): burn-in care everywhere — tree hashes: apps/space 2177c80714f4c952 → e33eb4cdff222cdc; core 99607faa72d5effb, full 0148bb454440c3e3, night 01e48ab7b26a947a, light eb45619885105c52 unchanged
+- `apps/space/night.css`: the drift on `#scene`, `#canvas` (scale 1.03), the logo, the bars, the start card and its light — in every state.
+- `apps/space/drift.js` (new): every drift pinned to the document's clock (a new `#scene` rejoins the 2D canvas); `main.js` imports it.
+- `tools/probes/space/stand.js`: in play all drift, the margin law (CONTROL), one clock (CONTROL). NAME-INDEX regenerated.
+- Docs: SPACE-18 steps 1–3 moved word for word to `archive/HANDOFF-history.md` (the handoff under 20 KB).
+- Checks: check-static PASSED; browser `--app space` PASS (61.9 s); probe-data below. Captures `tools/.out/space-21/` (the drift's far points: no edge).
+

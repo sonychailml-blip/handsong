@@ -648,3 +648,10 @@ body.night-boot #start #camRetry:not([hidden]){ display:block; margin:var(--nigh
   background:transparent; color:var(--night-ink); font-family:var(--night-font-body); font-size:var(--night-fs-value); font-weight:var(--night-fw-bold); cursor:pointer; }
 body.night-boot #start #loadmsg:empty{ display:none; }
 :root{ --space-box-r:16px; } :root[data-space-theme="gallery"]{ --space-box-r:4px; }
+/* SPACE-21: burn-in care EVERYWHERE, in play too (a busy stand can be in play for hours; the rooms hold still parts — trunks, the moon, the city's
+   lamps — and the plain light holds its beam and ring): the room (#scene) and the 2D canvas over it (the plain light, the hands' lights, the camera
+   picture) drift together, a touch larger so no edge ever shows (the margin (scale − 1) / 2 stays above the drift); the depth bars and the logo drift
+   in play as well; the start page — its light and its card — drifts while it waits for the operator */
+:root{ --space-drift-scale:1.03; }
+#scene, #canvas, #nightShell .space-logo, #nightShell .night-bars, #start.on .startCard, .space-start-bg{ animation:space-drift var(--space-drift-t) ease-in-out infinite; }
+#scene, #canvas, .space-start-bg{ scale:var(--space-drift-scale); }

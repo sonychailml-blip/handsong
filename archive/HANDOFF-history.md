@@ -9171,3 +9171,22 @@ Layout: `core/` (`pure/`, `legacy-ui/`, `data/`), `apps/full/`, `apps/night/`, `
 ### SPEED-1 step 12 (2026-11-26): the forest's programs compiled all at once (`host.js parCompile`, KHR_parallel_shader_compile; sources from a throwaway context whose compile does nothing). Three's programs byte-identical on / off (forest Standard 30, Detailed 30). First opening at Standard ≈ 1–2 s quicker, Detailed ≈ the same; the longest page freeze while opening 2.0–2.6 s → 0.05 s. The rain keeps the old compile (`parCompile:false`: together 35–37 s vs 30 s alone — one program takes 25.9 s and freezes the page). Row «SPEED parallel compile» 8/0. Log: `docs/night/WORK-LOG.md`
 
 ### SPEED-1 step 11 (2026-11-25): stage 5 measured, nothing changed. The model is ready before the Begin tap already; the start waits for the FOREST: a first visit's opening at Standard ≈ 14.5 s (compile 8.8, build 4.4; one run 24.6 on a busy machine), a repeat 3.4 s. Shaders compiled all at once (KHR_parallel_shader_compile, present on the HD 4000) 5.5 + 0.4 s vs 7.2 serial standalone; the music playing during the opening costs ≈ 2 s. Proposed: parallel compile (invisible). Log: `docs/night/WORK-LOG.md`
+
+## SPACE-18 steps 1–3 (moved from docs/space/HANDOFF.md at SPACE-21, 2026-12-09, word for word)
+- `SPACE-18` step 1 (2026-12-08, the founder: «Space must stop looking like Night»; proposals `tools/.out/space-18/` — A «Gallery», B «Beam»,
+  C «Pulse»; the founder chose A and B as two themes, step 1 = the mark, the font, the colour): the mark is an open ring with the brand's dot in
+  its gap (the circle a guest steps into) + «space» heavy + a small «hand·song» (`mark.js` draws it into every `[data-space-mark]`: the start
+  card, the waiting screen, the ⓘ card; the dot keeps `emblem-glow`, so the start's dot still flies into the room). One font: Inter (OFL, the
+  same files as Light's, `fonts/inter/`), titles at 400, never thinner (a projector eats thin strokes); Literata and Andika no longer used
+  (files kept; a later cleanup). Colour: `--space-brand` amber #ffc978; every interface accent is `--space-ui` (= the brand), the room's tint
+  colours only the room's drawing (the hand, its glow). Next: step 2 — the two themes and their switch in the panel; step 3 — the waiting
+  screen and the start card in the new look (own backdrops instead of the forest).
+- `SPACE-18` step 2 (2026-12-08): two looks, picked in the panel («Look»: Beam | Gallery; `theme.js`, `handsong.standTheme`, ids permanent,
+  default «beam»). A look is `data-space-theme` on the root; night.css gives «gallery» a white accent (`--space-gallery-brand`). Texts in
+  eight languages (`space.ops.look`, `space.theme.*`). Browser «SPACE stand page» + the look switch (CONTROL: the accent differs).
+- `SPACE-18` step 3 (2026-12-08, revised the same day — the founder: «our rooms are beautiful, why hide them behind black»): the LOOK
+  (Beam | Gallery) sets only colours, mark and cards; the BACKGROUND is separate — «Room» (the live room, the default) or «Simple» (`stage.js`:
+  the look's plain light in 2D, no WebGL, the room still heard — for a weak computer). `theme.js` `BACKDROPS`, `handsong.standBackdrop`,
+  `data-space-bg` (set in `guard.js` before the first paint); `themeBg` maps the asked room picture to «stage» only under Simple (main.js wraps
+  `hooks.scene`, read back as «forest»). The start screen shows the room's still as in Night; on Simple a CSS hint of the look. The hand's
+  light: the room's tint on the room, the brand on Simple (`--space-hand`). A look «room» stored by step 3's first form reads as Beam.

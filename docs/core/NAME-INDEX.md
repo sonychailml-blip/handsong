@@ -894,6 +894,11 @@ SPACE-4 — THE DEMO PLAY, the page's side (the law: pure/demo.js).
 - const (6): `demoGhost`, `demoReal`, `demoNow`, `demoEnabled`, `demoPointsDbg`, `demoDbg`
 - fn (4): `demoFilter`, `demoTick`, `demoEnable`, `demoStartDbg`
 
+## apps/space/drift.js
+SPACE-21 — EVERY DRIFT ON ONE CLOCK.
+- const (1): `driftDbg`
+- fn (1): `driftPin`
+
 ## apps/space/early.js
 CORE-20 (audit P1) — MEDIAPIPE'S BINARY EARLY, NEVER AGAINST THE PAGE'S OWN FILES.
 - exports: none
@@ -2778,7 +2783,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_565 modules, 4669 exported names._
+_566 modules, 4671 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

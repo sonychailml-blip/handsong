@@ -18,6 +18,7 @@ import { handOrder, handOrderReset } from '../../../apps/space/handorder.js';   
 import { THEMES, THEME_KEY, BACKDROP_KEY, themeOf, themeSet, backdropOf, backdropSet } from '../../../apps/space/theme.js';   // SPACE-18
 import { backgroundOf } from '../../../apps/space/scene/host.js';
 import { startBgDbg } from '../../../apps/space/startbg.js';   // SPACE-18 step 5
+import { driftPin } from '../../../apps/space/drift.js';   // SPACE-21
 import { stageLayout } from '../../../apps/space/stage.js';
 import { hooks } from '../../../core/hooks.js';
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
@@ -326,6 +327,21 @@ async function checkRest(ok, notes, $){
     ok('the words did not come back after restMs', !standDbg().resting && await until(()=>+getComputedStyle(T).opacity>0.95, 7000));
     standHandsDbg(1); await until(()=>!standWaiting(), 2000); await frames(2);
     ok('the words drift in play: '+anim(), anim()==='none');
+    /* SPACE-21: in play the picture itself drifts — the room and the 2D canvas together (one animation), a touch larger than the screen, the
+       margin above the drift on both axes; the bars and the logo drift too. CONTROL: at scale 1 the drift would show an edge */
+    { const css=e=>e ? getComputedStyle(e) : null, R=css(document.getElementById('scene')), C=css(document.getElementById('canvas')), L=css(document.querySelector('#nightShell .space-logo')), B=css(document.querySelector('#nightShell .night-bars'));
+      const root=getComputedStyle(document.documentElement), sc=parseFloat(root.getPropertyValue('--space-drift-scale')), dx=parseFloat(root.getPropertyValue('--space-drift-x'))/100, dy=parseFloat(root.getPropertyValue('--space-drift-y'))/100;
+      const moving=[['canvas', C], ['scene', R], ['logo', L], ['bars', B]].filter(([, s])=>s).map(([n, s])=>n+':'+s.animationName);
+      ok('in play something holds still: '+moving.join(' '), moving.length>=3 && moving.every(x=>x.endsWith(':space-drift')) && (!R || R.scale===C.scale) && parseFloat(C.scale)===sc);
+      const margin=k=>(k-1)/2;
+      ok('the drift shows an edge: margin '+margin(sc)+' vs '+dx+' × '+dy, margin(sc)>dx && margin(sc)>dy);
+      ok('CONTROL: at scale 1 the edge would be hidden', !(margin(1)>dx));
+      /* one clock: the room and the 2D canvas stand at the same place of the drift; CONTROL: the 2D canvas's drift restarted (as a new canvas
+         would be) is seen apart, and pinned again it rejoins */
+      const at=id=>{ const e=document.getElementById(id), a=e && e.getAnimations().find(x=>x.animationName==='space-drift'); return a ? a.currentTime : null; }, a2=document.getElementById('canvas').getAnimations().find(x=>x.animationName==='space-drift');
+      if(document.getElementById('scene')) ok('the room and the 2D canvas drift apart: '+Math.round(at('scene'))+' / '+Math.round(at('canvas'))+' ms', Math.abs(at('scene')-at('canvas'))<50);
+      a2.startTime=document.timeline.currentTime; const apart=Math.abs(at('canvas')-a2.timeline.currentTime)>1000 || at('canvas')<1000; driftPin();
+      ok('CONTROL: a restarted drift not seen, or not pinned back: '+JSON.stringify({ apart, now:Math.round(at('canvas')) }), apart && Math.abs(at('canvas')-document.timeline.currentTime)<50); }
     notes.push(`rest every ${STAND.restEveryMs/60000} min for ${STAND.restMs/1000} s; drift ${getComputedStyle(document.documentElement).getPropertyValue('--space-drift-t').trim()}`);
   } finally{ standHandsDbg(null); }
 }
