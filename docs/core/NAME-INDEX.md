@@ -1146,6 +1146,10 @@ NIGHT-3: THE ROOM RECORD's shape and validator (pure, rule #36; data row «NIGHT
 - const (11): `ROOM_FORMAT`, `STILL_LIFE`, `ROOM_IDS`, `ROOM_LEVELS`, `ROOM_ACOUSTICS`, `TINT_INK`, `contrastOf`, `roomLook`, `roomModes`, `roomFov`, `ROOM_DAMAGES`
 - fn (1): `checkRoom`
 
+## apps/space/pure/shuffle.js
+SPACE-19 — A SHUFFLED CIRCLE: the choices in a random order, each once, then a new order; never the one playing now, so the same choice never comes twice in a row.
+- fn (1): `bagNext`
+
 ## apps/space/pure/stand.js
 SPACE-2 — THE STAND'S LAW (pure; the data row «SPACE stand loop (app)»): waiting ↔ play by the hands in view, with its own clock (dt).
 - const (3): `STAND`, `standRest`, `standNew`
@@ -1526,7 +1530,7 @@ DESIGN-1 part C: THE SETTINGS IN THREE SHORT TABS — Sound · Picture · Hands 
 ## apps/space/shell.js
 RUN 7 (C6 + C11, Night plan §5; docs/night/QUALITY.md points 4, 5, 6, 9, 10) — THE NIGHT SHELL (DOM side; the logic is core/nightui.js).
 - const (14): `LEAN_PATH`, `MUSIC_KEYS`, `musicModeOf`, `firstGpu`, `REACH`, `spaceLessonDbg`, `spaceTimbreDbg`, `spaceMusicDbg`, `nightAudioSessionDbg`, `nightEarlyDbg`, `qualityOf`, `nightClockDbg`, `nightShellDbg`, `nightSleepDbg`
-- fn (5): `nightShellWire`, `nightShellFace`, `nightMusicHoldDbg`, `qualitySet`, `nightLabelsDbg`
+- fn (6): `nightShellWire`, `nightShellFace`, `spaceMixDbg`, `nightMusicHoldDbg`, `qualitySet`, `nightLabelsDbg`
 
 ## apps/space/sound/ambience.js
 THE ROOMS' AMBIENCE (RUN 7, C4c; Night's own since CORE-7): drone + wind + distant crickets + one soft echo (NIGHT-8: + the stream), built from a room's NATURE recipe (the forest's: apps/night/room…
@@ -2774,7 +2778,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_564 modules, 4667 exported names._
+_565 modules, 4669 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

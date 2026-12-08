@@ -5,7 +5,8 @@
 import { standStart, standDbg, standResetDbg, standOpsDbg, standIdle, standWaiting, standHandsDbg, standAwayDbg, STAND } from '../../../apps/space/stand.js';
 import { learnStand, learnOn, learnEnd } from '../../../apps/space/learn.js';   // SPACE-6
 import { bedVolumeOf } from '../../../apps/space/bed.js';
-import { spaceMusicDbg, spaceTimbreDbg, spaceLessonDbg, MUSIC_KEYS } from '../../../apps/space/shell.js';
+import { spaceMusicDbg, spaceTimbreDbg, spaceLessonDbg, spaceMixDbg, MUSIC_KEYS } from '../../../apps/space/shell.js';
+import { bagNext } from '../../../apps/space/pure/shuffle.js';   // SPACE-19
 import { opsDbg, opsShow, opsTab, OPS, OPS_TABS } from '../../../apps/space/ops.js';   // SPACE-9; SPACE-18 step 4: the tabs
 import { demoEnabled } from '../../../apps/space/demo.js';
 import { nsKey } from '../../../core/storens.js';
@@ -32,7 +33,9 @@ const frames=n=>new Promise(r=>{ const f=()=>{ if(--n<=0) r(); else requestAnima
 const wait=ms=>new Promise(r=>setTimeout(r, ms));
 async function until(f, ms){ const t0=performance.now(); while(performance.now()-t0<ms){ if(f()) return true; await frames(2); } return !!f(); }
 const press=(type, x, y)=>{ const e=new Event(type, { bubbles:true }); Object.defineProperty(e, 'clientX', { value:x }); Object.defineProperty(e, 'clientY', { value:y }); document.body.dispatchEvent(e); };
-export async function checkSpaceStand(){
+/* every reset of these rows may move the mood, the sound and the music (SPACE-19): the mix is put back after them */
+export async function checkSpaceStand(){ const mix0=spaceMixDbg(); try{ return await standRows(); } finally{ spaceMixDbg(mix0); } }
+async function standRows(){
   const d=[], notes=[], ok=(what,c)=>{ if(!c) d.push(what); }, $=id=>document.getElementById(id), shown=()=>$('nightShell').classList.contains('show');
   /* SPACE-8: a stand shows the whole hand by default (Night: fingertips only) — unless this device chose fingertips */
   ok('the hand’s points: '+JSON.stringify(nightView && nightView.tips)+' (stored '+localStorage.getItem('handsong.nightJoints')+')', !!nightView && nightView.tips===(localStorage.getItem('handsong.nightJoints')==='tips'));
@@ -163,12 +166,24 @@ async function checkOps(ok, notes, $, shown){
     const S=[...$('spaceOpsSound').children], other=S.find(b=>b.dataset.id!==tim0);
     ok('the panel lists the sounds: '+S.length, S.length>=2 && S.filter(b=>b.classList.contains('on')).length===1 && !!other);
     if(other){ other.click(); ok('a sound picked in the panel did not play: '+spaceTimbreDbg()+' ≠ '+other.dataset.id, spaceTimbreDbg()===other.dataset.id && other.classList.contains('on')); spaceTimbreDbg(tim0); }
-    /* a new sound for each player: off → a reset keeps the sound; CONTROL: on → a reset changes it */
+    /* SPACE-19: a new mood, sound and music for each player — on: a reset moves all three (the music while it plays); off → a reset keeps all
+       three; CONTROL: the on case must move them. The shuffled circle: never twice in a row, every choice within each round (CONTROL: a plain
+       random pick with a stuck source repeats) */
     const R=$('spaceOpsRotate'); if(!R.classList.contains('on')) R.click();
-    let a=spaceTimbreDbg(); standResetDbg(); const turned=spaceTimbreDbg()!==a; spaceTimbreDbg(tim0);
-    R.click(); a=spaceTimbreDbg(); standResetDbg(); const kept=spaceTimbreDbg()===a;
-    ok('CONTROL: «a new sound for each player» on, yet a reset kept the sound', turned);
-    ok('«a new sound for each player» off: '+JSON.stringify({ kept, stored:stored('rotate'), lit:R.classList.contains('on') }), kept && stored('rotate')==='0' && !R.classList.contains('on'));
+    const mixA=spaceMixDbg(), seen={ timbre:new Set([mixA.timbre]), mood:new Set([mixA.mood]), bed:new Set([mixA.bed]) }; let same=0;
+    for(let i=0;i<6;i++){ const b=spaceMixDbg(); standResetDbg(); const c=spaceMixDbg(); for(const k of ['timbre','mood','bed']){ seen[k].add(c[k]); if(c[k]===b[k] && !(k==='bed' && c.bed==='off')) same++; } }
+    const nMood=$('spaceOpsMood').children.length, turned=same===0 && seen.timbre.size>1 && (nMood<2 || seen.mood.size>1) && (mixA.bed==='off' ? seen.bed.size===1 : seen.bed.size>1);
+    ok('CONTROL: «a new mood, sound and music» on, yet a reset kept one: '+JSON.stringify({ same, timbres:seen.timbre.size, moods:seen.mood.size+'/'+nMood, beds:[...seen.bed] }), turned);
+    notes.push('six players: '+seen.timbre.size+' sounds, '+seen.mood.size+' moods, music '+[...seen.bed].join('/'));
+    spaceMixDbg(mixA);
+    R.click(); const b0=spaceMixDbg(); standResetDbg(); const b1=spaceMixDbg(), kept=JSON.stringify(b0)===JSON.stringify(b1);
+    ok('«a new mood, sound and music» off: '+JSON.stringify({ kept, stored:stored('rotate'), lit:R.classList.contains('on') }), kept && stored('rotate')==='0' && !R.classList.contains('on'));
+    { const L=['a','b','c'], seq=[]; let cur='a', bag=null, s=11; const rnd=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
+      for(let i=0;i<12;i++){ const r=bagNext(L, cur, bag, rnd); bag=r.bag; seq.push(r.pick); cur=r.pick; }
+      const twice=seq.some((x,i)=>i && x===seq[i-1]);
+      ok('the shuffled circle: '+seq.join(''), !twice && new Set(seq.slice(0,4)).size===3);
+      const stuck=()=>0, plain=Array.from({ length:4 }, ()=>L[Math.floor(stuck()*L.length)]);
+      ok('CONTROL: a stuck plain pick did not repeat', plain.every(x=>x===plain[0])); }
     R.click(); ok('the switch back on was not stored: '+stored('rotate'), stored('rotate')==='1');
     /* demo play and the lesson */
     const Dm=$('spaceOpsDemo'), d0=demoEnabled(); Dm.click();

@@ -43,6 +43,7 @@ import { homeHintFor } from './pure/homehint.js';
 import { scenePausing } from './scene/host.js';
 import { noticeOf, noticeShow, noticeHide } from './notice.js';
 import { roomMusicNote } from './roomdoors.js';   // RAIN-4
+import { bagNext } from './pure/shuffle.js';   // SPACE-19
 import { QUALITIES, qualityFrom, qualityState, firstQualityOf } from './pure/quality.js';   // NIGHT-16: one quality choice
 import { filmUiWire, filmUiTick, filmBusy, filmCardOpen, filmTip } from './filmui.js';   // SHARE-3: the players' clip button
 import { themeBg } from './theme.js';   // SPACE-18 step 3
@@ -173,7 +174,7 @@ function wire(){
   for(const b of $('nightQualSeg').children) b.onclick=()=>{ qualitySet(b.dataset.q).then(()=>render()); render(); };
   $('nightHowTo').onclick=()=>{ infoShow(false); learnEnd(); learnBegin(); };   // NIGHT-17: the in-play lesson, not the cards
   cardsWire(); noticeWire(); coachWire(); setTabsWire(); learnWire(); standWire();
-  standOnReset(()=>{ countEnd(); handOrderReset(); if(learnOn()) learnEnd(); if(!D || !standRotate) return; D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); render(); });   // SPACE-4: each new player hears the next sound (SPACE-9: unless the operator keeps one); SPACE-6: their lesson ends
+  standOnReset(()=>{ countEnd(); handOrderReset(); if(learnOn()) learnEnd(); if(!D || !standRotate) return; standMix(); render(); });   // SPACE-4 / SPACE-19: each new player gets the next mood, sound and music (SPACE-9: unless the operator keeps one); SPACE-6: their lesson ends
   opsWireShell();
   standOnPlayer(()=>{ countBegin(); handOrderReset(); if(!D || !standLesson) return; learnEnd(); learnBegin(undefined, { stand:true, short:standShort }); });   // SPACE-6: each new player gets the short lesson
   /* SHARE-3: the clip button — while its card plays the clip, the room and the hands are silent (the sleep timer's level comes back after); the room cannot change while it records */
@@ -277,6 +278,20 @@ function opsWireShell(){
     fs:()=>({ can:fsCanToggle(), on:fsOn() }), fsToggle:()=>fsToggle().then(()=>render()) });
   standOnOps(()=>opsShow(true));
 }
+/* SPACE-19: each new player — the next mood, sound and music, each in its own shuffled circle (every pair of a room sounds well: the founder);
+   the music changes only while it plays (Off stays off); the operator's switch off keeps all three */
+const bags={};
+function pickNext(k, list, cur){ const r=bagNext(list, cur, bags[k]); bags[k]=r.bag; return r.pick; }
+function standMix(){
+  D.setTimbre(pickNext('timbre', D.timbres(), D.timbre()));
+  if(D.moods) D.setMood(pickNext('mood', D.moods(), D.mood()));
+  roomMusicNote();
+  const m=bedModeOf(); if(m===BED_OFF) return;
+  const n=pickNext('bed', BED_PRESETS, m); if(n!==m){ bedSetMode(n, room().bed, room().bed2); if(amb) ambienceOn(true, roomSound()); } }
+/* probe only: the mix now { timbre, mood, bed }, or set it back */
+export function spaceMixDbg(set){ if(!D) return null;
+  if(set){ if(set.timbre) D.setTimbre(set.timbre); if(set.mood && D.moods) D.setMood(set.mood); if(set.bed && set.bed!==bedModeOf()) bedSetMode(set.bed, room().bed, room().bed2); roomMusicNote(); }
+  return { timbre:D.timbre(), mood:D.mood ? D.mood() : null, bed:bedModeOf() }; }
 export const spaceTimbreDbg=id=>{ if(!D) return null; if(id) D.setTimbre(id); return D.timbre(); };   // probe only: the sound now (set it back)
 export const spaceMusicDbg=()=>({ idle:musicIdle, base:musicBase, reach:forestNow().reach });   // probe only (reach: the forest depth's current value, not the hand's aim)
 function musicLevel(){ const v=parseFloat(load(MUSIC_KEYS.vol)); if(Number.isFinite(v)) bedSetVolume(v); }

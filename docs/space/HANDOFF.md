@@ -133,3 +133,8 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   look's light (`startbg.js` → `stageDraw(…, 'side')`, ~30 fps, only while `#start.on`), the ring clear of the card; the room's still hidden
   under it until «Start the stand», then the room opens as before. Footer: privacy line, then language + Privacy, then the panel hint. TV size
   tier (≥1600×900). Browser «SPACE stand page»: canvas placed and stopped, footer holds rule-#33 items, ring clear of a 720 px card (CONTROL).
+- `SPACE-19` (2026-12-08, the founder: every pair of a room sounds well; shuffled circle; the operator can pin): at each reset (15 s without a
+  hand) the stand moves the MOOD, the SOUND and the MUSIC, each in its own shuffled circle (`apps/space/pure/shuffle.js bagNext`: random order,
+  each once per round, never the current one — no repeat in a row). Music Off stays off. The panel switch «A new mood, sound and music for each
+  player» (`handsong.standRotate`, on by default) off = all three stay. The changes are not stored (a reload starts from the operator's own
+  choice). Probe: six resets move all three (CONTROL), off keeps them, the circle law (CONTROL); the stand rows put the mix back.

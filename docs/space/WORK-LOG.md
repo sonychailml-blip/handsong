@@ -170,3 +170,10 @@
 - `index.html`: the start canvas; the privacy line and the panel hint moved into the card's footer. `night.css`: card tokens per look (`--space-card*`, `--space-go-*`), the footer row, the still hidden under the start, TV tier; the old `--space-start-*` gradients removed.
 - `tools/probes/space/stand.js`: the start page case (+ CONTROL). NAME-INDEX regenerated. Work-log wording: no old-name word.
 - Checks: check-static PASSED; probe-data PASS (116; one round: OLD NAME gone caught the log's own line); browser `--app space` PASS (69.3 s). Captures `tools/.out/space-18/app/start5-*.png`.
+
+# SPACE-19 (SPACE track, 2026-12-08, iteration mode): a new mood, sound and music for each player — tree hashes: apps/space e1ff1d42f8a7dc1c → c106b042a32ab7f7; core 99607faa72d5effb, full 0148bb454440c3e3, night 01e48ab7b26a947a, light eb45619885105c52 unchanged
+- `apps/space/pure/shuffle.js` (new): `bagNext(list, cur, bag, rnd)` — the shuffled circle. `shell.js`: `standMix` on the stand's reset (timbre, mood, music unless Off), `spaceMixDbg` (probe).
+- Texts `space.ops.rotate` in eight languages; `index.html` fallback text; OPERATOR.md / .ru.md.
+- `tools/probes/space/stand.js`: the rotate case for all three + the circle law (CONTROLS); `checkSpaceStand` puts the mix back. NAME-INDEX regenerated.
+- Checks: check-static PASSED; probe-data PASS (116); browser `--app space` PASS (59.1 s; six players: 4 sounds, 3 moods, music still/glimmer/drift). No fix rounds.
+

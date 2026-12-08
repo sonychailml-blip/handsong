@@ -25,7 +25,7 @@ Five tabs:
   lighter for a slow computer; the room is still heard). **Room**: Forest or Rain. **Client logo** — **Choose a picture** (PNG with a
   transparent background, 800 px wide or more); it shows top-right, large while the stand waits, smaller in play; **Remove** takes it away;
   it stays on this computer. **Language**. **Quality**: Detailed, Standard or Light. **Full screen**.
-- **Sound** — the instrument; **A new sound for each player**; **Mood**; **Music** (off or its three levels); **Music level** (while nobody
+- **Sound** — the instrument; **A new mood, sound and music for each player** (on: each new player gets the next of each, in a shuffled circle, never the same twice in a row; off: everything stays as you set it); **Mood**; **Music** (off or its three levels); **Music level** (while nobody
   is there it plays at about a third of it); **Room sounds**; **Music answers my notes**; **Notes stay in place**.
 - **Guests** — **Demo play when nobody is there** (once a minute a drawn hand plays a short tune); **A short lesson for each player** (six
   steps over the first minute) and **Busy hours** (three steps); **Hands on screen** (fingertips or all points); **Show the full note field**.
@@ -41,7 +41,7 @@ Five tabs:
   far behind do not.
 - The first hand in view plays the notes (left or right, either one); the same person's second hand shapes the sound, another person's hand plays notes too. The depth (moving the hand away from
   the screen) starts from each player's own nearest reach, so it works wherever they stand.
-- No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new sound, new lesson).
+- No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new mood, sound and music, new lesson).
 - Every 10 minutes with nobody there the words fade away for 20 seconds, and they drift a little all the time. This protects
   the screen from burn-in.
 - Nothing leaves the computer: no picture, no sound, no data about people. The counts are numbers only.
