@@ -111,3 +111,8 @@ Trees: apps/site fd06cd176c98b8e7 -> 22d66610454499a1. tools/site/guide.mjs (EN 
 - `tools/site/texts.mjs`: `space.faqH`, `space.faq` (six questions, EN/RU: setup, data, the report, failures, visitors, brand) from `docs/space/MARKET.md`.
 - `tools/site-pages.mjs`: the section before the contact band (tiles, `tiles-3`); `apps/site/site.css` `.tiles-3`. Pages rewritten (`--write`).
 - `node tools/site-check.mjs --shots` PASS (every page, both languages, phone and laptop; 5 controls).
+
+# SITE-15 (SITE track, 2026-12-08): a working link to Handsong Space — tree hashes: see the commit message
+- `tools/site/texts.mjs`: `LINKS.space`; home card space (badge, Try/Open, More → the page); the Space page: label, `go` «Try the stand» → the stand, `pilot` «Discuss a pilot» → #contact, `small`; «Your own world» and the brand answer: rooms and sounds; the visitors answer: up to four hands.
+- `tools/site-pages.mjs`: the space page's go link and the pilot button; the home card's buttons. `tools/licences.json`: the address in «link-site-apps», «link-space-own» removed (merged); `THIRD-PARTY-LICENSES.md` regenerated.
+- Checks: check-licences PASS (766 cases), LIC1 pass, site-check PASS.

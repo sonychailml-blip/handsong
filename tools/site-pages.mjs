@@ -125,7 +125,7 @@ function home(lang){
 ${card('light', `<span class="screen">${pic('light-card',740,1151,'')}</span>`, C.light.go, LINKS.light, C.light.more, p('light'))}
 ${card('night', pic('night-card',740,1151,''), C.night.go, LINKS.night, C.night.more, p('night'))}
 ${card('demo', `<span class="screen">${pic('demo-card',740,1151,'',true)}</span>`, C.demo.go, LINKS.demo, C.demo.more, p('demo'))}
-${card('space', wall('',true), C.space.go, p('space'), C.space.more, p('space')+'#contact')}
+${card('space', wall('',true), C.space.go, LINKS.space, C.space.more, p('space'))}
 </div>
 </section>
 ${H.watch ? `<section id="watch" class="rule"><div class="wrap watch">
@@ -147,14 +147,14 @@ function appPage(lang,page){
   const t=T[lang], P=t[page], heroPic= page==='night' ? `<div class="hero-pic hero-night">${pic('night-card',740,1151,P.picAlt)}</div>`
     : page==='demo' ? `<div class="hero-pic hero-demo"><span class="screen">${pic('demo-card',740,1151,P.picAlt)}</span></div>`
     : page==='light' ? `<div class="hero-pic hero-light"><span class="screen">${pic('light-card',740,1151,P.picAlt)}</span></div>` : `<div class="hero-pic hero-space">${wall(P.picAlt)}</div>`;
-  const goHref= page==='night' ? LINKS.night : page==='demo' ? LINKS.demo : page==='light' ? LINKS.light : '#contact';
+  const goHref= page==='night' ? LINKS.night : page==='demo' ? LINKS.demo : page==='light' ? LINKS.light : page==='space' ? LINKS.space : '#contact';   // SITE-15: the stand itself
   let body=`<section class="wrap hero">
 ${heroPic}
 <div class="hero-text">
 <span class="label">${esc(P.label)}</span>
 <h1 class="h1 h1-app">${h1(P.h1)}</h1>
 <p class="lead">${esc(P.lead)}</p>
-<div class="btns"><a class="btn btn-l" href="${goHref}">${esc(P.go)}</a>${page==='light' ? `<a class="btn btn-l btn-ghost" href="${pathOf(lang,'guide')}">${esc(GUIDE[lang].guideLink)}</a>` : ''}</div>
+<div class="btns"><a class="btn btn-l" href="${goHref}">${esc(P.go)}</a>${page==='light' ? `<a class="btn btn-l btn-ghost" href="${pathOf(lang,'guide')}">${esc(GUIDE[lang].guideLink)}</a>` : ''}${P.pilot ? `<a class="btn btn-l btn-ghost" href="#contact">${esc(P.pilot)}</a>` : ''}</div>
 ${P.small?`<p class="fine">${esc(P.small)}</p>`:''}
 </div>
 </section>

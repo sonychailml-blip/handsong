@@ -37,15 +37,13 @@ _Generated from `tools/licences.json` by `node tools/check-licences.mjs --write`
 | Donation page (PayPal.Me) — a link the person opens | — | n/a | link | https://paypal.me/ | core/legacy-ui/ui.js DONATE_URL |
 | The SVG namespace NAME «http://www.w3.org/2000/svg» — an identifier the DOM needs to create SVG elements (document.createElementNS); never fetched, nothing is sent | — | n/a | link | http://www.w3.org/2000/svg | W3C SVG specification (a namespace name, not an address the app opens) |
 | handsong.app — the brand site's own address (canonical, language alternates, the sharing picture's address); nothing is fetched from elsewhere | — | n/a | link | https://handsong.app/ | tools/site/texts.mjs ORIGIN |
-| The apps the brand site links to — Handsong (play), Handsong Night and the tech demo (our own deployments) — links the person opens | — | n/a | link | https://play.handsong.app<br>https://night.handsong.app<br>https://demo.handsong.app | tools/site/texts.mjs LINKS |
-| Handsong Space's own address (our own deployment) — named in its page's link preview (og:url, og:image), read only by the sites that show the preview | — | n/a | link | https://space.handsong.app | apps/space/index.html (SPACE-5) |
+| The apps the brand site links to — Handsong (play), Handsong Night, the tech demo and Handsong Space (our own deployments) — links the person opens | — | n/a | link | https://play.handsong.app<br>https://night.handsong.app<br>https://demo.handsong.app<br>https://space.handsong.app | tools/site/texts.mjs LINKS |
 | Handsong's social pages (YouTube, Instagram, TikTok @handsongapp) — links the person opens | — | n/a | link | https://www.youtube.com/@handsongapp<br>https://www.instagram.com/handsongapp<br>https://www.tiktok.com/@handsongapp | tools/site/texts.mjs LINKS |
 
 - **Feedback form (Google Forms) — a link the person opens** — Opened only by a tap on the start card; nothing is sent by the app.
 - **Donation page (PayPal.Me) — a link the person opens** — Opened only by a tap on the start card; nothing is sent by the app.
 - **The SVG namespace NAME «http://www.w3.org/2000/svg» — an identifier the DOM needs to create SVG elements (document.createElementNS); never fetched, nothing is sent** — RUN 7 (C11): core/icons.js builds the Night face's drawn icons and the emblem as SVG elements with this namespace name.
-- **The apps the brand site links to — Handsong (play), Handsong Night and the tech demo (our own deployments) — links the person opens** — SITE-1: opened only by a tap; the site sends nothing.
-- **Handsong Space's own address (our own deployment) — named in its page's link preview (og:url, og:image), read only by the sites that show the preview** — SPACE-5: the address the founder gives the Space Vercel project; the page itself never fetches it.
+- **The apps the brand site links to — Handsong (play), Handsong Night, the tech demo and Handsong Space (our own deployments) — links the person opens** — SITE-1: opened only by a tap; the site sends nothing. SITE-15: + Handsong Space, the stand (its address also named in its own page's link preview, og:url / og:image — the entry link-space-own of SPACE-5 merged here).
 - **Handsong's social pages (YouTube, Instagram, TikTok @handsongapp) — links the person opens** — SITE-1: plain links in the site's footer; no embed, no widget, nothing loaded from these hosts.
 
 ## Developer tools only (never shipped)

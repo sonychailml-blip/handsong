@@ -825,7 +825,7 @@
     },
     {
       "id": "link-site-apps",
-      "name": "The apps the brand site links to — Handsong (play), Handsong Night and the tech demo (our own deployments) — links the person opens",
+      "name": "The apps the brand site links to — Handsong (play), Handsong Night, the tech demo and Handsong Space (our own deployments) — links the person opens",
       "class": "link",
       "use": "link",
       "version": "—",
@@ -834,22 +834,10 @@
       "urls": [
         "https://play.handsong.app",
         "https://night.handsong.app",
-        "https://demo.handsong.app"
-      ],
-      "notes": "SITE-1: opened only by a tap; the site sends nothing."
-    },
-    {
-      "id": "link-space-own",
-      "name": "Handsong Space's own address (our own deployment) — named in its page's link preview (og:url, og:image), read only by the sites that show the preview",
-      "class": "link",
-      "use": "link",
-      "version": "—",
-      "licence": "n/a",
-      "source": "apps/space/index.html (SPACE-5)",
-      "urls": [
+        "https://demo.handsong.app",
         "https://space.handsong.app"
       ],
-      "notes": "SPACE-5: the address the founder gives the Space Vercel project; the page itself never fetches it."
+      "notes": "SITE-1: opened only by a tap; the site sends nothing. SITE-15: + Handsong Space, the stand (its address also named in its own page's link preview, og:url / og:image — the entry link-space-own of SPACE-5 merged here)."
     },
     {
       "id": "link-site-socials",
