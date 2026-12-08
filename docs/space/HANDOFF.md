@@ -89,3 +89,5 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   (4) The demo's hand: its points came from the probes' pose (fingers fanned from the pinch point) under a silhouette of another shape → both
   now from the showing hand's law (`learnhand.ghostPoints`, + `roll`), fingers curl in/out over 90/80 ms, the hand leans and sways.
   Rows: «SPACE hand order (app)», «SPACE demo play (app)» + the drawn hand read by the core's pinch rule (and its CONTROL).
+  15b: the lesson's showing hand is drawn for the hand that really plays (each track votes the camera's left/right; `handSides()`), the other
+  one for the effects steps.

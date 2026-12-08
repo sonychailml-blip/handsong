@@ -3825,6 +3825,11 @@ async function spaceOrderApp(){
   ok('CONTROL: a jump beyond match is a new hand', step([hand(0.72,0.52), hand(0.2+K.ORDER.match+0.05,0.5)])==='play,fx' && O.tracks.length===3);
   K.orderReset(O); ok('reset: the tracks gone', O.tracks.length===0);
   ok('two new hands at once: the camera’s play side first', K.orderStep(O, [A,B], t+=50, ()=>false, [1,0]).join()==='fx,play');
+  { const S=K.orderNew(); let u=0; const go=(L, sd)=>K.orderStep(S, L, u+=50, ()=>false, null, sd);
+    for(let i=0;i<3;i++) go([A], ['L']); go([A], ['R']);
+    ok('the play hand’s side by its votes (a one-frame flip changes nothing): '+K.orderSides(S).play, K.orderSides(S).play==='L' && K.orderSides(S).fx===null);
+    for(let i=0;i<3;i++) go([A,B], ['L','R']); ok('the effects hand’s side: '+K.orderSides(S).fx, K.orderSides(S).fx==='R' && K.orderSides(S).play==='L');
+    const Z=K.orderNew(); K.orderStep(Z, [A], 50); ok('CONTROL: without the camera’s sides, none', K.orderSides(Z).play===null); }
   const N=K.nearNew(), c1=K.nearStep(N, 0.1), c2=K.nearStep(N, 0.099), c3=K.nearStep(N, 0.1005);
   ok('the first size is the near point', c1 && c1.near===0.1 && c1.noise===K.NEAR.noise);
   ok('the same object while it holds', c2===c1 && c3===c1);

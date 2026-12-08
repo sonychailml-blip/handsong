@@ -19,6 +19,7 @@ import { coachSeeAdd } from './coach.js';
 import { sceneRoom } from './scene/host.js';
 import { LEARN, learnNew, learnStep } from './learnlaw.js';
 import { drawGhost, spark, ease } from './learnhand.js';
+import { handSides } from './handorder.js';   // SPACE-15
 
 const $=id=>document.getElementById(id), dist=(a,b)=>Math.hypot(a.x-b.x, a.y-b.y), READ=BUS.reader();
 const REDEMO=9000, GHOST_A=0.5;   // the movement is shown again when nothing sounds for a while; the silhouette's opacity
@@ -32,6 +33,10 @@ export const learnWant=v=>{ want=!!v; };   // «How to play» (true), Begin (fal
 export const learnDue=()=> want || asked()!=null || ((auto!=null ? auto : !query().has('probe')) && unseen());
 export const learnOn=()=>!!st;
 export const learnMenu=()=>!!st && st.step==='menu';   // the last step: the controls may show
+/* SPACE-15: the showing hand's side — at a stand the hand that really plays (the first in view, left or right) and its other one;
+   elsewhere the roles' sides */
+function drawSide(fx){ if(!stand) return fx ? fxSide : side; const S=handSides(), p=S.play || (S.fx ? (S.fx==='L' ? 'R' : 'L') : 'R');
+  return fx ? (S.fx || (p==='L' ? 'R' : 'L')) : p; }
 export const learnStand=()=>!!st && stand;   // SPACE-6: a stand's lesson runs (for one player)
 const plays=s=>handFn.ld[s]==='note' || handFn.ld[s]==='hold';
 /* → true when it began (a hand that plays notes must exist: the right one first). SPACE-6: o.stand = a stand's lesson for one player (LEARN.stand,
@@ -145,7 +150,7 @@ function draw(L, now){
   const c=colours(now); if(menuShown()){ lines(c); return; }
   const tg=target(), fxs=isFx(), D= fade>0 && !(st.step==='menu' && !L.h && !L.f) ? demo(st.step, demoT, fingersHere()) : null, al= D ? D.alpha*fade : 0;
   if(al>0.01){ dirty=true;
-    const who=fxs ? fxSide : side, s= mirrored() ? who : who==='R' ? 'L' : 'R', right= s==='R', unit=Math.min(W*.21, H*.155)*D.k, off= right ? -unit*.4 : unit*.4;   // a hand's middle is beside its pinch point
+    const who=fxs ? drawSide(true) : drawSide(false), s= mirrored() ? who : who==='R' ? 'L' : 'R', right= s==='R', unit=Math.min(W*.21, H*.155)*D.k, off= right ? -unit*.4 : unit*.4;   // a hand's middle is beside its pinch point
     /* raise, effects: where the hand should come; volume: across the middle; else in the half the person's hand is not in */
     const mid= (st.step==='menu' || fxs) && L.h && (L.f || st.step==='menu') ? W/2 : st.step==='raise' || st.step==='menu' || (fxs && !L.f) ? W*(right ? .7 : .3) : st.step==='volume' ? W/2 : fxs ? W*(L.q(9).x>W/2 ? .34 : .66) : L.h ? W*(L.p(9).x>W/2 ? .34 : .66) : W/2;
     drawGhost(ctx, { side:s, x:mid+off+D.dx*W, y:H*(.46+D.dy), unit, amt:D.amt }, k, al*GHOST_A, c.ghost, c.acc, c.acc); }

@@ -936,7 +936,7 @@ NIGHT-11 part 2 (audit P2, W5) — AN HONEST START, before any module runs.
 
 ## apps/space/handorder.js
 SPACE-15 — WHICH HAND PLAYS, the page's side (the law: pure/handorder.js).
-- const (2): `nearNow`, `handOrderDbg`
+- const (3): `handSides`, `nearNow`, `handOrderDbg`
 - fn (2): `handOrder`, `handOrderReset`
 
 ## apps/space/icons.js
@@ -1083,7 +1083,7 @@ NIGHT-13 — THE HAND'S LIGHT: WHERE IT SITS AND HOW BRIGHT (pure, rule #36; dat
 ## apps/space/pure/handorder.js
 SPACE-15 — WHICH HAND PLAYS, AND HOW NEAR (pure; the data row «SPACE hand order (app)»).
 - const (6): `ORDER`, `orderNew`, `orderReset`, `NEAR`, `nearNew`, `nearReset`
-- fn (2): `orderStep`, `nearStep`
+- fn (3): `orderStep`, `orderSides`, `nearStep`
 
 ## apps/space/pure/heard.js
 NIGHT-6 slice 1 — WHEN A SOUND IS HEARD, on the page's clock.
@@ -2756,7 +2756,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_560 modules, 4646 exported names._
+_560 modules, 4648 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

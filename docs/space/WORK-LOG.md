@@ -115,7 +115,7 @@
   `fast.mjs` (150 players, GC'd metrics every 25), `fast2.mjs` (panel opens, room switches).
 - 48 min (stopped with the session): 20 players, ~10 000 notes, 0 errors, 0 crashes, audio/wall 0.99–1.00, heap after GC 25.0 → 28.8 MB.
   150 players: listeners 389 → 389, heap +1 MB. Panel/rooms: listeners flat after one step, heap +0.3 MB per room switch. Nothing to fix.
-# SPACE-15 (SPACE track, 2026-12-08): the first hand plays, the depth's whole range, top sensitivities, a natural demo hand — tree hashes before: core 5d9bb3bf569ead97 · apps/space 96dfb5ca9a6523c5 · after: core 80c143de9ad0f7d6 (CORE-35) · apps/space 13cf6ed102c9f635 · apps/full, apps/night, apps/light unchanged
+# SPACE-15 (SPACE track, 2026-12-08): the first hand plays, the depth's whole range, top sensitivities, a natural demo hand — tree hashes before: core 5d9bb3bf569ead97 · apps/space 96dfb5ca9a6523c5 · after: core 80c143de9ad0f7d6 (CORE-35) · apps/space 76366625fe4387d4 · apps/full, apps/night, apps/light unchanged
 - New: `handorder.js` + `pure/handorder.js` (jobs by order and place; each player's near point). `main.js` frameFilter: handOrder(demo(player)).
 - `calib.js`: `near:nearNow` into handCalOpen; sensitivities 2× once (`standSens`) and after reset; the travel slider always on. `shell.js`:
   REACH 1; handOrderReset on a new player and on the reset. `learn.js`: the stand's three side-free lines. `demo.js`/`pure/demo.js`
