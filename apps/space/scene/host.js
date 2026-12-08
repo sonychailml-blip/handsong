@@ -16,10 +16,12 @@ import { BUS } from '../../../core/pure/bus.js';
 import { heardMs } from '../pure/heard.js';   // NIGHT-6 slice 1: the music bed's events shown when heard
 import { speedOff } from '../speed.js';   // SPEED-1: the rooms built as before SPEED when asked
 import { skipDarkLights } from './lightskip.js';   // SPEED-1 step 2
+import { stageDraw } from '../stage.js';   // SPACE-18 step 3
+import { themeOf } from '../theme.js';
 import { handLightNew, handLightStep } from '../pure/handlight.js';   // NIGHT-13: the hand's light between the thumb and the nearest finger
 const READ=BUS.reader();   // RUN 9: the mood at the room's opening, read-only (the frames read the bus they are given)
 
-export const BACKGROUNDS=Object.freeze(['forest','dark','camera']);
+export const BACKGROUNDS=Object.freeze(['forest','dark','camera','stage']);   // SPACE-18: «stage» = the look's own backdrop (stage.js), the room heard only
 /* RUN 9 (slice 5): THE QUALITY LEVELS — what each draws (the room's own counts: its record's levels). The scene renders at a REDUCED
    resolution (the forest is soft): scale × CSS pixels (never above 1 device pixel per CSS pixel); high 60 fps, medium 30 fps (the «Lighter
    forest»), low = no WebGL at all (the 2D stand-in). Only high has the playing light's shadow (a point light's shadow renders the scene 6 more
@@ -314,6 +316,7 @@ function backdrop(t, bus){
   if(bg==='camera') return;
   const W=cv2d.width, H=cv2d.height;
   if(bg==='dark'){ ctx.fillStyle=cv('hn-dark'); ctx.fillRect(0,0,W,H); return; }
+  if(bg==='stage'){ stageDraw(ctx, W, H, litHands(bus.get('handsView')||[]), themeOf(), t); return; }   // SPACE-18 step 3
   /* NIGHT-3 stage 5 part 2: an opening past OPEN_LATE_MS shows the stand-in (detection runs again); before it, the dark moment */
   if(opening && !opening.late && performance.now()-opening.t0>lateMs){ opening.late=true; OPENS.late++; }
   const late=opening && opening.late;

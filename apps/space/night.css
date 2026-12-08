@@ -11,7 +11,9 @@
      small accent of the interface (icon dots, switches, slider fills, links, a chosen segment, the bars, the card pictures' light) — and the ink on it. */
   --night-base:#060a12; --night-ink:#e6ecf5; --night-ink-dim:#8f9bb0;
   --night-brand:var(--space-brand); --night-on-brand:var(--space-on-brand);   /* UI-1: the brand's light IS the room's tint (Begin, the emblem's dot, the subtitle, the start's dot): lime in the forest, amber in the rain */
-  --space-brand:#ffc978; --space-on-brand:#1a1206; --space-ui:var(--space-brand); --space-on-ui:var(--space-on-brand); --space-gallery-brand:#f2efe8; --space-gallery-on-brand:#141414;   /* SPACE-18: the stand's own light (look «Beam»), no longer the room's tint — the brand stays when the room changes; every interface accent (--space-ui) is the brand: the room's tint (--night-tint, set by tint.js) colours only the room's own drawing — the hand, the glow */
+  --space-brand:#ffc978; --space-on-brand:#1a1206; --space-ui:var(--space-brand); --space-on-ui:var(--space-on-brand); --space-gallery-brand:#f2efe8; --space-gallery-on-brand:#141414;
+  --space-start-beam:radial-gradient(ellipse 40% 75% at 72% 0%, rgba(255,214,150,.16), rgba(255,214,150,0) 70%) #040404;
+  --space-start-gallery:radial-gradient(circle at 72% 20%, rgba(255,250,240,.14), rgba(255,250,240,0) 62%), linear-gradient(#16181b, #0d0e10 70%, #08090a);   /* SPACE-18: the stand's own light (look «Beam»), no longer the room's tint — the brand stays when the room changes; every interface accent (--space-ui) is the brand: the room's tint (--night-tint, set by tint.js) colours only the room's own drawing — the hand, the glow */
   --night-tint:#c8f56a; --night-on-tint:#0b1205;   /* the forest's tint (its record); a room's own replaces it at run time */
   --night-accent:var(--space-ui);   /* the accent parts of the drawn icons (core/icons.js reads this name): they follow the room */
   --night-surface:rgba(20,28,44,.52); --night-surface-plain:rgba(12,17,28,.94); --night-hairline:rgba(200,215,240,.20); --night-raised:rgba(255,255,255,.06);
@@ -64,6 +66,8 @@
   --cv-rain-sky:#1b1a2b; --cv-rain-glow:#8a5a44; --cv-rain-cloud:#5a3a4a; --cv-rain-haze:#2b2536; --cv-rain-stone:#2a2220; --cv-rain-plaster:#6b5440; --cv-rain-asphalt:#121621; --cv-rain-mist:#b9a48e;
   --cv-rain-eve-sky:#23203a; --cv-rain-eve-glow:#a06a48; --cv-rain-eve-cloud:#6a4456; --cv-rain-eve-haze:#352c40; --cv-rain-eve-stone:#2e2523; --cv-rain-eve-plaster:#76593f; --cv-rain-eve-asphalt:#141826; --cv-rain-eve-mist:#c2aa90;
   --cv-rain-after-sky:#171a2c; --cv-rain-after-glow:#6f5560; --cv-rain-after-cloud:#453848; --cv-rain-after-haze:#272838; --cv-rain-after-stone:#262224; --cv-rain-after-plaster:#5e4c42; --cv-rain-after-asphalt:#0f1420; --cv-rain-after-mist:#a8a8b4;
+  --cv-stage-beam-base:#040404; --cv-stage-beam-light:#ffd696; --cv-stage-beam-ring:#ffe2b4; --cv-stage-beam-dust:#ffe8c8;   /* SPACE-18 step 3: the looks' backdrops (stage.js) */
+  --cv-stage-gallery-top:#16181b; --cv-stage-gallery-mid:#0d0e10; --cv-stage-gallery-low:#08090a; --cv-stage-gallery-light:#fffaf0; --cv-stage-gallery-dust:#fff8eb;
   --cv-share-mark:rgba(236,230,220,.62); --cv-share-shadow:rgba(0,0,0,.5);   /* SHARE-1: the clip's quiet corner mark */
   --z-night:18;
 }
@@ -217,6 +221,12 @@ body.night-plain .night-card{ -webkit-backdrop-filter:none; backdrop-filter:none
 /* SPACE-18: the mark — the open ring with the brand's dot, «space» heavy, «hand·song» small (mark.js draws it) */
 /* SPACE-18 step 2: the looks (theme.js) — «Beam» is the root's own values above; «Gallery» is monochrome with a white accent */
 :root[data-space-theme="gallery"]{ --space-brand:var(--space-gallery-brand); --space-on-brand:var(--space-gallery-on-brand); }
+/* step 3: the showing hand and the lesson's hand in the brand's light; under «Room» in the room's (its tint, as in Night) */
+:root{ --space-hand:var(--night-brand); } :root[data-space-theme="room"]{ --space-hand:var(--night-tint); }
+/* the start screen (for the staff): a quiet hint of the look behind the card — the room's still and its lights only under «Room» */
+:root[data-space-theme="beam"] body.night-boot #start{ background:var(--space-start-beam); }
+:root[data-space-theme="gallery"] body.night-boot #start{ background:var(--space-start-gallery); }
+:root:not([data-space-theme="room"]) .night-still{ visibility:hidden; }
 .space-mark{ display:inline-flex; align-items:center; gap:var(--space-mark-gap); min-height:var(--space-ring); font-family:var(--night-font-display); font-size:var(--night-fs-mark); line-height:var(--night-lh-none); color:var(--night-ink); }
 .space-ring{ flex:none; width:var(--space-ring); height:var(--space-ring); overflow:visible; }
 .space-mark .space-word{ font-weight:var(--space-fw-mark); letter-spacing:var(--space-track-mark); color:var(--night-ink); }   /* its own ink: the start card (.ov b) colours a bare <b> */

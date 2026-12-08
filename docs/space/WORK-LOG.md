@@ -150,3 +150,10 @@
 - `ops.js` + `index.html`: the panel's «Look» row (`spaceOpsLook`). `night.css`: `:root[data-space-theme="gallery"]` (white accent). Texts: `space.ops.look`, `space.theme.beam/gallery` in eight languages.
 - `tools/probes/space/stand.js`: the look case (buttons, root, stored, accent; CONTROL accent differs; restored). NAME-INDEX regenerated.
 - Checks: check-static PASSED; probe-data PASS (116); browser `--app space` PASS. Captures: `tools/.out/space-18/app/tv-en-gallery-*.png`.
+
+# SPACE-18 step 3 (SPACE track, 2026-12-08, iteration mode): the looks' backdrops — tree hashes: apps/space 1252e10b2cf88844 → 664dfa23e08f3759; core, full, night, light unchanged
+- `apps/space/stage.js` (new): `stageDraw` (Beam / Gallery, cached still part, motes, hand lights), `stageLayout`. `scene/host.js`: background «stage».
+- `theme.js`: look «room», `themeBg`, `themeOnChange`; `main.js`: `hooks.scene` maps the asked room picture through the look; `shell.js` `forestEarly` too; `guard.js`: `data-space-theme` before the first paint.
+- `night.css`: `--cv-stage-*` canvas tokens, `--space-hand`, `--space-start-beam/gallery` on `#start`, the still hidden outside Room. `stand.js`, `learn.js`: the hand's light from `--space-hand`. Texts `space.theme.room` (8 languages).
+- `tools/probes/space/stand.js`: the backdrop per look (gallery → stage, room → forest, beam → stage; the asked picture put back).
+- Checks: check-static PASSED; probe-data PASS (116); browser `--app space` PASS after one rerun (the first rerun's network CONTROL «a worker asking an unlisted host» not caught in a 143 s run under load — the rerun passed in 68 s; reported as load noise).

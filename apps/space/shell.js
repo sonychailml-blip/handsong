@@ -45,6 +45,7 @@ import { noticeOf, noticeShow, noticeHide } from './notice.js';
 import { roomMusicNote } from './roomdoors.js';   // RAIN-4
 import { QUALITIES, qualityFrom, qualityState, firstQualityOf } from './pure/quality.js';   // NIGHT-16: one quality choice
 import { filmUiWire, filmUiTick, filmBusy, filmCardOpen, filmTip } from './filmui.js';   // SHARE-3: the players' clip button
+import { themeBg } from './theme.js';   // SPACE-18 step 3
 import { learnWire, learnFrame, learnBegin, learnEnd, learnWant, learnOn, learnMenu, learnStand } from './learn.js';   // NIGHT-17 stage 3: the in-play lesson
 
 const $=id=>document.getElementById(id), READ=BUS.reader();
@@ -223,7 +224,7 @@ $('nightStartHowTo').onclick=()=>{ if(!$('start').classList.contains('on') || ca
 /* NIGHT-11 part 3: the room the face will show begins opening now, so its first (cold) shader compile overlaps the model and the camera prompt; the
    choice read as ui.js reads it (this device's, else the profile's first); the face's own call finds it opening and leaves it */
 function forestEarly(){ const P=profileOf('profile.space'), B=P && P.backgrounds; if(!B) return; let st=null; try{ st=localStorage.getItem('handsong.nightBg'); }catch(e){}
-  if((B.includes(st) ? st : B[0])==='forest') setBackground('forest'); }   // NIGHT-7c: the audio context first (rule #1), then full screen (only with the camera already granted — NIGHT-8b), then the music
+  if((B.includes(st) ? st : B[0])==='forest') setBackground(themeBg('forest')); }   // SPACE-18 step 3: the look's backdrop unless the look is the room   // NIGHT-7c: the audio context first (rule #1), then full screen (only with the camera already granted — NIGHT-8b), then the music
 /* NIGHT-2: once the camera runs after a Begin: the calibration offer for a camera not offered yet, then the first cards when due. NIGHT-7b: the
    cards alone — the old ghost hand is gone; they count as seen only once they close (finished or skipped) */
 /* NIGHT-11 part 4: PLAY FIRST — after Begin nothing is asked and no card shows; the coaching line leads to the first note (coach.js). ?probe&oldflow keeps

@@ -15,6 +15,8 @@ import { countParse, countCsv, COUNT } from '../../../apps/space/pure/count.js';
 import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable, demoPointsDbg } from '../../../apps/space/demo.js';
 import { handOrder, handOrderReset } from '../../../apps/space/handorder.js';   // SPACE-17
 import { THEMES, THEME_KEY, themeOf, themeSet } from '../../../apps/space/theme.js';   // SPACE-18
+import { backgroundOf } from '../../../apps/space/scene/host.js';
+import { hooks } from '../../../core/hooks.js';
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
 import { handsMax } from '../../../core/vision.js';
 import { setOwnPerHand } from '../../../core/state.js';
@@ -187,6 +189,11 @@ async function checkOps(ok, notes, $, shown){
         ok('CONTROL: the accent is the same in both looks: '+aB, aB!==aG);
         ok('the look «gallery»: '+JSON.stringify({ root:document.documentElement.dataset.spaceTheme, stored:localStorage.getItem(nsKey(THEME_KEY)), lit:by('gallery').classList.contains('on'), acc:aG }),
           document.documentElement.dataset.spaceTheme==='gallery' && localStorage.getItem(nsKey(THEME_KEY))==='gallery' && by('gallery').classList.contains('on') && !by('beam').classList.contains('on'));
+        /* step 3: the looks draw their own backdrop; «Room» shows the room's picture again (the settings read both as the room's) */
+        const ask0=hooks.scene.of(); hooks.scene.set('forest'); by('gallery').click();   // the room's picture asked (the runner starts on Dark), then put back
+        const bg1=backgroundOf(); by('room').click(); const bg2=backgroundOf(); by('beam').click(); const bg3=backgroundOf();
+        ok('the backdrop per look: '+JSON.stringify({ gallery:bg1, room:bg2, beam:bg3 }), bg1==='stage' && bg2==='forest' && bg3==='stage');
+        hooks.scene.set(ask0);
       } finally { themeSet(th0); if(had==null) localStorage.removeItem(nsKey(THEME_KEY)); else localStorage.setItem(nsKey(THEME_KEY), had); } }
     /* the music level (the stand keeps its idle share) and the language */
     const M=$('spaceOpsMusic'); M.value='0.3'; M.dispatchEvent(new Event('input'));

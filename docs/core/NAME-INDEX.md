@@ -1547,6 +1547,11 @@ NIGHT-4: THE MUSIC BED v2's NODE — one AudioWorkletNode («night-bed», apps/n
 SPEED (the founder, 2026-11-23): every speed change can be undone at once.
 - const (3): `speedOff`, `speedOffDbg`, `ONE_HAND_SEARCH`
 
+## apps/space/stage.js
+SPACE-18 step 3 — THE LOOKS' OWN BACKDROPS (no WebGL; drawn by the scene host's backdrop on the 2D canvas while the background is «stage»).
+- const (1): `STAGE`
+- fn (2): `stageLayout`, `stageDraw`
+
 ## apps/space/stand.js
 SPACE-2 — THE STAND LOOP: the waiting screen, the play, the return.
 - const (13): `STAND`, `standOnReset`, `standOnPlayer`, `standIdle`, `standWaiting`, `standDbg`, `standOps`, `standOnOps`, `standOpsShow`, `standResetDbg`, `standOpsDbg`, `standHandsDbg`, `standAwayDbg`
@@ -1567,7 +1572,7 @@ NIGHT-7 — NIGHT'S OWN TEXTS, both languages.
 
 ## apps/space/theme.js
 SPACE-18 step 2 — THE STAND'S LOOK.
-- const (3): `THEMES`, `THEME_KEY`, `themeOf`
+- const (5): `THEMES`, `THEME_KEY`, `themeOf`, `themeOnChange`, `themeBg`
 - fn (1): `themeSet`
 
 ## apps/space/tint.js
@@ -2765,7 +2770,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_562 modules, 4658 exported names._
+_563 modules, 4663 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

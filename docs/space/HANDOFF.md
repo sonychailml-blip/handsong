@@ -115,3 +115,10 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
 - `SPACE-18` step 2 (2026-12-08): two looks, picked in the panel («Look»: Beam | Gallery; `theme.js`, `handsong.standTheme`, ids permanent,
   default «beam»). A look is `data-space-theme` on the root; night.css gives «gallery» a white accent (`--space-gallery-brand`). Texts in
   eight languages (`space.ops.look`, `space.theme.*`). Browser «SPACE stand page» + the look switch (CONTROL: the accent differs).
+- `SPACE-18` step 3 (2026-12-08): the looks' own backdrops — `stage.js` draws «Beam» (a warm light onto a ring on the floor, the place to
+  stand) or «Gallery» (a dark hall, soft light, a floor line) on the 2D canvas (no WebGL: the still part cached per size, 48 drifting motes, a
+  brand-coloured light at each hand); the host's new background «stage». A third look «Room» keeps the 3D room's picture. The room asked
+  («forest», the stored choice) becomes «stage» unless the look is Room (`themeBg`, main.js wraps `hooks.scene`; read back as «forest»); the
+  room is still HEARD (its nature follows the hands). Start screen: a CSS hint of the look behind the card (`--space-start-*`); the room's still
+  and its lights only under Room; `guard.js` sets the look before the first paint. Showing hand and lesson hand in `--space-hand`. Browser
+  row: the backdrop per look. Open: Settings card (Night's, «More settings») — the founder asked to rethink it; a proposal is with the founder.

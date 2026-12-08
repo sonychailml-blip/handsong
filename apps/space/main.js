@@ -2,7 +2,7 @@
 import './scalepick.js';   // CORE-20 — first of all: only the modes Night plays are fetched (before core/scales.js loads its data)
 import './texts.js';   // NIGHT-7: Night's own texts join the dictionaries before anything shows
 import './icons.js';   // NIGHT-7c: Night's own drawn icons join the shared table before the markup is filled
-import './theme.js';   // SPACE-18 step 2: the stand's look on the root before the first paint
+import { themeBg, themeOnChange } from './theme.js';   // SPACE-18 step 2: the stand's look on the root before the first paint
 import './mark.js';   // SPACE-18: Space's own mark (the ring, «space», «hand·song») drawn into its places
 import { boot } from '../../core/legacy-ui/boot.js';
 import { shellDoors, setFaceHook } from '../../core/legacy-ui/ui.js';
@@ -37,7 +37,10 @@ forestLabelWire();   // FOREST-2: only with ?forest=… in the address (otherwis
 camRestore();   // NIGHT-10: before the start — the start opens the kept camera (the default when it is gone)
 /* NIGHT-6 (the user): the current room's code and the files of its level are fetched while the start card shows, so the first opening finds them ready */
 setTimeout(()=>{ const R=ROOMS.find(r=>r.record.id===sceneRoom()); if(R && R.prefetch && sceneLevel()!=='minimal') R.prefetch({ level:sceneLevel() }).catch(()=>{}); }, 0);
-hooks.scene={ set:setBackground, of:backgroundOf, info:sceneInfo };   // CORE-8: the shared UI (backgrounds, the latency meter's scene line) reaches the host through this door
+/* SPACE-18 step 3: the room's picture asked becomes the look's own backdrop (themeBg); read back as «forest», so the settings show the choice made */
+let bgAsked='forest';
+hooks.scene={ set:m=>{ bgAsked=m; return setBackground(themeBg(m)); }, of:()=>{ const b=backgroundOf(); return b==='stage' ? 'forest' : b; }, info:sceneInfo };
+themeOnChange(()=>{ hooks.scene.set(bgAsked); });   // CORE-8: the shared UI (backgrounds, the latency meter's scene line) reaches the host through this door
 /* CORE-7: the ambience enters the engine through the core door (both engine instances find it); NIGHT-3: built from the room's nature recipe.
    NIGHT-3 stage 5 part 2: two nature slots (the second parked); each set plays the CURRENT room's recipe — after a switch the slots crossfade */
 { const N=ROOMS[0].record.nature;

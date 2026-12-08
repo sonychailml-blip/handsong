@@ -57,7 +57,7 @@ function pose(ms){ const u=ms%STAND.cycleMs, amt=[0,0,0,0];
   for(let f=0;f<4;f++){ const a=1700+f*760; amt[f]=seg(u,a,a+220)*(1-seg(u,a+480,a+680)); }
   return { amt, dy:0.3*(1-seg(u,150,1400)), alpha:seg(u,0,400)*(1-seg(u,STAND.cycleMs-700,STAND.cycleMs-100)) }; }
 function colours(now){ if(C && now-cT<1000) return C; cT=now; const s=getComputedStyle(document.documentElement), v=n=>s.getPropertyValue(n).trim();
-  return C={ ghost:v('--night-cv-ghost'), acc:v('--night-tint') }; }
+  return C={ ghost:v('--night-cv-ghost'), acc:v('--space-hand') }; }   // SPACE-18: the look's light (the room's under «Room»)
 function wipe(){ if(ctx && dirty){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height); dirty=false; } }
 function draw(now){
   const cv=$('spaceWaitCv'); if(!cv) return; const W=cv.clientWidth, H=cv.clientHeight, k=Math.min(2, window.devicePixelRatio||1), w=Math.round(W*k), h=Math.round(H*k);

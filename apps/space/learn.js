@@ -121,7 +121,7 @@ function demo(step, ms, k){
 }
 /* the room's tint changes with the room: read again at most once a second */
 function colours(now){ if(C && now-cT<1000) return C; cT=now; const s=getComputedStyle(document.documentElement), v=n=>s.getPropertyValue(n).trim();
-  return C={ ghost:v('--night-cv-ghost'), acc:v('--night-tint') }; }
+  return C={ ghost:v('--night-cv-ghost'), acc:v('--space-hand') }; }   // SPACE-18: the look's light (the room's under «Room»)
 function wipe(){ if(ctx && dirty){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height); dirty=false; } }
 
 /* once per screen frame from the shell's tick: x = { paused (Settings, a card, sleep, the calibration…: the lesson waits, unseen), fx (the effect values) } */
