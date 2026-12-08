@@ -996,6 +996,10 @@ SPACE-10 — THE CLIENT'S LOGO: a picture the operator chooses on this device (t
 SPLIT-2: the Night app's entry: its shell, its rooms, its profile (NIGHT-7b: the ghost light is gone — the first cards replace it).
 - const (2): `START_ROOM_MS`, `startRoomDbg`
 
+## apps/space/mark.js
+SPACE-18 — SPACE'S OWN MARK (our own drawing, rule #32): an open ring — the circle a guest steps into — with the brand's dot in its gap, then «space» and a small «hand·song».
+- exports: none
+
 ## apps/space/notice.js
 NIGHT-11 — ONE NOTICE LINE for what needs the person's tap now: the sound stopped by the phone («Tap to continue»), the camera that stopped (part 1), a start problem shown in the forest.
 - const (3): `NOTICE_PRI`, `noticeOf`, `noticeDbg`
@@ -2756,7 +2760,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_560 modules, 4654 exported names._
+_561 modules, 4654 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

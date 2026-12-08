@@ -137,3 +137,10 @@
 - Docs: OPERATOR.md / .ru.md — up to four hands, another person's hand plays notes.
 - Rows: data «SPACE hand order (app)» 29 cases (one old expectation changed: a new hand while the effects hand is only lost a moment now plays);
   browser «SPACE stand page»: the detector asks for four; three right hands → three owners (CONTROL: owners by side → one).
+
+# SPACE-18 step 1 (SPACE track, 2026-12-08, iteration mode): the mark, the font, the colour — tree hashes: apps/space fcd2d9b5ae210aaa → 231f42373eda1e38; core 99607faa72d5effb, full, night, light unchanged
+- `apps/space/mark.js` (new): the ring mark into `[data-space-mark]` (three places in `index.html`); `main.js` imports it after the icons.
+- `apps/space/night.css`: «Space Inter» faces; display and body fonts → Inter, `--night-fw-light` 400; `--space-brand`, `--space-ui`; every `var(--night-tint)` / `var(--night-on-tint)` of the interface → `--space-ui` / `--space-on-ui`; the mark's tokens; the waiting words' accent and step numbers in the brand.
+- `apps/space/fonts/inter/` (copied from Light, unmodified); `tools/licences.json` «site-font-inter» lists them; `THIRD-PARTY-LICENSES.md` regenerated.
+- `tools/probes/space/stand.js`: an unused import (`handOrderDbg`) removed. NAME-INDEX regenerated.
+- Checks: check-static PASSED; probe-data PASS (116 checks); browser `--app space` PASS; captures `tools/.out/space-18/app/` (TV, laptop RU, phone KA: start, waiting, panel).

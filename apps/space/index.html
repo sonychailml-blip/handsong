@@ -78,7 +78,7 @@
     <!-- RUN 7 (C7): THE NIGHT START — the same card restyled when the app boots in Night (body.night-boot): the emblem and the wordmark, the
          two setup tips (NIGHT-7b: always shown; no saved flag hides them), «Begin» = the same start handler as Play (rule #1: the sound
          starts in this click); the privacy notice stays (rule #33). The space before «night» keeps the words apart without the styles. -->
-    <div class="night-only night-start-head"><span data-svg="emblem"></span><span class="night-word">hand<span class="night-word-dot">·</span>song</span> <span class="night-sub">space</span></div>
+    <div class="night-only night-start-head"><span class="space-mark" data-space-mark></span></div>
     <!-- SPACE-2: the stand demo's card — what the person will see, how to set the camera, one start button -->
     <p class="night-only space-kicker" data-i18n="space.kicker">Stand demo</p>
     <p id="spaceDemo" class="night-only space-demo" data-i18n="space.demo">The screen waits.</p>
@@ -660,7 +660,7 @@
   </div>
   <!-- SPACE-7: the waiting screen, look B «Poster»: the wordmark, the headline, one line, three steps on a shade at the left; the showing hand on the right (stand.js) -->
   <div id="spaceWait" class="space-wait" hidden><div class="space-wait-shade" aria-hidden="true"></div><canvas id="spaceWaitCv" class="space-wait-cv" aria-hidden="true"></canvas>
-    <div class="space-wait-mark" aria-hidden="true"><span class="night-word">hand<span class="night-word-dot">·</span>song</span> <span class="night-sub">space</span></div>
+    <div class="space-wait-mark" aria-hidden="true"><span class="space-mark" data-space-mark></span></div>
     <div id="spaceWaitText" class="space-wait-text" role="status" aria-live="polite">
       <h2 class="space-wait-h"><span data-i18n="space.wait1">Play music</span> <em data-i18n="space.wait2">with your hands</em></h2>
       <p class="space-wait-sub" data-i18n="space.waitSub">No instrument, no lessons. Just raise your hand.</p>
@@ -749,7 +749,7 @@
     </section>
     </div>
     <div class="night-about">
-      <span class="night-mark"><span data-svg="emblem"></span><span class="night-word">hand<span class="night-word-dot">·</span>song</span> <span class="night-sub">space</span></span>
+      <span class="night-mark"><span class="space-mark" data-space-mark></span></span>
       <!-- NIGHT-12 (the founder): no privacy or headphones lines here; the privacy line lives on the start screen only -->
       <button id="nightHowTo" class="night-lnk" data-i18n="night.howTo">How to play</button>
       <!-- NIGHT-15: the third-party licences, a plain page beside this one (written by tools/check-licences.mjs --write and by the build) -->

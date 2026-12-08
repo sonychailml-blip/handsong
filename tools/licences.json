@@ -650,7 +650,7 @@
     },
     {
       "id": "site-font-inter",
-      "name": "Inter (text font of the brand site handsong.app and of Handsong, code id light) — The Inter Project Authors",
+      "name": "Inter (text font of the brand site handsong.app, of Handsong, code id light, and of Handsong Space) — The Inter Project Authors",
       "class": "font",
       "use": "shipped",
       "version": "Google Fonts v20, variable weight axis (400–600 used), latin + cyrillic subsets (woff2), unmodified",
@@ -662,9 +662,12 @@
         "apps/site/fonts/OFL-Inter.txt",
         "apps/light/fonts/inter/inter-latin.woff2",
         "apps/light/fonts/inter/inter-cyrillic.woff2",
-        "apps/light/fonts/inter/OFL.txt"
+        "apps/light/fonts/inter/OFL.txt",
+        "apps/space/fonts/inter/inter-latin.woff2",
+        "apps/space/fonts/inter/inter-cyrillic.woff2",
+        "apps/space/fonts/inter/OFL.txt"
       ],
-      "notes": "SITE-1: the founder's approved site design (variant B) names Inter; self-hosted from the site's own origin instead of Google Fonts (no third-party request). LIGHT-2: the same files, unmodified, are Light's text font (apps/light/fonts/inter/; the founder chose the look at LIGHT-1).",
+      "notes": "SITE-1: the founder's approved site design (variant B) names Inter; self-hosted from the site's own origin instead of Google Fonts (no third-party request). LIGHT-2: the same files, unmodified, are Light's text font (apps/light/fonts/inter/; the founder chose the look at LIGHT-1). SPACE-18: the same files, unmodified, are Space's one font (apps/space/fonts/inter/; the founder chose the looks «Gallery» and «Beam», 2026-12-08).",
       "replace": "kept — the font of the founder's approved site design (SITE-1)"
     },
     {

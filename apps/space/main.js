@@ -2,6 +2,7 @@
 import './scalepick.js';   // CORE-20 — first of all: only the modes Night plays are fetched (before core/scales.js loads its data)
 import './texts.js';   // NIGHT-7: Night's own texts join the dictionaries before anything shows
 import './icons.js';   // NIGHT-7c: Night's own drawn icons join the shared table before the markup is filled
+import './mark.js';   // SPACE-18: Space's own mark (the ring, «space», «hand·song») drawn into its places
 import { boot } from '../../core/legacy-ui/boot.js';
 import { shellDoors, setFaceHook } from '../../core/legacy-ui/ui.js';
 import { sceneRoomAdd, setBackground, backgroundOf, sceneInfo, scenePausing, sceneRoom, sceneLevel, sceneRest, sceneFlyPick, sceneFlyAt, sceneFlyLand } from './scene/host.js';

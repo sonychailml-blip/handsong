@@ -13,7 +13,7 @@ import { logoOf, logoClear, logoApply, LOGO } from '../../../apps/space/logo.js'
 import { countDbg, countClear, COUNT_KEY } from '../../../apps/space/count.js';   // SPACE-11
 import { countParse, countCsv, COUNT } from '../../../apps/space/pure/count.js';
 import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable, demoPointsDbg } from '../../../apps/space/demo.js';
-import { handOrder, handOrderReset, handOrderDbg } from '../../../apps/space/handorder.js';   // SPACE-17
+import { handOrder, handOrderReset } from '../../../apps/space/handorder.js';   // SPACE-17
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
 import { handsMax } from '../../../core/vision.js';
 import { setOwnPerHand } from '../../../core/state.js';

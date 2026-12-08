@@ -104,3 +104,11 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   the play label, other play hands get it with their track number ('Right#3'). Voices (profile): firefly 16, handpan 8, singing bowl 6. The
   player filter already kept every hand of like size (people side by side), unchanged. Rows: «SPACE hand order (app)» 29 cases; browser
   «SPACE stand page» + four hands asked, three hands on three owners (CONTROL by side: one). Open: the cost of four hands on a real stand computer.
+- `SPACE-18` step 1 (2026-12-08, the founder: «Space must stop looking like Night»; proposals `tools/.out/space-18/` — A «Gallery», B «Beam»,
+  C «Pulse»; the founder chose A and B as two themes, step 1 = the mark, the font, the colour): the mark is an open ring with the brand's dot in
+  its gap (the circle a guest steps into) + «space» heavy + a small «hand·song» (`mark.js` draws it into every `[data-space-mark]`: the start
+  card, the waiting screen, the ⓘ card; the dot keeps `emblem-glow`, so the start's dot still flies into the room). One font: Inter (OFL, the
+  same files as Light's, `fonts/inter/`), titles at 400, never thinner (a projector eats thin strokes); Literata and Andika no longer used
+  (files kept; a later cleanup). Colour: `--space-brand` amber #ffc978; every interface accent is `--space-ui` (= the brand), the room's tint
+  colours only the room's drawing (the hand, its glow). Next: step 2 — the two themes and their switch in the panel; step 3 — the waiting
+  screen and the start card in the new look (own backdrops instead of the forest).
