@@ -1888,7 +1888,7 @@ async function nightPrecacheList(){
   n++; if(!sw.includes('await fill(FILES.filter(f=>!f[4]));') || !sw.includes("for(const mode of ['force-cache', 'reload'])") || !sw.includes("t==='handsong-night-topup'") || !(await rd('apps/night/update.js')).includes("type:'handsong-night-topup'"))
     miss('the worker lost NIGHT-14b\'s install (the start files only, the browser\'s copy first, the top-up at the page\'s word)');
   const B=await rd('tools/build.mjs');
-  n++; if(!/if\(NIGHTLIKE\) pc=writePrecache\(OUT, precachePaths\(OUT, seen, inApp\(NIGHT_SKIP\), inApp\(NIGHT_INCLUDE\)\), inApp\(NIGHT_LATER\), inApp\(NIGHT_DEMAND\)\)/.test(B) || !/const NIGHTLIKE=app==='night' \|\| app==='space', inApp=/.test(B)) miss('the build does not write Night\'s list (and only Night\'s and its copy Space\'s, each on its own folder)');   // SPACE-5
+  n++; if(!/if\(NIGHTLIKE\) pc= app==='space' \? writePrecache\(OUT, precachePaths\(OUT, seen, inApp\(NIGHT_SKIP\), inApp\(NIGHT_INCLUDE\)\), inApp\(\[\.\.\.NIGHT_LATER, \.\.\.NIGHT_DEMAND\]\), \[\]\)\s*: writePrecache\(OUT, precachePaths\(OUT, seen, inApp\(NIGHT_SKIP\), inApp\(NIGHT_INCLUDE\)\), inApp\(NIGHT_LATER\), inApp\(NIGHT_DEMAND\)\)/.test(B) || !/const NIGHTLIKE=app==='night' \|\| app==='space', inApp=/.test(B)) miss('the build does not write Night\'s list (and only Night\'s and its copy Space\'s, each on its own folder; Space: the rain with the later files, nothing on demand)');   // SPACE-5; SPACE-20
   return { cases:n, total:d.length, differences:d, notes };
 }
 /* DESIGN-1 part B — «NIGHT room tint (app)»: every real room names a tint token whose colour (night.css --cv-<token>) is light enough for the

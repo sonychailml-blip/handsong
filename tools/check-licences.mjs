@@ -188,13 +188,17 @@ export function nightLicenceItems(reg, has=()=>true, app='night'){   // has(file
   const dir=LICENCE_PAGES[app].dir+'/', third=it=>!['own-work','AI-generated','n/a'].includes(it.licence), ours=f=>(f.startsWith('core/') || f.startsWith(dir)) && has(f);
   return reg.items.filter(it=>it.use==='shipped' && third(it) && ['code','model','sound','image','font','ir'].includes(it.class) && (it.files||[]).some(ours));
 }
+/* SPACE-20: Space's page in the stand's own dark (warm black, amber marks) — Night's page stays as it was */
+const SPACE_LICENCE_STYLE='<style>body{ font:16px/1.55 system-ui, "Segoe UI", sans-serif; max-width:46em; margin:0 auto; padding:40px 20px; background:#080808; color:#e8e4dc; }'
+  +' h1{ font-size:30px; font-weight:750; letter-spacing:-.01em; color:#fff4e6; } p{ color:#b9b2a6; } ul{ padding-left:1.2em; margin-top:2em; } li{ margin:0 0 1.2em; } li::marker{ color:#ffc978; }'
+  +' b{ color:#fff4e6; } i{ font-style:normal; color:#ffc978; } small{ color:#8a8478; word-break:break-word; }</style>';
 export function renderNightLicences(reg, has, app='night'){
   const N=LICENCE_PAGES[app].name;
   const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'), bare=x=>esc(String(x).replace(/https?:\/\//g,''));
   const row=it=>`<li><b>${esc(it.name)}</b><br>${esc(it.version)} · <i>${esc(it.licence)}</i><br><small>${bare(it.source)}</small></li>`;
   return ['<!doctype html>','<html lang="en">','<head>','<meta charset="utf-8">',NIGHT_CSP,
     '<meta name="viewport" content="width=device-width, initial-scale=1">','<meta name="color-scheme" content="dark light">','<title>Licences · Лицензии — '+N+'</title>',
-    '<style>body{ font:16px/1.5 system-ui, sans-serif; max-width:46em; margin:0 auto; padding:16px; } li{ margin:0 0 1em; } small{ opacity:.8; word-break:break-word; }</style>','</head>','<body>',
+    app==='space' ? SPACE_LICENCE_STYLE : '<style>body{ font:16px/1.5 system-ui, sans-serif; max-width:46em; margin:0 auto; padding:16px; } li{ margin:0 0 1em; } small{ opacity:.8; word-break:break-word; }</style>','</head>','<body>',
     '<!-- Generated from tools/licences.json by node tools/check-licences.mjs --write (and again by tools/build.mjs) — do not edit by hand. -->',
     '<h1>Licences · Лицензии</h1>',
     '<p>'+N+' uses these works by others, each under its own licence. Nothing here is sent anywhere.</p>',

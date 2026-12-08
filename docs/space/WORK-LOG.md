@@ -177,3 +177,10 @@
 - `tools/probes/space/stand.js`: the rotate case for all three + the circle law (CONTROLS); `checkSpaceStand` puts the mix back. NAME-INDEX regenerated.
 - Checks: check-static PASSED; probe-data PASS (116); browser `--app space` PASS (59.1 s; six players: 4 sounds, 3 moods, music still/glimmer/drift). No fix rounds.
 
+# SPACE-20 (SPACE track, 2026-12-08, iteration mode): offline proved, the polish pass — tree hashes: apps/space c106b042a32ab7f7 → 2177c80714f4c952; core 99607faa72d5effb, full 0148bb454440c3e3, night 01e48ab7b26a947a, light eb45619885105c52 unchanged
+- `tools/smoke-paths.mjs`: `spacePrecacheRow` (offline, CONTROL), run by `--space`; Space's font and operator panel in the built-page checks (Night's unchanged).
+- `tools/build.mjs`: Space's precache — the rain's media with the later files, none on demand; data row «NIGHT precache list (app)» reads both branches.
+- `tools/space-icons.mjs` (new) → `apps/space/icons/icon-*.png`; `tools/site-images.mjs` `spaceShare` → `apps/space/icons/og.jpg`; `tools/check-licences.mjs` Space's page style (Night's page byte-identical); register: «space-app-icons», the share picture's source, Space's Andika/Literata files removed (files deleted, `@font-face` gone).
+- `apps/space/manifest.json`, `index.html`: colour #080808. `night.css`: the loading line, messenger box, «Try again», `.space-wait-sub` wrap.
+- Checks: check-static PASSED; probe-data PASS (116; one round: the precache source row read the old line); browser `--app space` PASS (72.8 s); `smoke-paths --space` PASS (offline included). Captures `tools/.out/space-20/`.
+

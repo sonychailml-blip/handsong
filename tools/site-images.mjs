@@ -176,6 +176,33 @@ async function nightShare(o=NIGHT_SHARE){
   if(!r) throw new Error(o.tag+': no encoding under 150 KB');
   await writeFile(path.join(ROOT,o.out), dataBuf(r.u)); log(`${o.tag}: ${o.out} quality ${r.q}, ${r.n} bytes`); await ctx.close();
 }
+/* SPACE-20: Space's link picture in its own look (SPACE-18): the forest frame under a warm dark veil, the stand's mark — the open ring with the amber
+   dot in its gap — beside «space», a small «hand·song», then two lines; Inter (Space's own face, apps/space/fonts/inter); ≤ 150 KB */
+async function spaceShare(o=SPACE_SHARE){
+  if(!(await exists(RAW))) await renderForest();
+  const ctx=await browser.newContext({ viewport:{ width:1200, height:800 }, deviceScaleFactor:1 }), p=await ctx.newPage(); await p.goto(`${base}/apps/site/404.html`);
+  await p.evaluate(async ()=>{ const f=new FontFace('Space Inter', 'url(/apps/space/fonts/inter/inter-latin.woff2)', { weight:'100 900' }); await f.load(); document.fonts.add(f); });
+  const r=await p.evaluate(async ([BUDGET, O])=>{
+    const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src='/tools/.site-src/forest-raw.png'; });
+    const W=1200, H=630, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+    const sh=img.height*0.9, sw=sh*W/H, sx=Math.max(0, Math.min(img.width-sw, img.width*0.47-sw/2)), sy=Math.max(0, Math.min(img.height-sh, img.height*0.55-sh/2));
+    g.filter='brightness(1.15) contrast(1.04) saturate(0.85)'; g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H); g.filter='none';
+    const rg=g.createRadialGradient(W/2, H*0.45, 40, W/2, H*0.45, W*0.62); rg.addColorStop(0,'rgba(8,7,6,0.80)'); rg.addColorStop(0.6,'rgba(8,7,6,0.55)'); rg.addColorStop(1,'rgba(8,7,6,0.35)');
+    g.fillStyle=rg; g.fillRect(0,0,W,H);
+    /* the mark (units of 100 → k px): ring centre 50, 51.2, radius 40, stroke 11, the gap at the top; the dot at 50, 12, r 10 */
+    g.font='750 132px "Space Inter"'; g.letterSpacing='-4px'; const ww=g.measureText('space').width, k=1.3, mw=100*k, gap=34, x0=(W-(mw+gap+ww))/2, base=300, mx=x0, my=base-0.92*mw;
+    const cx=mx+50*k, cy=my+51.2*k, half=Math.asin(19/40);
+    g.strokeStyle='#f6f1e8'; g.lineWidth=11*k; g.lineCap='round'; g.beginPath(); g.arc(cx, cy, 40*k, -Math.PI/2+half, 1.5*Math.PI-half); g.stroke();
+    g.shadowBlur=40; g.shadowColor='rgba(255,201,120,0.9)'; g.fillStyle='#ffc978'; g.beginPath(); g.arc(mx+50*k, my+12*k, 10*k, 0, 7); g.fill(); g.shadowBlur=0;
+    g.textAlign='left'; g.textBaseline='alphabetic'; g.fillStyle='#f6f1e8'; g.shadowBlur=18; g.shadowColor='rgba(0,0,0,0.6)'; g.fillText('space', x0+mw+gap, base);
+    g.font='600 30px "Space Inter"'; g.letterSpacing='4px'; g.fillStyle='#b9b2a6'; g.textAlign='center'; g.fillText('hand·song', W/2, base+58);
+    g.font='500 34px "Space Inter"'; g.letterSpacing='0px'; g.fillStyle='#f3efe8'; g.fillText(O.l1, W/2, base+150);
+    g.font='400 24px "Space Inter"'; g.fillStyle='#ffc978'; g.fillText(O.l2, W/2, base+196);
+    const size=u=>Math.floor((u.length-u.indexOf(',')-1)*3/4);
+    for(let q=0.9;q>0.3;q-=0.04){ const u=c.toDataURL('image/jpeg', q); if(size(u)<=BUDGET) return { u, q:+q.toFixed(2), n:size(u) }; } return null; }, [150*1024, o]);
+  if(!r) throw new Error(o.tag+': no encoding under 150 KB');
+  await writeFile(path.join(ROOT,o.out), dataBuf(r.u)); log(`${o.tag}: ${o.out} quality ${r.q}, ${r.n} bytes`); await ctx.close();
+}
 async function capture(name, url, ready){
   const ctx=await browser.newContext({ viewport:{ width:390, height:607 }, deviceScaleFactor:2, locale:'en-US', isMobile:true, hasTouch:true });
   const p=await ctx.newPage(); await p.goto(url, { waitUntil:'networkidle', timeout:90e3 }); if(ready) await p.waitForSelector(ready, { state:'visible', timeout:60e3 }); await p.waitForTimeout(2500);
@@ -209,6 +236,6 @@ try{
   if(want('icons')) await icons();
   if(ONLY==='video') await videos();
   if(ONLY==='night-share') await nightShare();   // NIGHT-17: only when asked
-  if(ONLY==='space-share') await nightShare(SPACE_SHARE);   // SPACE-5
+  if(ONLY==='space-share') await spaceShare();   // SPACE-5; SPACE-20: Space's own mark and look
   if(ONLY==='share') await share();   // LIGHT-25: only when asked   // SITE-8: only when asked (it needs the clip from tools/perform)
 } finally { await browser.close().catch(()=>{}); srv.close(); }

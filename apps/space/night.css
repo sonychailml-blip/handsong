@@ -75,20 +75,13 @@
 /* DESIGN-1: the tint is a registered colour, so a room switch EASES it (the root's transition) instead of snapping */
 @property --night-tint{ syntax:'<color>'; inherits:true; initial-value:#c8f56a; }
 :root{ transition:--night-tint var(--night-tint-ms) var(--night-ease); }
-/* RUN 7 (C11): the Night face's fonts, self-hosted from our own origin (CSP default-src 'self'), register entries font-andika / font-literata
-   (LIC1). Andika ships UNMODIFIED (its licence reserves the name); Literata as its latin + cyrillic subsets (no reserved name). */
+/* SPACE-20: Night's Andika and Literata are gone from Space (Inter took their places at SPACE-18); fonts self-hosted from our own origin */
 /* LANG-1: Georgian (Mkhedruli, Mtavruli, Asomtavruli/Nuskhuri) — Noto Sans Georgian, OFL-1.1, unmodified fontsource subsets; fetched only when a Georgian letter shows */
 @font-face{ font-family:"Night Georgian"; font-style:normal; font-weight:400; font-display:swap; src:url(fonts/noto-georgian/noto-sans-georgian-georgian-400-normal.woff2) format("woff2"); unicode-range:U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F; }
 @font-face{ font-family:"Night Georgian"; font-style:normal; font-weight:700; font-display:swap; src:url(fonts/noto-georgian/noto-sans-georgian-georgian-700-normal.woff2) format("woff2"); unicode-range:U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F; }
 /* SPACE-18: Inter is Space's one font (OFL, the same files as Light's); titles at 400, never thinner — a projector eats thin strokes */
 @font-face{ font-family:"Space Inter"; font-weight:100 900; font-display:swap; src:url(fonts/inter/inter-cyrillic.woff2) format("woff2"); unicode-range:U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face{ font-family:"Space Inter"; font-weight:100 900; font-display:swap; src:url(fonts/inter/inter-latin.woff2) format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face{ font-family:"Andika"; font-style:normal; font-weight:400; font-display:swap; src:url(fonts/andika/Andika-Regular.woff2) format("woff2"); }
-@font-face{ font-family:"Andika"; font-style:normal; font-weight:700; font-display:swap; src:url(fonts/andika/Andika-Bold.woff2) format("woff2"); }
-@font-face{ font-family:"Literata"; font-style:normal; font-weight:300; font-display:swap; src:url(fonts/literata/literata-300-cyrillic.woff2) format("woff2");
-  unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face{ font-family:"Literata"; font-style:normal; font-weight:300; font-display:swap; src:url(fonts/literata/literata-300-latin.woff2) format("woff2");
-  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     /* C0 (RUN 6): the Night profile (profile.js, body.night) — one role, nothing recorded: the role, split, recording, backing, clip and Loop
      controls are not offered (!important: applySplit writes inline display) */
   body.night #instrBtn, body.night #instrBtnL, body.night #instrBtnR, body.night #splitBtn, body.night #recBtn, body.night #jamBtn,
@@ -644,3 +637,14 @@ body.night-boot #start .space-demo{ text-wrap:balance; }
   :root{ --space-card-w:720px; --space-card-pad:56px 60px 44px; --space-card-word:58px; --space-card-kick:15px; --space-card-lead:26px; --space-card-step:20px;
     --space-card-go:28px; --space-card-go-pad:24px; --space-card-small:16px; } }
 
+/* SPACE-20 polish: the start's loading line in the card's own quiet ink (it was the shared card's slate blue); the waiting screen's line never
+   leaves one word alone on its last line */
+body.night-boot #loadmsg, body.night-boot #start.busy #loadmsg{ color:var(--night-ink-dim); text-align:var(--space-card-align); }
+.space-wait-sub{ text-wrap:pretty; }
+/* the start's trouble lines in the look's shapes: the messenger box, its link and copy button, «Try again» (a quiet second button) */
+body.night-boot #start .night-inapp{ border-color:var(--space-card-line); border-radius:var(--space-box-r); text-align:var(--space-card-align); }
+body.night-boot #start .night-inapp-url, body.night-boot #start .night-inapp-copy{ border-radius:var(--space-go-r); }
+body.night-boot #start #camRetry:not([hidden]){ display:block; margin:var(--night-gap) auto 0; padding:var(--night-gap) var(--night-pad-lg); border:1px solid var(--space-card-line); border-radius:var(--space-go-r);
+  background:transparent; color:var(--night-ink); font-family:var(--night-font-body); font-size:var(--night-fs-value); font-weight:var(--night-fw-bold); cursor:pointer; }
+body.night-boot #start #loadmsg:empty{ display:none; }
+:root{ --space-box-r:16px; } :root[data-space-theme="gallery"]{ --space-box-r:4px; }

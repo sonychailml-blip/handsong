@@ -138,3 +138,11 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   each once per round, never the current one — no repeat in a row). Music Off stays off. The panel switch «A new mood, sound and music for each
   player» (`handsong.standRotate`, on by default) off = all three stay. The changes are not stored (a reload starts from the operator's own
   choice). Probe: six resets move all three (CONTROL), off keeps them, the circle law (CONTROL); the stand rows put the mix back.
+- `SPACE-20` (2026-12-08, the founder: «iPhone-level quality»; the 10-hour soak later): OFFLINE proved — `node tools/smoke-paths.mjs --space`
+  has «Space offline» (deploy tree: the precache fills after Start, a second visit offline starts and detects a camera frame, no listed file asked
+  of the network; CONTROL: without the worker the page does not open). Space's build keeps the rain's media with the LATER files (topped up after
+  the start), none on demand — a room switch never waits for the venue's Wi-Fi. POLISH (captures `tools/.out/space-20/`): own app icons (ring
+  mark, `tools/space-icons.mjs`, register «space-app-icons»), own link picture (`site-images.mjs --only space-share` → `spaceShare`), manifest
+  and theme colour #080808, the licences page in the stand's dark (Space only), the start's loading line, messenger box and «Try again» in the
+  look's shapes, the waiting line without a lone last word; Night's Andika and Literata removed from Space. Smoke fixed for Space (its font, its
+  panel). Open: the 10-hour soak; a real stand; the site's Space page still shows Night's emblem (a SITE run).

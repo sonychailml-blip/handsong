@@ -136,12 +136,25 @@
         "apps/full/icons/icon-512-maskable.png",
         "apps/night/icons/icon-192.png",
         "apps/night/icons/icon-512.png",
-        "apps/night/icons/icon-512-maskable.png",
+        "apps/night/icons/icon-512-maskable.png"
+      ],
+      "replace": "kept — the user's chosen Night design (RUN 7); the earlier «H» icons were replaced"
+    },
+    {
+      "id": "space-app-icons",
+      "name": "App icons of Handsong Space (code id space) — the stand's mark: an open ring with an amber dot in its gap, on a warm black ground",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "AI-generated",
+      "source": "the founder's chosen design (SPACE-18: the stand's own mark), drawn by code by Claude Code in this project (tools/space-icons.mjs: distances to the ring and the dot written as PNG; no font, no traced artwork)",
+      "tool": "Claude Code (Anthropic); output owned by the user under Anthropic's commercial terms",
+      "files": [
         "apps/space/icons/icon-192.png",
         "apps/space/icons/icon-512.png",
         "apps/space/icons/icon-512-maskable.png"
       ],
-      "replace": "kept — the user's chosen Night design (RUN 7); the earlier «H» icons were replaced"
+      "replace": "kept — the founder's chosen design (SPACE-18)"
     },
     {
       "id": "light-app-icons",
@@ -174,12 +187,12 @@
     },
     {
       "id": "space-share-picture",
-      "name": "Handsong Space's link picture (code id space): shown by messengers and social sites under the stand's link — Night's composition with «space» and its own two lines",
+      "name": "Handsong Space's link picture (code id space): shown by messengers and social sites under the stand's link — the forest frame under a warm veil, the stand's ring mark beside «space», «hand·song» and two lines",
       "class": "image",
       "use": "shipped",
       "version": "—",
       "licence": "own-work",
-      "source": "composed by tools/site-images.mjs --only space-share (SPACE-5) from our own forest render (tools/.site-src/forest-raw.png — register «site-pictures»); the emblem drawn by code; the text set in Literata and Inter (register: the site's fonts)",
+      "source": "composed by tools/site-images.mjs --only space-share (SPACE-5; SPACE-20: Space's own look) from our own forest render (tools/.site-src/forest-raw.png — register «site-pictures»); the mark drawn by code; the text set in Inter (register: «site-font-inter»)",
       "files": [
         "apps/space/icons/og.jpg"
       ],
@@ -587,10 +600,7 @@
       "files": [
         "apps/night/fonts/andika/Andika-Regular.woff2",
         "apps/night/fonts/andika/Andika-Bold.woff2",
-        "apps/night/fonts/andika/OFL.txt",
-        "apps/space/fonts/andika/Andika-Regular.woff2",
-        "apps/space/fonts/andika/Andika-Bold.woff2",
-        "apps/space/fonts/andika/OFL.txt"
+        "apps/night/fonts/andika/OFL.txt"
       ],
       "notes": "RUN 7 (C11, the user's design choice): chosen for Night's text because Atkinson Hyperlegible (and Next) have NO Cyrillic (checked: Latin and Latin-ext subsets only); Andika is designed by SIL for literacy and low vision (distinct letterforms) and covers Cyrillic. Self-hosted, served from our own origin.",
       "replace": "kept — the font of the user's chosen Night design (RUN 7, BACKLOG §7.19); not to be replaced"
@@ -608,10 +618,7 @@
         "apps/night/fonts/literata/literata-300-cyrillic.woff2",
         "apps/night/fonts/literata/OFL.txt",
         "apps/light/fonts/literata/literata-300-latin.woff2",
-        "apps/light/fonts/literata/OFL.txt",
-        "apps/space/fonts/literata/literata-300-latin.woff2",
-        "apps/space/fonts/literata/literata-300-cyrillic.woff2",
-        "apps/space/fonts/literata/OFL.txt"
+        "apps/light/fonts/literata/OFL.txt"
       ],
       "notes": "RUN 7 (C11): Fraunces (the Moonglass proposal) has no Cyrillic (checked: vietnamese, latin-ext, latin only); Literata is a warm, soft book serif with a true Light weight and Cyrillic. Self-hosted, served from our own origin. LIGHT-2: the latin weight-300 file, unmodified, is Light's wordmark (apps/light/fonts/literata/).",
       "replace": "kept — the font of the user's chosen Night design (RUN 7, BACKLOG §7.19); not to be replaced"

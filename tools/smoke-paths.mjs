@@ -103,18 +103,21 @@ async function run(app, dir, prefix, breakWorklet=false, measureOn=true, query='
     if(app==='full'){ if(seen.some(([u])=>/three\.min\.js|\.woff2|\/apps\/night\//.test(u))) miss('Full requested the forest library, its fonts or a Night file'); }
     if(nightLike(app)){ await page.waitForTimeout(1500);
       const f=await page.evaluate(async ()=>{ await document.fonts.ready; return [...document.fonts].filter(x=>x.status==='loaded').map(x=>x.family.replace(/"/g,'')); });
-      if(!f.includes('Andika')) miss('the Andika font did not load: '+f.join(','));
+      { const want=app==='space' ? 'Space Inter' : 'Andika'; if(!f.includes(want)) miss(`the ${want} font did not load: `+f.join(',')); }   // SPACE-18: Space's own face
       if(!seen.some(([u,st])=>/three\.min\.js/.test(u)&&st===200)) miss('the forest library did not load');
       const hid=await page.evaluate(()=>document.getElementById('nightMeasure').hidden); if(hid===measureOn) miss(`«Measure this device» is ${hid?'hidden':'shown'}, expected ${measureOn?'shown':'hidden'}`);
       /* NIGHT-7: a players' build shows no development item anywhere in settings (each .night-dev hidden; no visible text that says so) and keeps the picture choice */
-      if(!measureOn){ const r=await page.evaluate(()=>{ const card=document.getElementById('nightInfo'), shown=el=>{ for(let e=el;e && e!==card.parentElement;e=e.parentElement){ if(e.hidden && e!==card) return false; } return true; };
-          /* DESIGN-1: the settings in tabs — every tab looked at in turn (a development item in any of them is caught), the picture choice shown in one */
-          const tabs=[...card.querySelectorAll('#nightSetTabs [role=tab]')], dev=new Set(), words=new Set(); let qual=false;
-          for(const t of tabs.length ? tabs : [null]){ if(t) t.click();
-            for(const e of card.querySelectorAll('.night-dev')) if(shown(e)) dev.add(e.id);
-            for(const e of card.querySelectorAll('*')) if(!e.children.length && /development|разработк/i.test(e.textContent) && shown(e)) words.add(e.id||e.textContent.slice(0,40));
-            if(document.getElementById('nightQualSeg') && shown(document.getElementById('nightQualSeg'))) qual=true; }
-          if(tabs.length) tabs[0].click();
+      if(!measureOn){ const r=await page.evaluate(()=>{ const dev=new Set(), words=new Set(); let qual=false;
+          /* DESIGN-1: the settings in tabs — every tab looked at in turn (a development item in any of them is caught), the picture choice shown in one.
+             SPACE-18 step 4: Space's settings live in the operator's panel (#spaceOps, its own tabs); the inherited card is looked at too */
+          for(const [id, sel] of [['nightInfo', '#nightSetTabs [role=tab]'], ['spaceOps', '#spaceOpsTabs [role=tab]']]){ const card=document.getElementById(id); if(!card) continue;
+            const shown=el=>{ for(let e=el;e && e!==card.parentElement;e=e.parentElement){ if(e.hidden && e!==card) return false; } return true; };
+            const tabs=[...card.querySelectorAll(sel)];
+            for(const t of tabs.length ? tabs : [null]){ if(t) t.click();
+              for(const e of card.querySelectorAll('.night-dev')) if(shown(e)) dev.add(e.id);
+              for(const e of card.querySelectorAll('*')) if(!e.children.length && /development|разработк/i.test(e.textContent) && shown(e)) words.add(e.id||e.textContent.slice(0,40));
+              const q=document.getElementById('nightQualSeg'); if(q && card.contains(q) && shown(q)) qual=true; }
+            if(tabs.length) tabs[0].click(); }
           return { dev:[...dev], words:[...words], qual }; });
         if(r.dev.length) miss('development items shown to players: '+r.dev.join(', ')); if(r.words.length) miss('development words shown to players: '+r.words.join(' | ')); if(!r.qual) miss('the picture choice is missing'); } }
   }catch(e){ miss('error: '+(e&&e.message||e)); const card=pageRef ? await pageRef.evaluate(()=>{ const s=document.getElementById('start'); return s ? (s.className+' · '+(s.innerText||'').replace(/\s+/g,' ').slice(0,160)) : 'no #start'; }).catch(x=>'unreadable: '+x.message) : '';
@@ -276,6 +279,48 @@ async function lightPrecacheRow(dir){
       if(loaded) miss('CONTROL: offline without the worker the page still opened — the offline check cannot fail'); else notes.push('CONTROL: offline without the worker the page does not open'); }
   } finally { await browser.close(); srv.close(); }
   out(`[smoke] Light offline (LIGHT-10), the production tree: ${bad.length?'NOT A PASS — '+bad.length+' problem(s)':'PASS'}`); for(const n of notes) out('    '+n); for(const b of bad.slice(0,10)) out('    '+b);
+  return bad.length ? 1 : 0;
+}
+/* SPACE-20 — SPACE OFFLINE (venue Wi-Fi is poor): Light's row on Space's deploy tree — after Start the precache fills (the rain's media on demand
+   excepted) and takes control; a second visit OFFLINE starts and a camera frame is detected, no listed file asked of the network.
+   CONTROL: the same offline visit without the worker must fail. */
+async function spacePrecacheRow(dir){
+  const bad=[], notes=[], miss=s=>bad.push(s), L=readPrecache(dir), PRE='handsong-space-precache-';
+  if(!L){ out('[smoke] Space offline: NOT A PASS — the build wrote no precache list'); return 1; }
+  const listed=new Set(L.files.map(f=>f[0])); if(L.files.some(f=>/^tools\//.test(f[0]))) miss('the list holds a tool');
+  const srv=http.createServer(async (q,r)=>{ let p=decodeURIComponent(new URL(q.url,'http://x').pathname); if(p.endsWith('/')) p+='index.html';
+    try{ const b=await readFile(path.join(dir,p)); r.writeHead(200,{ 'content-type':MIME[path.extname(p).toLowerCase()]||'application/octet-stream', 'cache-control':'no-store' }); r.end(b); }catch(e){ r.writeHead(404); r.end(); } });
+  await new Promise(res=>srv.listen(0,'127.0.0.1',res)); const origin=`http://127.0.0.1:${srv.address().port}`;
+  const browser=await chromium.launch({ channel:'chrome', headless:true, args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding'] });
+  const until=async (p, fn, arg, ms, what)=>{ const t0=Date.now(); while(Date.now()-t0<ms){ if(await p.evaluate(fn, arg).catch(()=>false)) return true; await new Promise(r=>setTimeout(r,250)); } miss(`${what}: not within ${ms/1000} s`); return false; };
+  const play=async (p, what)=>{ await p.waitForSelector('#nightBegin',{ state:'visible', timeout:90e3 }); await p.waitForFunction(()=>!document.body.classList.contains('night-loading'), null, { timeout:90e3 }); await p.click('#nightBegin');
+    return until(p, ()=>window.__frames>0, null, 120e3, what+': a camera frame detected'); };
+  try{
+    const ctx=await browser.newContext({ viewport:{ width:1280, height:800 } }); await ctx.grantPermissions(['camera','microphone'],{ origin }); await ctx.addInitScript(FRAMES_COUNTER);
+    const seen=new Set(); ctx.on('request', q=>{ const u=new URL(q.url()); if(u.origin===origin && /^https?:$/.test(u.protocol)) seen.add(decodeURIComponent(u.pathname.slice(1))||'index.html'); });
+    let p=await ctx.newPage(); await p.goto(origin+'/');
+    if(await play(p,'first visit')){
+      const n=L.files.filter(f=>f[3]!=='nosimd' && f[4]!==2).length;
+      const ok=await until(p, async ([pre, v, n])=>{ const k=(await caches.keys()).find(x=>x===pre+v); return !!navigator.serviceWorker.controller && !!k && (await (await caches.open(k)).keys()).length>=n; }, [PRE, L.version, n], 180e3, 'first visit: the precache filled (with the top-up) and in control');
+      if(ok){ const k=await p.evaluate(async ({ files, pre })=>{ const names=await caches.keys(), mine=names.filter(x=>x.startsWith(pre)), out={ names, extra:[], missing:[], wrong:[] }; if(mine.length!==1) return out;
+          const c=await caches.open(mine[0]), keys=(await c.keys()).map(q=>new URL(q.url).pathname.slice(1)), want=new Map(files.map(f=>[f[0], f[1]]));
+          out.extra=keys.filter(x=>!want.has(x)); out.missing=files.filter(f=>f[3]!=='nosimd' && f[4]!==2 && !keys.includes(f[0])).map(f=>f[0]);
+          for(const x of keys) if(want.has(x)){ const b=await (await c.match('/'+x)).arrayBuffer(), h=[...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(v=>v.toString(16).padStart(2,'0')).join(''); if(h!==want.get(x)) out.wrong.push(x); }
+          return out; }, { files:L.files, pre:PRE });
+        if(k.names.length!==1) miss('caches after the first visit: '+k.names.join(', '));
+        if(k.extra.length) miss('cached outside the list: '+k.extra.slice(0,5).join(', ')); if(k.missing.length) miss('listed but not cached: '+k.missing.slice(0,5).join(', ')); if(k.wrong.length) miss('cached with another hash: '+k.wrong.slice(0,5).join(', '));
+        const uncovered=[...seen].filter(x=>!listed.has(x) && !/^(_vercel\/|sw\.js$|favicon\.ico$)/.test(x) && !/vision_wasm_nosimd/.test(x)); if(uncovered.length) miss('the start fetched files the list does not hold: '+uncovered.slice(0,6).join(', '));
+        notes.push(`first visit: ${L.files.length} listed (version ${L.version}), every wanted file cached with its hash, nothing outside, the start's ${seen.size} own files covered`); } }
+    await p.close();
+    await ctx.setOffline(true); const failedListed=[]; const onFail=q=>{ const u=new URL(q.url()); if(u.origin===origin && listed.has(decodeURIComponent(u.pathname.slice(1)))) failedListed.push(u.pathname); }; ctx.on('requestfailed', onFail);
+    p=await ctx.newPage(); let off=false; try{ await p.goto(origin+'/?v=2'); off=await play(p,'offline second visit'); }catch(e){ miss('offline second visit: '+(e&&e.message||e).split('\n')[0]); }
+    ctx.off('requestfailed', onFail); if(failedListed.length) miss('offline, listed files went to the network: '+failedListed.slice(0,5).join(', '));
+    if(off) notes.push('offline second visit: Play works and a camera frame is shown, no network');
+    { const c2=await browser.newContext({ serviceWorkers:'block' }); await c2.grantPermissions(['camera','microphone'],{ origin }); const q=await c2.newPage(); await q.goto(origin+'/').catch(()=>{}); await c2.setOffline(true);
+      const loaded=await q.goto(origin+'/?v=3',{ timeout:20e3 }).then(()=>q.waitForSelector('#nightBegin',{ state:'visible', timeout:10e3 })).then(()=>true, ()=>false); await c2.close();
+      if(loaded) miss('CONTROL: offline without the worker the page still opened — the offline check cannot fail'); else notes.push('CONTROL: offline without the worker the page does not open'); }
+  } finally { await browser.close(); srv.close(); }
+  out(`[smoke] Space offline (SPACE-20), the deploy tree: ${bad.length?'NOT A PASS — '+bad.length+' problem(s)':'PASS'}`); for(const n of notes) out('    '+n); for(const b of bad.slice(0,10)) out('    '+b);
   return bad.length ? 1 : 0;
 }
 async function precacheRows(dir){
@@ -576,6 +621,7 @@ async function spaceBuilt(){ let f=0; const prev=build('space','preview'), dep=b
   for(const prefix of ['/','/some/sub/']) if((await run('space',dep,prefix,false,false)).length) f++;
   if((await run('space',prev,'/')).length) f++; f+=await probeGate('space',dep,false); f+=await probeGate('space',prev,true);
   if(!/const PRECACHE=\{"version"/.test(readFileSync(path.join(dep,'sw.js'),'utf8'))){ out('[smoke] space deploy: NOT A PASS — its sw.js carries no precache list'); f++; }
+  f+=await spacePrecacheRow(dep);   // SPACE-20
   return f; }
 /* --space (SPACE-5): only Space — its repo page (root and a sub-folder) and its built trees; a diagnosis before a Space publish, never a verdict of the whole test */
 if(argv.includes('--space')){ let f=0; for(const prefix of ['/','/some/sub/']) if((await run('space',ROOT,prefix)).length) f++; f+=await spaceBuilt();
