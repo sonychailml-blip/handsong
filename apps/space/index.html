@@ -87,6 +87,7 @@
       <li><span class="night-vico" data-svg="hand"></span><span data-i18n="space.stepStand">Set the camera so the player stands about a metre away, both hands in view.</span></li>
       <li><span class="night-vico" data-svg="screen"></span><span data-i18n="space.stepScreen">A big screen at eye level.</span></li>
     </ol>
+    <p class="night-only space-ops-hint" data-i18n="space.opsHint">Stand settings: press and hold the top-left corner of the screen.</p>
     <button id="nightBegin" class="night-only night-begin" data-i18n="space.begin" aria-busy="true">Start the stand</button>
     <!-- NIGHT-12: the same cards as Settings → How to play, over the start screen; closing them returns here (apps/night/shell.js) -->
     <button id="nightStartHowTo" class="night-only night-start-howto" data-i18n="night.howTo" hidden>How to play</button>
@@ -665,6 +666,29 @@
       <p class="space-wait-sub" data-i18n="space.waitSub">No instrument, no lessons. Just raise your hand.</p>
       <ol class="space-wait-steps"><li><b>1</b><span data-i18n="space.ws1">Raise your hand</span></li><li><b>2</b><span><span data-i18n="space.ws2">Touch your thumb to a finger</span> <small data-i18n="space.ws2b">Each finger is a note</small></span></li><li><b>3</b><span><span data-i18n="space.ws3">Your other hand</span> <small data-i18n="space.ws3b">changes the sound</small></span></li></ol>
     </div></div>
+  <!-- SPACE-10: the client's logo (logo.js): top-right, large on the waiting screen, smaller in play -->
+  <img id="spaceLogo" class="space-logo" alt="" hidden>
+  <!-- SPACE-9: the operator's panel (ops.js) — opened by a press held in the top-left corner; the stand's own settings on one card -->
+  <div id="spaceOps" class="night-card night-glass space-ops" role="dialog" aria-modal="true" aria-labelledby="spaceOpsTitle" hidden>
+    <div class="night-ihead"><span id="spaceOpsTitle" class="night-set-title" data-i18n="space.ops.title">Stand settings</span>
+      <button id="spaceOpsClose" class="night-ibtn night-ibtn-in" data-svg="close" data-i18n-title="night.close" title="Close"></button></div>
+    <div id="spaceOpsRoomRow" class="night-row"><span class="night-row-lab" data-i18n="space.ops.room">Room</span><div id="spaceOpsRoom" class="night-seg space-ops-seg"></div></div>
+    <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.sound">Sound</span><div id="spaceOpsSound" class="night-seg space-ops-seg"></div></div>
+    <button id="spaceOpsRotate" class="night-tg"><span class="night-vico" data-svg="note-follow"></span><span class="night-tg-lab"><span data-i18n="space.ops.rotate">A new sound for each player</span></span><span class="night-tsw"><span></span></span></button>
+    <label class="night-vol space-ops-vol"><span class="night-vico" data-svg="music"></span><span class="night-lab" data-i18n="space.ops.music">Music level</span><span class="night-vol-in"><input id="spaceOpsMusic" type="range" min="0" max="1" step="0.01" value="0.6"></span></label>
+    <div class="night-row space-ops-langrow"><span class="night-row-lab" data-i18n="space.ops.lang">Language</span><select id="spaceOpsLang" class="space-ops-sel" aria-label="Language"></select></div>
+    <div class="night-row space-ops-logo"><span class="night-row-lab" data-i18n="space.ops.logo">Client logo</span>
+      <span class="space-ops-logo-in"><img id="spaceOpsLogoPic" class="space-ops-logo-pic" alt="" hidden><button id="spaceOpsLogoPick" class="night-btn" data-i18n="space.ops.logoPick">Choose a picture</button><button id="spaceOpsLogoOff" class="night-btn" data-i18n="space.ops.logoOff" hidden>Remove</button></span>
+      <input id="spaceOpsLogoIn" type="file" accept="image/*" hidden></div>
+    <p id="spaceOpsLogoNote" class="night-row-note" data-i18n="space.ops.logoNote">Shown in the top corner. It stays on this device.</p>
+    <p id="spaceOpsLogoBad" class="night-row-note space-ops-bad" role="alert" data-i18n="space.ops.logoBad" hidden>This picture could not be read. Try a PNG or JPEG.</p>
+    <button id="spaceOpsDemo" class="night-tg"><span class="night-vico" data-svg="hand"></span><span class="night-tg-lab"><span data-i18n="space.ops.demo">Demo play when nobody is there</span></span><span class="night-tsw"><span></span></span></button>
+    <button id="spaceOpsLesson" class="night-tg"><span class="night-vico" data-svg="lantern"></span><span class="night-tg-lab"><span data-i18n="space.ops.lesson">A short lesson for each player</span></span><span class="night-tsw"><span></span></span></button>
+    <div class="space-ops-count"><div class="night-row"><span class="night-row-lab" data-i18n="space.ops.today">Today</span><span id="spaceOpsStats" class="space-ops-nums"></span></div>
+      <div class="night-btns space-ops-cbtns"><button id="spaceOpsSave" class="night-btn" data-i18n="space.ops.save">Save the report</button><button id="spaceOpsClear" class="night-btn" data-i18n="space.ops.clear">Clear the counts</button></div>
+      <p class="night-row-note" data-i18n="space.ops.countNote">Numbers only, kept on this device. The report is a file for a spreadsheet.</p></div>
+    <div class="night-btns"><button id="spaceOpsMore" class="night-btn" data-i18n="space.ops.more">More settings</button><button id="spaceOpsDone" class="night-btn go" data-i18n="space.ops.done">Done</button></div>
+  </div>
   <div id="nightClipVeil" class="night-clipveil" hidden></div>
   <div id="nightClip" class="night-card night-glass night-clipcard" role="dialog" aria-modal="true" aria-labelledby="nightClipTitle" hidden>
     <div class="night-clip-head"><span id="nightClipTitle" class="night-clip-title" data-i18n="night.clip.title">Your clip</span><span id="nightClipLen" class="night-clip-len"></span><button id="nightClipClose" class="night-ibtn night-ibtn-in" data-svg="close" data-i18n-title="night.close" title="Close"></button></div>

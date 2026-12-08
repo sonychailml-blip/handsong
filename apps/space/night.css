@@ -516,7 +516,9 @@ body.night-learn-depth #nightForestBar .night-bar-track, body.night-learn-echo #
   --space-shade:linear-gradient(90deg, rgba(4,7,9,.88) 0, rgba(4,7,9,.72) 36%, rgba(4,7,9,0) 62%);
   --space-shade-tall:linear-gradient(0deg, rgba(4,7,9,.9) 0, rgba(4,7,9,.75) 40%, rgba(4,7,9,0) 70%); --space-lh-h:1.02; --space-ka-k:.78; --space-lh-step:1.2; --space-lh-num:1;
   --space-card-w:600px; --space-card-pad:44px 48px 36px; --space-card-word:48px; --space-card-sub:15px; --space-card-kick:14px; --space-card-kick-top:8px;
-  --space-card-lead:21px; --space-card-step:18px; --space-card-go:24px; --space-card-go-pad:20px 24px; --space-card-small:15px; }
+  --space-card-lead:21px; --space-card-step:18px; --space-card-go:24px; --space-card-go-pad:20px 24px; --space-card-small:15px; --space-ops-w:600px; --space-ops-ctl:40px; --space-ops-n:3;
+  --space-logo-h:clamp(44px, 11vh, 150px); --space-logo-w:26vw; --space-logo-h-play:clamp(28px, 6vh, 72px); --space-logo-w-play:16vw; --space-logo-a-play:.85; --space-ops-logo-h:48px;
+  --space-drift-x:1.1vw; --space-drift-y:1.4vh; --space-drift-t:900s; --space-rest-fade:4s; }
 #nightStartHowTo[hidden]{ display:none; }
 #nightShell .space-wait{ position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity var(--night-slow) var(--night-ease); }
 #nightShell .space-wait.on{ opacity:1; }
@@ -551,3 +553,31 @@ html[lang="ka"] .space-wait-h{ font-size:calc(var(--space-fs-h) * var(--space-ka
 .space-demo{ max-width:var(--space-demo-w); margin:0 auto var(--night-gap); font-size:var(--night-fs-value); line-height:var(--night-lh); color:var(--night-ink); }
 /* SPACE-3: the mouse pointer hidden while it rests (stand.js) */
 body.space-nocursor, body.space-nocursor *{ cursor:none !important; }
+/* SPACE-9: the operator's panel (ops.js) — one column; the room and sound buttons wrap in rows of three; the start card names the way in */
+.night-card.space-ops{ display:block; width:min(var(--space-ops-w), 94vw); }
+.space-ops-seg{ grid-template-columns:repeat(var(--space-ops-n), minmax(0,1fr)); border-radius:var(--night-r-card); }
+.space-ops .night-vol{ padding:0; margin:var(--night-gap) 0; }
+.space-ops .night-vol .night-lab{ flex:none; min-width:7em; font-size:var(--night-fs-value); color:var(--night-ink); }
+.space-ops-sel{ flex:1 1 14em; margin:var(--night-gap-sm) 0; min-height:var(--space-ops-ctl); padding:0 var(--night-gap); border-radius:var(--night-r-pill); border:1px solid var(--night-hairline);
+  background:var(--night-raised); color:var(--night-ink); font:inherit; font-size:var(--night-fs-value); }
+.space-ops-hint{ margin:var(--night-gap) auto 0; max-width:var(--space-demo-w); font-size:var(--night-fs-small); line-height:var(--night-lh); color:var(--night-ink-dim); text-align:center; }
+/* SPACE-10: the client's logo — top-right; large on the waiting screen, smaller while someone plays; never takes a touch */
+#nightShell .space-logo{ position:absolute; top:calc(var(--space-pad) * .75); right:var(--space-pad); max-height:var(--space-logo-h-play); max-width:var(--space-logo-w-play);
+  object-fit:contain; pointer-events:none; opacity:var(--space-logo-a-play); transition:max-height var(--night-slow) var(--night-ease), max-width var(--night-slow) var(--night-ease), opacity var(--night-slow); }
+body.space-waiting #nightShell .space-logo{ max-height:var(--space-logo-h); max-width:var(--space-logo-w); opacity:1; }
+#nightShell .space-logo[hidden]{ display:none; }
+.space-ops-logo-in{ flex:1 1 14em; display:flex; align-items:center; gap:var(--night-gap-sm); margin:var(--night-gap-sm) 0; }
+.space-ops-logo-pic{ max-height:var(--space-ops-logo-h); max-width:30%; object-fit:contain; }
+.space-ops-logo-pic[hidden]{ display:none; }
+.night-card p.space-ops-bad{ color:var(--night-ink); }
+/* SPACE-11: today's numbers and the report */
+.space-ops-count{ border-top:1px solid var(--night-hairline); margin-top:var(--night-gap); }
+.space-ops-nums{ flex:1 1 14em; margin:var(--night-gap-sm) 0; font-size:var(--night-fs-value); color:var(--night-ink); }
+.night-btns.space-ops-cbtns{ margin-top:var(--night-gap-sm); }
+/* SPACE-12: burn-in care — while waiting, the still words, the wordmark and the logo drift a little over 15 minutes; now and then they rest
+   (body.space-rest, stand.js) and only the living room stays */
+@keyframes space-drift{ 0%{ translate:0 0; } 25%{ translate:var(--space-drift-x) calc(var(--space-drift-y) * -1); } 50%{ translate:calc(var(--space-drift-x) * -1) var(--space-drift-y); }
+  75%{ translate:calc(var(--space-drift-x) * -.5) calc(var(--space-drift-y) * -1); } 100%{ translate:0 0; } }
+body.space-waiting .space-wait-mark, body.space-waiting .space-wait-text, body.space-waiting #nightShell .space-logo{ animation:space-drift var(--space-drift-t) ease-in-out infinite; }
+#nightShell .space-wait-mark, #nightShell .space-wait-text{ transition:opacity var(--space-rest-fade) ease; }
+body.space-rest #nightShell .space-wait-mark, body.space-rest #nightShell .space-wait-text, body.space-rest #nightShell .space-logo{ opacity:0; }

@@ -75,3 +75,43 @@
 - Rows: data «SPACE lesson per player (app)» (the good player moves the middle finger in `fxmore`; «never part 2» without fxmore); browser
   «SPACE stand page» + the hand's points by default, six lesson steps. Fix rounds: 0.
 - Checks: static PASSED · `--only SPACE` 4 rows pass · `--app space --quick` PASS. Core, full, night, light unchanged.
+
+# SPACE-9 (SPACE track, 2026-12-08): the operator's panel — before: space ccdd8cdf446022bb · after: 966499fa2d59c85f (core, full, night, light unchanged)
+- New `apps/space/ops.js` (the panel; `opsWire(api)`, `opsShow`, `opsFlag`). `stand.js`: `standOnOps` (the corner opens the panel), `standOpsShow`.
+  `shell.js`: the panel's doors; `standRotate` (a reset turns the sound only when on); the lesson and demo switches read from storage. `demo.js`:
+  `demoEnabled`. `index.html`: `#spaceOps`, the start card's hint. `night.css`: the panel (tokens `--space-ops-*`). Texts: 12 keys × 8 languages.
+- Row: browser «SPACE stand page» + the panel (words, sounds listed and picked, each switch stored and applied, music level, language, More
+  settings, Escape; CONTROL: the rotate switch on does turn the sound on a reset). Fix rounds: 2 (static: `Option`, `--space-ops-n`; a probe global).
+- Checks: static PASSED · `[probe-data] PASS — 113 checks, 0 differences` · `[probe-browser] PASS` (--app space --quick) · `[smoke] --space: PASS`.
+
+# SPACE-10 (SPACE track, 2026-12-08): the client's logo — before: space 966499fa2d59c85f (core, full, night, light unchanged)
+- New `apps/space/logo.js` (`logoFromFile`, `logoApply`, `logoClear`, `LOGO`). `ops.js`: the logo row (pick, preview, remove, a refused file's
+  line). `stand.js`: `body.space-waiting`. `shell.js`: the logo on at the start. `index.html`: `#spaceLogo`, the panel's row. `night.css`:
+  `--space-logo-*`. Texts: 5 keys × 8 languages. `tools/check-static.mjs`: `DataTransfer` in GLOBALS (the probe's file door).
+- Row: browser «SPACE stand page» + the logo (CONTROL: a text file refused; a 1600×400 picture → 800×200, stored under Space's name, top-right
+  while waiting, smaller in play, Remove). Fix rounds: 2 (static: `DataTransfer`; the play check moved to the row's end — a player in the middle
+  spoiled the idle checks).
+- Checks: static PASSED · `[probe-browser] PASS` (--app space --quick).
+
+# SPACE-11 (SPACE track, 2026-12-08): the counter and the report — before: space 7e2861deb2510b35 (core, full, night, light unchanged)
+- New `apps/space/count.js` (`countBegin/Frame/End`, `countSave`, `countClear`), `apps/space/pure/count.js` (`countAdd`, `countParse`, `countDay`,
+  `countCsv`, `COUNT`). `shell.js`: a player begins on `standOnPlayer`, ends on the reset; each frame counts. `ops.js` + `index.html`: today's
+  numbers, Save, Clear (twice). `night.css`: the block; the panel 600 px. Texts: 6 keys × 8 languages.
+- Rows: data «SPACE counter (app)» (13: sums, hours, minMs, read back, broken stores, 120 days, CSV rows, numbers only; CONTROL: two days → two
+  rows); browser «SPACE stand page» + the counter in the page (a player with 3 notes; stored under Space's name; the panel's line; the file;
+  CONTROLS: a short touch is no player, one tap on Clear clears nothing). Fix rounds: 1 (a check's own regex).
+
+# SPACE-12 (SPACE track, 2026-12-08): screen care — before: space 0a06739dd901f7f0 (core, full, night, light unchanged)
+- `pure/stand.js`: `STAND.restEveryMs` 600000, `restMs` 20000, `standRest(away)`. `stand.js`: `body.space-rest`, `standAwayDbg`. `night.css`:
+  `@keyframes space-drift`, the rest's fade (tokens `--space-drift-*`, `--space-rest-fade`).
+- Rows: data «SPACE stand loop (app)» + the rest's times (2 cases); browser «SPACE stand page» + drift while waiting, none in play, rest at
+  restEveryMs and back after restMs (CONTROL: nothing rests just before). Fix rounds: 0.
+
+# SPACE-13 (SPACE track, 2026-12-08): the operator's guide — docs only (space unchanged: 96dfb5ca9a6523c5)
+- New `docs/space/OPERATOR.md` and `OPERATOR.ru.md`. HANDOFF and PLAN point to them. Checks: static, data.
+
+# SPACE-14 (SPACE track, 2026-12-08): the soak — no app change (space 96dfb5ca9a6523c5)
+- Scratch: `tools/.out/space-14/soak.mjs` (hours of synthetic players + demo + idle gaps + panel + room switches; a line a minute),
+  `fast.mjs` (150 players, GC'd metrics every 25), `fast2.mjs` (panel opens, room switches).
+- 48 min (stopped with the session): 20 players, ~10 000 notes, 0 errors, 0 crashes, audio/wall 0.99–1.00, heap after GC 25.0 → 28.8 MB.
+  150 players: listeners 389 → 389, heap +1 MB. Panel/rooms: listeners flat after one step, heap +0.3 MB per room switch. Nothing to fix.

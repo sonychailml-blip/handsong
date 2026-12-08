@@ -31,6 +31,9 @@ with a webcam. Things only clients will need later (licence keys, schedules, aut
    never holds anyone); three design proposals for the waiting screen and the start card (mock-ups).
 7. **SPACE-7** (done 2026-12-08: waiting screen look B, start card look A). Next: the operator panel, «your logo here», the counter (as
    listed under SPACE-4).
+8. **The night of 2026-12-08** (the founder's «да, поехали»; why and sources: `docs/space/MARKET.md`): SPACE-9 the operator panel (done),
+   SPACE-10 «your logo here» (done), SPACE-11 the counter (done), SPACE-12 screen care (done), SPACE-13 the operator's guide (done), SPACE-14 the soak (partly: 48 min + targeted runs; the 10-hour run is open), SPACE-11 the counter and the post-event report, SPACE-12 screen care, SPACE-13 the operator's guide, SPACE-14 a
+   long soak run.
 
 ## Later, when clients ask
 Licence key and demo watermark; session reports; schedule; light warning for the operator; 10+ hours reliability and auto-restart; duo;

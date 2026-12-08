@@ -657,7 +657,8 @@ async function profileCore(){
   { const RV=await import(new URL('../apps/night/pure/room.js', import.meta.url).href), F=(await import(new URL('../apps/night/rooms/forest/pure/room.js', import.meta.url).href)).FOREST_ROOM;
     known.rooms=[...RV.ROOM_IDS]; known.ambiences=[F.nature.id]; }   // CORE-8: the app's rooms and ambiences (Night's catalogue)
   const recs=[];
-  for(const name of ['apps/full/data/full.json','apps/night/data/night.json','apps/light/data/light.json','apps/space/data/space.json']){ n++; let r; try{ r=JSON.parse(await readFile(new URL('../'+name, import.meta.url),'utf8')); }catch(e){ miss(name+': '+e.message); continue; }   // CORE-34: + Space
+  for(const name of ['apps/full/data/full.json','apps/night/data/night.json','apps/light/data/light.json','apps/space/data/space.json']){ n++; let r; try{ r=JSON.parse(await readFile(new URL('../'+name, import.meta.url),'utf8')); }catch(e){ miss(name+': '+e.message); continue; }
+   // CORE-34: + Space
     recs.push(r); const why=P.checkProfile(r, known); if(why) miss(`${r.id||name}: ${why}`); }
   n++; if(JSON.stringify(recs.map(r=>r.id))!==JSON.stringify([...P.PROFILE_IDS])) miss('profile ids '+JSON.stringify(recs.map(r=>r.id))+' ≠ the pinned '+JSON.stringify(P.PROFILE_IDS));
   const full=recs.find(r=>r.id==='profile.full'), night=recs.find(r=>r.id==='profile.night');
@@ -3670,8 +3671,39 @@ async function spaceStandApp(){
   ok('one reset at resetMs: '+A.resets, A.resets.length===1 && A.resets[0]===5000+L.STAND.resetMs);
   const B=run(t=>t<5000 || (t>=15000 && t<15000+DT) ? 1 : 0, 40000);
   ok('a one-frame hand restarts the count: '+B.resets, B.resets.length===1 && B.resets[0]===15000+DT+L.STAND.resetMs);
+  const RE=L.STAND.restEveryMs, RM=L.STAND.restMs;   // SPACE-12: the words rest restMs after each restEveryMs with nobody there
+  ok(`the rest: every ${RE} ms for ${RM} ms`, !L.standRest(0) && !L.standRest(RE-1) && L.standRest(RE) && L.standRest(RE+RM-1) && !L.standRest(RE+RM) && L.standRest(2*RE) && !L.standRest(2*RE+RM+1));
+  ok('the rest: every 5–30 min, 10–60 s, a small share', RE>=300000 && RE<=1800000 && RM>=10000 && RM<=60000 && RM<RE/10);
   const C=run(()=>0, 80000);
   ok('CONTROL: nobody played — modes '+[...new Set(C.modes)]+', resets '+C.resets.length, C.modes.every(m=>m==='wait') && !C.resets.length && A.resets.length!==C.resets.length);
+  return { cases:n, total:d.length, differences:d };
+}
+/* SPACE-11: the stand's counts (apps/space/pure/count.js) — players add up by day and by hour, the longest kept, a touch shorter than minMs is no
+   player; the store reads back; a broken store reads as none and a broken day is dropped; only keepDays days kept; the CSV's day and hour rows;
+   numbers only (no field but counts). CONTROL: the same player on two days makes two day rows. */
+async function spaceCountApp(){
+  const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
+  const K=await import(new URL('../apps/space/pure/count.js', import.meta.url).href), DAY='2026-12-08';
+  const R=[{ day:DAY, hour:10, ms:60000, notes:40 }, { day:DAY, hour:10, ms:180000, notes:90 }, { day:DAY, hour:15, ms:30000, notes:5 }, { day:DAY, hour:15, ms:500, notes:1 }];
+  let C=K.countNew(); const steps=[]; for(const r of R){ C=K.countAdd(C, r); steps.push(C); }
+  const s=K.countDay(C, DAY), D=C.days[DAY];
+  ok('three players (a half-second touch is none): '+s.players, s.players===3);
+  ok(`time ${s.ms}, longest ${s.longest}, average ${s.avg}, notes ${s.notes}, busiest ${s.busiest}`, s.ms===270000 && s.longest===180000 && s.avg===90000 && s.notes===135 && s.busiest===10);
+  ok('by hour: '+[D.hours[10], D.hours[15], D.hoursMs[15]], D.hours[10]===2 && D.hours[15]===1 && D.hoursMs[15]===30000 && D.hours.reduce((a,b)=>a+b,0)===3);
+  ok('the counts before a player stay as they were', steps[0].days[DAY].players===1 && steps[1].days[DAY].players===2);
+  ok('a day without players: zeros', K.countDay(C, '2026-12-09').players===0 && K.countDay(C, '2026-12-09').busiest===-1);
+  ok('stored and read back', JSON.stringify(K.countParse(JSON.stringify(C)))===JSON.stringify(C));
+  ok('a broken store reads as none', ['{oops', null, '{"v":2,"days":{}}', '[]'].every(x=>Object.keys(K.countParse(x).days).length===0));
+  const bad=JSON.parse(JSON.stringify(C)); bad.days['2026-13-xx']={}; bad.days['2026-12-07']={ players:1, hours:[1] };
+  ok('broken days dropped: '+Object.keys(K.countParse(JSON.stringify(bad)).days), Object.keys(K.countParse(JSON.stringify(bad)).days).join()===DAY);
+  let M=K.countNew(); for(let i=0;i<K.COUNT.keepDays+5;i++) M=K.countAdd(M, { day:new Date(Date.UTC(2026,0,1)+i*864e5).toISOString().slice(0,10), hour:12, ms:2000, notes:0 });
+  ok('only keepDays days: '+Object.keys(M.days).length, Object.keys(M.days).length===K.COUNT.keepDays && !M.days['2026-01-01']);
+  const L=K.countCsv(C, DAY+' 18:00').split('\r\n');
+  ok('the CSV day row', L.includes(DAY+',3,4.5,1.5,3.0,135,10:00'));
+  ok('the CSV hour rows', L.includes(DAY+',10:00,2,4.0') && L.includes(DAY+',15:00,1,0.5') && !L.some(l=>l.startsWith(DAY+',11:00')));
+  ok('numbers only: '+Object.keys(D).sort(), Object.keys(D).sort().join()==='hours,hoursMs,longest,ms,notes,players' && JSON.stringify(D).replace(/hoursMs|hours|longest|ms|notes|players|[\d,.:\[\]{}"]/g,'')==='');
+  const T=K.countAdd(K.countAdd(K.countNew(), R[0]), { ...R[0], day:'2026-12-09' });
+  ok('CONTROL: two days, two day rows', K.countCsv(T, 'x').split('\r\n').filter(l=>/^2026-12-0\d,1,/.test(l)).length===2);
   return { cases:n, total:d.length, differences:d };
 }
 /* SPACE-3: one player (apps/space/pure/player.js) — the player's two hands stay; someone behind (smaller than ratio × the largest) and a lone
@@ -3855,6 +3887,7 @@ const ROWS=[
   ['SPACE one player (app)',    ()=>spacePlayerApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-3
   ['SPACE demo play (app)',    ()=>spaceDemoApp(),   r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-4
   ['SPACE lesson per player (app)', ()=>spaceLessonApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-6
+  ['SPACE counter (app)',      ()=>spaceCountApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-11
 ];
 
 out(`[probe-data] running ${ROWS.length} checks (40 s to 2 min, depending on the machine; T2 is the longest) — one line per check as it finishes`);

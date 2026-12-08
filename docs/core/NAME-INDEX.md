@@ -884,9 +884,14 @@ STATS-1 — «WRITE TO US» in Settings: the address as selectable text, a copy 
 - const (1): `contactDbg`
 - fn (1): `contactWire`
 
+## apps/space/count.js
+SPACE-11 — THE STAND'S COUNTER (its law: pure/count.js).
+- const (5): `COUNT_KEY`, `dayOf`, `countToday`, `countPlaying`, `countDbg`
+- fn (6): `countBegin`, `countFrame`, `countEnd`, `countSave`, `countClear`, `countWire`
+
 ## apps/space/demo.js
 SPACE-4 — THE DEMO PLAY, the page's side (the law: pure/demo.js).
-- const (3): `demoReal`, `demoNow`, `demoDbg`
+- const (4): `demoReal`, `demoNow`, `demoEnabled`, `demoDbg`
 - fn (4): `demoFilter`, `demoTick`, `demoEnable`, `demoStartDbg`
 
 ## apps/space/early.js
@@ -977,6 +982,11 @@ NIGHT-11 part 1 — WHEN THE PHONE LOOKS AWAY (audit W1, W2, W3).
 - const (3): `lifeDbg`, `lifeLockDropDbg`, `lifeOldDbg`
 - fn (1): `lifeStart`
 
+## apps/space/logo.js
+SPACE-10 — THE CLIENT'S LOGO: a picture the operator chooses on this device (the operator's panel), shown in the top-right corner — large on the waiting screen, smaller while someone plays.
+- const (2): `LOGO`, `logoOf`
+- fn (3): `logoApply`, `logoFromFile`, `logoClear`
+
 ## apps/space/main.js
 SPLIT-2: the Night app's entry: its shell, its rooms, its profile (NIGHT-7b: the ghost light is gone — the first cards replace it).
 - const (2): `START_ROOM_MS`, `startRoomDbg`
@@ -985,6 +995,11 @@ SPLIT-2: the Night app's entry: its shell, its rooms, its profile (NIGHT-7b: the
 NIGHT-11 — ONE NOTICE LINE for what needs the person's tap now: the sound stopped by the phone («Tap to continue»), the camera that stopped (part 1), a start problem shown in the forest.
 - const (3): `NOTICE_PRI`, `noticeOf`, `noticeDbg`
 - fn (3): `noticeShow`, `noticeHide`, `noticeWire`
+
+## apps/space/ops.js
+SPACE-9 — THE OPERATOR'S PANEL.
+- const (5): `OPS`, `opsFlag`, `opsFlagSet`, `opsOpen`, `opsDbg`
+- fn (2): `opsShow`, `opsWire`
 
 ## apps/space/persist.js
 NIGHT-15: ASK ONCE TO KEEP NIGHT'S FILES (pure/persist.js decides).
@@ -1035,6 +1050,11 @@ NIGHT-10 — THE CAMERAS AS THE PERSON READS THEM (pure, rule #36; data row «NI
 NIGHT-11 part 4 — PLAY FIRST, TEACH INSIDE (REVIEW-1 wow-gap §1).
 - const (4): `COACH`, `COACH_IDS`, `COACH_KEY`, `coachNew`
 - fn (3): `coachSeen`, `coachStep`, `coachOrderOk`
+
+## apps/space/pure/count.js
+SPACE-11 — THE STAND'S COUNTS (pure; the data row «SPACE counter (app)»).
+- const (2): `COUNT`, `countNew`
+- fn (5): `countAdd`, `countTrim`, `countParse`, `countDay`, `countCsv`
 
 ## apps/space/pure/cycle.js
 RUN 9 — THE NIGHT over the forest, as numbers.
@@ -1114,7 +1134,7 @@ NIGHT-3: THE ROOM RECORD's shape and validator (pure, rule #36; data row «NIGHT
 
 ## apps/space/pure/stand.js
 SPACE-2 — THE STAND'S LAW (pure; the data row «SPACE stand loop (app)»): waiting ↔ play by the hands in view, with its own clock (dt).
-- const (2): `STAND`, `standNew`
+- const (3): `STAND`, `standRest`, `standNew`
 - fn (1): `standStep`
 
 ## apps/space/pure/startdrops.js
@@ -1515,7 +1535,7 @@ SPEED (the founder, 2026-11-23): every speed change can be undone at once.
 
 ## apps/space/stand.js
 SPACE-2 — THE STAND LOOP: the waiting screen, the play, the return.
-- const (10): `STAND`, `standOnReset`, `standOnPlayer`, `standIdle`, `standWaiting`, `standDbg`, `standOps`, `standResetDbg`, `standOpsDbg`, `standHandsDbg`
+- const (13): `STAND`, `standOnReset`, `standOnPlayer`, `standIdle`, `standWaiting`, `standDbg`, `standOps`, `standOnOps`, `standOpsShow`, `standResetDbg`, `standOpsDbg`, `standHandsDbg`, `standAwayDbg`
 - fn (3): `standStart`, `standFrame`, `standWire`
 
 ## apps/space/start.js
@@ -2726,7 +2746,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_554 modules, 4596 exported names._
+_558 modules, 4631 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

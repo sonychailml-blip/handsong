@@ -3,7 +3,7 @@
 The exhibition-stand version of Night: a big screen with a camera, played by whoever walks up, back to waiting when they leave. A byte copy of
 Night (SPACE-1a) turned into its own app; Night stays. ⛳ Full, Night and Light must not change because of Space.
 
-Read: `docs/space/PLAN.md` (the goal now, decisions, steps), `docs/space/WORK-LOG.md`.
+Read: `docs/space/PLAN.md` (the goal now, decisions, steps), `docs/space/WORK-LOG.md`. For clients: `docs/space/OPERATOR.md` (+ `.ru.md`), `docs/space/MARKET.md`.
 Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `node tools/probe-browser.mjs --app space`.
 
 ## State
@@ -54,3 +54,29 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
 - `SPACE-8` (2026-12-08, the founder's first look at the live site): the whole hand's points by default at a stand (Night: fingertips
   only; a device that chose fingertips keeps them); the stand lesson's last step adds the effects hand's other two fingers («Middle: warm
   or bright. Ring: wave», Night's `fxmore`) after the echo — six steps.
+- `SPACE-9` (2026-12-08, overnight): the operator's panel (`ops.js`). The corner press (1.5 s, top-left) now opens one card: room, sound, «a
+  new sound for each player», music level, language (the start card's eight), «demo play when nobody is there», «a short lesson for each
+  player»; «More settings» shows Night's controls for 30 s; it closes after 60 s untouched, on Escape, on Done. The three switches are stored on
+  this device (`handsong.space.standDemo/standLesson/standRotate`); a ?probe page still starts without the lesson. The start card names the way in
+  (`space.opsHint`). New keys `space.opsHint`, `space.ops.*` in eight languages. Screens: `tools/.out/space-9/*.png`.
+- `SPACE-10` (2026-12-08, overnight): the client's logo (`logo.js`). The panel's «Client logo → Choose a picture» reads a file on this device,
+  scales it into 800×400 (PNG keeps transparency), stores it (`handsong.space.standLogo`, a data URL — the CSP's `img-src data:` already allows
+  it) and shows it top-right: large on the waiting screen, smaller and a little dimmer in play (`body.space-waiting`). «Remove» takes it away; a
+  file that is not a readable picture is refused with a line. Nothing is uploaded. Screens: `tools/.out/space-10/*.png` (a «YOUR LOGO» sample).
+- `SPACE-11` (2026-12-08, overnight): the counter and the post-event report (`count.js`, law `pure/count.js`). A player = the stand's new
+  player until its reset; their time in play and the solo's notes join the day's numbers (by hour too; a touch under 1.5 s is no player; 120
+  days kept) in `handsong.space.standCount`, written at each reset and when the page goes. The panel: «Today: players · minutes · longest»,
+  «Save the report» (a CSV file to Downloads: a day table and an hour table, numbers only), «Clear the counts» (a second tap within 4 s).
+  Nothing is sent. Sample: `tools/.out/space-11/sample-report.csv`, the panel `tools/.out/space-11/tv-en-ops.png`.
+- `SPACE-12` (2026-12-08, overnight): screen care against burn-in. While waiting, the words, the wordmark and the logo drift a little (±1.1 vw,
+  ±1.4 vh over 15 minutes, CSS `translate` animation; none in play). After each 10 minutes with nobody there they rest — fade out for 20 s,
+  only the living room stays (`standRest` in `pure/stand.js`, `body.space-rest`). Not covered: Night's depth bar at the right edge stays still.
+- `SPACE-13` (2026-12-08, overnight): the operator's guide, `docs/space/OPERATOR.md` and `OPERATOR.ru.md` — what is needed, a 15-minute setup
+  checklist, the panel item by item, how the stand behaves, the computer (sleep, notifications, Chrome kiosk, start with Windows, a `stand.bat`
+  that reopens Chrome after a crash; macOS), a troubleshooting table, before/after the event. Not tried on a real stand: the kiosk lines and
+  the `.bat`. ⚠️ Open: after a restart someone must press Start once (rule #1: sound only after a person's press) — an auto-start is the
+  founder's decision.
+- `SPACE-14` (2026-12-08): the soak (scratch scripts `tools/.out/space-14/soak.mjs`, `fast.mjs`, `fast2.mjs`). 48 min of synthetic players
+  (the session ended there): 0 errors, 0 crashes, audio steady, heap after GC +~4.5 MB/h. Targeted: 150 players → listeners and nodes flat,
+  ~8 KB heap per player; panel and room switches → flat (+0.3 MB per room switch). Open: a full 10-hour run
+  (`node tools/.out/space-14/soak.mjs 600 long`, in any terminal).

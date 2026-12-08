@@ -11,12 +11,12 @@ import { chainKeyOf } from '../../core/state.js';
 import { fxParamsOf } from '../../core/gestures/fxhand.js';
 import { profileCurrent, profileOf } from '../../core/profile.js';
 import { drawGhost, ease } from './learnhand.js';
-import { STAND as LAW, standNew, standStep } from './pure/stand.js';
+import { STAND as LAW, standNew, standStep, standRest } from './pure/stand.js';
 import { demoTick, demoNow } from './demo.js';   // SPACE-4
 
 export const STAND=Object.freeze({ ...LAW, tallAspect:1.2, cycleMs:6400, ghostA:0.8, opsHoldMs:1500, opsMs:30000, opsCorner:120, idleMusic:0.35, cursorMs:2500 });
 const $=id=>document.getElementById(id);
-let st=null, snap=null, last=0, at=0, ctx=null, dirty=false, C=null, cT=-1e9, resets=0, fresh=true, players=0, pin=null;
+let st=null, snap=null, last=0, at=0, ctx=null, dirty=false, C=null, cT=-1e9, resets=0, fresh=true, players=0, pin=null, resting=false;
 const effects=()=>{ const P=profileOf(profileCurrent()); return P && P.effects ? P.effects : []; };
 /* the effect values before anyone played (null until the engine has built the chain) */
 function snapFx(){ const key=chainKeyOf('ld'), o={};
@@ -30,7 +30,7 @@ export const standOnPlayer=f=>{ onPlayer=f; };
 function reset(){ resets++; fresh=true; if(onReset) try{ onReset(); }catch(e){ console.warn('[stand] reset', e); }   // eslint-disable-line no-console
   if(!snap) return;
   const key=chainKeyOf('ld'); for(const id of Object.keys(snap)){ const ps=fxParamsOf(key, id); ps.forEach((p,i)=>{ if(snap[id][i]!=null) p.set(snap[id][i]); }); } }
-function show(on){ const el=$('spaceWait'); if(!el) return; el.hidden=false; el.classList.toggle('on', on); if(on) at=0; }
+function show(on){ const el=$('spaceWait'); document.body.classList.toggle('space-waiting', on); if(!el) return; el.hidden=false; el.classList.toggle('on', on); if(on) at=0; }   // SPACE-10: the logo's size follows
 /* SPACE-3: nobody there — before the first player, or resetMs after the last one (the music waits quietly then) */
 export const standIdle=()=>!!st && st.mode==='wait' && st.away>=STAND.resetMs;
 /* SPACE-6: the waiting screen shows (the lesson waits unseen meanwhile) */
@@ -46,6 +46,7 @@ export function standFrame(now, x={}){
   if(st.mode!==was){ show(st.mode==='wait');
     if(st.mode==='play' && fresh){ fresh=false; players++; if(onPlayer) try{ onPlayer(); }catch(e){ console.warn('[stand] player', e); } } }   // eslint-disable-line no-console
   if(r.reset) reset();
+  { const rest= st.mode==='wait' && standRest(st.away); if(rest!==resting){ resting=rest; document.body.classList.toggle('space-rest', rest); } }   // SPACE-12: the words rest now and then
   demoTick(now, standIdle());   // SPACE-4: a phrase now and then while nobody is there
   document.body.classList.toggle('space-demo-on', !!demoNow());   // SPACE-7: a tall screen's words step aside while the demo plays
   if(st.mode==='wait' && !x.paused){ at+=dt; draw(now); }   // in play the last picture fades out with its layer (the next wait redraws from a wiped canvas)
@@ -76,15 +77,18 @@ function cursorWire(){ const hide=()=>{ if(st) document.body.classList.add('spac
   const wake=()=>{ document.body.classList.remove('space-nocursor'); clearTimeout(curT); curT=setTimeout(hide, STAND.cursorMs); };
   for(const ev of ['pointermove','pointerdown']) addEventListener(ev, wake, { passive:true, capture:true }); wake(); }
 /* probe only */
-export const standDbg=()=>({ ...(st||{ mode:'off' }), snap: snap ? JSON.parse(JSON.stringify(snap)) : null, resets, players, fresh, shown:!!($('spaceWait') && $('spaceWait').classList.contains('on')) });
-/* the operator's way in (until SPACE-4's panel): a press held STAND.opsHoldMs in the top-left corner shows Night's controls for STAND.opsMs; any
-   tap on them keeps them; a guest never sees them */
-let opsUntil=-1e9, holdT=0;
+export const standDbg=()=>({ ...(st||{ mode:'off' }), snap: snap ? JSON.parse(JSON.stringify(snap)) : null, resets, players, fresh, resting, shown:!!($('spaceWait') && $('spaceWait').classList.contains('on')) });
+/* the operator's way in: a press held STAND.opsHoldMs in the top-left corner opens the operator's panel (SPACE-9, standOnOps; without one:
+   Night's controls for STAND.opsMs); any tap on the controls keeps them; a guest never sees either */
+let opsUntil=-1e9, holdT=0, onOps=null;
 export const standOps=now=>now<opsUntil;
+export const standOnOps=f=>{ onOps=f; };
+/* Night's controls for STAND.opsMs (the panel's «More settings») */
+export const standOpsShow=()=>{ opsUntil=performance.now()+STAND.opsMs; };
 function standOpsWire(){
   const corner=e=>e.clientX<STAND.opsCorner && e.clientY<STAND.opsCorner;
   addEventListener('pointerdown', e=>{ if(standOps(performance.now())){ opsUntil=performance.now()+STAND.opsMs; return; }
-    if(!corner(e)) return; clearTimeout(holdT); holdT=setTimeout(()=>{ opsUntil=performance.now()+STAND.opsMs; }, STAND.opsHoldMs); }, true);
+    if(!corner(e)) return; clearTimeout(holdT); holdT=setTimeout(()=>{ if(onOps) onOps(); else standOpsShow(); }, STAND.opsHoldMs); }, true);
   for(const ev of ['pointerup','pointercancel']) addEventListener(ev, ()=>clearTimeout(holdT), true);
 }
 /* probe only: the reset now (as at resetMs), and the operator's controls on or off */
@@ -92,3 +96,5 @@ export const standResetDbg=()=>{ reset(); return !!snap; };
 export const standOpsDbg=on=>{ opsUntil= on ? performance.now()+STAND.opsMs : -1e9; };
 /* probe only (SPACE-6): the hands the stand counts, held (n) or the camera's again (null) */
 export const standHandsDbg=n=>{ pin= n==null ? null : +n; };
+/* probe only (SPACE-12): the time with nobody there, set (only while waiting) */
+export const standAwayDbg=ms=>{ if(st && st.mode==='wait') st={ ...st, away:+ms }; return st ? st.away : null; };

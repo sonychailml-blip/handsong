@@ -16,8 +16,11 @@ import { bedNext, BED_PRESETS } from './pure/bed.js';
 import { bedSetMode, bedModeOf, bedSetVolume, bedVolumeOf, bedSetAnswer, bedAnswerOf, bedTick, bedSetLight, bedViewOver, bedEngineReady } from './bed.js';   // NIGHT-3 stage 4: the music bed (NIGHT-4: v2, Lighter)
 import { t, L, onLangChange } from '../../core/i18n.js';
 import { svgIcon } from '../../core/icons.js';
-import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, standOnPlayer, standWaiting, STAND } from './stand.js';
-import { demoReal } from './demo.js';   // SPACE-4: the stand counts real hands only (never the demo's drawn one)   // SPACE-2: the stand loop
+import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, standOnPlayer, standWaiting, standOnOps, standOpsShow, STAND } from './stand.js';
+import { opsWire, opsShow, opsFlag, opsFlagSet } from './ops.js';   // SPACE-9: the operator's panel
+import { logoApply } from './logo.js';   // SPACE-10
+import { countBegin, countFrame, countEnd, countWire } from './count.js';   // SPACE-11
+import { demoReal, demoEnable, demoEnabled } from './demo.js';   // SPACE-4: the stand counts real hands only (never the demo's drawn one)   // SPACE-2: the stand loop
 import { nightView, setNightView, chainKeyOf, setVolFloor, setHoldFollows } from '../../core/state.js';
 import { scaleById, scaleView } from '../../core/scales.js';   // NIGHT-7c: the profile's own view for the music before the profile applies
 import { profileOf } from '../../core/profile.js';
@@ -168,8 +171,9 @@ function wire(){
   for(const b of $('nightQualSeg').children) b.onclick=()=>{ qualitySet(b.dataset.q).then(()=>render()); render(); };
   $('nightHowTo').onclick=()=>{ infoShow(false); learnEnd(); learnBegin(); };   // NIGHT-17: the in-play lesson, not the cards
   cardsWire(); noticeWire(); coachWire(); setTabsWire(); learnWire(); standWire();
-  standOnReset(()=>{ if(learnOn()) learnEnd(); if(!D) return; D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); render(); });   // SPACE-4: each new player hears the next sound; SPACE-6: their lesson ends
-  standOnPlayer(()=>{ if(!D || !standLesson) return; learnEnd(); learnBegin(undefined, { stand:true }); });   // SPACE-6: each new player gets the short lesson
+  standOnReset(()=>{ countEnd(); if(learnOn()) learnEnd(); if(!D || !standRotate) return; D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); render(); });   // SPACE-4: each new player hears the next sound (SPACE-9: unless the operator keeps one); SPACE-6: their lesson ends
+  opsWireShell();
+  standOnPlayer(()=>{ countBegin(); if(!D || !standLesson) return; learnEnd(); learnBegin(undefined, { stand:true }); });   // SPACE-6: each new player gets the short lesson
   /* SHARE-3: the clip button — while its card plays the clip, the room and the hands are silent (the sleep timer's level comes back after); the room cannot change while it records */
   filmUiWire({ mute:v=>outputFade(v ? 0 : lastFade, v ? 0.12 : 0.4), changed:()=>render() });
   document.addEventListener('night-room-music', ()=>{ if(!labelsStale) render(); });   // UI-1: a room's music applied (a switch, the start) — Sound, Music and Mood read what plays
@@ -196,6 +200,7 @@ function tick(now){
   const fxv=nightFxNow(); BUS.set('nightFx', fxv);   // C5: the effects hand's values for the forest's visuals (rings, colour, tremble)
   learnFrame(now, { fx:fxv, paused:info || asleep || calActive() || cardsOpen() || filmCardOpen() || !!noticeOf() || scenePausing() || document.body.classList.contains('dark-on') || standWaiting() });   // NIGHT-17; SPACE-6: unseen while the waiting screen shows
   standFrame(now, { hands:demoReal(), paused:asleep || calActive() || !!noticeOf() || scenePausing() });   // SPACE-2: waiting ↔ play, the reset
+  countFrame(now, !standWaiting());   // SPACE-11: a player's time and notes
   { const idle=standIdle(); if(idle!==musicIdle){ musicIdle=idle; musicStand(); } }   // SPACE-3: the music waits quietly while nobody is there
   reachKeep();   // SPACE-3
   BUS.set('nightSky', { mood:D.mood(), sleep:sleepProgress(sleep.t0, sleep.mins, now), wind:windNow() });   // RUN 9: the forest's palette (mood), the night's depth (sleep), the wind
@@ -245,8 +250,23 @@ let musicIdle=false, musicBase=null;
 function musicStand(){ if(musicBase==null) musicBase=bedVolumeOf();   // the level before the stand first scaled it
   const v=parseFloat(load(MUSIC_KEYS.vol)), base=Number.isFinite(v) ? v : musicBase; bedSetVolume(base*(musicIdle ? STAND.idleMusic : 1)); }
 /* SPACE-6: a stand's lesson for each new player — on for the guests; a ?probe page starts without it (the rows play with the stand), spaceLessonDbg turns it on */
-let standLesson=!new URLSearchParams(location.search).has('probe');
-export const spaceLessonDbg=v=>{ if(v!=null) standLesson=!!v; return standLesson; };   // probe only (and the operator's later panel)
+/* SPACE-9: the operator's three switches, stored on this device (ops.js); a ?probe page starts without the lesson unless one was chosen */
+let standLesson=opsFlag('lesson', !new URLSearchParams(location.search).has('probe')), standRotate=opsFlag('rotate', true);
+export const spaceLessonDbg=v=>{ if(v!=null) standLesson=!!v; return standLesson; };   // probe only
+function opsWireShell(){
+  demoEnable(opsFlag('demo', true)); logoApply(); countWire();   // SPACE-10: the client's logo, if this device has one
+  const musicNowLevel=()=>{ const v=parseFloat(load(MUSIC_KEYS.vol)); return Number.isFinite(v) ? v : musicBase!=null ? musicBase : bedVolumeOf(); };
+  opsWire({ rooms:()=>sceneRooms().map(id=>({ id, name:L((roomById(id)||ROOMS[0]).record.name) })), room:sceneRoom,
+    setRoom:id=>{ if(id!==sceneRoom() && !filmBusy()) roomSwitch(id).then(()=>render()); },
+    timbres:()=> D ? D.timbres().map(id=>({ id, name:D.timbreName(id) })) : [], timbre:()=> D ? D.timbre() : null,
+    setTimbre:id=>{ if(!D) return; D.setTimbre(id); roomMusicNote(); render(); },
+    rotate:()=>standRotate, setRotate:v=>{ standRotate=!!v; opsFlagSet('rotate', standRotate); },
+    music:musicNowLevel, setMusic:v=>{ save(MUSIC_KEYS.vol, String(v)); musicStand(); },
+    demo:demoEnabled, setDemo:v=>{ demoEnable(v); opsFlagSet('demo', !!v); },
+    lesson:()=>standLesson, setLesson:v=>{ standLesson=!!v; opsFlagSet('lesson', standLesson); if(!standLesson && learnStand()) learnEnd(); },
+    more:()=>standOpsShow() });
+  standOnOps(()=>opsShow(true));
+}
 export const spaceTimbreDbg=id=>{ if(!D) return null; if(id) D.setTimbre(id); return D.timbre(); };   // probe only: the sound now (set it back)
 export const spaceMusicDbg=()=>({ idle:musicIdle, base:musicBase, reach:forestNow().reach });   // probe only (reach: the forest depth's current value, not the hand's aim)
 function musicLevel(){ const v=parseFloat(load(MUSIC_KEYS.vol)); if(Number.isFinite(v)) bedSetVolume(v); }

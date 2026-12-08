@@ -2,16 +2,22 @@
    a guest never gets Night's controls (no hand for longer than Night's 1.5 s: still hidden — CONTROL: the operator's switch on shows them);
    a press held in the top-left corner opens them; the reset brings the effects back to their values from before anyone played (CONTROL: the
    changed value really took before the reset). Every wait has a limit and fails at it. */
-import { standStart, standDbg, standResetDbg, standOpsDbg, standIdle, standWaiting, standHandsDbg, STAND } from '../../../apps/space/stand.js';
+import { standStart, standDbg, standResetDbg, standOpsDbg, standIdle, standWaiting, standHandsDbg, standAwayDbg, STAND } from '../../../apps/space/stand.js';
 import { learnStand, learnOn, learnEnd } from '../../../apps/space/learn.js';   // SPACE-6
 import { bedVolumeOf } from '../../../apps/space/bed.js';
-import { spaceMusicDbg, spaceTimbreDbg, spaceLessonDbg } from '../../../apps/space/shell.js';
+import { spaceMusicDbg, spaceTimbreDbg, spaceLessonDbg, MUSIC_KEYS } from '../../../apps/space/shell.js';
+import { opsDbg, opsShow, OPS } from '../../../apps/space/ops.js';   // SPACE-9
+import { demoEnabled } from '../../../apps/space/demo.js';
+import { nsKey } from '../../../core/storens.js';
+import { logoOf, logoClear, logoApply, LOGO } from '../../../apps/space/logo.js';   // SPACE-10
+import { countDbg, countClear, COUNT_KEY } from '../../../apps/space/count.js';   // SPACE-11
+import { countParse, countCsv, COUNT } from '../../../apps/space/pure/count.js';
 import { demoFilter, demoStartDbg, demoDbg, demoNow, demoEnable } from '../../../apps/space/demo.js';
 import { DEMO_MS } from '../../../apps/space/pure/demo.js';
 import { BUS } from '../../../core/pure/bus.js';
 import { chainKeyOf, nightView } from '../../../core/state.js';
 import { fxParamsOf } from '../../../core/gestures/fxhand.js';
-import { t } from '../../../core/i18n.js';
+import { t, lang, setLang } from '../../../core/i18n.js';
 
 const frames=n=>new Promise(r=>{ const f=()=>{ if(--n<=0) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
 const wait=ms=>new Promise(r=>setTimeout(r, ms));
@@ -35,12 +41,14 @@ export async function checkSpaceStand(){
   ok('a guest sees Night\'s controls', !shown());
   standOpsDbg(true); const ctl=await until(shown, 2000); standOpsDbg(false); await until(()=>!shown(), 2000);
   ok('CONTROL: the operator\'s switch on did not show the controls', ctl);
-  /* the operator: a press held in the top-left corner */
+  /* the operator: a press held in the top-left corner opens the operator's panel (SPACE-9); its «More settings» shows Night's controls */
   press('pointerdown', 10, 10); await wait(STAND.opsHoldMs+300); press('pointerup', 10, 10);
-  ok('a press held in the corner did not open the controls', await until(shown, 2000));
+  ok('a press held in the corner did not open the operator’s panel: '+JSON.stringify(opsDbg()), await until(()=>opsDbg().open && !$('spaceOps').hidden, 2000));
+  ok('the corner showed Night’s controls with the panel', !shown());
+  await checkOps(ok, notes, $, shown);
   standOpsDbg(false); await until(()=>!shown(), 2000);
   press('pointerdown', 400, 400); await wait(STAND.opsHoldMs+300); press('pointerup', 400, 400); await frames(3);
-  ok('a press held in the middle opened the controls', !shown());
+  ok('a press held in the middle opened the panel or the controls', !shown() && !opsDbg().open);
   /* the reset */
   ok('the values before anyone played were not taken within 5 s', await until(()=>!!standDbg().snap, 5000));
   const snap=standDbg().snap, id=snap ? Object.keys(snap)[0] : null, ps= id ? fxParamsOf(chainKeyOf('ld'), id) : [];
@@ -104,5 +112,133 @@ export async function checkSpaceStand(){
     ok('CONTROL: the lesson switched off, yet a new player got it: '+JSON.stringify({ players:standDbg().players, lesson:learnStand() }), standDbg().players===p0+2 && !learnStand());
     notes.push(`lesson: «${a}», ${$('nightLearnDots').children.length} steps`);
   } finally{ standHandsDbg(null); spaceLessonDbg(false); if(learnOn()) learnEnd(); spaceTimbreDbg(tim2); }
+  /* SPACE-10: the logo is smaller while someone plays */
+  if(logoKept && logoKept.url) try{
+    localStorage.setItem(nsKey(LOGO.key), logoKept.url); logoApply(); const L=$('spaceLogo');
+    standHandsDbg(1); await until(()=>!standWaiting(), 2000);
+    const small=await until(()=>{ const h=L.getBoundingClientRect().height; return h>0 && h<logoKept.h*0.8; }, 4000), h1=L.getBoundingClientRect().height;
+    ok(`the logo in play is not smaller: ${Math.round(logoKept.h)} → ${Math.round(h1)}`, small); notes.push(`logo in play ${Math.round(h1)} high`);
+  } finally{ standHandsDbg(null); logoClear(); }
+  else d.push('the logo test left no picture for the play-size check');
+  await checkCount(ok, notes, $);
+  await checkRest(ok, notes, $);
   return { pass:!d.length, diffs:d, note:notes.join('; ') };
+}
+/* SPACE-9 — the operator's panel: its words (no raw key), every switch does what it says and is stored on this device, the language and the music
+   level take, «More settings» shows Night's controls, Escape closes it. CONTROLS: with «a new sound for each player» on, a reset does change the
+   sound; the stored switch reads back. Everything set is put back (stored names removed when they were absent). */
+let logoKept=null;   // the logo test's picture, for the play-size check at the end (a player now would spoil the idle checks)
+async function checkOps(ok, notes, $, shown){
+  const P=$('spaceOps'), key=n=>nsKey(OPS.keys[n]), stored=n=>localStorage.getItem(key(n)), was={ demo:stored('demo'), lesson:stored('lesson'), rotate:stored('rotate') };
+  const music0=localStorage.getItem(MUSIC_KEYS.vol), m0=$('spaceOpsMusic').value, lang0=lang, tim0=spaceTimbreDbg(), lesson0=spaceLessonDbg(), demo0=demoEnabled();
+  try{
+    const words=P.innerText;
+    ok('the panel’s words: «'+words.replace(/\s+/g,' ').slice(0,90)+'»', words.includes(t('space.ops.title')) && words.includes(t('space.ops.rotate')) && !/space\./.test(words));
+    const S=[...$('spaceOpsSound').children], other=S.find(b=>b.dataset.id!==tim0);
+    ok('the panel lists the sounds: '+S.length, S.length>=2 && S.filter(b=>b.classList.contains('on')).length===1 && !!other);
+    if(other){ other.click(); ok('a sound picked in the panel did not play: '+spaceTimbreDbg()+' ≠ '+other.dataset.id, spaceTimbreDbg()===other.dataset.id && other.classList.contains('on')); spaceTimbreDbg(tim0); }
+    /* a new sound for each player: off → a reset keeps the sound; CONTROL: on → a reset changes it */
+    const R=$('spaceOpsRotate'); if(!R.classList.contains('on')) R.click();
+    let a=spaceTimbreDbg(); standResetDbg(); const turned=spaceTimbreDbg()!==a; spaceTimbreDbg(tim0);
+    R.click(); a=spaceTimbreDbg(); standResetDbg(); const kept=spaceTimbreDbg()===a;
+    ok('CONTROL: «a new sound for each player» on, yet a reset kept the sound', turned);
+    ok('«a new sound for each player» off: '+JSON.stringify({ kept, stored:stored('rotate'), lit:R.classList.contains('on') }), kept && stored('rotate')==='0' && !R.classList.contains('on'));
+    R.click(); ok('the switch back on was not stored: '+stored('rotate'), stored('rotate')==='1');
+    /* demo play and the lesson */
+    const Dm=$('spaceOpsDemo'), d0=demoEnabled(); Dm.click();
+    ok('the demo switch: '+JSON.stringify({ was:d0, now:demoEnabled(), stored:stored('demo') }), demoEnabled()===!d0 && stored('demo')===(d0 ? '0' : '1'));
+    Dm.click(); ok('the demo switch back: '+demoEnabled(), demoEnabled()===d0);
+    const Ls=$('spaceOpsLesson'), l0=spaceLessonDbg(); Ls.click();
+    ok('the lesson switch: '+JSON.stringify({ was:l0, now:spaceLessonDbg(), stored:stored('lesson') }), spaceLessonDbg()===!l0 && stored('lesson')===(l0 ? '0' : '1') && Ls.classList.contains('on')===!l0);
+    Ls.click();
+    /* the music level (the stand keeps its idle share) and the language */
+    const M=$('spaceOpsMusic'); M.value='0.3'; M.dispatchEvent(new Event('input'));
+    const k=spaceMusicDbg().idle ? STAND.idleMusic : 1, v=bedVolumeOf();
+    ok(`the music level: stored ${localStorage.getItem(MUSIC_KEYS.vol)}, playing ${v} (× ${k})`, localStorage.getItem(MUSIC_KEYS.vol)==='0.3' && Math.abs(v-0.3*k)<1e-6);
+    const to= lang0==='ru' ? 'en' : 'ru', Lg=$('spaceOpsLang'); Lg.value=to; Lg.dispatchEvent(new Event('change')); await frames(2);
+    ok('the language: '+JSON.stringify({ lang, title:$('spaceOpsTitle').textContent, opts:Lg.options.length }), lang===to && $('spaceOpsTitle').textContent===t('space.ops.title') && Lg.options.length===8);
+    setLang(lang0); await frames(2);
+    /* SPACE-10: the client's logo through the panel's own file door — scaled into its bounds, stored under this app's name, large while waiting
+       and smaller in play; Remove takes it away. CONTROL: a text file is refused and changes nothing */
+    { const put=f=>{ const I=$('spaceOpsLogoIn'), dt=new DataTransfer(); dt.items.add(f); I.files=dt.files; I.dispatchEvent(new Event('change')); };
+      const c=document.createElement('canvas'); c.width=1600; c.height=400; const g=c.getContext('2d'); g.fillStyle='#e04'; g.fillRect(0,0,1600,400); g.fillStyle='#fff'; g.fillRect(100,100,1400,200);
+      const blob=await new Promise(r=>c.toBlob(r, 'image/png')), had=logoOf();
+      put(new File(['not a picture'], 'logo.txt', { type:'text/plain' })); await frames(3);
+      ok('CONTROL: a text file was taken as the logo: '+JSON.stringify({ bad:opsDbg().bad, stored:logoOf()!==had }), opsDbg().bad && logoOf()===had && !$('spaceOpsLogoBad').hidden);
+      put(new File([blob], 'logo.png', { type:'image/png' }));
+      const took=await until(()=>!!logoOf() && !$('spaceLogo').hidden && $('spaceLogo').naturalWidth>0, 4000), L=$('spaceLogo');
+      ok('the logo did not take within 4 s: '+JSON.stringify({ stored:(logoOf()||'').slice(0,22), key:nsKey(LOGO.key), shown:!L.hidden }), took && logoOf().startsWith('data:image/') && nsKey(LOGO.key)!==LOGO.key && localStorage.getItem(nsKey(LOGO.key))===logoOf());
+      ok(`the logo not scaled into ${LOGO.maxW}×${LOGO.maxH}: ${L.naturalWidth}×${L.naturalHeight}`, L.naturalWidth===LOGO.maxW && L.naturalHeight===LOGO.maxW/4);
+      ok('the panel does not show the logo or its Remove', !$('spaceOpsLogoPic').hidden && !$('spaceOpsLogoOff').hidden && $('spaceOpsLogoBad').hidden);
+      const r0=L.getBoundingClientRect();
+      ok(`the logo while waiting: ${[r0.left, r0.top, r0.width, r0.height].map(Math.round)} (top-right, on screen)`, standWaiting() && r0.height>0 && r0.right<=innerWidth && r0.top>=0 && r0.left>innerWidth/2 && r0.bottom<innerHeight/3);
+      logoKept={ url:logoOf(), h:r0.height }; notes.push(`logo ${L.naturalWidth}×${L.naturalHeight}: waiting ${Math.round(r0.width)}×${Math.round(r0.height)}`);
+      $('spaceOpsLogoOff').click();
+      ok('Remove left the logo: '+JSON.stringify({ stored:!!logoOf(), shown:!L.hidden }), !logoOf() && L.hidden && $('spaceOpsLogoOff').hidden); }
+    /* «More settings» → Night's controls; Escape closes the panel */
+    $('spaceOpsMore').click();
+    ok('«More settings»: '+JSON.stringify({ panel:opsDbg().open }), !opsDbg().open && P.hidden && await until(shown, 2000));
+    opsShow(true); window.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' }));
+    ok('Escape did not close the panel', !opsDbg().open && P.hidden);
+    ok('the panel closes by itself after 30–120 s: '+OPS.idleMs, OPS.idleMs>=30000 && OPS.idleMs<=120000);
+    notes.push(`panel: ${S.length} sounds, ${$('spaceOpsRoom').children.length} rooms, idle close ${OPS.idleMs/1000} s`);
+  } finally{
+    opsShow(false); standHandsDbg(null); if(logoOf()) logoClear(); spaceTimbreDbg(tim0); spaceLessonDbg(lesson0); if(lang!==lang0) setLang(lang0);
+    if(demoEnabled()!==demo0) $('spaceOpsDemo').click();
+    for(const n of Object.keys(was)) if(was[n]==null) localStorage.removeItem(key(n)); else localStorage.setItem(key(n), was[n]);
+    { const M=$('spaceOpsMusic'); M.value=m0; M.dispatchEvent(new Event('input')); }   // the level that played before
+    if(music0==null) localStorage.removeItem(MUSIC_KEYS.vol); else localStorage.setItem(MUSIC_KEYS.vol, music0);
+  }
+}
+/* SPACE-11 — the counter in the page: a player (the stand's new player until its reset) adds one player, their time in play and their notes
+   to today's numbers, stored under this app's name; the panel shows them; «Save the report» makes the file; «Clear» clears on a second tap
+   only. CONTROLS: a touch shorter than minMs adds no player; one tap on «Clear» clears nothing. A clock of its own (a fixed day); the stored
+   counts put back after. */
+async function checkCount(ok, notes, $){
+  const key=nsKey(COUNT_KEY), was=localStorage.getItem(key), day='2026-12-08', P=()=>countDbg().today;
+  try{
+    countDbg({ clock:()=>new Date(2026, 11, 8, 14, 30) });
+    standHandsDbg(0); await until(()=>standWaiting(), STAND.hintMs+2000); standResetDbg(); countClear();
+    ok('the key is this app’s own: '+key, key!==COUNT_KEY && key.includes('.space.'));
+    standHandsDbg(1); const began=await until(()=>!!countDbg().cur, 2000), t0=performance.now();
+    await wait(400); for(let i=0;i<3;i++) BUS.push('notes', { kind:'on', role:'ld', owner:'probe' }); BUS.push('notes', { kind:'off', role:'ld', owner:'probe' });
+    await wait(1800); standHandsDbg(0); const t1=performance.now(); await frames(2); standResetDbg(); await frames(2);
+    const c=P();
+    ok('a player did not start a count: '+JSON.stringify(countDbg().cur), began);
+    ok(`one player: ${JSON.stringify(c)} in ${Math.round(t1-t0)} ms`, c.players===1 && c.notes===3 && c.ms>=COUNT.minMs && c.ms<=t1-t0+300 && c.longest===c.ms);
+    const st=countParse(countDbg().stored);
+    ok('stored under this app’s name: '+Object.keys(st.days), !!st.days[day] && st.days[day].players===1 && st.days[day].hours[14]===1);
+    standHandsDbg(1); await until(()=>!!countDbg().cur, 2000); await wait(300); standHandsDbg(0); await frames(2); standResetDbg(); await frames(2);
+    ok('CONTROL: a touch shorter than minMs counted as a player: '+P().players, P().players===1);
+    opsShow(true); await frames(2);
+    ok('the panel’s numbers: «'+$('spaceOpsStats').textContent+'»', $('spaceOpsStats').textContent===t('space.ops.stats', { n:1, m:(c.ms/60000).toFixed(1), l:(c.longest/60000).toFixed(1) }));
+    const s0=countDbg().saved; $('spaceOpsSave').click();
+    ok('«Save the report» made no file: '+countDbg().saved, countDbg().saved===s0+1);
+    const csv=countCsv(countParse(countDbg().stored), 'x').split('\r\n');
+    ok('the report’s day row: '+csv.find(l=>l.startsWith(day)), csv.some(l=>l.startsWith(day+',1,')) && csv.some(l=>l.startsWith(day+',14:00,1,')));
+    $('spaceOpsClear').click(); await frames(1);
+    ok('CONTROL: one tap on «Clear» cleared: '+P().players+' «'+$('spaceOpsClear').textContent+'»', P().players===1 && $('spaceOpsClear').textContent===t('space.ops.clearSure'));
+    $('spaceOpsClear').click(); await frames(1);
+    ok('the second tap did not clear: '+P().players, P().players===0 && $('spaceOpsClear').textContent===t('space.ops.clear'));
+    notes.push(`counter: one player ${(c.ms/1000).toFixed(1)} s, ${c.notes} notes; report ${csv.length} lines`);
+  } finally{ opsShow(false); standHandsDbg(null); countDbg({ clock:null }); countClear(); if(was==null) localStorage.removeItem(key); else localStorage.setItem(key, was); countDbg({ reload:true }); }
+}
+/* SPACE-12 — burn-in care: while waiting the still words drift (a slow animation; none in play); after restEveryMs with nobody there they rest
+   (fade out) for restMs and come back. CONTROL: just before restEveryMs nothing rests. */
+async function checkRest(ok, notes, $){
+  const T=$('spaceWaitText'), anim=()=>getComputedStyle(T).animationName;
+  try{
+    standHandsDbg(0); await until(()=>standWaiting(), STAND.hintMs+2000);
+    ok('the waiting words do not drift: '+anim()+' '+getComputedStyle(T).animationDuration, anim()==='space-drift' && parseFloat(getComputedStyle(T).animationDuration)>=300);
+    standAwayDbg(STAND.restEveryMs-2000); await frames(3);
+    ok('CONTROL: resting before restEveryMs', !standDbg().resting && !document.body.classList.contains('space-rest'));
+    standAwayDbg(STAND.restEveryMs+10); await frames(3);
+    const gone=await until(()=>+getComputedStyle(T).opacity<0.05, 7000);
+    ok('the words did not rest: '+JSON.stringify({ resting:standDbg().resting, opacity:getComputedStyle(T).opacity }), standDbg().resting && gone);
+    standAwayDbg(STAND.restEveryMs+STAND.restMs+10); await frames(3);
+    ok('the words did not come back after restMs', !standDbg().resting && await until(()=>+getComputedStyle(T).opacity>0.95, 7000));
+    standHandsDbg(1); await until(()=>!standWaiting(), 2000); await frames(2);
+    ok('the words drift in play: '+anim(), anim()==='none');
+    notes.push(`rest every ${STAND.restEveryMs/60000} min for ${STAND.restMs/1000} s; drift ${getComputedStyle(document.documentElement).getPropertyValue('--space-drift-t').trim()}`);
+  } finally{ standHandsDbg(null); }
 }

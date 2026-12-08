@@ -1,0 +1,84 @@
+# Handsong Space — the operator's guide
+
+For the person who sets up and looks after the stand at an event. Russian: `OPERATOR.ru.md`.
+
+## What you need
+- A computer with Google Chrome (Windows, macOS or ChromeOS). A laptop from the last 6–8 years is enough.
+- A webcam: built in, or USB (720p or better). It stands at the screen, facing the players.
+- A big screen (HDMI), at eye level. Speakers or the screen's own sound.
+- Light on the players' hands **from the front**. No bright window or lamp behind them.
+- Internet only for the first opening. After that the stand works without it.
+
+## Setup (about 15 minutes)
+1. Put the screen at eye level. Put the camera at the middle of the screen, above or below it, looking at the players.
+2. Leave free floor in front: the player stands about 1–2 m from the camera, with both hands in view.
+3. Turn off the computer's sleep, screen saver and notifications (see «The computer» below).
+4. Open **https://space.handsong.app** in Chrome. Allow the camera when Chrome asks.
+5. Press **Start the stand**. The screen now waits for a player.
+6. Play it yourself: raise a hand, touch the thumb to each finger. Check the sound level.
+7. Open the stand settings (below) and choose the room, the sound, the music level, the language and your logo.
+
+## The stand settings (the operator's panel)
+**Press and hold the top-left corner of the screen for 2 seconds** (a mouse button or a finger). Guests never see this panel.
+- **Room** — Forest or Rain.
+- **Sound** — the instrument. **A new sound for each player** — each new player starts with the next one.
+- **Music level** — the quiet music under the playing. While nobody is there it plays at about a third of this.
+- **Language** — the words on the screen.
+- **Client logo** — **Choose a picture** (PNG with a transparent background, 800 px wide or more). It shows in the top-right
+  corner: large while the stand waits, smaller while someone plays. **Remove** takes it away. It stays on this computer.
+- **Demo play when nobody is there** — once a minute a drawn hand plays a short tune, so passers-by see what to do.
+- **A short lesson for each player** — six short steps over the first minute; each passes by itself.
+- **Today** — players, minutes played, the longest play. **Save the report** puts a file into Downloads (open it in Excel or
+  Google Sheets: one table by day, one by hour). **Clear the counts** — press twice — before a new event.
+- **More settings** — Night's own controls for 30 seconds (screen, quality, camera, hand).
+- The panel closes by itself after a minute, or with **Done** / the Escape key.
+
+## How the stand behaves
+- Nobody there: the waiting screen — «Play music with your hands», three steps, a showing hand. Once a minute the demo plays.
+- A hand comes: the screen clears and the person plays. Only the nearest person plays; people behind do not.
+- No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new sound, new lesson).
+- Every 10 minutes with nobody there the words fade away for 20 seconds, and they drift a little all the time. This protects
+  the screen from burn-in.
+- Nothing leaves the computer: no picture, no sound, no data about people. The counts are numbers only.
+
+## The computer
+**Windows**
+- Settings → System → Power: screen and sleep «Never» (when plugged in). Plug the charger in.
+- Settings → System → Notifications: off (or «Do not disturb»). Settings → Windows Update: set active hours to the event hours.
+- Full screen without the browser's bars (kiosk). Make a shortcut with this target (one line):
+  `"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --user-data-dir="%LOCALAPPDATA%\HandsongStand" --no-first-run https://space.handsong.app/`
+  The first time, allow the camera in it. To leave kiosk mode: Alt+F4.
+- Start with the computer: press Win+R, type `shell:startup`, put the shortcut into that folder.
+- Open again after a crash: instead of the shortcut, put a file `stand.bat` there with:
+  ```
+  @echo off
+  :again
+  "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --user-data-dir="%LOCALAPPDATA%\HandsongStand" --no-first-run https://space.handsong.app/
+  timeout /t 5
+  goto again
+  ```
+**macOS**
+- System Settings → Lock Screen / Displays: never turn off; Battery: prevent sleep when plugged in. Focus: Do Not Disturb.
+- Kiosk: `open -a "Google Chrome" --args --kiosk https://space.handsong.app/`; add Chrome to Login Items to start with the Mac.
+
+⚠️ After the browser opens again (a restart, a power cut), someone must press **Start the stand** once: browsers allow sound
+only after a person's press.
+
+## If something goes wrong
+| What you see | What to do |
+|---|---|
+| Hands do nothing | Check the light (from the front), that the camera sees the player, that nothing covers it. More settings → the settings button → Camera: the right camera. Reload the page (F5) and press Start. |
+| The start card is back | The page reloaded. Press **Start the stand**. |
+| No sound | The computer's and the speakers' volume; the panel's music level; press Start after a reload. |
+| Someone behind plays | Only the nearest person plays; keep the queue 2 m behind the player. |
+| The picture is slow or jerky | More settings → the settings button → Quality: Standard or Light. Close other programs. |
+| Wrong language | The panel → Language. |
+| The panel does not open | Hold 2 seconds inside the very corner (top-left). With a mouse: press and hold the button. |
+| The screen goes dark | The computer's sleep or screen saver — see «The computer». |
+| The logo is small or blurred | A PNG with a transparent background, 800 px wide or more. |
+| The camera light is off after a while | Reload the page; check the USB cable; another program may have taken the camera. |
+
+## Before and after the event
+- Before: open the page once with internet (it then works offline), set up, **Clear the counts**.
+- Each evening: **Save the report**.
+- After: **Save the report**; send the file to your client if they asked for it.
