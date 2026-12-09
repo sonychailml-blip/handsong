@@ -9,9 +9,11 @@ import { AC } from '../../core/audio.js';
 import { cameraWatch, cameraWatchRetry } from '../../core/vision.js';
 import { noticeShow, noticeHide } from './notice.js';
 
+const CAM_RETRY_MS=20000;   // SPACE-26: a stopped camera is tried again by itself (no one taps a stand's screen)
 const RESUME_WAIT_MS=900;   // a resume that has not got the context running by then shows «Tap to continue» (iOS may leave the promise pending)
 const S={ resumes:0, resumed:0, stuck:0, taps:0, locks:0, relocks:0, lockFails:0, cam:{ reopened:0, lost:0, back:0 } };
-let started=false, old=false, lock=null, checking=null;
+let started=false, old=false, lock=null, checking=null, camT=0;
+const camRetry=on=>{ clearInterval(camT); camT= on ? setInterval(()=>{ cameraWatchRetry().catch(()=>{}); }, CAM_RETRY_MS) : 0; };
 const visible=()=>document.visibilityState==='visible';
 const running=()=>!!AC && AC.state==='running';
 const sleep=ms=>new Promise(r=>setTimeout(r, ms));
@@ -38,9 +40,9 @@ async function relock(first){
 }
 function onVisible(){ if(!started || !visible()) return; resume(); relock(false); }
 function onCamera(kind){
-  if(kind==='reopened'){ S.cam.reopened++; noticeHide('camera'); }
-  else if(kind==='lost'){ S.cam.lost++; noticeShow('camera', 'night.cam.lost', ()=>{ cameraWatchRetry().catch(()=>{}); }); }
-  else if(kind==='back'){ S.cam.back++; noticeHide('camera'); }
+  if(kind==='reopened'){ S.cam.reopened++; camRetry(false); noticeHide('camera'); }
+  else if(kind==='lost'){ S.cam.lost++; camRetry(true); noticeShow('camera', 'night.cam.lost', ()=>{ cameraWatchRetry().catch(()=>{}); }); }
+  else if(kind==='back'){ S.cam.back++; camRetry(false); noticeHide('camera'); }
 }
 export function lifeStart(){
   if(started) return; started=true;

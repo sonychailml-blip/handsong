@@ -28,7 +28,7 @@ import { profileOf } from '../../core/profile.js';
 import { fsBegin, fsStarted, fsToggle, fsOn, fsOnChange, fsCanToggle } from './fullscreen.js';   // NIGHT-7c: full screen (NIGHT-8b: never while the camera is undecided)
 import { devItems } from './edition.js';   // NIGHT-7b: the release edition (a players' build, or ?release) hides the development items
 import { calWire, calOfferIfNew, calActive, calSideApply, calSideSet, calSettingsRender, calAbort, calDueNow, calOffered, calStep } from './calib.js';   // NIGHT-2: the hand's calibration (its picture is drawn by the loop: main.js afterDraw)
-import { setSceneLevel, setSceneLight, sceneLightInPlace, sceneFadeOut, sceneLevel, setBackground, backgroundOf, sceneInfo, sceneRoom, sceneRooms, sceneOptDbg, sceneStartNote } from './scene/host.js';   // RUN 8 (slice 4): the scene's quality (development switch); C8 the measurement
+import { setSceneLevel, setSceneLight, sceneLightInPlace, sceneFadeOut, sceneLevel, setBackground, backgroundOf, sceneInfo, sceneRoom, sceneRooms, sceneOptDbg } from './scene/host.js';   // RUN 8 (slice 4): the scene's quality (development switch); C8 the measurement
 import { roomSwitch, roomNext, natureLight } from './roomswitch.js';
 import { setTabsWire } from './settabs.js';   // DESIGN-1 part C: the settings in three tabs (revert: docs/night/design/DESIGN-1-settings-before.html)   // NIGHT-3 stage 5 part 2: the Room button
 import { persistInfo } from './persist.js';   // NIGHT-15: whether the browser keeps Night's files
@@ -37,6 +37,7 @@ import { cardsWire, cardsShow, cardsOpen, cardsDue, cardsDone, cardsEnvNow } fro
 import { camWire, camRender } from './camera.js';   // NIGHT-10: Settings → Camera
 import { lifeStart } from './lifecycle.js';   // NIGHT-11 part 1: the sound, the screen and the camera after the phone looks away
 import { noticeWire } from './notice.js';   // NIGHT-11: the one notice line
+import { healthWire } from './health.js';   // SPACE-26: the operator's list instead of words on the players' screen
 import { START_OLD, FLOW_OLD } from './start.js';   // NIGHT-11 part 3: the start-timeline row's CONTROL; part 4: the order row's
 import { coachBegin, coachTick, coachWire, coachShown } from './coach.js';   // NIGHT-11 part 4: play first, teach inside
 import { homeHintFor } from './pure/homehint.js';
@@ -108,8 +109,7 @@ export function nightShellFace(p){
   defHand= p && p.handFn && p.handFn.ld && p.handFn.ld.R==='fx' ? 'left' : 'right';
   if(on){ calSideApply(); coachBegin(); if(begun){ begun=false; startDue=true; } }   // NIGHT-11 part 4: the coaching line runs once the app does   // NIGHT-2: a calibrated side sets the roles; the offer follows a person's own Begin
   else calAbort();   // RUN 8: Night's gentler left-to-right volume (Full: its own curve)   // RUN 8: Night's strike caps and cheaper strikes (Full: RUN 7's strike exactly)
-  if(on){ reachSet(REACH); lightApply(load(KEY.light)==='1'); lifeStart();
-    if(sceneStartNote()==='detailed-crash'){ noticeShow('info', 'night.q.crashNote', ()=>noticeHide('info')); setTimeout(()=>noticeHide('info'), 9000); } }   // NIGHT-11 part 5: said once   // NIGHT-11: once the app runs   // the hand's reach: the whole range (NIGHT-5); C8 the person's «Lighter forest»
+  if(on){ reachSet(REACH); lightApply(load(KEY.light)==='1'); lifeStart(); }   // NIGHT-11: once the app runs; SPACE-26: no quality note (the stand never steps down)
   else setLowPower(false);
   if(on){ st=null; render(); if(!raf) raf=requestAnimationFrame(tick); }
   else { if(raf) cancelAnimationFrame(raf); raf=0; infoShow(false); sleepSet(0); }
@@ -175,7 +175,7 @@ function wire(){
   /* NIGHT-16: one quality choice, remembered (Light = Standard's picture + the lighter sound); the first cards again */
   for(const b of $('nightQualSeg').children) b.onclick=()=>{ qualitySet(b.dataset.q).then(()=>render()); render(); };
   $('nightHowTo').onclick=()=>{ infoShow(false); learnEnd(); learnBegin(); };   // NIGHT-17: the in-play lesson, not the cards
-  cardsWire(); noticeWire(); coachWire(); setTabsWire(); learnWire(); standWire();
+  cardsWire(); noticeWire(); healthWire(); coachWire(); setTabsWire(); learnWire(); standWire();
   standOnReset(()=>{ countEnd(); handOrderReset(); if(learnOn()) learnEnd(); if(!D || !standRotate) return; standMix(); render(); });   // SPACE-4 / SPACE-19: each new player gets the next mood, sound and music (SPACE-9: unless the operator keeps one); SPACE-6: their lesson ends
   opsWireShell();
   standOnPlayer(()=>{ countBegin(); handOrderReset(); if(!D || !standLesson) return; learnEnd(); learnBegin(undefined, { stand:true, short:standShort }); });   // SPACE-6: each new player gets the short lesson

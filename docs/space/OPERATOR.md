@@ -46,17 +46,18 @@ hand's distance change by about 40 % from bottom to top, and the depth drifts by
 - **Cables**: HDMI long enough to the screen; for the camera a USB extension (an active one over 3 m); tape on the floor.
 
 ## The stand settings (the operator's panel)
-**Press and hold the top-left corner of the screen for 2 seconds** (a mouse button or a finger). Guests never see this panel.
+**Press and hold the top-left corner of the screen for 2 seconds** (a mouse button or a finger). Players never see this panel.
 Five tabs:
-- **Stand** — **Look**: Beam (amber) or Gallery (white, quiet). **Background**: Room (the live room, the default) or Simple (a plain light,
+- **Stand** — at the top, only when something needs you, **Needs attention**: too little light, Bluetooth sound, a stopped sound
+  or camera, a new version — each with its time and, where it helps, a button. The players' screen never shows such words. **Look**: Beam (amber) or Gallery (white, quiet). **Background**: Full (the live room, the default) or Simple (a plain light,
   lighter for a slow computer; the room is still heard). **Room**: Forest or Rain. **Client logo** — **Choose a picture** (PNG with a
   transparent background, 800 px wide or more); it shows top-right, large while the stand waits, smaller in play; **Remove** takes it away;
-  it stays on this computer. **Language**. **Quality**: Detailed (always the start; the stand never lowers it by itself), Standard or Light — only if this computer is too slow. **Full screen**.
-- **Sound** — the instrument; **A new mood, sound and music for each player** (on: each new player gets the next of each, in a shuffled circle, never the same twice in a row; off: everything stays as you set it); **Mood**; **Music** (off or its three levels); **Music level** (while nobody
-  is there it plays at about a third of it); **Room sounds**; **Music answers my notes**; **Notes stay in place**; **Room sound** — Balanced, Echoing hall (less bass), Softer treble, Small speakers, and three
+  it stays on this computer. **Language**. **Quality**: High (always the start; the stand never lowers it by itself), Medium or Low — only if this computer is too slow. **Full screen**.
+- **Sound** — **Instrument**; **A new mood, sound and music for each player** (on: each new player gets the next of each, in a shuffled circle, never the same twice in a row; off: everything stays as you set it); **Mood**; **Music** (off or its three levels); **Music level** (while nobody
+  is there it plays at about a third of it); **Room sounds**; **Music answers my notes**; **Notes stay in place**; **Room sound** — As is, Echoing hall (less bass), Harsh sound (softer treble), Small speakers, and three
   sliders Bass / Middle / Treble (it stays on this computer). Every sound of the stand plays at about the same loudness, so a new player's sound
   never jumps.
-- **Guests** — **Demo play when nobody is there** (once a minute a drawn hand plays a short tune); **A short lesson for each player** (six
+- **Players** — **Demo play when nobody is there** (once a minute a drawn hand plays a short tune); **A short lesson for each player** (six
   steps over the first minute) and **Busy hours** (three steps); **Hands on screen** (fingertips or all points); **Show the full note field**.
 - **Hands** — **Set up** the hand (once per camera), **Camera** (when there are two or more), **Hand travel**, **Effects sensitivity**,
   **Reset hand settings**.
@@ -110,7 +111,7 @@ after a person's press.
 | The start card is back | The page reloaded. With the launcher (`stand.bat`) it starts by itself in a few seconds; otherwise press **Start the stand**. |
 | No sound | The computer's and the speakers' volume; the panel's music level; press Start after a reload. |
 | Someone behind plays | Only the nearest person plays; keep the queue 2 m behind the player. |
-| The picture is slow or jerky | Better: a stronger computer (the stand is made for Detailed). For today: Settings → Stand → Quality: Standard or Light, or Background: Simple. Close other programs. |
+| The picture is slow or jerky | Better: a stronger computer (the stand is made for High). For today: Settings → Stand → Quality: Medium or Low, or Background: Simple. Close other programs. |
 | Wrong language | The panel → Language. |
 | The panel does not open | Hold 2 seconds inside the very corner (top-left). With a mouse: press and hold the button. |
 | The screen goes dark | The computer's sleep or screen saver — see «The computer». |

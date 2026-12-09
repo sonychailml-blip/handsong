@@ -15,27 +15,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   (2026-12-07, as Light: framework Other, env `HANDSONG_APP=space` production+preview, production branch `space-release`, Ignored
   Build Step = builds only `space-release`/`dev`, domain space.handsong.app). DNS is on Cloudflare: the founder adds CNAME `space` →
   `e1c8d581b206ac60.vercel-dns-017.com` (DNS only). Publish: `git push origin dev:space-release`.
-- `SPACE-6` (2026-12-07): a short lesson for each new player + three design proposals. The first hand after the start or a reset is a new
-  player (`standOnPlayer`); the shell starts Night's in-play lesson in a stand mode (`learnBegin(_, { stand:true })`, law `LEARN.stand`:
-  raise → pinch → fingers → height → effects → «You are playing!» 3 s; each step passes by itself after 15 s; no Skip, no choice, nothing
-  stored). The same player back within 15 s keeps it; the waiting screen hides it; the reset ends it. A ?probe page starts without it
-  (`spaceLessonDbg`). Rows: data «SPACE lesson per player (app)», browser «SPACE stand page» + the lesson. Design: three looks (Quiet,
-  Poster, Stage) for the waiting screen and the start card, mock-ups over the real room — `tools/.out/space-6/look-*.png`; the founder chooses.
-  Next: SPACE-7 — the chosen look built; then the operator panel, «your logo here», the counter.
-- `SPACE-7` (2026-12-08): the chosen look. Waiting screen = look B «Poster» (the founder's choice): wordmark, headline «Play music / with
-  your hands», one line, three numbered steps on a shade at the left, the showing hand and the demo hand on the right (`DEMO.x` .44 → .70);
-  in portrait the words sit at the bottom and step aside while the demo plays (`body.space-demo-on`). Start card = look A: larger on a big
-  screen, a kicker «Stand demo», a shorter lead, a third step «A big screen at eye level» (own icon `screen`). New keys `space.kicker`,
-  `stepScreen`, `wait1/2`, `waitSub`, `ws1–ws3b` in eight languages (`space.wait` retired). Screens: `tools/.out/space-7/*.png`.
-  Next: the operator panel, «your logo here», the counter.
-- `SPACE-8` (2026-12-08, the founder's first look at the live site): the whole hand's points by default at a stand (Night: fingertips
-  only; a device that chose fingertips keeps them); the stand lesson's last step adds the effects hand's other two fingers («Middle: warm
-  or bright. Ring: wave», Night's `fxmore`) after the echo — six steps.
-- `SPACE-9` (2026-12-08, overnight): the operator's panel (`ops.js`). The corner press (1.5 s, top-left) now opens one card: room, sound, «a
-  new sound for each player», music level, language (the start card's eight), «demo play when nobody is there», «a short lesson for each
-  player»; «More settings» shows Night's controls for 30 s; it closes after 60 s untouched, on Escape, on Done. The three switches are stored on
-  this device (`handsong.space.standDemo/standLesson/standRotate`); a ?probe page still starts without the lesson. The start card names the way in
-  (`space.opsHint`). New keys `space.opsHint`, `space.ops.*` in eight languages. Screens: `tools/.out/space-9/*.png`.
+- `SPACE-6` … `SPACE-9` (2026-12-07/08): the lesson, the chosen look, the first look's fixes, the operator's panel — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-6 … SPACE-9», at SPACE-26).
 - `SPACE-10` (2026-12-08, overnight): the client's logo (`logo.js`). The panel's «Client logo → Choose a picture» reads a file on this device,
   scales it into 800×400 (PNG keeps transparency), stores it (`handsong.space.standLogo`, a data URL — the CSP's `img-src data:` already allows
   it) and shows it top-right: large on the waiting screen, smaller and a little dimmer in play (`body.space-waiting`). «Remove» takes it away; a
@@ -148,3 +128,13 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   Light stored (CONTROL: a stored «reduced» still wins). Film: a new figure (shoes, tapered limbs, palms with fingers, hair), shadows (PCF
   soft), cables kept above the floor and over the table's edge, opaque materials only fade when they fade; `OPERATOR.md`/`.ru.md`: Quality
   = Detailed by default, nothing lowers it by itself.
+- `SPACE-26` (2026-12-09, the founder: «one style for the Russian texts, Space only» + «no words on the players' screen; the operator sees it
+  in the panel» + «the figure: thumbs on the wrong side, square feet, too many parts»): **texts** — one word for one thing (игрок, вторая рука,
+  компьютер, комната = Лес/Дождь only, «коснитесь большим пальцем», «держите касание и ведите», «Выкл.»); Quality High/Medium/Low (night.q.*),
+  Background Full/Simple, Room sound As is/Echoing hall/Harsh sound/Small speakers, the Sound tab's «Instrument», the tab «Players», the start
+  card's screen and camera tips (chest height, centred, 1–2 m); the quality crash note removed (`sceneStartNote` gone); the other six languages
+  follow where the meaning changed; table `tools/.out/space-26-texts.md`. **No words on the players' screen**: `notice.js` never shows its line
+  (a new version no longer pauses play); core's «too dark» and Bluetooth hints stay hidden (`night.css`) and `health.js` notes them; the panel's
+  Stand tab opens with «Needs attention» (time, a button where it helps); a stopped camera is retried every 20 s (`lifecycle.js`); the nightly
+  fresh start takes a waiting version (`update.js updateTake`). Row «SPACE stand page» proves it through core's real hint path (CONTROL: the box
+  lists 4 and hides when all is well). Film: thumbs inside, rounded shoes, a turned torso without joint balls. `OPERATOR.md`/`.ru.md` follow.

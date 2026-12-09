@@ -148,29 +148,30 @@ const usb=cable([...down(LZ-0.02),[0.5,F0,0.52],[0.12,F0,0.4],[0.015,F0,0.345],[
 const hdmiU=cable([...down(LZ+0.04),[0.56,F0,0.6],[0.4,F0,0.5],[0.375,0.05,0.47],[0.37,0.3,0.45],[0.33,0.39,0.43],[0.26,0.41,0.42]], 0x6f6a63);
 const hdmiL=cable([...down(LZ+0.04),[1.0,F0,0.45],[1.45,F0,0.24],[1.5,0.05,0.215],[1.5,0.7,0.21],[1.5,1.22,0.21]], 0x6f6a63);
 const hdmiT=cable([[0.1,LCY+0.011,0.215],[0.14,LCY+0.01,0.18],[0.15,LCY+0.06,0.15],[0.15,LCY+0.25,0.11],[0.15,TVY-0.42,0.09]], 0x6f6a63);
-/* the player: simple solids facing the screen (−z) — shoes on the floor, tapered limbs, both hands raised with open palms toward the camera */
+/* the player: a plain mannequin facing the screen (−z) — rounded shoes, smooth turned torso, both hands raised, palms toward the camera */
 const player=new THREE.Group(), body=[]; const skin=std(0xb39a80,.75), cloth=std(0x4a5263,.9), pants=std(0x2c2e36,.9), shoe=std(0x1a1a1c,.6), hair=std(0x2a221c,.9);
 const handMat=skin.clone(); const HMATS=[handMat];
 function part(me){ player.add(me); body.push(me); return me; }
-function limb(a,b,r1,r2,m,joint=true){ const d=b.clone().sub(a), L=d.length(), me=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,L,14), m); me.position.copy(a.clone().add(b).multiplyScalar(.5));
-  me.quaternion.setFromUnitVectors(V(0,1,0), d.normalize()); part(me); if(joint){ const j=new THREE.Mesh(new THREE.SphereGeometry(r2,14,10), m); j.position.copy(b); part(j); } return me; }
-for(const x of [-0.1,0.1]){ const sh=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.07,0.26), shoe); sh.position.set(x,0.035,-0.045); part(sh);
-  limb(V(x,0.07,0),V(x*1.02,0.5,-0.01),0.047,0.056,pants); limb(V(x*1.02,0.5,-0.01),V(x*0.95,0.93,0),0.058,0.078,pants); }
-{ const hip=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.165,0.18,18), pants); hip.position.set(0,0.95,0); part(hip);
-  const t=new THREE.Mesh(new THREE.CylinderGeometry(0.195,0.165,0.5,18), cloth); t.position.set(0,1.27,0); part(t);
-  const top=new THREE.Mesh(new THREE.SphereGeometry(0.195,18,10,0,Math.PI*2,0,Math.PI/2), cloth); top.scale.set(1,0.35,0.8); top.position.set(0,1.52,0); part(top);
-  for(const x of [-0.2,0.2]){ const s0=new THREE.Mesh(new THREE.SphereGeometry(0.062,14,10), cloth); s0.position.set(x,1.45,0); part(s0); }
-  const n=new THREE.Mesh(new THREE.CylinderGeometry(0.048,0.052,0.12,12), skin); n.position.set(0,1.58,0); part(n);
-  const h=new THREE.Mesh(new THREE.SphereGeometry(0.105,22,16), skin); h.scale.set(0.95,1.12,1); h.position.set(0,1.73,0); part(h);
-  const hr=new THREE.Mesh(new THREE.SphereGeometry(0.11,22,12,0,Math.PI*2,0,Math.PI*0.55), hair); hr.scale.set(0.97,1.1,1.03); hr.position.set(0,1.745,0.008); hr.rotation.x=0.25; part(hr); }
-/* an arm and an open hand: shoulder → elbow (down, out, forward) → wrist (up, in front of the shoulder); the palm faces the camera, fingers up */
-function hand(w, side){ const palm=new THREE.Mesh(new THREE.BoxGeometry(0.082,0.092,0.026), handMat); palm.position.set(w.x, w.y+0.05, w.z-0.005); palm.rotation.z=-side*0.12; part(palm);
-  const top=w.y+0.096, F=[[-0.03,0.068],[-0.01,0.079],[0.01,0.075],[0.029,0.06]];
-  F.forEach(([dx,len],k)=>{ const x=w.x+dx, a=V(x,top,w.z-0.005), spread=(k-1.5)*0.07, b=a.clone().add(V(Math.sin(spread)*len, Math.cos(spread)*len, -0.004));
-    limb(a,b,0.0115,0.0095,handMat); const tip=new THREE.Mesh(new THREE.SphereGeometry(0.0115,10,8), handMat); tip.position.copy(a); part(tip); });
-  const ta=V(w.x+side*0.038, w.y+0.03, w.z-0.008), tb=ta.clone().add(V(side*0.05, 0.035, -0.012)); limb(ta,tb,0.013,0.011,handMat); }
-for(const side of [-1,1]){ const sh=V(0.2*side,1.44,0), el=V(0.33*side,1.2,-0.15), wr=V(0.28*side,1.47,-0.34);
-  limb(sh,el,0.047,0.042,cloth); limb(el,wr,0.04,0.031,skin); hand(wr, side); }
+function limb(a,b,r1,r2,m,joint=true){ const d=b.clone().sub(a), L=d.length(), me=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,L,16), m); me.position.copy(a.clone().add(b).multiplyScalar(.5));
+  me.quaternion.setFromUnitVectors(V(0,1,0), d.normalize()); part(me); if(joint){ const j=new THREE.Mesh(new THREE.SphereGeometry(r2,16,12), m); j.position.copy(b); part(j); } return me; }
+function egg(r,sx,sy,sz,m,x,y,z){ const me=new THREE.Mesh(new THREE.SphereGeometry(r,24,16), m); me.scale.set(sx,sy,sz); me.position.set(x,y,z); return part(me); }
+/* a turned body from a (radius, height) profile, flattened front to back */
+function turned(pts,m,depth){ const me=new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),32), m); me.scale.z=depth; return part(me); }
+for(const x of [-0.1,0.1]){ const sh=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2), shoe); sh.scale.set(0.052,0.068,0.125); sh.position.set(x,0,-0.04); part(sh);
+  limb(V(x,0.05,0),V(x*1.04,0.5,-0.012),0.045,0.054,pants); limb(V(x*1.04,0.5,-0.012),V(x*0.9,0.96,0),0.056,0.076,pants,false); }
+turned([[0,0.87],[0.07,0.872],[0.125,0.89],[0.153,0.93],[0.16,0.98],[0.155,1.03],[0.148,1.06],[0,1.06]], pants, 0.7);
+turned([[0,1.0],[0.158,1.0],[0.152,1.1],[0.16,1.22],[0.18,1.34],[0.19,1.41],[0.17,1.47],[0.11,1.51],[0.05,1.53],[0,1.53]], cloth, 0.62);
+limb(V(0,1.5,0),V(0,1.6,0.005),0.052,0.047,skin,false);
+egg(0.1,0.92,1.12,1,skin,0,1.695,0);
+{ const hr=new THREE.Mesh(new THREE.SphereGeometry(0.104,24,14,0,Math.PI*2,0,Math.PI*0.58), hair); hr.scale.set(0.95,1.12,1.02); hr.position.set(0,1.703,0.01); hr.rotation.x=0.3; part(hr); }
+/* an open hand, palm toward the camera, fingers up: the thumb on the inner side (toward the body), the little finger outside */
+function hand(w, side){ const c=V(w.x, w.y+0.05, w.z-0.004); egg(0.05,0.86,1,0.3,handMat,c.x,c.y,c.z).rotation.z=-side*0.1;
+  const F=[[-0.027,0.074],[-0.009,0.084],[0.009,0.08],[0.026,0.064]];   // index → little finger, from the inner side out
+  F.forEach(([dx,len],k)=>{ const a=V(c.x+side*dx, c.y+0.038, c.z), spread=side*(k-1.4)*0.06, b=a.clone().add(V(Math.sin(spread)*len, Math.cos(spread)*len, -0.004));
+    limb(a,b,0.0105,0.0092,handMat); });
+  const ta=V(c.x-side*0.03, c.y-0.012, c.z-0.004), tb=ta.clone().add(V(-side*0.04, 0.042, -0.01)); limb(ta,tb,0.0125,0.0105,handMat); }
+for(const side of [-1,1]){ const sh=V(0.19*side,1.43,0), el=V(0.32*side,1.2,-0.14), wr=V(0.27*side,1.46,-0.33);
+  egg(0.052,1,1,1,cloth,sh.x,sh.y,sh.z); limb(sh,el,0.05,0.042,cloth); limb(el,wr,0.04,0.03,skin,false); hand(wr, side); }
 player.position.set(0,0,1.9); S.add(player); player.updateMatrixWorld(true); for(const b of body) b.castShadow=true;
 /* the camera's height (scene 4): the hand at the bottom and at the top of the screen's travel, three camera places, the rays to both */
 const H1=V(0,1.0,1.55), H2=V(0,2.0,1.55), CLOW=V(0,0.6,0.32), CHIGH=V(0,SCY+SH/2+0.08,0.14);

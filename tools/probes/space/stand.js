@@ -24,6 +24,9 @@ import { stageLayout } from '../../../apps/space/stage.js';
 import { SCENE_LEVEL_DEFAULT, sceneLostDbg } from '../../../apps/space/scene/host.js';   // SPACE-25
 import { qualityOf, firstGpu } from '../../../apps/space/shell.js';
 import { qualityFrom } from '../../../apps/space/pure/quality.js';
+import { noticeShow, noticeHide, noticeOf, noticeDbg } from '../../../apps/space/notice.js';   // SPACE-26
+import { healthDbg, healthClearDbg, healthRender } from '../../../apps/space/health.js';
+import { darkDbg, darkHideDbg } from '../../../core/legacy-ui/latmeter.js';
 import { hooks } from '../../../core/hooks.js';
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
 import { handsMax } from '../../../core/vision.js';
@@ -357,6 +360,20 @@ async function checkRest(ok, notes, $){
     { const L=sceneLostDbg(); ok(`the stand's quality: default ${SCENE_LEVEL_DEFAULT}, now ${qualityOf()}, lost-context step down ${L.stepDown}, first GPU ${JSON.stringify(firstGpu)}`,
         SCENE_LEVEL_DEFAULT==='full' && qualityOf()==='full' && L.stepDown===false && (!firstGpu || firstGpu.light===false));
       ok('CONTROL: a stored Standard did not read as Standard', qualityFrom('0', 'reduced')==='reduced'); }
+    /* SPACE-26: no words on the players' screen — core's «too dark» hint (its real path: 8 fps frames from a camera that granted 30) and a
+       Bluetooth hint are noted for the operator and never shown; a stopped camera and a new version go to the panel's list, not the notice line;
+       a new version stops nothing. CONTROL: the panel's box lists them, and hides once all is well */
+    { const vis=id=>{ const e=document.getElementById(id); return !!e && !e.hidden && getComputedStyle(e).display!=='none'; }, tick=()=>new Promise(r=>setTimeout(r, 0));
+      healthClearDbg(); const fr=[]; for(let k=0;k<60;k++) fr.push(1000+k*125);
+      const D=darkDbg(fr, 30); await tick(); const H=healthDbg(), darkOn=document.body.classList.contains('dark-on'), shown=vis('darkHint'); darkHideDbg();
+      ok('the «too dark» hint: '+JSON.stringify({ at:D.at, dark:H.dark, shown, darkOn }), D.at>=0 && !!H.dark && H.dark.n>=7 && H.dark.n<=9 && !shown && !darkOn);
+      const w=document.getElementById('latWarn'), wt=document.getElementById('latWarnTx'); wt.textContent='Bluetooth: 180 ms'; w.classList.add('on'); await tick();
+      const bt=healthDbg().bt; ok('the Bluetooth hint: '+JSON.stringify({ bt, shown:vis('latWarn') }), !!bt && bt.n===180 && !vis('latWarn'));
+      noticeShow('update', 'night.update.ready', ()=>{}); const up=noticeOf(); noticeShow('camera', 'night.cam.lost', ()=>{}); const cam=noticeOf(), N=noticeDbg(), I=healthDbg().items;
+      ok('a new version / a stopped camera: '+JSON.stringify({ up, cam, N, I }), up===null && cam==='camera' && !N.onScreen && !vis('nightNotice') && I.includes('space.health.update') && I.includes('space.health.camera') && I.includes('space.health.dark') && I.includes('space.health.bt'));
+      healthRender(); const box=document.getElementById('spaceOpsHealth'), listed=!box.hidden, rows=document.querySelectorAll('#spaceOpsHealthList li').length;
+      noticeHide('update'); noticeHide('camera'); healthClearDbg(); healthRender();
+      ok('CONTROL: the panel did not list them, or kept the box once all was well: '+JSON.stringify({ listed, rows, after:!box.hidden }), listed && rows===4 && box.hidden); }
     notes.push(`rest every ${STAND.restEveryMs/60000} min for ${STAND.restMs/1000} s; drift ${getComputedStyle(document.documentElement).getPropertyValue('--space-drift-t').trim()}`);
   } finally{ standHandsDbg(null); }
 }

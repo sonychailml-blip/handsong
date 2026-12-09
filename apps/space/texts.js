@@ -14,12 +14,12 @@ export const NIGHT_TEXTS=Object.freeze({
   en:Object.freeze({
     'night.title':'Handsong Space',   // SPACE-1: the tab's name (core's dictionary says Night; this app's text wins)
     /* SPACE-2: the stand — its demo card and the waiting screen's line */
-    'space.demo':'The screen waits. A guest raises a hand and plays. When they walk away, it waits again — by itself.',
+    'space.demo':'The screen waits. A player raises a hand and plays. When they walk away, it waits again — by itself.',
     'space.stepLight':'Light the player’s hands from the front, not from behind.',
-    'space.stepStand':'Set the camera so the player stands about a metre away, both hands in view.',
+    'space.stepStand':'The camera centred just below the screen. The player stands 1–2 m away, both hands in view.',
     'space.begin':'Start the stand',
     'space.kicker':'Stand demo',
-    'space.stepScreen':'A big screen at eye level.',
+    'space.stepScreen':'A big screen, its bottom edge at chest height.',
     'space.wait1':'Play music',
     'space.wait2':'with your hands',
     'space.waitSub':'No instrument, no lessons. Just raise your hand.',
@@ -28,14 +28,14 @@ export const NIGHT_TEXTS=Object.freeze({
     'space.ws2b':'Each finger is a note',
     'space.ws3':'Your other hand',
     'space.ws3b':'changes the sound',
-    'space.opsHint':'Stand settings: press and hold the top-left corner of the screen.', 'space.ops.title':'Stand settings', 'space.ops.room':'Room', 'space.ops.look':'Look', 'space.ops.tab.stand':'Stand', 'space.ops.tab.sound':'Sound', 'space.ops.tab.guests':'Guests', 'space.ops.tab.hands':'Hands', 'space.ops.tab.report':'Report', 'space.ops.notesStay':'Notes stay in place', 'space.theme.beam':'Beam', 'space.theme.gallery':'Gallery', 'space.ops.backdrop':'Background', 'space.backdrop.room':'Room', 'space.backdrop.stage':'Simple', 'space.ops.backdropNote':'Simple: a plain light instead of the room — lighter for a slow computer. The room is still heard.', 'space.ops.sound':'Sound', 'space.ops.rotate':'A new mood, sound and music for each player', 'space.ops.music':'Music level', 'space.ops.lang':'Language', 'space.ops.demo':'Demo play when nobody is there', 'space.ops.lesson':'A short lesson for each player', 'space.ops.short':'Busy hours: three steps instead of six', 'space.ops.more':'More settings', 'space.ops.done':'Done',   // SPACE-9: the operator's panel
+    'space.opsHint':'Stand settings: press and hold the top-left corner of the screen.', 'space.ops.title':'Stand settings', 'space.ops.room':'Room', 'space.ops.look':'Look', 'space.ops.tab.stand':'Stand', 'space.ops.tab.sound':'Sound', 'space.ops.tab.guests':'Players', 'space.ops.tab.hands':'Hands', 'space.ops.tab.report':'Report', 'space.ops.notesStay':'Notes stay in place', 'space.theme.beam':'Beam', 'space.theme.gallery':'Gallery', 'space.ops.backdrop':'Background', 'space.backdrop.room':'Full', 'space.backdrop.stage':'Simple', 'space.ops.backdropNote':'Simple: a plain light instead of the room — lighter for a slow computer. The room is still heard.', 'space.ops.sound':'Instrument', 'space.ops.rotate':'A new mood, sound and music for each player', 'space.ops.music':'Music level', 'space.ops.lang':'Language', 'space.ops.demo':'Demo play when nobody is there', 'space.ops.lesson':'A short lesson for each player', 'space.ops.short':'Busy hours: three steps instead of six', 'space.ops.more':'More settings', 'space.ops.done':'Done',   // SPACE-9: the operator's panel
     'space.learn.raise':'Raise a hand', 'space.learn.raiseOther':'Now raise your other hand', 'space.learn.effects':'Your other hand: the index finger is the echo',   // SPACE-15: a stand's lesson names no side (the first hand plays)
-    'space.ops.logo':'Client logo', 'space.ops.logoPick':'Choose a picture', 'space.ops.logoOff':'Remove', 'space.ops.logoNote':'Shown in the top corner. It stays on this device.', 'space.ops.logoBad':'This picture could not be read. Try a PNG or JPEG.',   // SPACE-10: the client's logo
-    'space.ops.today':'Today', 'space.ops.stats':'Players: {n} · played {m} min · longest {l} min', 'space.ops.save':'Save the report', 'space.ops.clear':'Clear the counts', 'space.ops.clearSure':'Tap again to clear', 'space.ops.countNote':'Numbers only, kept on this device. The report is a file for a spreadsheet.',   // SPACE-11: the counter
-    'space.ops.eq':'Room sound', 'space.eq.flat':'Balanced', 'space.eq.hall':'Echoing hall', 'space.eq.soft':'Softer treble', 'space.eq.small':'Small speakers', 'space.eq.low':'Bass', 'space.eq.mid':'Middle', 'space.eq.high':'Treble', 'unit.db':'{v} dB', 'space.eq.note':'Booming bass in the hall? Choose «Echoing hall» or turn the bass down. A harsh, sharp sound: «Softer treble».',   // SPACE-23: the room's sound (the master EQ)
-    'night.privacyLine':'Your camera picture never leaves this device.',
-    'night.q.standard':'Standard',
-    'night.q.detailed':'Detailed — for strong devices',
+    'space.ops.logo':'Client logo', 'space.ops.logoPick':'Choose a picture', 'space.ops.logoOff':'Remove', 'space.ops.logoNote':'Shown in the top corner. It stays on this computer.', 'space.ops.logoBad':'This picture could not be read. Try a PNG or JPEG.',   // SPACE-10: the client's logo
+    'space.ops.today':'Today', 'space.ops.stats':'Players: {n} · played {m} min · longest {l} min', 'space.ops.save':'Save the report', 'space.ops.clear':'Clear the counts', 'space.ops.clearSure':'Tap again to clear', 'space.ops.countNote':'Numbers only, kept on this computer. The report is a file for a spreadsheet.',   // SPACE-11: the counter
+    'space.ops.eq':'Room sound', 'space.eq.flat':'As is', 'space.eq.hall':'Echoing hall', 'space.eq.soft':'Harsh sound', 'space.eq.small':'Small speakers', 'space.eq.low':'Bass', 'space.eq.mid':'Middle', 'space.eq.high':'Treble', 'unit.db':'{v} dB', 'space.eq.note':'Booming bass in the hall? Choose «Echoing hall» or turn the bass down. A harsh, sharp sound: «Harsh sound».',   // SPACE-23: the room's sound (the master EQ)
+    'night.privacyLine':'Your camera picture never leaves this computer.',
+    'night.q.standard':'Medium',
+    'night.q.detailed':'High',
     'night.set.camera':'Camera', 'night.cam.front':'Front', 'night.cam.back':'Back', 'night.cam.n':'Camera {n}',   // NIGHT-10
     'night.audio.tap':'Tap to continue',   // NIGHT-11: the phone stopped the sound
     'night.update.ready':'A new version is ready. Tap to open it.',   // NIGHT-14: the precache found a new version
@@ -67,17 +67,16 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.coach.calibYes':'Set up', 'night.coach.calibNo':'Not now',
     'night.coach.home':'For full screen: tap Share, then “Add to Home Screen”.',
     /* NIGHT-11 part 5 */
-    'night.q.crashNote':'The picture opened at Standard: last time Detailed seemed too heavy for this device.',
     'night.howTo':'How to play', 'night.licences':'Licences',
     /* STATS-1: the visit counter in the privacy notice; Write to us */
     'night.privacyCount':'We count visits anonymously: no cookies, no camera data, no personal data.',
-    'night.privacyBody':'Your camera picture, your sound and your hand movements stay on this device: hand tracking runs inside the browser, and the app sends none of it anywhere. The app downloads only its own files and the hand model, from this same site.',   // LANG-1: Night's own (the shared text still names the CDN, gone since CORE-22)
+    'night.privacyBody':'Your camera picture, your sound and your hand movements stay on this computer: hand tracking runs inside the browser, and the app sends none of it anywhere. The app downloads only its own files and the hand model, from this same site.',   // LANG-1: Night's own (the shared text still names the CDN, gone since CORE-22)
     'night.write':'Write to us', 'night.write.copy':'Copy address', 'night.write.copied':'Address copied', 'night.write.mail':'Open mail app',
     /* DESIGN-1 part C: the settings' three tabs, the «More» line, short labels with their notes under them */
     'night.tab.sound':'Sound', 'night.tab.picture':'Picture', 'night.tab.hands':'Hands',
     'night.set.answer':'Music answers my notes', 'night.set.answerNote':'Its next chord leans toward what I played.',
-    'night.q.detailedShort':'Detailed',
-    'night.set.quality':'Quality', 'night.q.light':'Light',   // NIGHT-16: one quality choice
+    'night.q.detailedShort':'High',
+    'night.set.quality':'Quality', 'night.q.light':'Low',   // NIGHT-16: one quality choice
     'night.card.skip':'Skip',
     'night.card.next':'Next',
     'night.card.go':'Play',
@@ -163,31 +162,35 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.learn.menu2.b':'The round buttons carry their own names. Tap anywhere to finish',
     'night.learn.more':'More',
     'night.learn.play':'Play',
+    /* SPACE-26: core keys in the stand's words (one word for one thing) */
+    'night.fxHint':'Your other hand shapes the sound: touch a finger to your thumb and move it up or down — index Echo, middle Warm or Bright, ring Wave. It stays where you leave it.',
+    'night.music.off':'Off',
+    'space.ops.health':'Needs attention', 'space.health.dark':'Too little light: at {at} the camera slowed to {n} frames a second, so the sound answers later. Add light on the player’s hands.', 'space.health.bt':'The sound goes over Bluetooth: about {n} ms late (noticed at {at}). Wired speakers answer at once.', 'space.health.audio':'The browser has stopped the sound.', 'space.health.audioBtn':'Turn the sound on', 'space.health.camera':'The camera has stopped. The stand tries again by itself every 20 seconds; if it does not come back, check the cable.', 'space.health.cameraBtn':'Try now', 'space.health.update':'A new version is ready. It opens at the next start, or now:', 'space.health.updateBtn':'Update now',   // SPACE-26: what needs the operator (health.js)
   }),
   ru:Object.freeze({
     'night.title':'Handsong Space',   // SPACE-1
-    'space.demo':'Экран ждёт. Гость поднимает руку и играет. Когда он уходит, экран снова ждёт — сам.',
-    'space.stepLight':'Осветите руки играющего спереди, а не сзади.',
-    'space.stepStand':'Поставьте камеру так, чтобы играющий стоял примерно в метре и обе руки были в кадре.',
+    'space.demo':'Экран ждёт. Игрок поднимает руку и играет. Когда он уходит, экран снова ждёт — сам.',
+    'space.stepLight':'Осветите руки игрока спереди, а не сзади.',
+    'space.stepStand':'Камера — по центру под экраном. Игрок стоит в 1–2 м, обе руки в кадре.',
     'space.begin':'Запустить стенд',
     'space.kicker':'Демо стенда',
-    'space.stepScreen':'Большой экран на уровне глаз.',
+    'space.stepScreen':'Большой экран, его низ — на уровне груди.',
     'space.wait1':'Музыка',
     'space.wait2':'в ваших руках',
     'space.waitSub':'Не нужен инструмент, не нужно учиться. Просто поднимите руку.',
     'space.ws1':'Поднимите руку',
     'space.ws2':'Коснитесь большим пальцем любого пальца',
     'space.ws2b':'Каждый палец — своя нота',
-    'space.ws3':'Другая рука',
+    'space.ws3':'Вторая рука',
     'space.ws3b':'меняет звук',
-    'space.opsHint':'Настройки стенда: нажмите и подержите левый верхний угол экрана.', 'space.ops.title':'Настройки стенда', 'space.ops.room':'Комната', 'space.ops.look':'Оформление', 'space.ops.tab.stand':'Стенд', 'space.ops.tab.sound':'Звук', 'space.ops.tab.guests':'Гости', 'space.ops.tab.hands':'Руки', 'space.ops.tab.report':'Отчёт', 'space.ops.notesStay':'Ноты стоят на месте', 'space.theme.beam':'Луч', 'space.theme.gallery':'Галерея', 'space.ops.backdrop':'Фон', 'space.backdrop.room':'Комната', 'space.backdrop.stage':'Простой', 'space.ops.backdropNote':'Простой: мягкий свет вместо комнаты — легче для слабого компьютера. Звуки комнаты остаются.', 'space.ops.sound':'Звук', 'space.ops.rotate':'Новое настроение, звук и музыка для каждого игрока', 'space.ops.music':'Громкость музыки', 'space.ops.lang':'Язык', 'space.ops.demo':'Демо-игра, когда никого нет', 'space.ops.lesson':'Короткий урок для каждого игрока', 'space.ops.short':'Час пик: три шага вместо шести', 'space.ops.more':'Ещё настройки', 'space.ops.done':'Готово',   // SPACE-9: the operator's panel
+    'space.opsHint':'Настройки стенда: нажмите и подержите левый верхний угол экрана.', 'space.ops.title':'Настройки стенда', 'space.ops.room':'Комната', 'space.ops.look':'Оформление', 'space.ops.tab.stand':'Стенд', 'space.ops.tab.sound':'Звук', 'space.ops.tab.guests':'Игроки', 'space.ops.tab.hands':'Руки', 'space.ops.tab.report':'Отчёт', 'space.ops.notesStay':'Ноты стоят на месте', 'space.theme.beam':'Луч', 'space.theme.gallery':'Галерея', 'space.ops.backdrop':'Фон', 'space.backdrop.room':'Полный', 'space.backdrop.stage':'Простой', 'space.ops.backdropNote':'Простой: мягкий свет вместо комнаты — легче для слабого компьютера. Звуки комнаты остаются.', 'space.ops.sound':'Инструмент', 'space.ops.rotate':'Новое настроение, звук и музыка для каждого игрока', 'space.ops.music':'Громкость музыки', 'space.ops.lang':'Язык', 'space.ops.demo':'Демо-игра, когда никого нет', 'space.ops.lesson':'Короткий урок для каждого игрока', 'space.ops.short':'Час пик: три шага вместо шести', 'space.ops.more':'Ещё настройки', 'space.ops.done':'Готово',   // SPACE-9: the operator's panel
     'space.learn.raise':'Поднимите руку', 'space.learn.raiseOther':'Теперь поднимите вторую руку', 'space.learn.effects':'Вторая рука: указательный — эхо',   // SPACE-15: a stand's lesson names no side (the first hand plays)
-    'space.ops.logo':'Логотип клиента', 'space.ops.logoPick':'Выбрать картинку', 'space.ops.logoOff':'Убрать', 'space.ops.logoNote':'Видна в верхнем углу. Хранится только на этом устройстве.', 'space.ops.logoBad':'Эту картинку не удалось прочитать. Попробуйте PNG или JPEG.',   // SPACE-10: the client's logo
-    'space.ops.today':'Сегодня', 'space.ops.stats':'Игроков: {n} · сыграно {m} мин · дольше всех {l} мин', 'space.ops.save':'Сохранить отчёт', 'space.ops.clear':'Сбросить счётчик', 'space.ops.clearSure':'Нажмите ещё раз, чтобы сбросить', 'space.ops.countNote':'Только числа, хранятся на этом устройстве. Отчёт — файл для таблицы.',   // SPACE-11: the counter
-    'space.ops.eq':'Звук в зале', 'space.eq.flat':'Обычно', 'space.eq.hall':'Гулкий зал', 'space.eq.soft':'Мягче верх', 'space.eq.small':'Маленькие колонки', 'space.eq.low':'Низ', 'space.eq.mid':'Середина', 'space.eq.high':'Верх', 'unit.db':'{v} дБ', 'space.eq.note':'Гудит бас в зале — выберите «Гулкий зал» или убавьте низ. Звук резкий — «Мягче верх».',   // SPACE-23: the room's sound (the master EQ)
-    'night.privacyLine':'Изображение с камеры никогда не покидает это устройство.',
-    'night.q.standard':'Обычная',
-    'night.q.detailed':'Подробная — для мощных устройств',
+    'space.ops.logo':'Логотип клиента', 'space.ops.logoPick':'Выбрать картинку', 'space.ops.logoOff':'Убрать', 'space.ops.logoNote':'Видна в верхнем углу. Хранится только на этом компьютере.', 'space.ops.logoBad':'Эту картинку не удалось прочитать. Попробуйте PNG или JPEG.',   // SPACE-10: the client's logo
+    'space.ops.today':'Сегодня', 'space.ops.stats':'Игроков: {n} · сыграно {m} мин · дольше всех {l} мин', 'space.ops.save':'Сохранить отчёт', 'space.ops.clear':'Сбросить счётчик', 'space.ops.clearSure':'Нажмите ещё раз, чтобы сбросить', 'space.ops.countNote':'Только числа, хранятся на этом компьютере. Отчёт — файл для таблицы.',   // SPACE-11: the counter
+    'space.ops.eq':'Звук в зале', 'space.eq.flat':'Как есть', 'space.eq.hall':'Гулкий зал', 'space.eq.soft':'Резкий звук', 'space.eq.small':'Маленькие колонки', 'space.eq.low':'Низ', 'space.eq.mid':'Середина', 'space.eq.high':'Верх', 'unit.db':'{v} дБ', 'space.eq.note':'Гудит бас в зале — выберите «Гулкий зал» или убавьте низ. Звук резкий — «Резкий звук».',   // SPACE-23: the room's sound (the master EQ)
+    'night.privacyLine':'Изображение с камеры никогда не покидает этот компьютер.',
+    'night.q.standard':'Среднее',
+    'night.q.detailed':'Высокое',
     'night.set.camera':'Камера', 'night.cam.front':'Передняя', 'night.cam.back':'Задняя', 'night.cam.n':'Камера {n}',   // NIGHT-10
     'night.audio.tap':'Коснитесь, чтобы продолжить',   // NIGHT-11
     'night.update.ready':'Готова новая версия. Коснитесь, чтобы открыть её.',   // NIGHT-14
@@ -219,15 +222,14 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.coach.calibYes':'Настроить', 'night.coach.calibNo':'Не сейчас',
     'night.coach.home':'Во весь экран: «Поделиться», затем «На экран „Домой“».',
     /* NIGHT-11 part 5 */
-    'night.q.crashNote':'Картинка открылась как «Обычная»: в прошлый раз «Подробная» оказалась слишком тяжёлой для этого устройства.',
     'night.howTo':'Как играть', 'night.licences':'Лицензии',
     'night.privacyCount':'Мы анонимно считаем посещения: без cookie, без данных камеры, без личных данных.',
-    'night.privacyBody':'Изображение с камеры, ваш звук и движения рук остаются на этом устройстве: распознавание рук идёт внутри браузера, и приложение ничего из этого никуда не отправляет. Приложение загружает только свои файлы и модель рук — с этого же сайта.',
+    'night.privacyBody':'Изображение с камеры, ваш звук и движения рук остаются на этом компьютере: распознавание рук идёт внутри браузера, и приложение ничего из этого никуда не отправляет. Приложение загружает только свои файлы и модель рук — с этого же сайта.',
     'night.write':'Написать нам', 'night.write.copy':'Скопировать адрес', 'night.write.copied':'Адрес скопирован', 'night.write.mail':'Открыть почту',
     'night.tab.sound':'Звук', 'night.tab.picture':'Картинка', 'night.tab.hands':'Руки',
     'night.set.answer':'Музыка отвечает моим нотам', 'night.set.answerNote':'Её следующий аккорд склоняется к сыгранному.',
-    'night.q.detailedShort':'Подробная',
-    'night.set.quality':'Качество', 'night.q.light':'Лёгкая',
+    'night.q.detailedShort':'Высокое',
+    'night.set.quality':'Качество', 'night.q.light':'Низкое',
     'night.card.skip':'Пропустить',
     'night.card.next':'Дальше',
     'night.card.go':'Играть',
@@ -237,7 +239,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.card.depth.t':'Ближе и дальше',
     'night.card.depth.b':'Поднесите играющую руку ближе к камере или отведите дальше. Дальше — вокруг звука больше простора, а эхо глубже. Ближе — звук рядом и чище.',
     'night.card.fx.t':'Вторая рука',
-    'night.card.fx.b':'Другая рука меняет звук: прижмите палец к большому и ведите вверх или вниз — указательный: эхо, средний: тепло или яркость, безымянный: волна. Звук остаётся таким, как вы оставили.',
+    'night.card.fx.b':'Вторая рука меняет звук: коснитесь большим пальцем любого пальца и ведите вверх или вниз — указательный: эхо, средний: тепло или яркость, безымянный: волна. Звук остаётся таким, как вы оставили.',
     'night.card.music.t':'Музыка',
     'night.card.music.b':'Тихая музыка, которую вы слышите, звучит под вашими нотами. Кнопка «Музыка» внизу меняет её — {still}, {drift}, {glimmer} — или выключает.',
     'night.card.rainNear.t':'Близко: стекло',
@@ -245,9 +247,9 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.card.rainFar.t':'Далеко: город',
     'night.card.rainFar.b':'Отведите руку дальше — город становится резким. Наведите на окно и сыграйте — оно загорится. Чем дальше рука, тем больше слышно улицу.',
     'night.card.rainFx.t':'Вторая рука',
-    'night.card.rainFx.b':'Другая рука меняет звук: прижмите палец к большому и ведите вверх или вниз — указательный: эхо, средний: тепло или яркость, безымянный: волна — больше машин на улице. Звук остаётся, где вы его оставили.',
+    'night.card.rainFx.b':'Вторая рука меняет звук: коснитесь большим пальцем любого пальца и ведите вверх или вниз — указательный: эхо, средний: тепло или яркость, безымянный: волна — больше машин на улице. Звук остаётся таким, как вы оставили.',
     'night.rain.coach.depth':'Ближе к камере — протрите стекло. Дальше — зажгите окно.',
-    'night.rain.fxHint':'Вторая рука: прижмите палец к большому и ведите — указательный: эхо, средний: тепло или яркость, безымянный: волна — больше машин внизу.',
+    'night.rain.fxHint':'Вторая рука: коснитесь большим пальцем любого пальца и ведите — указательный: эхо, средний: тепло или яркость, безымянный: волна — больше машин внизу.',
     'night.card.home.t':'Во весь экран',
     'night.card.home.b':'На iPhone и iPad весь экран даёт экран «Домой»: нажмите «Поделиться», затем «На экран „Домой“». Тогда Handsong Space откроется со своего значка, без панелей Safari.',
     'night.fs.enter':'Во весь экран',
@@ -282,7 +284,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.learn.f2':'Теперь безымянный',
     'night.learn.f3':'Теперь мизинец',
     'night.learn.height':'Выше рука — выше нота',
-    'night.learn.height.b':'Соедините пальцы и ведите руку вверх и вниз',
+    'night.learn.height.b':'Держите касание и ведите руку вверх и вниз',
     'night.learn.ok':'Получилось!',
     'night.learn.done':'Вы играете!',
     'night.learn.done.b':'Показать громкость, глубину и эффекты?',
@@ -292,8 +294,8 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.learn.h.whole.b':'Должна быть видна вся ладонь',
     'night.learn.h.closer':'Чуть ближе к камере',
     'night.learn.h.closer.b':'Рука пока слишком далеко',
-    'night.learn.h.other':'Другую руку, пожалуйста',
-    'night.learn.h.other.b':'Ноты играет другая рука',
+    'night.learn.h.other':'Вторую руку, пожалуйста',
+    'night.learn.h.other.b':'Ноты играет вторая рука',
     'night.learn.h.nohand':'Пока не вижу вашу руку',
     'night.learn.h.nohand.b':'Поднимите её перед камерой',
     'night.learn.h.near':'Ещё ближе',
@@ -313,6 +315,10 @@ export const NIGHT_TEXTS=Object.freeze({
     'night.learn.menu2.b':'У круглых кнопок свои подписи. Коснитесь экрана, чтобы закончить',
     'night.learn.more':'Ещё',
     'night.learn.play':'Играть',
+    /* SPACE-26: core keys in the stand's words (one word for one thing) */
+    'night.fxHint':'Вторая рука меняет звук: коснитесь большим пальцем любого пальца и ведите вверх или вниз — указательный: эхо, средний: тепло или яркость, безымянный: волна. Звук остаётся таким, как вы оставили.',
+    'night.music.off':'Выкл.',
+    'space.ops.health':'Требует внимания', 'space.health.dark':'Мало света: в {at} камера замедлилась до {n} кадров в секунду, звук отзывается позже. Добавьте свет на руки игрока.', 'space.health.bt':'Звук идёт через Bluetooth: опаздывает примерно на {n} мс (замечено в {at}). Колонки по проводу отвечают сразу.', 'space.health.audio':'Браузер остановил звук.', 'space.health.audioBtn':'Включить звук', 'space.health.camera':'Камера остановилась. Стенд сам пробует снова каждые 20 секунд; если не помогает — проверьте провод.', 'space.health.cameraBtn':'Попробовать сейчас', 'space.health.update':'Готова новая версия. Она откроется при следующем запуске — или сейчас:', 'space.health.updateBtn':'Обновить сейчас',   // SPACE-26: what needs the operator (health.js)
   }),
 });
 for(const [lang, T] of Object.entries(NIGHT_TEXTS)) if(DICTS[lang]) Object.assign(DICTS[lang], T);

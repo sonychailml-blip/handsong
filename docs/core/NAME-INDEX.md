@@ -954,6 +954,11 @@ SPACE-15 — WHICH HAND PLAYS, the page's side (the law: pure/handorder.js).
 - const (3): `handSides`, `nearNow`, `handOrderDbg`
 - fn (2): `handOrder`, `handOrderReset`
 
+## apps/space/health.js
+SPACE-26 — WHAT THE OPERATOR SHOULD KNOW, NEVER ON THE PLAYERS' SCREEN (the founder, 2026-12-09).
+- const (2): `healthDbg`, `healthClearDbg`
+- fn (4): `healthItems`, `healthRender`, `onHealth`, `healthWire`
+
 ## apps/space/icons.js
 NIGHT-7c — NIGHT'S OWN DRAWN ICONS (our own work, rule #32), added to the shared table through core's door (CORE-15) before the page's markup is filled (main.js imports this right after the texts).
 - const (1): `NIGHT_ICONS`
@@ -1016,9 +1021,9 @@ SPACE-18 — SPACE'S OWN MARK (our own drawing, rule #32): an open ring — the 
 - exports: none
 
 ## apps/space/notice.js
-NIGHT-11 — ONE NOTICE LINE for what needs the person's tap now: the sound stopped by the phone («Tap to continue»), the camera that stopped (part 1), a start problem shown in the forest.
-- const (3): `NOTICE_PRI`, `noticeOf`, `noticeDbg`
-- fn (3): `noticeShow`, `noticeHide`, `noticeWire`
+NIGHT-11 — ONE NOTICE LINE for what needs a tap now: the sound stopped by the browser, the camera that stopped, a new version.
+- const (4): `NOTICE_PRI`, `noticeOf`, `noticeList`, `noticeDbg`
+- fn (5): `noticeShow`, `noticeHide`, `noticeRun`, `onNotice`, `noticeWire`
 
 ## apps/space/ops.js
 SPACE-9 — THE OPERATOR'S PANEL.
@@ -1529,7 +1534,7 @@ CORE-20: Night fetches only the modes it plays — every room's moods and the pa
 
 ## apps/space/scene/host.js
 THE SCENE HOST and Night's BACKGROUNDS (VIS1b, RUN 6; Night's own since CORE-8 — the shared UI reaches it through hooks.scene).
-- const (37): `BACKGROUNDS`, `sceneRoomAdd`, `sceneRoomRemove`, `sceneRooms`, `sceneRoom`, `sceneRoomSet`, `SCENE_LEVEL_DEFAULT`, `SCENE_FADE`, `scenePausing`, `sceneParDbg`, `COMPILE_LOG`, `sceneFrameTap`, `sceneFlyPick`, `sceneFlyAt`, `sceneFlyLand`, `sceneRestDbg`, `sceneLitDbg`, `sceneHeardDbg`, `backgroundOf`, `sceneLightInPlace`, `setSceneLight`, `sceneLevel`, `sceneShadowDbg`, `sceneOptDbg`, `sceneInfo`, `sceneRoomDbg`, `sceneLostDbg`, `sceneStartNote`, `sceneStartLevelDbg`, `sceneHoldDbg`, `sceneGuardDbg`, `sceneLevelDbg`, `sceneHeldDbg`, `sceneProgramsDbg`, `sceneClockDbg`, `sceneBedDbg`, `sceneOpenDbg`
+- const (36): `BACKGROUNDS`, `sceneRoomAdd`, `sceneRoomRemove`, `sceneRooms`, `sceneRoom`, `sceneRoomSet`, `SCENE_LEVEL_DEFAULT`, `SCENE_FADE`, `scenePausing`, `sceneParDbg`, `COMPILE_LOG`, `sceneFrameTap`, `sceneFlyPick`, `sceneFlyAt`, `sceneFlyLand`, `sceneRestDbg`, `sceneLitDbg`, `sceneHeardDbg`, `backgroundOf`, `sceneLightInPlace`, `setSceneLight`, `sceneLevel`, `sceneShadowDbg`, `sceneOptDbg`, `sceneInfo`, `sceneRoomDbg`, `sceneLostDbg`, `sceneStartLevelDbg`, `sceneHoldDbg`, `sceneGuardDbg`, `sceneLevelDbg`, `sceneHeldDbg`, `sceneProgramsDbg`, `sceneClockDbg`, `sceneBedDbg`, `sceneOpenDbg`
 - fn (11): `loadThree`, `sceneOpen`, `sceneFadeOut`, `sceneSwitch`, `sceneClose`, `sceneRest`, `setBackground`, `setSceneLevel`, `sceneSnapDbg`, `sceneShotDbg`, `sceneLoseDbg`
 
 ## apps/space/scene/lightskip.js
@@ -1606,7 +1611,7 @@ DESIGN-1 part B: THE ROOM'S TINT ON THE INTERFACE — the current room's record 
 ## apps/space/update.js
 NIGHT-14 — «A NEW VERSION IS READY».
 - const (1): `updateDbg`
-- fn (1): `updateWire`
+- fn (2): `updateWire`, `updateTake`
 
 ## apps/space/worklets/bed-worklet.js
 NIGHT-4: THE MUSIC BED v2 — one AudioWorklet processor «night-bed» holding every voice of the bed and its own reverb (design: docs/night/design/NIGHT-3-rooms/PLAN.md §4b; the law apps/night/pure/be…
@@ -2804,7 +2809,7 @@ SPACE-23 — row «SPACE loudness even».
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_570 modules, 4692 exported names._
+_571 modules, 4701 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

@@ -1,5 +1,5 @@
 /* SPACE-9 — THE OPERATOR'S PANEL. A press held in the top-left corner (stand.js) opens one card with every setting of the stand. SPACE-18
-   step 4: five tabs — Stand (look, room, logo, language, quality, full screen), Sound (sound, a new one per player, mood, music, levels, the
+   step 4: five tabs — Stand (what needs attention — SPACE-26, look, room, logo, language, quality, full screen), Sound (sound, a new one per player, mood, music, levels, the
    music's answer, notes in place, the room's sound — SPACE-23), Guests (demo play, lesson, busy hours, the hands' points, the note field), Hands (setup, camera, travel,
    effects, reset) and Report (today's counts, licences, contact); the controls moved from the inherited settings card keep their own wiring
    (shell.js). It closes by itself after OPS.idleMs without a touch, on Escape, on Done. The shell gives the doors (opsWire(api));
@@ -10,6 +10,7 @@ import { logoOf, logoFromFile, logoClear } from './logo.js';   // SPACE-10
 import { countToday, countSave, countClear } from './count.js';   // SPACE-11
 import { THEMES, BACKDROPS, themeOf, themeSet, backdropOf, backdropSet } from './theme.js';   // SPACE-18
 import { EQ, eqNow, eqSet, eqPresets, eqPresetOf, eqRender, eqWire } from './eq.js';   // SPACE-23
+import { healthRender, onHealth } from './health.js';   // SPACE-26
 
 export const OPS_TABS=Object.freeze(['stand', 'sound', 'guests', 'hands', 'report']);
 export const OPS=Object.freeze({ idleMs:60000, sureMs:4000, keys:Object.freeze({ demo:'handsong.standDemo', lesson:'handsong.standLesson', short:'handsong.standShort', rotate:'handsong.standRotate' }) });
@@ -35,6 +36,7 @@ function seg(box, items, cur, pick){ const ids=items.map(i=>i.id).join('|');
   [...box.children].forEach((b,k)=>{ b.textContent=items[k].name; b.classList.toggle('on', items[k].id===cur); }); }
 const tg=(id, on)=>$(id).classList.toggle('on', !!on);
 function render(){ if(!open || !A) return;
+  healthRender();   // SPACE-26: what needs the operator, at the top of the Stand tab
   const R=A.rooms(); $('spaceOpsRoomRow').hidden=R.length<2; seg($('spaceOpsRoom'), R, A.room(), A.setRoom);
   seg($('spaceOpsLook'), THEMES.map(id=>({ id, name:t('space.theme.'+id) })), themeOf(), themeSet);   // SPACE-18: the stand's look
   seg($('spaceOpsBack'), BACKDROPS.map(id=>({ id, name:t('space.backdrop.'+id) })), backdropOf(), backdropSet);   // and its background (the live room by default)
@@ -61,7 +63,7 @@ export function opsWire(api){ A=api; const el=$('spaceOps'); if(!el) return;
       b.onkeydown=e=>{ const k=tabs.indexOf(b), go= e.key==='ArrowRight' ? k+1 : e.key==='ArrowLeft' ? k-1 : e.key==='Home' ? 0 : e.key==='End' ? tabs.length-1 : null;
         if(go==null) return; e.preventDefault(); opsTab(tabs[(go+tabs.length)%tabs.length].dataset.tab, true); }; } }
   $('spaceOpsMusic').oninput=e=>A.setMusic(+e.target.value);
-  eqWire(render);
+  eqWire(render); onHealth(()=>{ if(open) render(); });
   $('spaceOpsClose').onclick=()=>opsShow(false); $('spaceOpsDone').onclick=()=>opsShow(false);
   /* SPACE-10: the client's logo — a file chosen here, read on this device */
   $('spaceOpsLogoPick').onclick=()=>$('spaceOpsLogoIn').click();

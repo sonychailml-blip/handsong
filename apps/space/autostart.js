@@ -28,5 +28,5 @@ export function nightlyDue(upMs, hour, quietMs, L=NIGHTLY){ const h=upMs/3600e3,
 export const nightlyDbg=()=>({ ...N, asked:ASK, up:performance.now() });
 async function nightly(){ let St=null; try{ St=await import('./stand.js'); }catch(e){ return; }
   setInterval(()=>{ const now=performance.now(); if(!St.standWaiting()) N.busyAt=now;
-    if(nightlyDue(now, new Date().getHours(), now-N.busyAt) && !N.due){ N.due=true; N.why='nightly'; location.reload(); } }, NIGHTLY.everyMs); }
+    if(nightlyDue(now, new Date().getHours(), now-N.busyAt) && !N.due){ N.due=true; N.why='nightly'; import('./update.js').then(U=>{ if(!U.updateTake()) location.reload(); }, ()=>location.reload()); } }, NIGHTLY.everyMs); }
 if(ASK){ run(); nightly(); }

@@ -596,6 +596,14 @@ body.space-waiting #nightShell .space-logo{ max-height:var(--space-logo-h); max-
 .night-card p.space-ops-bad{ color:var(--night-ink); }
 /* SPACE-11: today's numbers and the report */
 .space-ops-count{ border-top:1px solid var(--night-hairline); margin-top:var(--night-gap); }
+/* SPACE-26: what needs the operator (health.js) — at the top of the Stand tab, only when something is wrong */
+.space-ops-health{ border:1px solid var(--night-warm); border-radius:var(--night-r-card); padding:var(--night-gap) var(--night-pad); margin:0 0 var(--night-gap); }
+.night-card p.space-ops-health-t{ margin:0 0 var(--night-gap-sm); font-size:var(--night-fs-label); font-weight:var(--night-fw-bold); color:var(--night-warm); }
+.space-ops-health ul{ list-style:none; margin:0; padding:0; display:grid; gap:var(--night-gap); }
+.space-ops-health li{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--night-gap-sm) var(--night-gap); font-size:var(--night-fs-value); line-height:var(--night-lh); color:var(--night-ink); }
+.space-ops-health li span{ flex:1 1 16em; }
+/* SPACE-26: core's two hints never reach the players' screen (health.js notes them for the operator) */
+#darkHint, #latWarn{ display:none !important; }
 .space-ops-nums{ flex:1 1 14em; margin:var(--night-gap-sm) 0; font-size:var(--night-fs-value); color:var(--night-ink); }
 .night-btns.space-ops-cbtns{ margin-top:var(--night-gap-sm); }
 /* SPACE-12: burn-in care — while waiting, the still words, the wordmark and the logo drift a little over 15 minutes; now and then they rest

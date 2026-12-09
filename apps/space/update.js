@@ -3,14 +3,14 @@
    new version opens the next time Night is opened. NIGHT-14b: at each visit the running worker is asked to top up its cache.
    NIGHT-14d (the founder saw no line on the Poco; smoke «the "new version" line» proved it): the play's notice line lives in #nightShell, which is
    hidden on the start screen and below the start card — so the start screen has its own line (#nightUpdateStart, at the top, clear of the card),
-   shown as long as the start screen shows and a newer version waits; during play the notice line shows for SHOW_MS (the coaching line steps aside
+   shown as long as the start screen shows and a newer version waits; during play (SPACE-26) the operator's panel lists it until taken (before: the notice line for 20 s; the coaching line stepped aside
    meanwhile, so not longer). It is offered whenever a newer version waits: at the page's start, when an install finishes (one already running when
    this module starts is followed too — it used to be missed), and each time the page comes back into view (which also asks the browser to look for
    a newer version, at most once per CHECK_MS). */
 import { noticeShow, noticeHide } from './notice.js';
 import { t, onLangChange } from '../../core/i18n.js';
 
-const SHOW_MS=20000, CHECK_MS=60e3, SETTLE_MS=1500;
+const CHECK_MS=60e3, SETTLE_MS=1500;
 const S={ found:0, taps:0, shownStart:0, shownPlay:0 };
 const $=id=>document.getElementById(id);
 let REG=null, lastCheck=0, playTimer=0;
@@ -20,14 +20,13 @@ const isWaiting=()=>!!(REG && REG.waiting && navigator.serviceWorker.controller)
 function hideAll(){ clearTimeout(playTimer); playTimer=0; const b=$('nightUpdateStart'); if(b) b.hidden=true; noticeHide('update'); }
 function take(){ const w=REG && REG.waiting; if(!w) return; S.taps++; hideAll();
   navigator.serviceWorker.addEventListener('controllerchange', ()=>location.reload(), { once:true }); w.postMessage({ type:'handsong-space-update' }); }
-/* the line for the screen in view: the start screen's own (it stays while the start screen shows), or in play the notice line for SHOW_MS */
+/* the line for the screen in view: the start screen's own (it stays while the start screen shows), or in play the operator's list (SPACE-26) */
 function show(){
   if(!isWaiting() || muted()) return;
   const b=$('nightUpdateStart');
   if(onStart() && b){ b.hidden=false; S.shownStart++; return; }
   if(b) b.hidden=true;
-  noticeShow('update', 'night.update.ready', take); S.shownPlay++;
-  clearTimeout(playTimer); playTimer=setTimeout(()=>{ playTimer=0; noticeHide('update'); }, SHOW_MS);
+  noticeShow('update', 'night.update.ready', take); S.shownPlay++;   // SPACE-26: listed in the operator's panel until taken (no words on the players' screen)
 }
 const offer=()=>setTimeout(()=>{ if(isWaiting()){ S.found++; show(); } }, SETTLE_MS);
 const follow=w=>{ if(!w) return; if(w.state==='installed') offer(); else w.addEventListener('statechange', ()=>{ if(w.state==='installed') offer(); }); };
@@ -50,5 +49,7 @@ export function updateWire(){
       if(Date.now()-lastCheck>CHECK_MS){ lastCheck=Date.now(); reg.update().catch(()=>{}); } });
   }).catch(()=>{});
 }
+/* SPACE-26: the nightly fresh start (autostart.js) takes a waiting version instead of a plain reload → whether it did */
+export function updateTake(){ if(!isWaiting()) return false; take(); return true; }
 /* probe only: how often a waiting version was found, shown on each screen, and taken */
 export const updateDbg=()=>({ ...S, waiting:isWaiting() });

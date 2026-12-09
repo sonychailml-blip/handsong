@@ -47,7 +47,6 @@ const storedLevel=()=>{ try{ const v=localStorage.getItem(LEVEL_KEY); return v &
 /* SPACE-25 (the founder: «always the maximum; the other modes stay in the settings; no automatic switching»): a stand starts at Detailed; only the
    operator's own choice changes it. Night's automatic steps down (a 2 GB device, a crash at Detailed, a lost context, a weak GPU's first visit) are gone. */
 export const SCENE_LEVEL_DEFAULT='full';
-let startNote=null;   // Night's crash note; a stand never steps down, so it stays empty
 const startLevel=()=>storedLevel()||SCENE_LEVEL_DEFAULT;
 const heldAt=new Map();   // RUN 9: owner → when its note began (ms)
 let THREE=null, loading=null, renderer=null, glCanvas=null, onLost=null, room=null, want=null, level=startLevel(), made=0, live=0, last=0, notesSeq=0, bg='camera';
@@ -387,7 +386,6 @@ export function sceneLoseDbg(){ try{ const gl=renderer && renderer.getContext(),
 export const sceneLostDbg=(o={})=>{ if('stepDown' in o) LOST.stepDown=!!o.stepDown; if('reopen' in o) LOST.reopen=!!o.reopen; if('delayMs' in o) LOST.delayMs=o.delayMs==null ? 1000 : +o.delayMs;
   if(o.reset){ LOST.n=0; LOST.reopened=0; LOST.final=false; LOST.want=null; clearTimeout(lostT); lostT=0; } return { ...LOST }; };
 /* NIGHT-11 part 5: the start's note (once: 'detailed-crash' when the last run was killed at Detailed) */
-export const sceneStartNote=()=>{ const n=startNote; startNote=null; return n; };
 /* probe only: the start's level decision again (with its side effects); the pixel guard's inputs — view {w,h,dpr} (the law's screen), sample() →
    {fps,cap,det,cam}, periodMs, reset (null clears each) */
 export const sceneStartLevelDbg=()=>startLevel();
