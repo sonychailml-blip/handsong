@@ -3,20 +3,47 @@
 For the person who sets up and looks after the stand at an event. Russian: `OPERATOR.ru.md`.
 
 ## What you need
-- A computer with Google Chrome (Windows, macOS or ChromeOS). A laptop from the last 6–8 years is enough.
-- A webcam: built in, or USB (720p or better). It stands at the screen, facing the players.
-- A big screen (HDMI), at eye level. Speakers or the screen's own sound.
+- A computer with Google Chrome (Windows, macOS or ChromeOS). A laptop from the last 6–8 years is enough (see «Choosing the laptop and
+  the camera» below).
+- A webcam: USB on a small tripod (best), or the laptop's own camera (the small layout). It stands centred just below the screen, at chest
+  height, facing the players.
+- A big screen (HDMI): a TV, an LED wall or a projector, its bottom edge at about chest height (1.2–1.4 m). Speakers or the screen's own sound.
 - Light on the players' hands **from the front**. No bright window or lamp behind them.
 - Internet only for the first opening. After that the stand works without it.
 
 ## Setup (about 15 minutes)
-1. Put the screen at eye level. Put the camera at the middle of the screen, above or below it, looking at the players.
+1. Put the screen so its bottom edge is at about chest height (1.2–1.4 m). Put the camera centred just below it, at chest height, looking at
+   the players (see «Three layouts» and «Why chest height» below).
 2. Leave free floor in front: the player stands about 1–2 m from the camera, with both hands in view.
 3. Turn off the computer's sleep, screen saver and notifications (see «The computer» below).
 4. Open **https://space.handsong.app** in Chrome. Allow the camera when Chrome asks.
 5. Press **Start the stand**. The screen now waits for a player.
 6. Play it yourself: raise a hand, touch the thumb to each finger. Check the sound level.
 7. Open the stand settings (below) and choose the room, the sound, the music level, the language and your logo.
+
+## Three layouts
+A short film shows them all (ask us for it).
+- **Small — a TV and the laptop's own camera.** The laptop on a stand just below the TV, its lid camera facing the player (chest height).
+  The picture goes to the TV by HDMI. Windows: Win+P → «Second screen only». macOS: keep the lid open; System Settings → Displays: the TV
+  as the main display.
+- **Medium — a short-throw projector.** The projector at the foot of the wall, the picture 2–3 m wide. A USB camera on a tripod just below
+  the picture. The laptop at the side; cables along the floor, taped down.
+- **Large — an LED wall.** For a bright hall and a big crowd. A USB camera on a tripod just below the screen, the laptop at the side.
+- Never: a projector behind the player (their shadow covers the picture), a bright window or spotlight behind the player.
+
+## Why chest height (the camera)
+The screen's full height is about 1 m of hand travel at 1.5 m from the camera. The stand reads the depth from the hand's size. A camera at
+chest height sees the raised and the lowered hand almost equally far (about 12 % apart). A camera on the floor or above the screen makes the
+hand's distance change by about 40 % from bottom to top, and the depth drifts by itself while the player only moves up and down.
+
+## Choosing the laptop and the camera
+- **Laptop**: from the last 6–8 years; 4 cores or more (Intel Core i5 / AMD Ryzen 5 or better, or an Apple M1 or later); 8 GB of memory;
+  an HDMI output (or a USB-C → HDMI adapter); Chrome up to date; on mains power. A separate graphics card helps but is not needed.
+- **Check before the event**: start the stand and play for 5 minutes. If the picture stutters, choose Stand → Background: Simple.
+- **Camera**: USB, 720p or 1080p, 30 frames per second, a field of view of 60–80°, automatic exposure, on a small tripod or a clamp. Most
+  ordinary office webcams fit. Not needed: 4K (no gain, more load). Avoid very wide lenses (over 90°): the hands get small.
+- **The laptop's own camera** is fine for the small layout, when the laptop stands centred just below the screen at chest height.
+- **Cables**: HDMI long enough to the screen; for the camera a USB extension (an active one over 3 m); tape on the floor.
 
 ## The stand settings (the operator's panel)
 **Press and hold the top-left corner of the screen for 2 seconds** (a mouse button or a finger). Guests never see this panel.
@@ -26,7 +53,9 @@ Five tabs:
   transparent background, 800 px wide or more); it shows top-right, large while the stand waits, smaller in play; **Remove** takes it away;
   it stays on this computer. **Language**. **Quality**: Detailed, Standard or Light. **Full screen**.
 - **Sound** — the instrument; **A new mood, sound and music for each player** (on: each new player gets the next of each, in a shuffled circle, never the same twice in a row; off: everything stays as you set it); **Mood**; **Music** (off or its three levels); **Music level** (while nobody
-  is there it plays at about a third of it); **Room sounds**; **Music answers my notes**; **Notes stay in place**.
+  is there it plays at about a third of it); **Room sounds**; **Music answers my notes**; **Notes stay in place**; **Room sound** — Balanced, Echoing hall (less bass), Softer treble, Small speakers, and three
+  sliders Bass / Middle / Treble (it stays on this computer). Every sound of the stand plays at about the same loudness, so a new player's sound
+  never jumps.
 - **Guests** — **Demo play when nobody is there** (once a minute a drawn hand plays a short tune); **A short lesson for each player** (six
   steps over the first minute) and **Busy hours** (three steps); **Hands on screen** (fingertips or all points); **Show the full note field**.
 - **Hands** — **Set up** the hand (once per camera), **Camera** (when there are two or more), **Hand travel**, **Effects sensitivity**,

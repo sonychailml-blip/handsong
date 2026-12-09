@@ -18,6 +18,10 @@ Vercel → Add New Project → this repository:
 
 ## State
 - ✅ **Live** (the founder, 2026-11-23): https://handsong.app works — the Vercel project and DNS are set up. The waits below for the project and DNS are done; the founder's look at the pages stays open.
+- `SITE-17` (2026-12-09, the founder: specs for the camera and the laptop, the laptop's place, chest height): Space's page — «What you need»
+  names a laptop of the last 6–8 years (4 cores, 8 GB, HDMI), a USB webcam (720p/1080p, 30 fps) or the laptop's own camera with a TV, a TV /
+  LED wall / short-throw projector with its bottom edge at chest height; a new question «Where do the camera and the laptop go?» (EN/RU,
+  `tools/site/texts.mjs`). Pages regenerated.
 - `SITE-16` (2026-12-09, the founder: Space's page with the new mark; «say everything can be made to order»): the Space picture is now the stand's own
   waiting screen (the ring mark, the forest room, the demo hand) on the drawn wall, one per language — `node tools/site-images.mjs --only space-wall` →
   `img/space-wall-<lang>.*` (the old `forest-wall.*` deleted; register «site-pictures»). New section «Made for your venue» / «Под вашу площадку»

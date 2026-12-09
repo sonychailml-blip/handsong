@@ -121,3 +121,7 @@ Trees: apps/site fd06cd176c98b8e7 -> 22d66610454499a1. tools/site/guide.mjs (EN 
 - `tools/site-images.mjs`: `spaceWall()` (`--only space-wall`) captures apps/space's waiting screen per language (its own WebGL browser; `.mjs` served as JavaScript; Begin retried on a busy machine) → `apps/site/img/space-wall-{en,ru}.{webp,jpg}`; `forest-wall.*` no longer made and deleted.
 - `tools/site-pages.mjs`: `wall(lang, …)` shows the page language's picture; the Space page's optional «custom» section. `tools/site/texts.mjs`: «Made for your venue» EN/RU, «Starts by itself», the failure answer names the launcher.
 - `tools/licences.json` «site-pictures»: the new files; `THIRD-PARTY-LICENSES.md` regenerated. Checks: check-licences PASS (768), site-check PASS.
+
+# SITE-17 (SITE track, 2026-12-09): Space's page — the equipment in numbers and where it goes — tree hashes: apps/site 1f05ee4dfe5935a1 → 5ad68f847d4c3bcb
+- `tools/site/texts.mjs`: Space «What you need» EN/RU rewritten with the laptop and camera specs and the screen's height; the FAQ «Where do the camera and the laptop go?» EN/RU. `node tools/site-pages.mjs --write`.
+- Same numbers as `docs/space/OPERATOR.md` («Three layouts», «Why chest height», «Choosing the laptop and the camera») and the setup film v2 (SPACE-24).
