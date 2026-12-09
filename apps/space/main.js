@@ -6,6 +6,7 @@ import { themeBg, themeOnChange } from './theme.js';   // SPACE-18 step 2: the s
 import './mark.js';   // SPACE-18: Space's own mark (the ring, «space», «hand·song») drawn into its places
 import './startbg.js';   // SPACE-18 step 5: the look's light behind the start card
 import './drift.js';   // SPACE-21: every burn-in drift on one clock
+import './autostart.js';   // SPACE-22: ?autostart + a browser that allows sound → Begin by itself
 import { boot } from '../../core/legacy-ui/boot.js';
 import { shellDoors, setFaceHook } from '../../core/legacy-ui/ui.js';
 import { sceneRoomAdd, setBackground, backgroundOf, sceneInfo, scenePausing, sceneRoom, sceneLevel, sceneRest, sceneFlyPick, sceneFlyAt, sceneFlyLand } from './scene/host.js';

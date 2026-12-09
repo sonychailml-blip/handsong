@@ -116,3 +116,8 @@ Trees: apps/site fd06cd176c98b8e7 -> 22d66610454499a1. tools/site/guide.mjs (EN 
 - `tools/site/texts.mjs`: `LINKS.space`; home card space (badge, Try/Open, More → the page); the Space page: label, `go` «Try the stand» → the stand, `pilot` «Discuss a pilot» → #contact, `small`; «Your own world» and the brand answer: rooms and sounds; the visitors answer: up to four hands.
 - `tools/site-pages.mjs`: the space page's go link and the pilot button; the home card's buttons. `tools/licences.json`: the address in «link-site-apps», «link-space-own» removed (merged); `THIRD-PARTY-LICENSES.md` regenerated.
 - Checks: check-licences PASS (766 cases), LIC1 pass, site-check PASS.
+
+# SITE-16 (SITE track, 2026-12-09): Space's page — the stand's own screen with the ring mark, «Made for your venue», the launcher — tree hashes: apps/site → 1f05ee4dfe5935a1; core, full, night, light unchanged
+- `tools/site-images.mjs`: `spaceWall()` (`--only space-wall`) captures apps/space's waiting screen per language (its own WebGL browser; `.mjs` served as JavaScript; Begin retried on a busy machine) → `apps/site/img/space-wall-{en,ru}.{webp,jpg}`; `forest-wall.*` no longer made and deleted.
+- `tools/site-pages.mjs`: `wall(lang, …)` shows the page language's picture; the Space page's optional «custom» section. `tools/site/texts.mjs`: «Made for your venue» EN/RU, «Starts by itself», the failure answer names the launcher.
+- `tools/licences.json` «site-pictures»: the new files; `THIRD-PARTY-LICENSES.md` regenerated. Checks: check-licences PASS (768), site-check PASS.

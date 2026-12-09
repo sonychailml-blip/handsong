@@ -19,6 +19,7 @@ import { THEMES, THEME_KEY, BACKDROP_KEY, themeOf, themeSet, backdropOf, backdro
 import { backgroundOf } from '../../../apps/space/scene/host.js';
 import { startBgDbg } from '../../../apps/space/startbg.js';   // SPACE-18 step 5
 import { driftPin } from '../../../apps/space/drift.js';   // SPACE-21
+import { nightlyDue, NIGHTLY, autostartDbg, nightlyDbg } from '../../../apps/space/autostart.js';   // SPACE-22
 import { stageLayout } from '../../../apps/space/stage.js';
 import { hooks } from '../../../core/hooks.js';
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
@@ -342,6 +343,12 @@ async function checkRest(ok, notes, $){
       if(document.getElementById('scene')) ok('the room and the 2D canvas drift apart: '+Math.round(at('scene'))+' / '+Math.round(at('canvas'))+' ms', Math.abs(at('scene')-at('canvas'))<50);
       a2.startTime=document.timeline.currentTime; const apart=Math.abs(at('canvas')-a2.timeline.currentTime)>1000 || at('canvas')<1000; driftPin();
       ok('CONTROL: a restarted drift not seen, or not pinned back: '+JSON.stringify({ apart, now:Math.round(at('canvas')) }), apart && Math.abs(at('canvas')-document.timeline.currentTime)<50); }
+    /* SPACE-22: the launcher's start and the once-a-day fresh start — only with ?autostart (this probe page has none: nothing ran); the law:
+       after 20 h, 03:00–06:00, 10 quiet minutes, or after 48 h at any hour. CONTROL: a law without the hour would reload at noon */
+    { const A=autostartDbg(), Nd=nightlyDbg(), H=3600e3, M=60e3, cases=[[21*H,4,11*M,true],[21*H,4,9*M,false],[21*H,12,30*M,false],[19*H,4,30*M,false],[49*H,14,11*M,true],[49*H,14,5*M,false],[20*H,6,30*M,false]];
+      ok('without ?autostart something started or reloads: '+JSON.stringify({ A, Nd }), !A.asked && !A.clicked && !A.tested && !Nd.asked && !Nd.due);
+      const bad=cases.filter(([u,h,q,w])=>nightlyDue(u,h,q)!==w); ok('the once-a-day law: '+JSON.stringify(bad), !bad.length);
+      ok('CONTROL: a law without the hour not caught', nightlyDue(21*H,12,30*M,{ ...NIGHTLY, from:0, to:24 })===true); }
     notes.push(`rest every ${STAND.restEveryMs/60000} min for ${STAND.restMs/1000} s; drift ${getComputedStyle(document.documentElement).getPropertyValue('--space-drift-t').trim()}`);
   } finally{ standHandsDbg(null); }
 }

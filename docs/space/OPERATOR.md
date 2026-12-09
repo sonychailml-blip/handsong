@@ -50,30 +50,35 @@ Five tabs:
 **Windows**
 - Settings → System → Power: screen and sleep «Never» (when plugged in). Plug the charger in.
 - Settings → System → Notifications: off (or «Do not disturb»). Settings → Windows Update: set active hours to the event hours.
-- Full screen without the browser's bars (kiosk). Make a shortcut with this target (one line):
-  `"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --user-data-dir="%LOCALAPPDATA%\HandsongStand" --no-first-run https://space.handsong.app/`
-  The first time, allow the camera in it. To leave kiosk mode: Alt+F4.
-- Start with the computer: press Win+R, type `shell:startup`, put the shortcut into that folder.
-- Open again after a crash: instead of the shortcut, put a file `stand.bat` there with:
+- **The stand launcher** (full screen, starts by itself, opens again after a crash). Save this as `stand.bat` (a ready copy: `docs/space/stand.bat`):
   ```
   @echo off
   :again
-  "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --user-data-dir="%LOCALAPPDATA%\HandsongStand" --no-first-run https://space.handsong.app/
+  "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --noerrdialogs --autoplay-policy=no-user-gesture-required --user-data-dir="%LOCALAPPDATA%\HandsongStand" --no-first-run "https://space.handsong.app/?autostart"
   timeout /t 5
   goto again
   ```
+  Double-click it. The first time, allow the camera in its window. To leave: Alt+F4 (the launcher opens it again after 5 s — close the
+  black launcher window first).
+- **Start with the computer:** press Win+R, type `shell:startup`, put `stand.bat` (or a shortcut to it) into that folder.
+- With the launcher the stand **starts by itself**: no one needs to press Start after a restart or a power cut. `?autostart` asks for it, the
+  flag `--autoplay-policy=no-user-gesture-required` lets this one browser window play sound without a press (its own profile, `HandsongStand`;
+  your everyday Chrome is not changed). Without the launcher the start card waits for a press, as before.
+- With the launcher the stand also **starts fresh once a night**: after about 20 hours of running, between 3 and 6 a.m., when nobody has
+  played for 10 minutes, it reloads and starts again by itself (a few seconds). A stand that never has such an hour does it after 48 hours.
 **macOS**
 - System Settings → Lock Screen / Displays: never turn off; Battery: prevent sleep when plugged in. Focus: Do Not Disturb.
-- Kiosk: `open -a "Google Chrome" --args --kiosk https://space.handsong.app/`; add Chrome to Login Items to start with the Mac.
+- Kiosk: `open -na "Google Chrome" --args --kiosk --autoplay-policy=no-user-gesture-required --user-data-dir="$HOME/HandsongStand" "https://space.handsong.app/?autostart"`;
+  put it in an Automator app and add that to Login Items to start with the Mac.
 
-⚠️ After the browser opens again (a restart, a power cut), someone must press **Start the stand** once: browsers allow sound
-only after a person's press.
+⚠️ Opened another way (a plain browser, a bookmark), the stand waits: someone presses **Start the stand** once — browsers allow sound only
+after a person's press.
 
 ## If something goes wrong
 | What you see | What to do |
 |---|---|
 | Hands do nothing | Check the light (from the front), that the camera sees the player, that nothing covers it. Settings → Hands → Camera: the right camera. Reload the page (F5) and press Start. |
-| The start card is back | The page reloaded. Press **Start the stand**. |
+| The start card is back | The page reloaded. With the launcher (`stand.bat`) it starts by itself in a few seconds; otherwise press **Start the stand**. |
 | No sound | The computer's and the speakers' volume; the panel's music level; press Start after a reload. |
 | Someone behind plays | Only the nearest person plays; keep the queue 2 m behind the player. |
 | The picture is slow or jerky | Settings → Stand → Quality: Standard or Light, or Background: Simple. Close other programs. |

@@ -135,3 +135,13 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   no edge ever shows), the depth bars and the logo, the start card and its light. `drift.js` pins every drift to the document's clock (startTime 0;
   a room switch makes `#scene` anew — it rejoins the 2D canvas). Probe: in play all drift, margin law (CONTROL scale 1), one clock (CONTROL: a
   restarted drift seen and pinned back). Waiting words still rest 20 s every 10 min.
+  The 10-hour soak after it: 254 players, 0 errors, 0 crashes, audio steady; heap after GC 25 -> 59 MB (~3 MB/h, slowing) — found at
+  SPACE-22. Long frames 1.3-1.8 s about once in 70 min while waiting (headless). Smoke `--space` PASS.
+- `SPACE-22` (2026-12-09, the founder: autostart, why memory grows, the site, a setup film): **autostart** `apps/space/autostart.js` — with
+  `?autostart` and a browser that lets sound play (a silent sound element at volume 0, never an audio context — rule #1) Begin's own handler
+  runs; the launcher `docs/space/stand.bat` (kiosk, `--autoplay-policy=no-user-gesture-required`, own profile, reopen loop; OPERATOR.md/.ru).
+  **Nightly fresh start** (only with `?autostart`): after 20 h, 03:00–06:00, 10 quiet minutes (or 48 h) → reload. **Memory**: plain play
+  flattens within an hour (+2.4 MB, last 15 min +0.08); audio nodes and listeners steady; room round trips with play add ~0.7 MB each and stop
+  after ~4 (rain 27, forest 31 MB): caches of built sounds and rooms (rule #3), bounded — no leak fix needed; the nightly start is the guard.
+  Probe «SPACE stand page»: nothing starts without `?autostart`, the once-a-day law, CONTROL a law without the hour. Site: SITE-16. The setup
+  film (dev): `tools/space-setup/` (`node tools/space-setup/render.mjs ru|en [--stills]`, three.js scene → ffmpeg) → `tools/.out/space-22/setup-*.mp4`.

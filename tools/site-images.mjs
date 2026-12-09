@@ -2,7 +2,8 @@
      forest  the night forest through the room's camera AT REST (the still's lens, as tools/night-still.mjs; silhouettes and vignette off,
              NOT dimmed), rendered once into tools/.site-src/forest-raw.png (git-ignored; --fresh renders again)
      night-card.webp/.jpg   portrait 9:14 crop for the Night card and page (each ≤ 150 KB)
-     forest-wall.webp/.jpg  landscape crop for the Space picture (the forest on a projected wall)
+     space-wall-<lang>.webp/.jpg  SITE-16: the Space picture — the stand's own waiting screen (the Beam look over the forest room, its ring
+                            mark, the demo hand), captured from apps/space/ in each site language; shown on the drawn projected wall
      og.jpg                 1200 × 630 sharing picture: the forest + the emblem and the hand·song wordmark (the site's own Literata)
      demo-card.webp/.jpg    the live https://demo.handsong.app start screen at phone size (portrait 9:14)
      icon-32.png, apple-touch-icon.png (180), ../favicon.ico (PNG inside), from apps/site/favicon.svg (the five-dot emblem)
@@ -13,7 +14,8 @@
                                                 SITE-13: also the guide's chord lessons; --piece chords2 = only that clip;
                                                 share = Handsong's own link picture, apps/light/icons/og.jpg — LIGHT-25;
                                                 night-share = Handsong Night's link picture, apps/night/icons/og.jpg — NIGHT-17;
-                                                space-share = Handsong Space's, apps/space/icons/og.jpg — SPACE-5) */
+                                                space-share = Handsong Space's, apps/space/icons/og.jpg — SPACE-5;
+                                                space-wall = the Space picture, the stand's own screen per language — SITE-16) */
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat, copyFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -25,7 +27,7 @@ const argv=process.argv.slice(2), val=f=>{ const i=argv.indexOf(f); return i>=0 
 const ONLY=val('--only'), FRESH=argv.includes('--fresh'), want=g=>!ONLY || ONLY===g;
 const OUT=path.join(ROOT,'apps/site/img'), SRC=path.join(ROOT,'tools/.site-src'), RAW=path.join(SRC,'forest-raw.png');
 const CARD_BUDGET=150*1024;
-const MIME={ '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.css':'text/css; charset=utf-8',
+const MIME={ '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.css':'text/css; charset=utf-8',
   '.png':'image/png', '.mp4':'video/mp4', '.webp':'image/webp', '.jpg':'image/jpeg', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.woff2':'font/woff2', '.wasm':'application/wasm', '.ktx2':'application/octet-stream' };
 function serve(){
   const srv=http.createServer(async (q,r)=>{ try{ const u=new URL(q.url,'http://x'); let p=decodeURIComponent(u.pathname); if(p.endsWith('/')) p+='index.html';
@@ -82,7 +84,6 @@ async function compose(){
     const enc=(c,type,budget)=>{ for(let q=0.9;q>0.3;q-=0.04){ const u=c.toDataURL(type, q); if(size(u)<=budget) return { u, q:+q.toFixed(2), n:size(u) }; } return null; };
     const out={};
     { const { c }=crop(740, 1151, 0.43, 0.5, 1, 1.5); out.card={ webp:enc(c,'image/webp',BUDGET), jpg:enc(c,'image/jpeg',BUDGET) }; }
-    { const { c }=crop(720, 405, 0.45, 0.55, 0.78, 1.45); out.wall={ webp:enc(c,'image/webp',60*1024), jpg:enc(c,'image/jpeg',70*1024) }; }
     { const { c, g }=crop(1200, 630, 0.47, 0.55, 0.9, 1.35);
       const gr=g.createLinearGradient(0,0,0,630); gr.addColorStop(0,'rgba(8,10,12,0.55)'); gr.addColorStop(0.55,'rgba(8,10,12,0.15)'); gr.addColorStop(1,'rgba(8,10,12,0.55)'); g.fillStyle=gr; g.fillRect(0,0,1200,630);
       // the emblem: five notes in an arc, the centre one glowing
@@ -95,7 +96,6 @@ async function compose(){
     return out; }, [CARD_BUDGET]);
   const put=async (name,e)=>{ if(!e) throw new Error(`${name}: no encoding under its budget`); await writeFile(path.join(OUT,name), dataBuf(e.u)); log(`${name}: quality ${e.q}, ${e.n} bytes`); };
   await put('night-card.webp',res.card.webp); await put('night-card.jpg',res.card.jpg);
-  await put('forest-wall.webp',res.wall.webp); await put('forest-wall.jpg',res.wall.jpg);
   await put('og.jpg',res.og.jpg);
   await ctx.close();
 }
@@ -216,6 +216,32 @@ async function capture(name, url, ready){
   await c2.close();
 }
 
+/* SITE-16: the Space picture — the stand itself (apps/space/ from this repository), its waiting screen in the Beam look over the forest room,
+   the ring mark and the demo hand, one per site language (the screen's words are the page's); 1280 × 720 → 720 × 405, WebP ≤ 60 KB, JPG ≤ 70 KB */
+async function spaceWall(){
+  const sb=await chromium.launch({ channel:'chrome', headless:true, args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });   // the room needs WebGL in headless
+  try{ for(const lang of ['en','ru']){
+    const ctx=await sb.newContext({ viewport:{ width:1280, height:720 }, deviceScaleFactor:1, locale:lang==='ru' ? 'ru-RU' : 'en-US' }); await ctx.grantPermissions(['camera'], { origin:base });
+    await ctx.addInitScript(L=>{ try{ localStorage.setItem('handsong.space.standTheme','beam'); localStorage.setItem('handsong.space.standBackdrop','room'); localStorage.setItem('handsong.space.lang', L); }catch(e){} }, lang);
+    const p=await ctx.newPage(); await p.goto(`${base}/apps/space/`, { waitUntil:'load', timeout:120e3 });
+    await p.waitForFunction(()=>window.__nightBoot && window.__nightBoot.state().done, null, { timeout:300e3 });
+    let began=false;   // a busy machine may time the fake camera out: Begin again (as a person would), at most 4 tries
+    for(let k=0;k<4 && !began;k++){ await p.click('#nightBegin', { force:true }); began=await p.waitForFunction(()=>!document.getElementById('start').classList.contains('on'), null, { timeout:75e3 }).then(()=>true, ()=>false); }
+    if(!began) throw new Error('space-wall: the stand did not start after 4 tries');
+    const opened=await p.evaluate(async ()=>{ const S=await import('/apps/space/scene/host.js'); for(let i=0;i<1200;i++){ if(!S.sceneInfo().opening && S.sceneInfo().rendered) return true; await new Promise(r=>setTimeout(r,100)); } return false; });
+    if(!opened) throw new Error('space-wall: the room did not open in 120 s');
+    await p.waitForTimeout(9000);   // the room opened, the demo hand up
+    const png=await p.screenshot({ type:'png' }); await writeFile(path.join(SRC,'space-wall-'+lang+'-raw.png'), png); await ctx.close();
+    const c2=await browser.newContext({ viewport:{ width:800, height:600 } }), q=await c2.newPage(); await q.goto(`${base}/apps/site/404.html`);
+    const r=await q.evaluate(async RAWURL=>{ const img=await new Promise((r,j)=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=j; i.src=RAWURL; });
+      const c=document.createElement('canvas'); c.width=720; c.height=405; const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(img,0,0,img.width,img.height,0,0,720,405);
+      const size=u=>Math.floor((u.length-u.indexOf(',')-1)*3/4), enc=(t,B)=>{ for(let q=0.92;q>0.3;q-=0.04){ const u=c.toDataURL(t,q); if(size(u)<=B) return { u, q:+q.toFixed(2), n:size(u) }; } return null; };
+      return { webp:enc('image/webp',60*1024), jpg:enc('image/jpeg',70*1024) }; }, `/tools/.site-src/space-wall-${lang}-raw.png`);
+    for(const [k,e] of Object.entries(r)){ if(!e) throw new Error('space-wall: no encoding under budget'); await writeFile(path.join(OUT,`space-wall-${lang}.${k}`), dataBuf(e.u)); log(`space-wall-${lang}.${k}: quality ${e.q}, ${e.n} bytes`); }
+    await c2.close();
+  } } finally { await sb.close(); }
+}
+
 /* the favicons from the emblem's SVG: PNG 32, the apple touch icon 180, and favicon.ico holding the 32 px PNG */
 async function icons(){
   const ctx=await browser.newContext({ viewport:{ width:400, height:400 } }), p=await ctx.newPage(); await p.goto(`${base}/apps/site/404.html`);
@@ -234,6 +260,7 @@ try{
   if(want('demo')) await demo();
   if(want('light')) await light();   // SITE-4
   if(want('icons')) await icons();
+  if(want('space-wall')) await spaceWall();   // SITE-16
   if(ONLY==='video') await videos();
   if(ONLY==='night-share') await nightShare();   // NIGHT-17: only when asked
   if(ONLY==='space-share') await spaceShare();   // SPACE-5; SPACE-20: Space's own mark and look

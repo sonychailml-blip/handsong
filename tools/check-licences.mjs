@@ -19,7 +19,7 @@ import { lex } from './lex.mjs';
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REG_FILE='tools/licences.json', LOCK_FILE='tools/package-lock.json', MD_FILE='THIRD-PARTY-LICENSES.md', NIGHT_PAGE='apps/night/licences.html', SPACE_PAGE='apps/space/licences.html';   // NIGHT-15: Night's «Licences» page, written with the document
 const SKIP_DIRS=new Set(['.git','tools','archive','node_modules','dist']);
-const OWN_EXT=new Set(['.js','.mjs','.json','.html','.css','.md','.txt','.xml','']);   // our code, data and docs (SITE-1: + the site's sitemap.xml)
+const OWN_EXT=new Set(['.js','.mjs','.json','.html','.css','.md','.txt','.xml','.bat','']);   // our code, data and docs (SITE-1: + the site's sitemap.xml; SPACE-22: + the stand launcher docs/space/stand.bat)
 const CLASSES=new Set(['code','model','service','link','image','font','glyph','sound','ir']);
 const USES=new Set(['shipped','CDN','service','link','device','dev-only','reference']);   // reference (RUN 5): used only by a reference prototype under docs/night/prototypes/ — never shipped
 const MATERIAL=new Set(['image','font','glyph','sound','ir']);

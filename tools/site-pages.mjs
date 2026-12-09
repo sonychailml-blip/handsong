@@ -21,8 +21,8 @@ const other=l=>l==='en'?'ru':'en';
 const CHEVRON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>';
 const EMBLEM='<span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
 const pic=(name,w,h,alt,lazy)=>`<picture><source type="image/webp" srcset="/img/${name}.webp"><img src="/img/${name}.jpg" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async"${lazy?' loading="lazy"':''}></picture>`;
-/* the Space picture: the forest on a projected wall, a visitor in front (drawn, the projection a real frame) */
-const wall=(alt,lazy)=>`<span class="wall"${alt?` role="img" aria-label="${esc(alt)}"`:''}><span class="wall-proj">${pic('forest-wall',720,405,'',lazy)}</span><span class="wall-beam"></span><span class="wall-person"></span></span>`;
+/* the Space picture: the stand's own screen on a projected wall (SITE-16: its waiting screen with the ring mark, in the page's language), a visitor in front */
+const wall=(lang,alt,lazy)=>`<span class="wall"${alt?` role="img" aria-label="${esc(alt)}"`:''}><span class="wall-proj">${pic('space-wall-'+lang,720,405,'',lazy)}</span><span class="wall-beam"></span><span class="wall-person"></span></span>`;
 
 function langSwitch(lang,page,t){
   const a=l=>l===lang ? `<span class="on" aria-current="page" lang="${l}">${l.toUpperCase()}</span>` : `<a href="${pathOf(l,page)}" lang="${l}" hreflang="${l}" data-lang="${l}" title="${esc(T[l].name)}">${l.toUpperCase()}</a>`;
@@ -125,7 +125,7 @@ function home(lang){
 ${card('light', `<span class="screen">${pic('light-card',740,1151,'')}</span>`, C.light.go, LINKS.light, C.light.more, p('light'))}
 ${card('night', pic('night-card',740,1151,''), C.night.go, LINKS.night, C.night.more, p('night'))}
 ${card('demo', `<span class="screen">${pic('demo-card',740,1151,'',true)}</span>`, C.demo.go, LINKS.demo, C.demo.more, p('demo'))}
-${card('space', wall('',true), C.space.go, LINKS.space, C.space.more, p('space'))}
+${card('space', wall(lang,'',true), C.space.go, LINKS.space, C.space.more, p('space'))}
 </div>
 </section>
 ${H.watch ? `<section id="watch" class="rule"><div class="wrap watch">
@@ -146,7 +146,7 @@ ${H.diff.map(([b,s])=>`<li><b>${esc(b)}</b> <span>${esc(s)}</span></li>`).join('
 function appPage(lang,page){
   const t=T[lang], P=t[page], heroPic= page==='night' ? `<div class="hero-pic hero-night">${pic('night-card',740,1151,P.picAlt)}</div>`
     : page==='demo' ? `<div class="hero-pic hero-demo"><span class="screen">${pic('demo-card',740,1151,P.picAlt)}</span></div>`
-    : page==='light' ? `<div class="hero-pic hero-light"><span class="screen">${pic('light-card',740,1151,P.picAlt)}</span></div>` : `<div class="hero-pic hero-space">${wall(P.picAlt)}</div>`;
+    : page==='light' ? `<div class="hero-pic hero-light"><span class="screen">${pic('light-card',740,1151,P.picAlt)}</span></div>` : `<div class="hero-pic hero-space">${wall(lang,P.picAlt)}</div>`;
   const goHref= page==='night' ? LINKS.night : page==='demo' ? LINKS.demo : page==='light' ? LINKS.light : page==='space' ? LINKS.space : '#contact';   // SITE-15: the stand itself
   let body=`<section class="wrap hero">
 ${heroPic}
@@ -185,7 +185,14 @@ ${P.feats.map(s=>`<li>${esc(s)}</li>`).join('\n')}
 ${P.spaces.map(([h,s])=>`<div class="tile"><h3 class="h4">${esc(h)}</h3><p class="soft">${esc(s)}</p></div>`).join('\n')}
 </div>
 </div></section>
-<section class="rule"><div class="wrap split">
+${P.custom ? `<section class="rule"><div class="wrap stack">
+<h2 class="h2">${esc(P.customH)}</h2>
+<p class="body">${esc(P.customP)}</p>
+<div class="tiles">
+${P.custom.map(([h,s])=>`<div class="tile"><h3 class="h4">${esc(h)}</h3><p class="soft">${esc(s)}</p></div>`).join('\n')}
+</div>
+</div></section>
+` : ''}<section class="rule"><div class="wrap split">
 <div class="col"><h2 class="h2">${esc(P.needH)}</h2><ul class="list">
 ${P.need.map(s=>`<li>${esc(s)}</li>`).join('\n')}
 </ul><p class="fine">${esc(P.needSmall)}</p></div>

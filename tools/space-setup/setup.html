@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Handsong Space — how to set up the stand (video scene)</title>
+<style>
+@font-face{font-family:'Space Inter';src:url(/apps/space/fonts/inter/inter-latin.woff2) format('woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Space Inter';src:url(/apps/space/fonts/inter/inter-cyrillic.woff2) format('woff2');font-weight:100 900;unicode-range:U+0400-04FF}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#080808;font-family:'Space Inter',sans-serif;color:#f3efe8}
+#gl{position:absolute;inset:0;width:1920px;height:1080px}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:26px;font-weight:600;padding:8px 14px;border-radius:12px;background:rgba(8,8,8,.78);border:1px solid rgba(255,201,120,.45);color:#f6f1e8;transition:none}
+.lb small{display:block;font-size:20px;font-weight:450;color:#cfc7ba;margin-top:2px}
+.lb.below{transform:translate(-50%,12px)}
+.lb.bad{border-color:rgba(255,110,90,.8);color:#ffb3a6}
+.lb.good{border-color:rgba(150,230,140,.8);color:#cdf5c4}
+.cap{position:absolute;left:80px;bottom:70px;max-width:1100px}
+.cap .k{font-size:22px;letter-spacing:.2em;text-transform:uppercase;color:#ffc978;font-weight:700}
+.cap h1{font-size:64px;line-height:1.08;margin:10px 0 14px;font-weight:750;letter-spacing:-.01em}
+.cap p{font-size:30px;line-height:1.35;margin:0;color:#d9d2c6;font-weight:450}
+.mark{position:absolute;left:80px;top:60px;text-shadow:0 1px 12px rgba(0,0,0,.7);filter:drop-shadow(0 1px 8px rgba(0,0,0,.6));display:flex;align-items:center;gap:14px;font-size:34px;font-weight:750}
+.mark svg{width:44px;height:44px}
+.mark i{font-style:normal;font-size:16px;letter-spacing:.2em;color:#b9b2a6;font-weight:600}
+.inset{position:absolute;right:70px;top:70px;width:576px;height:324px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,201,120,.6);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.inset b{position:absolute;left:14px;top:10px;font-size:22px;font-weight:650;padding:4px 10px;border-radius:8px;background:rgba(8,8,8,.7)}
+.verdict{position:absolute;right:70px;top:410px;font-size:30px;font-weight:700;padding:10px 18px;border-radius:12px;background:rgba(8,8,8,.8)}
+.verdict.good{color:#cdf5c4;border:1px solid rgba(150,230,140,.8)} .verdict.bad{color:#ffb3a6;border:1px solid rgba(255,110,90,.8)}
+.list{position:absolute;right:80px;top:150px;width:760px;font-size:30px;line-height:1.35}
+.list div{display:flex;gap:16px;margin:0 0 22px;padding:16px 20px;border-radius:14px;background:rgba(8,8,8,.72);border:1px solid rgba(255,201,120,.25)}
+.list span{color:#ffc978;font-weight:800;min-width:30px}
+</style>
+</head>
+<body>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<div id="labels"></div>
+<div class="mark"><svg viewBox="0 0 100 100"><path d="M31 16 A40 40 0 1 0 69 16" fill="none" stroke="#f6f1e8" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="12" r="10" fill="#ffc978"/></svg>space <i>hand·song</i></div>
+<div class="cap" id="cap"><div class="k" id="capK"></div><h1 id="capH"></h1><p id="capP"></p></div>
+<div class="inset" id="inset" hidden><b id="insetB"></b></div>
+<div class="verdict" id="verdict" hidden></div>
+<div class="list" id="list" hidden></div>
+<script src="/apps/space/vendor/three-r128/three.min.js"></script>
+<script src="setup.js"></script>
+</body>
+</html>

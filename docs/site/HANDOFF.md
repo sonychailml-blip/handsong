@@ -18,6 +18,11 @@ Vercel → Add New Project → this repository:
 
 ## State
 - ✅ **Live** (the founder, 2026-11-23): https://handsong.app works — the Vercel project and DNS are set up. The waits below for the project and DNS are done; the founder's look at the pages stays open.
+- `SITE-16` (2026-12-09, the founder: Space's page with the new mark; «say everything can be made to order»): the Space picture is now the stand's own
+  waiting screen (the ring mark, the forest room, the demo hand) on the drawn wall, one per language — `node tools/site-images.mjs --only space-wall` →
+  `img/space-wall-<lang>.*` (the old `forest-wall.*` deleted; register «site-pictures»). New section «Made for your venue» / «Под вашу площадку»
+  (your world, your music, your instrument, set on the spot); «Starts by itself» replaces «Your own world» in «Why it's easy»; the failure answer
+  names the launcher (SPACE-22). site-check PASS.
 - `SITE-15` (2026-12-08, the founder: a working link to Space): the home's Space card «For venues» with «Try»/«Open» → https://space.handsong.app (checked live: 200); the Space page «Try the stand» + «Discuss a pilot», a line on what is needed; «Your own world» and the brand answer name rooms and sounds; the visitors answer: up to four hands, two people together (SPACE-17). The questions section renamed «Common questions» / «Частые вопросы», its six answers rewritten plainly (the button's own name «Start the stand»). Register: the address joined «link-site-apps» (the SPACE-5 entry «link-space-own» merged there). site-check PASS.
 - `SITE-14` (2026-12-08): the Space page's «What venues ask us» — six answers (setup, data, the report, failures, visitors, brand), EN/RU, three columns (`.tiles-3`); from SPACE's market notes. site-check PASS. Deploys on a push to `dev`.
 - With LIGHT-29 (2026-12-02): the Songs page lists eight more songs (joy … together); `mode-*` links are not listed there. `site-images.mjs` looks for a clip in `videos/`, then `videos/published/`.

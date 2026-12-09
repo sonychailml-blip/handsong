@@ -848,6 +848,11 @@ AUDIO-3 — THE AUDIO LAB (development edition only; the founder hunts the rain'
 - const (4): `LAB_LATENCY`, `labDbg`, `labWavDbg`, `labRecNodeDbg`
 - fn (2): `labOpen`, `labWire`
 
+## apps/space/autostart.js
+SPACE-22: the stand starts by itself — only when the page is opened with ?autostart (the stand launcher's address) AND this browser lets sound play without a press (the launcher's --autoplay-policy…
+- const (3): `autostartDbg`, `NIGHTLY`, `nightlyDbg`
+- fn (1): `nightlyDue`
+
 ## apps/space/bed.js
 NIGHT-3 stage 4: THE MUSIC BED's DOOR AND ITS v1 DRIVER (live) — the state the Music button and the settings set (off / still / drift / glimmer, the volume, the response switch, all remembered by t…
 - const (11): `BED_SEED`, `BED_ENGINES`, `bedEngineReady`, `bedTakesDrone`, `bedModeOf`, `bedVolumeOf`, `bedAnswerOf`, `bedEngineOf`, `bedPaletteOf`, `bedLightOf`, `bedDbg`
@@ -2783,7 +2788,7 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_566 modules, 4671 exported names._
+_567 modules, 4675 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 
