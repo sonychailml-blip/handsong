@@ -708,6 +708,12 @@
       <label id="nightRoomSoundRow" class="night-vol" hidden><span class="night-vico" data-svg="forest"></span><span class="night-lab" data-i18n="night.roomSounds">Room sounds</span><span class="night-vol-in"><input id="nightRoomSound" type="range" min="0" max="1" step="0.01" value="0.6"></span></label>
       <button id="nightMusicAnswerTg" class="night-tg"><span class="night-vico" data-svg="note-stay"></span><span class="night-tg-lab"><span data-i18n="night.set.answer">Music answers my notes</span><span class="night-tg-note" data-i18n="night.set.answerNote">Its next chord leans toward what I played.</span></span><span class="night-tsw"><span></span></span></button>
       <button id="spaceOpsNotes" class="night-tg"><span class="night-vico" data-svg="note-stay"></span><span class="night-tg-lab"><span data-i18n="space.ops.notesStay">Notes stay in place</span></span><span class="night-tsw"><span></span></span></button>
+      <!-- SPACE-23: the room's sound — four presets and three bands on the master EQ (apps/space/eq.js) -->
+      <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.eq">Room sound</span><div id="spaceOpsEq" class="night-seg space-ops-seg"></div></div>
+      <div class="night-sl"><div class="night-sl-lab"><span data-i18n="space.eq.low">Bass</span><span id="spaceEqVal-low"></span></div><input id="spaceEq-low" type="range" min="-9" max="9" step="1" value="0"></div>
+      <div class="night-sl"><div class="night-sl-lab"><span data-i18n="space.eq.mid">Middle</span><span id="spaceEqVal-mid"></span></div><input id="spaceEq-mid" type="range" min="-9" max="9" step="1" value="0"></div>
+      <div class="night-sl"><div class="night-sl-lab"><span data-i18n="space.eq.high">Treble</span><span id="spaceEqVal-high"></span></div><input id="spaceEq-high" type="range" min="-9" max="9" step="1" value="0"></div>
+      <p class="night-note" data-i18n="space.eq.note">Booming bass in the hall? Choose «Echoing hall» or turn the bass down. A harsh, sharp sound: «Softer treble».</p>
     </section>
     <section id="spaceOpsPane-guests" class="night-sec night-pane" data-pane="guests" role="tabpanel" aria-labelledby="spaceOpsTab-guests" hidden>
       <button id="spaceOpsDemo" class="night-tg"><span class="night-vico" data-svg="hand"></span><span class="night-tg-lab"><span data-i18n="space.ops.demo">Demo play when nobody is there</span></span><span class="night-tsw"><span></span></span></button>

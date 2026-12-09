@@ -203,7 +203,7 @@ const DCN_DELAY_S=0.006;   // the browser compressor's lookahead, measured 288 f
 /* the master path's own delay (ms) — 0 with our limiter, the browser limiter's lookahead in the fallback (LAT1b's «master path») */
 const masterDelayMs=()=> AC&&!offline&&!mLim&&limiter ? Math.round(DCN_DELAY_S*AC.sampleRate)/AC.sampleRate*1000 : 0;
 const masterProbeNodes=()=>({ master, out:outLast });   // probes only: the live master's input and the node that feeds the speakers
-const masterPathKinds=()=>{ const k=[]; if(mGlue) k.push('glue'); if(mMake) k.push('gain'); if(mLim) k.push('limit'); if(!mLim&&limiter) k.push('browser-compressor'); return k; };
+const masterPathKinds=()=>{ const k=[]; if(mEq) k.push('eq'); if(mGlue) k.push('glue'); if(mMake) k.push('gain'); if(mLim) k.push('limit'); if(!mLim&&limiter) k.push('browser-compressor'); return k; };
 const MASTER_GLUE_MAKEUP=DYN_GLUE.makeup;
 function masterDynSet(which,on){ const n= which==='glue' ? mGlue : mLim; if(which==='glue') mGlueOn=!!on; else mLimOn=!!on;
   if(n&&AC){ const q=n.parameters.get('on'), t=AC.currentTime; q.cancelScheduledValues(t); q.setValueAtTime(on?1:0,t); } return masterDyn(); }
@@ -218,6 +218,19 @@ function offlineMasterDyn(mode,set,gain){
 }
 function setMasterLevel(v){ masterLvl=Math.max(0,Math.min(1,+v||0)); if(AC&&master) master.gain.setTargetAtTime(MASTER_BASE*volAmp(masterLvl), AC.currentTime, 0.03); }
 const masterLevel=()=>masterLvl;
+/* CORE-37: an opt-in master EQ, live only — a low shelf, a mid peak and a high shelf between the master and its dynamics, built on the
+   first setMasterEq call (an app's room settings). Never called (Full, Night, Light, every render copy) = no nodes, the old graph exactly. */
+const EQ_BANDS=Object.freeze([['lowshelf',120,0],['peaking',1000,0.7],['highshelf',6000,0]]), EQ_MAX_DB=12;
+let mEq=null, mEqDb=null, eqLive=false;
+function eqBuild(){ if(mEq||!AC||!master||!eqLive) return;
+  mEq=EQ_BANDS.map(([type,f,q],i)=>{ const b=AC.createBiquadFilter(); b.type=type; b.frequency.value=f; if(q) b.Q.value=q; b.gain.value=mEqDb?mEqDb[i]:0; return b; });
+  const head=mGlue||limiter; try{ master.disconnect(head); }catch(e){}
+  master.connect(mEq[0]); mEq[0].connect(mEq[1]); mEq[1].connect(mEq[2]); mEq[2].connect(head); }
+function setMasterEq(db){
+  if(db){ mEqDb=[db.low,db.mid,db.high].map(v=>Math.max(-EQ_MAX_DB,Math.min(EQ_MAX_DB,+v||0)));
+    if(mEq) mEq.forEach((b,i)=>b.gain.setTargetAtTime(mEqDb[i], AC.currentTime, 0.05)); else eqBuild(); }
+  return masterEq(); }
+const masterEq=()=>({ built:!!mEq, low:mEqDb?mEqDb[0]:0, mid:mEqDb?mEqDb[1]:0, high:mEqDb?mEqDb[2]:0, bands:EQ_BANDS.map(b=>b[1]), nodes:mEq });
 /* RUN 7 (C6): the Night sleep timer's OUTPUT FADE (0…1, session only — never stored in a song, so a song saved asleep is not silent). It rides
    on the master's makeup gain mMake (no new node in the master path, rule #4); without the dynamics worklet (the fallback path) on the master
    gain. The level is smoothed (time constant tc) — nothing abrupt. */
@@ -1372,7 +1385,7 @@ async function initAudio(mkCtx){
   /* SND-F1b: live master = master → Glue (off by default) → makeup gain → OUR limiter → output (zero delay). The browser's compressor-
      limiter (6 ms lookahead) only as the fallback without the dynamics worklet, and in the render copy (whose end nobody hears: renders
      tap the master before it — offlineTapMaster). */
-  dynReady=false; mGlue=mMake=mLim=null; limRed=0; limiter=null;
+  dynReady=false; mGlue=mMake=mLim=null; limRed=0; limiter=null; mEq=null; eqLive=!mkCtx;   // CORE-37: the EQ lives only in the live engine
   try{ await AC.audioWorklet.addModule(new URL('./engine/worklets/dyn-worklet.js', import.meta.url).href); dynReady=true; }
   catch(e){ console.warn('Dynamics worklet did not load — the browser limiter is used instead (6 ms later):',e); }
   if(!mkCtx && dynReady){ try{
@@ -1388,7 +1401,7 @@ async function initAudio(mkCtx){
     limiter.threshold.value=-6; limiter.knee.value=6; limiter.ratio.value=20;
     limiter.attack.value=0.010; limiter.release.value=0.25;
     limiter.connect(AC.destination); outLast=limiter; }
-  master=AC.createGain(); master.gain.value=MASTER_BASE*volAmp(masterLvl); master.connect(mGlue||limiter);
+  master=AC.createGain(); master.gain.value=MASTER_BASE*volAmp(masterLvl); master.connect(mGlue||limiter); if(mEqDb) eqBuild();
   meterAn=AC.createAnalyser(); meterAn.fftSize=1024; outLast.connect(meterAn);   // MX1: измеритель на выходе лимитера (только чтение; в выход не идёт)
  
   /* Общий ревербератор: СЕТЬ ЗАДЕРЖЕК С ОБРАТНОЙ СВЯЗЬЮ (FDN, см. buildFDN), у каждого источника свой
@@ -2295,6 +2308,7 @@ export {
   /* RENDER-LEAK: first solo KS timbre index — a track render loads the KS worklet only when the track uses one */
   LEAD_KS_FROM, leadIsKs,   // TIM3b: leadIsKs(i) — a KS timbre by its record's engine
   ksReady,   // F0: ЗАГРУЗИЛСЯ ЛИ KS-ВОРКЛЕТ В ЭТОТ КОНТЕКСТ. Живая связка, до initAudio читается как true (начальное значение) — спрашивать ТОЛЬКО после него. Нужна зонду рендера: у офлайн-копии свой контекст и своя загрузка, и провал там ТИХИЙ (buildKSFallback молча подменяет семь тембров), см. render.js
+  setMasterEq, masterEq,   // CORE-37: an app's opt-in master EQ (live only)
   masterDynSet, masterDyn, offlineMasterDyn, forestData, dynReady, ffInfo, masterDelayMs, masterProbeNodes, setLatencyHint, masterOut,
   /* AUD1a: the engine context of this instance (probes; moved builders receive it) */
   engineCtx,

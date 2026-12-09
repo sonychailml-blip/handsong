@@ -7,30 +7,7 @@ Read: `docs/space/PLAN.md` (the goal now, decisions, steps), `docs/space/WORK-LO
 Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `node tools/probe-browser.mjs --app space`.
 
 ## State
-- `SPACE-1a` (2026-12-07): `apps/night/` copied byte for byte to `apps/space/` (279 files), committed alone.
-- `SPACE-1b` (2026-12-07; + `CORE-34`): the copy runs as its own app — «Handsong Space» on the page, manifest and clip names; storage namespace
-  `space`; profile `apps/space/data/space.json` = `profile.space` (CORE-34 pins it in `core/pure/profile.js`; `core/engine/surface.js` lists Space's
-  engine calls, Night's own); its precache and worker messages `handsong-space-…`; the link preview words only (address and picture at SPACE-5).
-  Tools: check-static, check-licences (+116 register files) and probe-data know Space; the browser runner `--app space` with the row «SPACE is
-  its own app» (own small probe entry `tools/probes/space.js`). Not yet: build, smoke-paths, Vercel (SPACE-5).
-- `SPACE-2` (2026-12-07): the stand loop (`stand.js`, law `pure/stand.js`): the start card is the stand demo's (what it does, light and camera
-  tips, «Start the stand»; «How to play» hidden); after Begin the stand WAITS — the room lives, the lesson's showing hand loops (rises, each
-  finger touches the thumb), one big line «Raise your hand — and play»; a hand → play; no hand 3 s → waiting again; 15 s → the three effects back
-  to their values from before anyone played (`fxParamsOf`, the hand's own door). Guests get no controls, coaching lines, calibration offer,
-  lesson or clip hint; the operator: a press held 1.5 s in the top-left corner shows Night's controls for 30 s. Rows: data «SPACE stand loop
-  (app)», browser «SPACE stand page». Texts en/ru only (the other six fall back to English until SPACE-5).
-- `SPACE-3` (2026-12-07): one player — boot's `frameFilter` (an existing core door) keeps only hands ≥ 55 % of the largest and ≥ 0.035 frame
-  heights (`pure/player.js`; someone behind or a far passer-by plays nothing); the music at 35 % of its level while nobody is there (before the
-  first player, 15 s after the last; the bed's own 1.2-s glide back); the forest's reach 0.5 (Night: 1) — a drier sound for a player who stands
-  farther (kept every frame: the chain may not exist when the face comes on); the pointer hides after 2.5 s at rest. Full screen on Begin and the
-  screen kept awake were already Night's. Rows: data «SPACE one player (app)»; browser «SPACE stand page» + music, reach, pointer. Next: SPACE-4
-  (the operator panel, «your logo here», a counter) or SPACE-5 (the link) — the founder chooses.
-- `SPACE-4` (2026-12-07): the demo play — while nobody is there, 6 s after the stand starts waiting and then once a minute, an 11.5-s
-  phrase (15 notes, four fingers, heights) is played by a drawn hand: its pose (`core/gestures/pose.js`) goes into boot's `frameFilter`
-  after the player filter, so the app plays and lights it exactly as a person's hand; the waiting screen's showing hand follows it; a real
-  hand ends it at once; the stand counts real hands only (`demoReal`). Each reset (15 s after a player) moves to the next sound. Operator
-  switch `demoEnable` (no panel yet). Rows: data «SPACE demo play (app)», browser «SPACE stand page» + demo notes, real hand, next sound.
-  Next: SPACE-5 (the link: build, smoke-paths, own Vercel project and address, translations, preview picture).
+- `SPACE-1a` … `SPACE-4` (2026-12-07): the copy, its own name and storage, the stand loop, one player, the demo play — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-1a … SPACE-4», at SPACE-23).
 - `SPACE-5` (2026-12-07): the client link, ready to deploy — `HANDSONG_APP=space` builds Space as Night (release edition on Vercel
   production, «Licences» page, precache on its own folder); `smoke-paths --space` (repo page + deploy + preview; also in `--build`); the
   stand's texts in es/pt/de/fr/it/ka; the link preview: `icons/og.jpg` (`site-images.mjs --only space-share`), og:url/og:image
@@ -145,3 +122,13 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   after ~4 (rain 27, forest 31 MB): caches of built sounds and rooms (rule #3), bounded — no leak fix needed; the nightly start is the guard.
   Probe «SPACE stand page»: nothing starts without `?autostart`, the once-a-day law, CONTROL a law without the hour. Site: SITE-16. The setup
   film (dev): `tools/space-setup/` (`node tools/space-setup/render.mjs ru|en [--stills]`, three.js scene → ffmpeg) → `tools/.out/space-22/setup-*.mp4`.
+- `SPACE-23` (2026-12-09, the founder: «yes, the equalizer and the loudness levelling»; + `CORE-37`): **the room's sound** — the panel's
+  Sound tab: «Room sound» Balanced | Echoing hall (bass −6) | Softer treble (−5) | Small speakers (−4/+2/+1) and three sliders Bass / Middle /
+  Treble ±9 dB (`apps/space/eq.js`, stored `handsong.standEq` via nsKey, applied at the face) on the core's opt-in master EQ (CORE-37
+  `setMasterEq`: low shelf 120 Hz, peak 1 kHz, high shelf 6 kHz between the master and its dynamics, live only, built on the first call —
+  never set = no nodes). **Loudness levelled**: every timbre the stand can give (the forest's four, the rain room's five), a dry 4-note
+  phrase with the stand's trims, K-like loudness: the rain room's were ~5.7 dB under the forest's → its levels in Space's copy +4.5…+6 dB
+  (`rooms/rain/pure/room.js`); now all within −0.4…+0.9 dB of the median. The beds and the ambience were levelled between rooms before
+  (RELEASE-1, RAIN-3) — unchanged. Rows (browser): «SPACE room sound (EQ)» (real click and slider; the filters linked master → EQ →
+  dynamics, CONTROL an absent link refuses; response = reference filters; clamp; the operator's bands put back) and «SPACE loudness even»
+  (±1.5 dB of the median; CONTROL the Firefly without its trim leaves it; ~90 s). Texts in 8 languages; `unit.db` en/ru.

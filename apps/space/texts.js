@@ -32,6 +32,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'space.learn.raise':'Raise a hand', 'space.learn.raiseOther':'Now raise your other hand', 'space.learn.effects':'Your other hand: the index finger is the echo',   // SPACE-15: a stand's lesson names no side (the first hand plays)
     'space.ops.logo':'Client logo', 'space.ops.logoPick':'Choose a picture', 'space.ops.logoOff':'Remove', 'space.ops.logoNote':'Shown in the top corner. It stays on this device.', 'space.ops.logoBad':'This picture could not be read. Try a PNG or JPEG.',   // SPACE-10: the client's logo
     'space.ops.today':'Today', 'space.ops.stats':'Players: {n} · played {m} min · longest {l} min', 'space.ops.save':'Save the report', 'space.ops.clear':'Clear the counts', 'space.ops.clearSure':'Tap again to clear', 'space.ops.countNote':'Numbers only, kept on this device. The report is a file for a spreadsheet.',   // SPACE-11: the counter
+    'space.ops.eq':'Room sound', 'space.eq.flat':'Balanced', 'space.eq.hall':'Echoing hall', 'space.eq.soft':'Softer treble', 'space.eq.small':'Small speakers', 'space.eq.low':'Bass', 'space.eq.mid':'Middle', 'space.eq.high':'Treble', 'unit.db':'{v} dB', 'space.eq.note':'Booming bass in the hall? Choose «Echoing hall» or turn the bass down. A harsh, sharp sound: «Softer treble».',   // SPACE-23: the room's sound (the master EQ)
     'night.privacyLine':'Your camera picture never leaves this device.',
     'night.q.standard':'Standard',
     'night.q.detailed':'Detailed — for strong devices',
@@ -183,6 +184,7 @@ export const NIGHT_TEXTS=Object.freeze({
     'space.learn.raise':'Поднимите руку', 'space.learn.raiseOther':'Теперь поднимите вторую руку', 'space.learn.effects':'Вторая рука: указательный — эхо',   // SPACE-15: a stand's lesson names no side (the first hand plays)
     'space.ops.logo':'Логотип клиента', 'space.ops.logoPick':'Выбрать картинку', 'space.ops.logoOff':'Убрать', 'space.ops.logoNote':'Видна в верхнем углу. Хранится только на этом устройстве.', 'space.ops.logoBad':'Эту картинку не удалось прочитать. Попробуйте PNG или JPEG.',   // SPACE-10: the client's logo
     'space.ops.today':'Сегодня', 'space.ops.stats':'Игроков: {n} · сыграно {m} мин · дольше всех {l} мин', 'space.ops.save':'Сохранить отчёт', 'space.ops.clear':'Сбросить счётчик', 'space.ops.clearSure':'Нажмите ещё раз, чтобы сбросить', 'space.ops.countNote':'Только числа, хранятся на этом устройстве. Отчёт — файл для таблицы.',   // SPACE-11: the counter
+    'space.ops.eq':'Звук в зале', 'space.eq.flat':'Обычно', 'space.eq.hall':'Гулкий зал', 'space.eq.soft':'Мягче верх', 'space.eq.small':'Маленькие колонки', 'space.eq.low':'Низ', 'space.eq.mid':'Середина', 'space.eq.high':'Верх', 'unit.db':'{v} дБ', 'space.eq.note':'Гудит бас в зале — выберите «Гулкий зал» или убавьте низ. Звук резкий — «Мягче верх».',   // SPACE-23: the room's sound (the master EQ)
     'night.privacyLine':'Изображение с камеры никогда не покидает это устройство.',
     'night.q.standard':'Обычная',
     'night.q.detailed':'Подробная — для мощных устройств',

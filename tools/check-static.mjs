@@ -255,6 +255,7 @@ const NET_LISTED={
   'core/scalepick.js': { fetch:[1,'CORE-20: reads the profile its page declares (own origin) once, when a page loads only some modes; core/profile.js takes that read'] },
   'tools/probes/core/timbres.js':{ fetch:[3,'probe only (?probe): reads tools/prints/timbres.before.json (TIM3 timbres = before; RUN 8 FULL untouched) and Night\'s record for that row\'s control, from the own origin'] },
   'tools/probes/night/night.js':   { fetch:[1,'probe only (?probe): reads Night\'s profile record from the own origin (RUN 7 NIGHT timbres)'] },
+  'tools/probes/space/loud.js':   { fetch:[2,'probe only (?probe): reads the Space profile and the rain room timbre records from the own origin (SPACE-23)'] },
   'tools/probes/night/rain4.js': { fetch:[1,'probe only (?probe): reads tools/prints/forest-bed.json, the forest bed pinned before RAIN-4, from the own origin (RAIN-4 «RAIN forest bed unchanged»)'] },
   'tools/probes/night/forest2.js': { fetch:[1,'probe only (?probe): reads tools/prints/forest-today.json, the pins of today\'s forest, from the own origin (FOREST-2 «FOREST switch off = today»)'] },
   'tools/probes/night/nightguard.js': { fetch:[1,'probe only (?probe): reads tools/prints/night.print.json from the own origin (SPLIT-2 NIGHT untouched)'] },

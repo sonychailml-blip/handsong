@@ -4,6 +4,12 @@
 
 Each entry starts: track, number, date, tree hashes before and after (`node tools/tree-hash.mjs core apps/full apps/night`). History: `archive/WORK-LOG-before-split.md`. Checkpoints A–E of SPLIT-2 are its last sections.
 
+# CORE-37 (2026-12-09, part of SPACE-23, iteration mode): an app's opt-in master EQ — Space turns it on from its operator panel
+Tree hashes before: core 99607faa72d5effb · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a · apps/light eb45619885105c52. After: core 09a773ccf34af16e · apps/full, apps/night, apps/light unchanged.
+- `core/audio.js` `setMasterEq({low, mid, high})` (dB, clamped ±12) / `masterEq()`: three biquads — low shelf 120 Hz, peak 1 kHz (Q 0.7), high shelf 6 kHz — built on the FIRST call in the live engine only (`eqLive=!mkCtx`; a render copy never builds them) and inserted master → EQ → `mGlue||limiter`; later calls glide the gains (50 ms). Never called = no node, the old graph exactly; `masterPathKinds` lists `eq` only once built (Full's live path check unchanged). The probe capture taps the master before it, as before; `offlineTapMaster` is offline only.
+- `core/engine/surface.js`: `apps/space/eq.js` (setMasterEq, AC), `tools/probes/space/eq.js`, `tools/probes/space/loud.js`. NAME-INDEX regenerated. No changed signature, no positional caller.
+- Checks: static PASSED; data PASS (116); Space browser PASS — row «SPACE room sound (EQ)» (the links master → EQ → dynamics read through `disconnect` (CONTROL: an absent link refuses), the response = reference filters within 0.01 dB). Full's and Night's full suites: before the next publish (iteration mode).
+
 # CORE-36 (2026-12-08, part of SPACE-17, iteration mode): more hands at once — two opt-in options, Space turns both on
 Tree hashes before: core 80c143de9ad0f7d6 · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a. After: core 99607faa72d5effb · apps/full and apps/night unchanged.
 - `maxHands` (3…4): `boot({ maxHands })` → `initDetector(o.maxHands)` → `handdet.createDetector({ maxHands })` (main thread and worker) builds a third

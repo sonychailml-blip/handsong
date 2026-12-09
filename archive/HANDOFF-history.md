@@ -9190,3 +9190,30 @@ Layout: `core/` (`pure/`, `legacy-ui/`, `data/`), `apps/full/`, `apps/night/`, `
   `data-space-bg` (set in `guard.js` before the first paint); `themeBg` maps the asked room picture to «stage» only under Simple (main.js wraps
   `hooks.scene`, read back as «forest»). The start screen shows the room's still as in Night; on Simple a CSS hint of the look. The hand's
   light: the room's tint on the room, the brand on Simple (`--space-hand`). A look «room» stored by step 3's first form reads as Beam.
+
+# SPACE track, SPACE-1a … SPACE-4 (moved from docs/space/HANDOFF.md at SPACE-23, 2026-12-09, word for word)
+
+- `SPACE-1a` (2026-12-07): `apps/night/` copied byte for byte to `apps/space/` (279 files), committed alone.
+- `SPACE-1b` (2026-12-07; + `CORE-34`): the copy runs as its own app — «Handsong Space» on the page, manifest and clip names; storage namespace
+  `space`; profile `apps/space/data/space.json` = `profile.space` (CORE-34 pins it in `core/pure/profile.js`; `core/engine/surface.js` lists Space's
+  engine calls, Night's own); its precache and worker messages `handsong-space-…`; the link preview words only (address and picture at SPACE-5).
+  Tools: check-static, check-licences (+116 register files) and probe-data know Space; the browser runner `--app space` with the row «SPACE is
+  its own app» (own small probe entry `tools/probes/space.js`). Not yet: build, smoke-paths, Vercel (SPACE-5).
+- `SPACE-2` (2026-12-07): the stand loop (`stand.js`, law `pure/stand.js`): the start card is the stand demo's (what it does, light and camera
+  tips, «Start the stand»; «How to play» hidden); after Begin the stand WAITS — the room lives, the lesson's showing hand loops (rises, each
+  finger touches the thumb), one big line «Raise your hand — and play»; a hand → play; no hand 3 s → waiting again; 15 s → the three effects back
+  to their values from before anyone played (`fxParamsOf`, the hand's own door). Guests get no controls, coaching lines, calibration offer,
+  lesson or clip hint; the operator: a press held 1.5 s in the top-left corner shows Night's controls for 30 s. Rows: data «SPACE stand loop
+  (app)», browser «SPACE stand page». Texts en/ru only (the other six fall back to English until SPACE-5).
+- `SPACE-3` (2026-12-07): one player — boot's `frameFilter` (an existing core door) keeps only hands ≥ 55 % of the largest and ≥ 0.035 frame
+  heights (`pure/player.js`; someone behind or a far passer-by plays nothing); the music at 35 % of its level while nobody is there (before the
+  first player, 15 s after the last; the bed's own 1.2-s glide back); the forest's reach 0.5 (Night: 1) — a drier sound for a player who stands
+  farther (kept every frame: the chain may not exist when the face comes on); the pointer hides after 2.5 s at rest. Full screen on Begin and the
+  screen kept awake were already Night's. Rows: data «SPACE one player (app)»; browser «SPACE stand page» + music, reach, pointer. Next: SPACE-4
+  (the operator panel, «your logo here», a counter) or SPACE-5 (the link) — the founder chooses.
+- `SPACE-4` (2026-12-07): the demo play — while nobody is there, 6 s after the stand starts waiting and then once a minute, an 11.5-s
+  phrase (15 notes, four fingers, heights) is played by a drawn hand: its pose (`core/gestures/pose.js`) goes into boot's `frameFilter`
+  after the player filter, so the app plays and lights it exactly as a person's hand; the waiting screen's showing hand follows it; a real
+  hand ends it at once; the stand counts real hands only (`demoReal`). Each reset (15 s after a player) moves to the next sound. Operator
+  switch `demoEnable` (no panel yet). Rows: data «SPACE demo play (app)», browser «SPACE stand page» + demo notes, real hand, next sound.
+  Next: SPACE-5 (the link: build, smoke-paths, own Vercel project and address, translations, preview picture).

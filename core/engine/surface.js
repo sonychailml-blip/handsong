@@ -32,6 +32,7 @@ const SURFACE={
   'apps/space/audiolab.js':['AC', 'setLatencyHint', 'masterOut', 'fxInstance'],
   'apps/space/film.js':['AC', 'masterOut'],
   'apps/space/roomdoors.js':['timbreInstall', 'setTimbreTrim', 'setNightStrikes'],
+  'apps/space/eq.js':['setMasterEq', 'AC'],   // SPACE-23 (CORE-37): the room's sound
   'core/clip.js':['createRecordingTap'],
   'apps/full/demo.js':['AC', 'initAudio'],
   'core/freeze/registry.js':['AC', 'frzReader', 'frzReady', 'frzStoreCount', 'frzStoreDbg', 'frzStoreDel', 'frzStorePut', 'fxSnapshot',
@@ -71,6 +72,8 @@ const SURFACE={
   'tools/probes/night/night.js':['LEAD_INSTR', 'timbreById', 'timbresOf', 'outputFadeLevel', 'timbreIdOf', 'fxInstance', 'FX_FACTORY', 'ambienceInfo', 'AC'],
   'tools/probes/night/headroom.js':['AC', 'engineCtx', 'timbreIdOf', 'fxInstance', 'setLowPower', 'offlineTapMaster', 'fxRenderPath', 'fxPlaySet', 'setTimbreTrim', 'setNightStrikes', 'applyFx', 'LEAD_INSTR', 'leadOn', 'leadOff', 'ambienceOn', 'ambienceTick', 'chordOn', 'chordOff', 'setLeanPath', 'leadParkTick', 'setPartialFloor'],   // NIGHT-1: the headroom page, dev only
   'tools/probes/night/lean.js':['AC', 'engineCtx', 'leanInfo', 'setLeanPath', 'leadParkTick', 'LEAD_INSTR', 'engVoices', 'timbreIdOf', 'fxSnapshot', 'chordOn', 'chordOff', 'setTimbreTrim', 'setNightStrikes', 'applyFx', 'leadOn', 'leadOff', 'offlineTapMaster', 'fxInstance', 'fxRenderPath', 'fxPlaySet', 'bassOn', 'bassOff', 'drumHit', 'droneOn', 'droneOff', 'setPartialFloor'],   // CORE-3
+  'tools/probes/space/eq.js':['masterEq', 'masterDyn', 'engineCtx', 'AC'],   // SPACE-23 (CORE-37)
+  'tools/probes/space/loud.js':['timbreIdx', 'timbreInstall', 'LEAD_INSTR'],   // SPACE-23
   'tools/probes/night/tailsw.js':['setPartialFloor'],   // CORE-4: the dev switch
   'tools/probes/night/forest.js':['fxSnapshot', 'masterLevel', 'ambienceInfo'],
   'tools/probes/core/profile.js':['timbreIdOf'],

@@ -48,6 +48,7 @@ import { QUALITIES, qualityFrom, qualityState, firstQualityOf } from './pure/qua
 import { filmUiWire, filmUiTick, filmBusy, filmCardOpen, filmTip } from './filmui.js';   // SHARE-3: the players' clip button
 import { themeBg } from './theme.js';   // SPACE-18 step 3
 import { learnWire, learnFrame, learnBegin, learnEnd, learnWant, learnOn, learnMenu, learnStand } from './learn.js';   // NIGHT-17 stage 3: the in-play lesson
+import { eqApply } from './eq.js';   // SPACE-23: the room's sound
 
 const $=id=>document.getElementById(id), READ=BUS.reader();
 /* NIGHT-1 stage 2: what this app never plays leaves the graph (the sound stays the same to rounding; row «NIGHT lean path»). Its chain has no drive, brightness or tremolo; its one role is solo */
@@ -99,6 +100,7 @@ export function nightShellFace(p){
   else bedSetMode('off');
   amb=on && !!p.ambience; ambienceOn(amb, roomSound());
   setTimbreTrim(on ? p.levels : null);   // RUN 8: the face's per-timbre level trim (Full: none)
+  if(on) eqApply();   // SPACE-23: the room's sound, only when the operator set it
   setNightStrikes(on ? (p.voices||{}) : null);
   setLeanPath(on ? LEAN_PATH : null);
   setVolFloor(on && p.volume ? p.volume.left : null);

@@ -1,6 +1,6 @@
 /* SPACE-9 — THE OPERATOR'S PANEL. A press held in the top-left corner (stand.js) opens one card with every setting of the stand. SPACE-18
    step 4: five tabs — Stand (look, room, logo, language, quality, full screen), Sound (sound, a new one per player, mood, music, levels, the
-   music's answer, notes in place), Guests (demo play, lesson, busy hours, the hands' points, the note field), Hands (setup, camera, travel,
+   music's answer, notes in place, the room's sound — SPACE-23), Guests (demo play, lesson, busy hours, the hands' points, the note field), Hands (setup, camera, travel,
    effects, reset) and Report (today's counts, licences, contact); the controls moved from the inherited settings card keep their own wiring
    (shell.js). It closes by itself after OPS.idleMs without a touch, on Escape, on Done. The shell gives the doors (opsWire(api));
    the switches are stored on this device under the app's own names (nsKey); nothing leaves it. A guest never sees it. */
@@ -9,6 +9,7 @@ import { nsKey } from '../../core/storens.js';
 import { logoOf, logoFromFile, logoClear } from './logo.js';   // SPACE-10
 import { countToday, countSave, countClear } from './count.js';   // SPACE-11
 import { THEMES, BACKDROPS, themeOf, themeSet, backdropOf, backdropSet } from './theme.js';   // SPACE-18
+import { EQ, eqNow, eqSet, eqPresets, eqPresetOf, eqRender, eqWire } from './eq.js';   // SPACE-23
 
 export const OPS_TABS=Object.freeze(['stand', 'sound', 'guests', 'hands', 'report']);
 export const OPS=Object.freeze({ idleMs:60000, sureMs:4000, keys:Object.freeze({ demo:'handsong.standDemo', lesson:'handsong.standLesson', short:'handsong.standShort', rotate:'handsong.standRotate' }) });
@@ -40,6 +41,7 @@ function render(){ if(!open || !A) return;
   seg($('spaceOpsSound'), A.timbres(), A.timbre(), A.setTimbre);
   { const M=A.moods(); $('spaceOpsMoodRow').hidden=M.length<2; seg($('spaceOpsMood'), M, A.mood(), A.setMood); }
   seg($('spaceOpsBed'), A.beds(), A.bed(), A.setBed); tg('spaceOpsNotes', A.notesStay());
+  seg($('spaceOpsEq'), eqPresets(), eqPresetOf(eqNow()), id=>eqSet(EQ.presets[id])); eqRender();   // SPACE-23: the room's sound
   { const b=$('spaceOpsFs'), f=A.fs(); b.hidden=!f.can; b.textContent=t(f.on ? 'night.fs.exit' : 'night.fs.enter'); }
   tg('spaceOpsRotate', A.rotate()); tg('spaceOpsDemo', A.demo()); tg('spaceOpsLesson', A.lesson()); tg('spaceOpsShort', A.short()); $('spaceOpsShort').hidden=!A.lesson();
   $('spaceOpsMusic').value=String(A.music()); $('spaceOpsLang').value=lang;
@@ -59,6 +61,7 @@ export function opsWire(api){ A=api; const el=$('spaceOps'); if(!el) return;
       b.onkeydown=e=>{ const k=tabs.indexOf(b), go= e.key==='ArrowRight' ? k+1 : e.key==='ArrowLeft' ? k-1 : e.key==='Home' ? 0 : e.key==='End' ? tabs.length-1 : null;
         if(go==null) return; e.preventDefault(); opsTab(tabs[(go+tabs.length)%tabs.length].dataset.tab, true); }; } }
   $('spaceOpsMusic').oninput=e=>A.setMusic(+e.target.value);
+  eqWire(render);
   $('spaceOpsClose').onclick=()=>opsShow(false); $('spaceOpsDone').onclick=()=>opsShow(false);
   /* SPACE-10: the client's logo — a file chosen here, read on this device */
   $('spaceOpsLogoPick').onclick=()=>$('spaceOpsLogoIn').click();
