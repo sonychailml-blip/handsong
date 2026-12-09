@@ -21,6 +21,9 @@ import { startBgDbg } from '../../../apps/space/startbg.js';   // SPACE-18 step 
 import { driftPin } from '../../../apps/space/drift.js';   // SPACE-21
 import { nightlyDue, NIGHTLY, autostartDbg, nightlyDbg } from '../../../apps/space/autostart.js';   // SPACE-22
 import { stageLayout } from '../../../apps/space/stage.js';
+import { SCENE_LEVEL_DEFAULT, sceneLostDbg } from '../../../apps/space/scene/host.js';   // SPACE-25
+import { qualityOf, firstGpu } from '../../../apps/space/shell.js';
+import { qualityFrom } from '../../../apps/space/pure/quality.js';
 import { hooks } from '../../../core/hooks.js';
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
 import { handsMax } from '../../../core/vision.js';
@@ -349,6 +352,11 @@ async function checkRest(ok, notes, $){
       ok('without ?autostart something started or reloads: '+JSON.stringify({ A, Nd }), !A.asked && !A.clicked && !A.tested && !Nd.asked && !Nd.due);
       const bad=cases.filter(([u,h,q,w])=>nightlyDue(u,h,q)!==w); ok('the once-a-day law: '+JSON.stringify(bad), !bad.length);
       ok('CONTROL: a law without the hour not caught', nightlyDue(21*H,12,30*M,{ ...NIGHTLY, from:0, to:24 })===true); }
+    /* SPACE-25: always the maximum — a fresh stand (this runner's browser stores nothing) plays at Detailed; nothing steps down by itself (a lost
+       context reopens at its level; a weak GPU's first visit stores nothing); the operator's choice still reads. CONTROL: a stored Standard reads Standard */
+    { const L=sceneLostDbg(); ok(`the stand's quality: default ${SCENE_LEVEL_DEFAULT}, now ${qualityOf()}, lost-context step down ${L.stepDown}, first GPU ${JSON.stringify(firstGpu)}`,
+        SCENE_LEVEL_DEFAULT==='full' && qualityOf()==='full' && L.stepDown===false && (!firstGpu || firstGpu.light===false));
+      ok('CONTROL: a stored Standard did not read as Standard', qualityFrom('0', 'reduced')==='reduced'); }
     notes.push(`rest every ${STAND.restEveryMs/60000} min for ${STAND.restMs/1000} s; drift ${getComputedStyle(document.documentElement).getPropertyValue('--space-drift-t').trim()}`);
   } finally{ standHandsDbg(null); }
 }

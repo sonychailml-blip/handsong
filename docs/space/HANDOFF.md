@@ -140,3 +140,11 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   with the laptop's own camera (Win+P «Second screen only»), a short-throw projector, an LED wall; six rules. `OPERATOR.md`/`.ru.md`: what
   you need, setup step 1, «Three layouts», «Why chest height», «Choosing the laptop and the camera», the Sound tab's «Room sound». Site: SITE-17.
   Stale: the start card's tip «A big screen at eye level» (`space.stepScreen`, 8 languages) — to change with the founder's word.
+- `SPACE-25` (2026-12-09, the founder: «always the maximum; keep the other modes in the settings; no automatic switching» + «the film
+  without slips»): **Detailed always**. `scene/host.js` `SCENE_LEVEL_DEFAULT='full'` — the start level is the stored choice or Detailed; the
+  ≤2 GB step-down, the Detailed crash guard (`handsong.nightDetailedRun`) and the lost-context step-down are gone; `shell.js firstGpu` no
+  longer stores Light for a weak GPU; `guard.js` paints its still for the stored level or Detailed. Kept: the operator's choice in Settings,
+  «Detailed held back» while offline files are missing (comes back by itself). Row «SPACE stand page» checks the default, no step-down, no
+  Light stored (CONTROL: a stored «reduced» still wins). Film: a new figure (shoes, tapered limbs, palms with fingers, hair), shadows (PCF
+  soft), cables kept above the floor and over the table's edge, opaque materials only fade when they fade; `OPERATOR.md`/`.ru.md`: Quality
+  = Detailed by default, nothing lowers it by itself.

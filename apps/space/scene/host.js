@@ -44,21 +44,11 @@ const REDUCE=typeof matchMedia==='function' && matchMedia('(prefers-reduced-moti
    full / reduced / minimal); nothing switches by itself yet (C8 decides from measurements) */
 const LEVEL_KEY='handsong.sceneLevel';
 const storedLevel=()=>{ try{ const v=localStorage.getItem(LEVEL_KEY); return v && LV[v] ? v : null; }catch(e){ return null; } };
-export const SCENE_LEVEL_DEFAULT='reduced';   // RUN 9 (slice 5): medium — high costs 30–40 % of hand detection on the user's laptop (measured); high stays a choice
-/* NIGHT-3 stage 5 part 2: a device that reports 2 GB or less starts its rooms at medium at most (a stored «high» included) */
-const LOW_MEM=typeof navigator!=='undefined' && navigator.deviceMemory>0 && navigator.deviceMemory<=2;
-/* NIGHT-11 part 5: THE DETAILED CRASH GUARD — a flag kept while the room runs at Detailed with the page visible, cleared on a clean exit (pagehide),
-   when the page hides, when the level changes or the room closes. Found at the next start (the page was killed at Detailed): the start opens at
-   Standard (remembered) and says why once (sceneStartNote). */
-const RUN_KEY='handsong.nightDetailedRun';
-let runOn=false, startNote=null;
-const runFlag=v=>{ runOn=!!v; try{ if(v) localStorage.setItem(RUN_KEY, '1'); else localStorage.removeItem(RUN_KEY); }catch(e){} };
-const runFound=()=>{ try{ return localStorage.getItem(RUN_KEY)==='1'; }catch(e){ return false; } };
-const startLevel=()=>{ const v=storedLevel()||SCENE_LEVEL_DEFAULT;
-  if(v==='full' && runFound()){ runFlag(false); startNote='detailed-crash'; try{ localStorage.setItem(LEVEL_KEY, 'reduced'); }catch(e){} return 'reduced'; }
-  return LOW_MEM && v==='full' ? 'reduced' : v; };
-addEventListener('pagehide', ()=>{ if(runOn) runFlag(false); });
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && runOn) runFlag(false); });
+/* SPACE-25 (the founder: «always the maximum; the other modes stay in the settings; no automatic switching»): a stand starts at Detailed; only the
+   operator's own choice changes it. Night's automatic steps down (a 2 GB device, a crash at Detailed, a lost context, a weak GPU's first visit) are gone. */
+export const SCENE_LEVEL_DEFAULT='full';
+let startNote=null;   // Night's crash note; a stand never steps down, so it stays empty
+const startLevel=()=>storedLevel()||SCENE_LEVEL_DEFAULT;
 const heldAt=new Map();   // RUN 9: owner → when its note began (ms)
 let THREE=null, loading=null, renderer=null, glCanvas=null, onLost=null, room=null, want=null, level=startLevel(), made=0, live=0, last=0, notesSeq=0, bg='camera';
 /* NIGHT-14c: DETAILED HELD BACK — the player chose Detailed, but its pictures are not here without the network (the precache still topping up, or
@@ -109,7 +99,7 @@ function makeRenderer(){
 }
 /* NIGHT-11 part 1 (audit W6): a LOST CONTEXT — phones lose them when a page sits in the background. The room's 2D stand-in at once, then ONE reopen
    at the level it had, once the page is visible (after LOST.delayMs); a second loss in the session is final (the stand-in stays, as before). */
-const LOST={ n:0, reopened:0, final:false, reopen:true, delayMs:1000, want:null, stepDown:true, stepped:0 };   // NIGHT-11 part 5: a loss at Detailed reopens at Standard
+const LOST={ n:0, reopened:0, final:false, reopen:true, delayMs:1000, want:null, stepDown:false, stepped:0 };   // SPACE-25: a loss reopens at the same level (Night: Detailed → Standard)
 let lostT=0;
 function lostOne(){ const was=level; LOST.n++; level='minimal'; dropRenderer(false); stackSet('scene', false); if(opening) openEnd(opening);
   if(!LOST.reopen || LOST.reopened>=1 || was==='minimal'){ LOST.final=true; LOST.want=null; return; }
@@ -257,7 +247,7 @@ export async function sceneSwitch(id, o={}){
   if(!o.fast && roomId===id) await new Promise(r=>setTimeout(r, SCENE_FADE.in));
   return sceneInfo();
 }
-export function sceneClose(){ if(runOn) runFlag(false); want=null; if(opening) openEnd(opening); stackSet('scene', false); if(room){ room.dispose(); room=null; } dropRenderer(true); info.fps=0; }
+export function sceneClose(){ want=null; if(opening) openEnd(opening); stackSet('scene', false); if(room){ room.dispose(); room=null; } dropRenderer(true); info.fps=0; }
 /* SHARE-1: THE FRAME TAP — one listener (a clip being filmed) called with the room's canvas right after each drawn frame; null: none (the default) */
 let frameTap=null;
 export const sceneFrameTap=fn=>{ frameTap= typeof fn==='function' ? fn : null; return !!frameTap; };
@@ -282,7 +272,6 @@ function sceneFrame(t, bus){
   if(opening && opening.id===room.id && ++opening.frames>=2) openEnd(opening);   // NIGHT-3 stage 5 part 2: two frames drawn — detection resumes, the picture fades in
   if(snapWant){ const f=snapWant; snapWant=null; f(); }   // RUN 8 probe: copy the frame JUST rendered (the drawing buffer is cleared once presented)
   const ms=performance.now()-t0; info.ms= info.ms ? info.ms*0.9+ms*0.1 : ms;
-  if(level==='full' && !runOn) runFlag(true);   // NIGHT-11 part 5: the crash guard's flag while Detailed runs
   if(!opening) guardTick(t);
   info.frames++; info.total=(info.total||0)+1; if(!info.t0) info.t0=t; if(t-info.t0>=1000){ info.fps=Math.round(info.frames*1000/(t-info.t0)); info.frames=0; info.t0=t; }
 }
@@ -350,7 +339,7 @@ export const backgroundOf=()=>bg;
 /* choose the scene's quality → a promise of sceneInfo(); an open room is rebuilt at the new level (its WebGL context released first) */
 export function setSceneLevel(v){
   if(!LV[v]) return Promise.resolve(sceneInfo());
-  level=v; held=null; backDue=false; try{ localStorage.setItem(LEVEL_KEY, v); }catch(e){} guardReset(); if(v!=='full' && runOn) runFlag(false);
+  level=v; held=null; backDue=false; try{ localStorage.setItem(LEVEL_KEY, v); }catch(e){} guardReset();
   if(bg!=='forest') return Promise.resolve(sceneInfo());
   if(room){ room.dispose(); room=null; } dropRenderer(true); stackSet('scene', false);
   return sceneOpen(roomId).catch(e=>{ errors.push(String(e&&e.message||e)); level='minimal'; return sceneInfo(); });

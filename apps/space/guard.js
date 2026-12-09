@@ -19,7 +19,7 @@
     var L=(navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language||'']; for(var i=0;i<L.length;i++){ var c=String(L[i]).slice(0,2).toLowerCase(); if(T[c]) return c; } return 'en'; }
   try{ document.documentElement.setAttribute('lang', lang()); }catch(e){}
   /* DESIGN-1 part D: which level's still the start screen shows from the first paint (night.css: html[data-still]) — the stored picture level */
-  try{ document.documentElement.setAttribute('data-still', localStorage.getItem('handsong.sceneLevel')==='full' ? 'full' : 'reduced'); }catch(e){}
+  try{ document.documentElement.setAttribute('data-still', (localStorage.getItem('handsong.sceneLevel')||'full')==='full' ? 'full' : 'reduced'); }catch(e){}
   /* RAIN-R1: THE VISIT'S START ROOM — a random real room on every visit (the founder: sometimes the forest, sometimes the rain), or the one the address
      names (?room=forest|rain); an automated browser (navigator.webdriver: the runners) starts in the forest unless the address names a room or asks
      ?room=random (?probe&rnd=0…1 fixes the draw). html[data-room]: the still from the first paint (night.css), the start (roomswitch.js), still.js */

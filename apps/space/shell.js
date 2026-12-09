@@ -70,7 +70,7 @@ try{ localStorage.removeItem('handsong.nightLightScene'); }catch(e){}
    later visit reads it as now. Read once, from a throwaway context, only when nothing is stored yet. firstGpu: what was read (Measure, probes) */
 export const firstGpu=(()=>{ if(load(KEY.light)!=null || load('handsong.sceneLevel')!=null) return null; let name='';
   try{ const c=document.createElement('canvas'), g=c.getContext('webgl'); if(g){ const x=g.getExtension('WEBGL_debug_renderer_info'); name=String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)||''); const l=g.getExtension('WEBGL_lose_context'); if(l) l.loseContext(); } }catch(e){}
-  const q=firstQualityOf(null, null, name); if(q==='light') save(KEY.light, '1'); return { name, light:q==='light' }; })();
+  const q=firstQualityOf(null, null, name); return { name, light:false, weak:q==='light' }; })();   // SPACE-25: read only — a stand never starts at Light by itself
 const STORE={ getItem:load, setItem:save };   // the cards' key through the same guarded doors
 let D=null, on=false, st=null, raf=0, info=false, sleep={ mins:0, t0:0 }, asleep=false, lastFade=1, amb=false;
 let begun=false, firstRun=false, startDue=false, defHand='right';   // NIGHT-2: a person's Begin, the cards due on it (NIGHT-7b), the offer due on the next frame, the profile's playing hand
