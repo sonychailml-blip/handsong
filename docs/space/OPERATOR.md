@@ -47,9 +47,14 @@ hand's distance change by about 40 % from bottom to top, and the depth drifts by
 
 ## The stand settings (the operator's panel)
 **Press and hold the top-left corner of the screen for 2 seconds** (a mouse button or a finger). Players never see this panel.
-Five tabs:
-- **Stand** — at the top, only when something needs you, **Needs attention**: too little light, Bluetooth sound, a stopped sound
-  or camera, a new version — each with its time and, where it helps, a button. The players' screen never shows such words. **Look**: Beam (amber) or Gallery (white, quiet). **Background**: Full (the live room, the default) or Simple (a plain light,
+It covers the whole screen: a menu on the left, the chosen page on the right. Six pages:
+- **Now** (it opens here whenever something needs you; a number on the menu says how many) — at the top, only when something needs
+  you, **Needs attention**: too little light, Bluetooth sound, a stopped sound or camera, a new version — each with its time and a
+  button (**Got it** puts a light or Bluetooth note away). The players' screen never shows such words. **Today**: players, minutes
+  played, the longest play, in large numbers. **Quick**: the room, the instrument and the music level (the same settings as on
+  Screen and Sound). **The stand**: the camera's frames a second, the sound, a waiting version, the quality — a green dot when all is
+  well, an amber one when not. Top right: the time and how long the stand has run since its last start.
+- **Screen** — **Look**: Beam (amber) or Gallery (white, quiet). **Background**: Full (the live room, the default) or Simple (a plain light,
   lighter for a slow computer; the room is still heard). **Room**: Forest or Rain. **Client logo** — **Choose a picture** (PNG with a
   transparent background, 800 px wide or more); it shows top-right, large while the stand waits, smaller in play; **Remove** takes it away;
   it stays on this computer. **Language**. **Quality**: High (always the start; the stand never lowers it by itself), Medium or Low — only if this computer is too slow. **Full screen**.
@@ -63,7 +68,7 @@ Five tabs:
   **Reset hand settings**.
 - **Report** — today's players, minutes played, the longest play. **Save the report** puts a file into Downloads (open it in Excel or
   Google Sheets: one table by day, one by hour). **Clear the counts** — press twice — before a new event. Licences; Write to us.
-- The panel closes by itself after a minute, or with **Done** / the Escape key.
+- The panel closes by itself after a minute, or with **Back to the game** (bottom left), the cross or the Escape key.
 
 ## How the stand behaves
 - Nobody there: the waiting screen — «Play music with your hands», three steps, a showing hand. Once a minute the demo plays.

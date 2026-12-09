@@ -19,5 +19,10 @@ export const NIGHT_ICONS=Object.freeze({
   saved:[['acc-line','path',{ d:'M5 12.5l4.5 4.5L19 7.5' }]],
   /* SPACE-7: a big screen on its stand, the room's light in it (the start card's third step) */
   screen:[['tint','rect',{ x:3, y:4.5, width:18, height:12, rx:2, o:.15 }], ['line','rect',{ x:3, y:4.5, width:18, height:12, rx:2 }], ['line','path',{ d:'M8.5 20.5h7M12 16.5v4' }], ['acc','circle',{ cx:12, cy:10.5, r:1.6 }]],
+  /* SPACE-27: the operator's console — «Now» a pulse line, the players two figures, the report bars, back a chevron */
+  'ops-now':[['line','path',{ d:'M3 12h4l2.2-5.5 4.3 11 2.3-5.5H21' }], ['acc','circle',{ cx:21, cy:12, r:1.4 }]],
+  'ops-people':[['line','circle',{ cx:9, cy:8, r:3 }], ['line','path',{ d:'M3.5 19a5.5 5.5 0 0 1 11 0M15.5 14.2A4.5 4.5 0 0 1 21 18.5' }], ['acc','circle',{ cx:17, cy:9, r:2.4 }]],
+  'ops-report':[['line','path',{ d:'M4 4v16h16' }], ['line','path',{ d:'M8.5 16v-4M12.5 16V8' }], ['acc-line','path',{ d:'M16.5 16v-6' }]],
+  'ops-back':[['line','path',{ d:'M14.5 6l-6 6 6 6' }]],
 });
 for(const [name, shapes] of Object.entries(NIGHT_ICONS)){ const why=svgIconAdd(name, shapes); if(why) console.warn('[night] icon:', why); }   // eslint-disable-line no-console

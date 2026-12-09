@@ -1004,7 +1004,7 @@ NIGHT-17 (a copy of Light's LIGHT-30/31 law; part 2's «reverb» is Night's «de
 
 ## apps/space/lifecycle.js
 NIGHT-11 part 1 — WHEN THE PHONE LOOKS AWAY (audit W1, W2, W3).
-- const (3): `lifeDbg`, `lifeLockDropDbg`, `lifeOldDbg`
+- const (4): `lifeSoundOn`, `lifeDbg`, `lifeLockDropDbg`, `lifeOldDbg`
 - fn (1): `lifeStart`
 
 ## apps/space/logo.js
@@ -1028,7 +1028,7 @@ NIGHT-11 — ONE NOTICE LINE for what needs a tap now: the sound stopped by the 
 ## apps/space/ops.js
 SPACE-9 — THE OPERATOR'S PANEL.
 - const (6): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `opsOpen`, `opsDbg`
-- fn (3): `opsShow`, `opsTab`, `opsWire`
+- fn (5): `opsShow`, `opsTab`, `opsSpan`, `opsState`, `opsWire`
 
 ## apps/space/persist.js
 NIGHT-15: ASK ONCE TO KEEP NIGHT'S FILES (pure/persist.js decides).
@@ -2809,7 +2809,7 @@ SPACE-23 — row «SPACE loudness even».
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_571 modules, 4701 exported names._
+_571 modules, 4704 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

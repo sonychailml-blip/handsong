@@ -1,7 +1,7 @@
 /* SPACE-26 — WHAT THE OPERATOR SHOULD KNOW, NEVER ON THE PLAYERS' SCREEN (the founder, 2026-12-09). The inherited messages — too little light
    (the camera slowed), Bluetooth sound (late), the sound or the camera stopped, a new version — are kept out of the play: core's two hints
    (#darkHint, #latWarn) stay in the page but hidden (night.css), and this module notes when they would have shown; the notice line (notice.js)
-   is never shown either. The operator's panel lists them at the top of the Stand tab, each with its time and, where one helps, a button. */
+   is never shown either. The operator's panel lists them at the top of its «Now» page (SPACE-27), each with its time and, where one helps, a button. */
 import { t, onLangChange } from '../../core/i18n.js';
 import { noticeList, noticeRun, onNotice } from './notice.js';
 
@@ -20,8 +20,9 @@ function watch(id, kind){ const el=$(id); if(!el) return;
 /* every item now: { key, params, btn, run } */
 export function healthItems(){
   const out=noticeList().filter(n=>NOTICE_TEXT[n.id]).map(n=>({ key:NOTICE_TEXT[n.id][0], btn:NOTICE_TEXT[n.id][1], run:()=>noticeRun(n.id) }));
-  if(seen.dark) out.push({ key:'space.health.dark', params:{ n:seen.dark.n, at:hhmm(seen.dark.at) } });
-  if(seen.bt) out.push({ key:'space.health.bt', params:{ n:seen.bt.n, at:hhmm(seen.bt.at) } });
+  /* SPACE-27: a noted hint is put away by the operator («Got it»); it comes back if core shows it again */
+  if(seen.dark) out.push({ key:'space.health.dark', params:{ n:seen.dark.n, at:hhmm(seen.dark.at) }, btn:'space.health.ok', run:()=>{ seen.dark=null; changed(); } });
+  if(seen.bt) out.push({ key:'space.health.bt', params:{ n:seen.bt.n, at:hhmm(seen.bt.at) }, btn:'space.health.ok', run:()=>{ seen.bt=null; changed(); } });
   return out;
 }
 /* the panel's box: hidden while all is well */

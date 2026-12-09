@@ -9240,3 +9240,23 @@ Layout: `core/` (`pure/`, `legacy-ui/`, `data/`), `apps/full/`, `apps/night/`, `
   player»; «More settings» shows Night's controls for 30 s; it closes after 60 s untouched, on Escape, on Done. The three switches are stored on
   this device (`handsong.space.standDemo/standLesson/standRotate`); a ?probe page still starts without the lesson. The start card names the way in
   (`space.opsHint`). New keys `space.opsHint`, `space.ops.*` in eight languages. Screens: `tools/.out/space-9/*.png`.
+
+# SPACE track, SPACE-10 … SPACE-13 (moved from docs/space/HANDOFF.md at SPACE-27, 2026-12-09, word for word)
+
+- `SPACE-10` (2026-12-08, overnight): the client's logo (`logo.js`). The panel's «Client logo → Choose a picture» reads a file on this device,
+  scales it into 800×400 (PNG keeps transparency), stores it (`handsong.space.standLogo`, a data URL — the CSP's `img-src data:` already allows
+  it) and shows it top-right: large on the waiting screen, smaller and a little dimmer in play (`body.space-waiting`). «Remove» takes it away; a
+  file that is not a readable picture is refused with a line. Nothing is uploaded. Screens: `tools/.out/space-10/*.png` (a «YOUR LOGO» sample).
+- `SPACE-11` (2026-12-08, overnight): the counter and the post-event report (`count.js`, law `pure/count.js`). A player = the stand's new
+  player until its reset; their time in play and the solo's notes join the day's numbers (by hour too; a touch under 1.5 s is no player; 120
+  days kept) in `handsong.space.standCount`, written at each reset and when the page goes. The panel: «Today: players · minutes · longest»,
+  «Save the report» (a CSV file to Downloads: a day table and an hour table, numbers only), «Clear the counts» (a second tap within 4 s).
+  Nothing is sent. Sample: `tools/.out/space-11/sample-report.csv`, the panel `tools/.out/space-11/tv-en-ops.png`.
+- `SPACE-12` (2026-12-08, overnight): screen care against burn-in. While waiting, the words, the wordmark and the logo drift a little (±1.1 vw,
+  ±1.4 vh over 15 minutes, CSS `translate` animation; none in play). After each 10 minutes with nobody there they rest — fade out for 20 s,
+  only the living room stays (`standRest` in `pure/stand.js`, `body.space-rest`). Not covered: Night's depth bar at the right edge stays still.
+- `SPACE-13` (2026-12-08, overnight): the operator's guide, `docs/space/OPERATOR.md` and `OPERATOR.ru.md` — what is needed, a 15-minute setup
+  checklist, the panel item by item, how the stand behaves, the computer (sleep, notifications, Chrome kiosk, start with Windows, a `stand.bat`
+  that reopens Chrome after a crash; macOS), a troubleshooting table, before/after the event. Not tried on a real stand: the kiosk lines and
+  the `.bat`. ⚠️ Open: after a restart someone must press Start once (rule #1: sound only after a person's press) — an auto-start is the
+  founder's decision.

@@ -55,6 +55,8 @@ export function lifeStart(){
   cameraWatch(onCamera);
   relock(true);
 }
+/* SPACE-27: whether the sound runs (the operator's «Now» page) */
+export const lifeSoundOn=()=>running();
 /* probe only: the counters, the context's state, whether a lock is held, the notice */
 export const lifeDbg=()=>({ ...S, cam:{ ...S.cam }, started, old, ac:AC ? AC.state : null, lock:!!lock && !lock.released });
 /* probe only: the browser drops the wake lock (as on hiding the page) */

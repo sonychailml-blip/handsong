@@ -531,7 +531,7 @@ body.night-learn-depth #nightForestBar .night-bar-track, body.night-learn-echo #
   --space-shade:linear-gradient(90deg, rgba(4,7,9,.88) 0, rgba(4,7,9,.72) 36%, rgba(4,7,9,0) 62%);
   --space-shade-tall:linear-gradient(0deg, rgba(4,7,9,.9) 0, rgba(4,7,9,.75) 40%, rgba(4,7,9,0) 70%); --space-lh-h:1.02; --space-ka-k:.78; --space-lh-step:1.2; --space-lh-num:1;
   --space-card-w:600px; --space-card-pad:44px 48px 36px; --space-card-word:48px; --space-card-kick:14px; --space-card-kick-top:8px;
-  --space-card-lead:21px; --space-card-step:18px; --space-card-go:24px; --space-card-go-pad:20px 24px; --space-card-small:15px; --space-ops-w:600px; --space-ops-ctl:40px; --space-ops-n:3; --space-ops-tabs:5;
+  --space-card-lead:21px; --space-card-step:18px; --space-card-go:24px; --space-card-go-pad:20px 24px; --space-card-small:15px; --space-ops-ctl:40px; --space-ops-n:3;
   --space-logo-h:clamp(44px, 11vh, 150px); --space-logo-w:26vw; --space-logo-h-play:clamp(28px, 6vh, 72px); --space-logo-w-play:16vw; --space-logo-a-play:.85; --space-ops-logo-h:48px;
   --space-ring:1.05em; --space-mark-gap:.32em; --space-fw-mark:750; --space-track-mark:-.035em; --space-by-fs:.3em; --space-fw-by:600; --space-track-by:.12em; --space-by-lift:.2em;
   --space-drift-x:1.1vw; --space-drift-y:1.4vh; --space-drift-t:900s; --space-rest-fade:4s; }
@@ -569,13 +569,64 @@ html[lang="ka"] .space-wait-h{ font-size:calc(var(--space-fs-h) * var(--space-ka
 .space-demo{ max-width:var(--space-demo-w); margin:0 auto var(--night-gap); font-size:var(--night-fs-value); line-height:var(--night-lh); color:var(--night-ink); }
 /* SPACE-3: the mouse pointer hidden while it rests (stand.js) */
 body.space-nocursor, body.space-nocursor *{ cursor:none !important; }
-/* SPACE-9: the operator's panel (ops.js) — one column; the room and sound buttons wrap in rows of three; the start card names the way in */
-.night-card.space-ops{ display:block; width:min(var(--space-ops-w), 94vw); }
-/* SPACE-18 step 4: the panel's five tabs; full screen across the pane; the report's links under its counts */
-.space-ops .space-ops-tabs{ grid-template-columns:repeat(var(--space-ops-tabs), minmax(0,1fr)); margin-top:0; }
+/* SPACE-9: the operator's panel (ops.js). SPACE-27: THE OPERATOR'S CONSOLE — over the whole screen (a margin on a big one), the game veiled behind
+   it; a menu on the left, the chosen page on the right in cards (two columns where they fit); opaque, no blur (cheap on a weak GPU). A phone:
+   the menu on top in rows of three. */
+:root{ --space-ops-inset:clamp(0px, 2.6vw, 56px); --space-ops-nav-w:clamp(210px, 17vw, 300px); --space-ops-r:28px; --space-ops-veil:rgba(4,7,12,.82);
+  --space-ops-box-r:20px; --space-ops-box-min:400px; --space-ops-tab-r:14px; --space-ops-tab-h:50px; --space-ops-fs-head:clamp(22px, 3.2vh, 34px);
+  --space-ops-fs-big:clamp(28px, 4.4vh, 46px); --space-ops-dot:9px; --space-ok:#8fe3b0; --space-ops-track:.08em;
+  --space-ops-shadow:0 0 0 100vmax var(--space-ops-veil), var(--night-shadow); --space-ops-tab-mark:inset 3px 0 0 var(--space-ui); --space-ok-glow:0 0 var(--space-ops-dot) var(--space-ok);
+  --space-warn-glow:0 0 var(--space-ops-dot) var(--night-warm); --space-ops-main-pad:var(--night-pad-lg) clamp(18px, 2.6vw, 48px); }
+.night-card.space-ops{ inset:var(--space-ops-inset); left:var(--space-ops-inset); top:var(--space-ops-inset); transform:none; width:auto; max-height:none; padding:0; overflow:hidden;
+  display:grid; grid-template-columns:var(--space-ops-nav-w) minmax(0,1fr); grid-template-rows:minmax(0,1fr); align-content:stretch; border-radius:var(--space-ops-r); background:linear-gradient(var(--night-surface-plain), var(--night-surface-plain)), var(--night-base); border:1px solid var(--night-hairline);
+  -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:var(--space-ops-shadow); }
+.space-ops-nav{ display:flex; flex-direction:column; gap:var(--night-gap-sm); min-height:0; overflow:auto; padding:var(--night-pad-lg) var(--night-gap); background:var(--night-raised); border-right:1px solid var(--night-hairline); }
+.space-ops-brand{ display:flex; align-items:center; gap:var(--night-gap); padding:0 var(--night-gap) var(--night-pad); font-size:var(--night-fs-body); font-weight:var(--night-fw-bold); color:var(--night-ink); }
+.space-ops-tabs{ display:flex; flex-direction:column; gap:var(--night-gap-sm); }
+#nightShell .space-ops-tab, #nightShell .space-ops-back{ display:flex; align-items:center; gap:var(--night-gap); min-height:var(--space-ops-tab-h); padding:0 var(--night-gap); border-radius:var(--space-ops-tab-r);
+  font-size:var(--night-fs-body); color:var(--night-ink-dim); text-align:left; transition:color var(--night-fade), background var(--night-fade); }
+#nightShell .space-ops-tab .night-vico, #nightShell .space-ops-back .night-vico{ color:inherit; }
+#nightShell .space-ops-tab.on{ color:var(--night-ink); background:var(--night-raised); box-shadow:var(--space-ops-tab-mark); }
+#nightShell .space-ops-tab:focus-visible, #nightShell .space-ops-back:focus-visible{ outline:2px solid var(--space-ui); outline-offset:-2px; }
+#nightShell .space-ops-back{ margin-top:auto; }
+.space-ops-badge{ margin-left:auto; min-width:1.7em; height:1.7em; padding:0 .45em; border-radius:var(--night-r-pill); background:var(--night-warm); color:var(--space-on-brand);
+  font-size:var(--night-fs-label); font-weight:var(--night-fw-bold); display:grid; place-items:center; }
+.space-ops-main{ min-width:0; min-height:0; overflow:auto; padding:var(--space-ops-main-pad); }
+.space-ops-top{ display:flex; align-items:center; gap:var(--night-pad); margin:0 0 var(--night-pad); }
+.space-ops-head{ flex:1; font-size:var(--space-ops-fs-head); color:var(--night-ink); }
+.space-ops-clock{ font-size:var(--night-fs-value); color:var(--night-ink-dim); font-variant-numeric:tabular-nums; }
+.space-ops .night-panes{ display:block; }
+#nightShell .space-ops .night-panes > .night-pane[hidden]{ display:none !important; }   /* the console has its own size: a hidden page takes no room */
+.space-ops-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, var(--space-ops-box-min)), 1fr)); gap:var(--night-pad); align-items:start; }
+.space-ops-box{ min-width:0; padding:var(--night-pad) var(--night-pad-lg); border-radius:var(--space-ops-box-r); background:var(--night-raised); border:1px solid var(--night-hairline); }
+.night-card p.space-ops-bh{ margin:0 0 var(--night-gap-sm); font-size:var(--night-fs-label); font-weight:var(--night-fw-bold); letter-spacing:var(--space-ops-track); text-transform:uppercase; color:var(--night-ink-dim); }
+.space-ops-box > .night-tg:first-child, .space-ops-box > .space-ops-bh + .night-tg{ border-top:0 !important; padding-top:var(--night-gap-sm) !important; }
+.space-ops-box > .night-row:first-child, .space-ops-box > .space-ops-bh + .night-row{ margin-top:0; }
 .space-ops .space-ops-wide{ width:100%; margin-top:var(--night-gap); }
-.space-ops .night-pane{ padding-top:var(--night-gap-sm); }
-@media (max-width:560px){ :root{ --space-ops-tabs:3; } .space-ops .space-ops-tabs .night-tab{ min-height:var(--space-ops-ctl); } }   /* a phone: the tabs in rows of three */
+.space-ops .night-row-lab{ flex:0 0 9em; }
+.space-ops .night-row > .night-seg, .space-ops .night-row > .space-ops-sel, .space-ops .night-row > .space-ops-logo-in{ flex:1 1 18em; }
+.space-ops .night-pane .night-sl{ grid-template-columns:9em minmax(0,1fr); }
+.space-ops .night-pane .night-sl > .night-sl-lab{ flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:0 var(--night-gap-sm); }
+.space-ops .night-pane .night-sl > .night-sl-lab > span:nth-child(2){ color:var(--night-ink-dim); font-variant-numeric:tabular-nums; }
+.space-ops-big{ display:flex; flex-wrap:wrap; gap:var(--night-gap) calc(var(--night-pad-lg) * 2); margin:var(--night-gap-sm) 0 var(--night-pad); }
+.space-ops-big > div{ display:flex; flex-direction:column; gap:var(--night-gap-sm); font-size:var(--night-fs-label); color:var(--night-ink-dim); }
+.space-ops-big b{ font-size:var(--space-ops-fs-big); font-weight:var(--night-fw-regular); line-height:var(--night-lh-none); color:var(--night-ink); font-variant-numeric:tabular-nums; }
+#nightShell .space-ops-small{ flex:none; min-height:var(--space-ops-ctl); padding:0 var(--night-pad); font-size:var(--night-fs-value); }
+.space-ops-statebox{ margin-top:var(--night-pad); }
+.space-ops-state{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:var(--night-gap) calc(var(--night-pad-lg) * 1.5); }
+.space-ops-state li{ display:flex; align-items:center; gap:var(--night-gap-sm); font-size:var(--night-fs-value); color:var(--night-ink); }
+.space-ops-state li::before{ content:""; flex:none; width:var(--space-ops-dot); height:var(--space-ops-dot); border-radius:50%; background:var(--space-ok); box-shadow:var(--space-ok-glow); }
+.space-ops-state li.warn::before{ background:var(--night-warm); box-shadow:var(--space-warn-glow); }
+@media (max-width:760px){   /* a phone or a narrow window: the menu on top */
+  .night-card.space-ops{ --space-ops-inset:0px; border-radius:0; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+  .space-ops .night-row-lab{ flex:1 0 100%; }
+  .space-ops-badge{ margin-left:0; }
+  .space-ops .space-ops-seg{ grid-template-columns:repeat(auto-fit, minmax(7em, 1fr)); }
+  .space-ops-nav{ flex-direction:row; flex-wrap:wrap; overflow:visible; padding:var(--night-gap); border-right:0; border-bottom:1px solid var(--night-hairline); }
+  .space-ops-brand{ display:none; }
+  .space-ops-tabs{ flex:1 1 100%; flex-direction:row; flex-wrap:wrap; }
+  #nightShell .space-ops-tab{ flex:1 1 30%; min-height:var(--space-ops-ctl); justify-content:center; font-size:var(--night-fs-value); }
+  #nightShell .space-ops-back{ flex:1 1 100%; margin-top:0; min-height:var(--space-ops-ctl); justify-content:center; font-size:var(--night-fs-value); } }
 .space-ops [data-pane="report"] .space-ops-count{ border-top:0; margin-top:0; }
 .space-ops-links{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--night-gap); margin-top:var(--night-gap); padding-top:var(--night-gap); border-top:1px solid var(--night-hairline); }
 .space-ops-links .night-write{ flex:1 1 100%; }
@@ -597,11 +648,12 @@ body.space-waiting #nightShell .space-logo{ max-height:var(--space-logo-h); max-
 /* SPACE-11: today's numbers and the report */
 .space-ops-count{ border-top:1px solid var(--night-hairline); margin-top:var(--night-gap); }
 /* SPACE-26: what needs the operator (health.js) — at the top of the Stand tab, only when something is wrong */
-.space-ops-health{ border:1px solid var(--night-warm); border-radius:var(--night-r-card); padding:var(--night-gap) var(--night-pad); margin:0 0 var(--night-gap); }
+.space-ops-health{ border:1px solid var(--night-warm); border-radius:var(--space-ops-box-r); padding:var(--night-pad) var(--night-pad-lg); margin:0 0 var(--night-pad); background:color-mix(in srgb, var(--night-warm) 7%, transparent); }
 .night-card p.space-ops-health-t{ margin:0 0 var(--night-gap-sm); font-size:var(--night-fs-label); font-weight:var(--night-fw-bold); color:var(--night-warm); }
 .space-ops-health ul{ list-style:none; margin:0; padding:0; display:grid; gap:var(--night-gap); }
 .space-ops-health li{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--night-gap-sm) var(--night-gap); font-size:var(--night-fs-value); line-height:var(--night-lh); color:var(--night-ink); }
 .space-ops-health li span{ flex:1 1 16em; }
+#nightShell .space-ops-health li .night-btn{ flex:none; padding:0 var(--night-pad-lg); }
 /* SPACE-26: core's two hints never reach the players' screen (health.js notes them for the operator) */
 #darkHint, #latWarn{ display:none !important; }
 .space-ops-nums{ flex:1 1 14em; margin:var(--night-gap-sm) 0; font-size:var(--night-fs-value); color:var(--night-ink); }

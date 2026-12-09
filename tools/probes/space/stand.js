@@ -7,7 +7,7 @@ import { learnStand, learnOn, learnEnd } from '../../../apps/space/learn.js';   
 import { bedVolumeOf } from '../../../apps/space/bed.js';
 import { spaceMusicDbg, spaceTimbreDbg, spaceLessonDbg, spaceMixDbg, MUSIC_KEYS } from '../../../apps/space/shell.js';
 import { bagNext } from '../../../apps/space/pure/shuffle.js';   // SPACE-19
-import { opsDbg, opsShow, opsTab, OPS, OPS_TABS } from '../../../apps/space/ops.js';   // SPACE-9; SPACE-18 step 4: the tabs
+import { opsDbg, opsShow, opsTab, OPS, OPS_TABS, opsSpan, opsState } from '../../../apps/space/ops.js';   // SPACE-9; SPACE-18 step 4: the tabs; SPACE-27: the console
 import { demoEnabled } from '../../../apps/space/demo.js';
 import { nsKey } from '../../../core/storens.js';
 import { logoOf, logoClear, logoApply, LOGO } from '../../../apps/space/logo.js';   // SPACE-10
@@ -25,7 +25,7 @@ import { SCENE_LEVEL_DEFAULT, sceneLostDbg } from '../../../apps/space/scene/hos
 import { qualityOf, firstGpu } from '../../../apps/space/shell.js';
 import { qualityFrom } from '../../../apps/space/pure/quality.js';
 import { noticeShow, noticeHide, noticeOf, noticeDbg } from '../../../apps/space/notice.js';   // SPACE-26
-import { healthDbg, healthClearDbg, healthRender } from '../../../apps/space/health.js';
+import { healthDbg, healthClearDbg, healthRender, healthItems } from '../../../apps/space/health.js';
 import { darkDbg, darkHideDbg } from '../../../core/legacy-ui/latmeter.js';
 import { hooks } from '../../../core/hooks.js';
 import { handsProbe, processHandsProbe, HANDS } from '../../../core/gestures.js';
@@ -256,7 +256,8 @@ async function checkOps(ok, notes, $, shown){
       const other=P.querySelector('[data-pane="stand"]'); other.hidden=false; const two=shownPanes().length; other.hidden=true;
       ok('CONTROL: two panes shown at once counted as '+two, two===2);
       const IDS=['spaceOpsLook','spaceOpsRoom','spaceOpsLogoPick','spaceOpsLang','nightQualSeg','spaceOpsFs','spaceOpsSound','spaceOpsMood','spaceOpsBed','spaceOpsMusic','nightRoomSound','nightMusicAnswerTg','spaceOpsNotes',
-        'spaceOpsDemo','spaceOpsLesson','spaceOpsShort','nightDotsSeg','nightFieldTg','nightCalGo','nightCamSeg','nightTravel','nightFxSens','nightCalReset','spaceOpsSave','nightLicences','nightWrite'];
+        'spaceOpsDemo','spaceOpsLesson','spaceOpsShort','nightDotsSeg','nightFieldTg','nightCalGo','nightCamSeg','nightTravel','nightFxSens','nightCalReset','spaceOpsSave','nightLicences','nightWrite',
+        'spaceOpsBack','spaceOpsLogoOff','spaceOpsMoodRow','spaceEq-low','spaceEq-mid','spaceEq-high','spaceOpsEq','spaceOpsClear','nightCalResetYes','spaceOpsQRoom','spaceOpsQSound','spaceOpsQMusic'];
       const out=IDS.filter(id=>!$(id) || !P.contains($(id))), left=IDS.filter(id=>$(id) && $('nightInfo').contains($(id)));
       ok('settings outside the panel: '+JSON.stringify({ out, left }), !out.length && !left.length);
       ok('mood and music not listed: '+JSON.stringify({ mood:$('spaceOpsMood').children.length, music:[...$('spaceOpsBed').children].map(b=>b.textContent) }), $('spaceOpsBed').children.length===4 && [...$('spaceOpsBed').children].every(b=>b.textContent && !/night\./.test(b.textContent)) && ($('spaceOpsMoodRow').hidden || $('spaceOpsMood').children.length>=2));
@@ -374,6 +375,45 @@ async function checkRest(ok, notes, $){
       healthRender(); const box=document.getElementById('spaceOpsHealth'), listed=!box.hidden, rows=document.querySelectorAll('#spaceOpsHealthList li').length;
       noticeHide('update'); noticeHide('camera'); healthClearDbg(); healthRender();
       ok('CONTROL: the panel did not list them, or kept the box once all was well: '+JSON.stringify({ listed, rows, after:!box.hidden }), listed && rows===4 && box.hidden); }
+    /* SPACE-27: the operator's console — six pages, «Now» first; every control of the stand on its page, seen and inside the console (CONTROL: one
+       put out of sight is caught); the quick copies on «Now» move the very settings of «Sound» and «Screen»; the big numbers are today's counts;
+       the stand's state in four lines; the menu's badge counts what needs attention and opening the console with something listed shows «Now»;
+       «Got it» puts a noted hint away; the clock ticks only while the console is open */
+    { const $=id=>document.getElementById(id), C=$('spaceOps'), tab0=opsDbg().tab, music0=$('spaceOpsMusic').value;
+      try{ opsShow(true);
+        ok('the pages: '+OPS_TABS.join(), OPS_TABS.length===6 && OPS_TABS[0]==='now' && OPS_TABS.every(k=>$('spaceOpsTab-'+k) && $('spaceOpsPane-'+k)));
+        const seen=el=>{ const r=el.getBoundingClientRect(), c=C.getBoundingClientRect(); return r.width>0 && r.height>0 && r.left>=c.left-1 && r.right<=c.right+1; };
+        const IDS=['spaceOpsLook','spaceOpsRoom','spaceOpsBack','spaceOpsLogoPick','spaceOpsLang','nightQualSeg','spaceOpsSound','spaceOpsMood','spaceOpsBed','spaceOpsMusic','nightMusicAnswerTg','spaceOpsNotes',
+          'spaceOpsRotate','spaceOpsEq','spaceEq-low','spaceEq-mid','spaceEq-high','spaceOpsDemo','spaceOpsLesson','nightDotsSeg','nightFieldTg','nightCalGo','nightTravel','nightFxSens','nightCalReset',
+          'spaceOpsSave','spaceOpsClear','nightLicences','nightWrite','spaceOpsQRoom','spaceOpsQSound','spaceOpsQMusic','spaceOpsToReport','spaceOpsDone','spaceOpsClose'];
+        const lost=[]; for(const id of IDS){ const el=$(id), pane=el && el.closest('[data-pane]'); if(pane) opsTab(pane.dataset.pane); await frames(1);
+          const off=el && el.closest('[hidden]'); if(!el || (!off && !seen(el))) lost.push(id); }
+        ok('controls not seen on their page: '+JSON.stringify(lost), !lost.length);
+        { opsTab('sound'); const el=$('spaceOpsNotes'); el.style.setProperty('display', 'none', 'important'); const caught=!seen(el); el.style.removeProperty('display'); ok('CONTROL: a control out of sight was seen', caught); }
+        opsTab('now'); await frames(1);
+        { const Q=[...$('spaceOpsQSound').children], cur=Q.find(b=>b.classList.contains('on')), other=Q.find(b=>!b.classList.contains('on'));
+          if(other){ other.click(); await frames(1);
+            const main=[...$('spaceOpsSound').children].find(b=>b.classList.contains('on'));
+            ok('the quick instrument: '+JSON.stringify({ picked:other.dataset.id, sound:main && main.dataset.id }), !!main && main.dataset.id===other.dataset.id);
+            cur.click(); await frames(1); } }
+        { const QM=$('spaceOpsQMusic'); QM.value='0.35'; QM.dispatchEvent(new Event('input'));
+          ok('the quick music level: '+JSON.stringify({ quick:QM.value, sound:$('spaceOpsMusic').value, stored:localStorage.getItem(MUSIC_KEYS.vol) }), $('spaceOpsMusic').value==='0.35' && Math.abs(+localStorage.getItem(MUSIC_KEYS.vol)-0.35)<1e-6);
+          QM.value=music0; QM.dispatchEvent(new Event('input')); }
+        { const c=countDbg().today, big=[$('spaceOpsBigN').textContent, $('spaceOpsBigM').textContent, $('spaceOpsBigL').textContent];
+          ok('the big numbers: '+JSON.stringify(big), big[0]===String(c.players) && big[1]===opsSpan(c.ms) && big[2]===opsSpan(c.longest) && !/space\./.test(big.join()));
+          ok('the time words: '+[opsSpan(0), opsSpan(390000), opsSpan(8040000)].join(' | '), opsSpan(390000)===t('space.ops.min', { m:(6.5).toLocaleString(lang) }) && opsSpan(8040000)===t('space.ops.hm', { h:2, m:14 })); }
+        { const S=opsState(), L=[...$('spaceOpsState').children].map(li=>li.textContent);
+          ok('the stand\'s state: '+JSON.stringify(L), S.length===4 && L.length===4 && S[0].key.startsWith('space.state.cam') && S[1].key==='space.state.sound' && S[2].key==='space.state.ver' && S[3].key==='space.state.quality' && !L.some(x=>/space\.|\{/.test(x))); }
+        { healthClearDbg(); opsShow(false); opsTab('sound'); opsShow(true); const none=$('spaceOpsBadge').hidden, kept=opsDbg().tab;
+          noticeShow('camera', 'night.cam.lost', ()=>{}); opsShow(false); opsShow(true); const badge=$('spaceOpsBadge').textContent, shown=!$('spaceOpsBadge').hidden, onNow=opsDbg().tab;
+          const St=opsState(); noticeHide('camera');
+          ok('the badge and the page opened: '+JSON.stringify({ none, kept, badge, shown, onNow, cam:St[0].key }), none && kept==='sound' && shown && badge==='1' && onNow==='now' && St[0].key==='space.state.camOff');
+          const fr=[]; for(let k=0;k<60;k++) fr.push(1000+k*125); darkDbg(fr, 30); await new Promise(r=>setTimeout(r, 0)); darkHideDbg();
+          const it=healthItems().find(i=>i.key==='space.health.dark'); const had=!!it && it.btn==='space.health.ok'; if(it) it.run();
+          ok('«Got it» on the dark hint: '+JSON.stringify({ had, left:healthDbg().dark }), had && healthDbg().dark===null); }
+        ok('the clock does not tick while open', opsDbg().ticking);
+      } finally{ opsShow(false); opsTab(tab0); healthClearDbg(); }
+      ok('the clock still ticks after closing', !opsDbg().ticking); }
     notes.push(`rest every ${STAND.restEveryMs/60000} min for ${STAND.restMs/1000} s; drift ${getComputedStyle(document.documentElement).getPropertyValue('--space-drift-t').trim()}`);
   } finally{ standHandsDbg(null); }
 }

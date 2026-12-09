@@ -670,61 +670,95 @@
     </div></div>
   <!-- SPACE-10: the client's logo (logo.js): top-right, large on the waiting screen, smaller in play -->
   <img id="spaceLogo" class="space-logo" alt="" hidden>
-  <!-- SPACE-9: the operator's panel (ops.js) — opened by a press held in the top-left corner; the stand's own settings on one card -->
-  <!-- SPACE-18 step 4: THE OPERATOR'S PANEL IN FIVE TABS (ops.js) — every setting of the stand in one place; the controls moved here from the
-       inherited settings card keep their ids and behaviour (shell.js, calib.js, camera.js, contact.js). The panes share one grid cell (no jump). -->
-  <div id="spaceOps" class="night-card night-glass space-ops" role="dialog" aria-modal="true" aria-labelledby="spaceOpsTitle" hidden>
-    <div class="night-ihead"><span id="spaceOpsTitle" class="night-set-title" data-i18n="space.ops.title">Stand settings</span>
+  <!-- SPACE-27: THE OPERATOR'S CONSOLE (ops.js) — the panel over the whole screen: a menu on the left (Now, Screen, Sound, Players, Hands, Report)
+       and the chosen page on the right, its settings in cards. «Now» = what needs attention, today's numbers, three quick controls (copies of the
+       Sound and Screen ones) and the stand's state. Every control of SPACE-18's five tabs is here with its id and its wiring. -->
+  <div id="spaceOps" class="night-card space-ops" role="dialog" aria-modal="true" aria-labelledby="spaceOpsTitle" hidden>
+    <nav class="space-ops-nav">
+      <div class="space-ops-brand"><span class="night-vico" data-svg="settings"></span><span id="spaceOpsTitle" class="space-ops-name" data-i18n="space.ops.title">Stand settings</span></div>
+      <div id="spaceOpsTabs" class="space-ops-tabs" role="tablist" aria-orientation="vertical">
+        <button id="spaceOpsTab-now" class="space-ops-tab" role="tab" data-tab="now" aria-controls="spaceOpsPane-now" aria-selected="true"><span class="night-vico" data-svg="ops-now"></span><span data-i18n="space.ops.tab.now">Now</span><span id="spaceOpsBadge" class="space-ops-badge" hidden></span></button>
+        <button id="spaceOpsTab-stand" class="space-ops-tab" role="tab" data-tab="stand" aria-controls="spaceOpsPane-stand" aria-selected="false" tabindex="-1"><span class="night-vico" data-svg="screen"></span><span data-i18n="space.ops.tab.stand">Screen</span></button>
+        <button id="spaceOpsTab-sound" class="space-ops-tab" role="tab" data-tab="sound" aria-controls="spaceOpsPane-sound" aria-selected="false" tabindex="-1"><span class="night-vico" data-svg="speaker-on"></span><span data-i18n="space.ops.tab.sound">Sound</span></button>
+        <button id="spaceOpsTab-guests" class="space-ops-tab" role="tab" data-tab="guests" aria-controls="spaceOpsPane-guests" aria-selected="false" tabindex="-1"><span class="night-vico" data-svg="ops-people"></span><span data-i18n="space.ops.tab.guests">Players</span></button>
+        <button id="spaceOpsTab-hands" class="space-ops-tab" role="tab" data-tab="hands" aria-controls="spaceOpsPane-hands" aria-selected="false" tabindex="-1"><span class="night-vico" data-svg="hand"></span><span data-i18n="space.ops.tab.hands">Hands</span></button>
+        <button id="spaceOpsTab-report" class="space-ops-tab" role="tab" data-tab="report" aria-controls="spaceOpsPane-report" aria-selected="false" tabindex="-1"><span class="night-vico" data-svg="ops-report"></span><span data-i18n="space.ops.tab.report">Report</span></button>
+      </div>
+      <button id="spaceOpsDone" class="space-ops-back"><span class="night-vico" data-svg="ops-back"></span><span data-i18n="space.ops.done">Back to the game</span></button>
+    </nav>
+    <div class="space-ops-main">
+    <div class="space-ops-top"><span id="spaceOpsHead" class="space-ops-head"></span><span id="spaceOpsClock" class="space-ops-clock"></span>
       <button id="spaceOpsClose" class="night-ibtn night-ibtn-in" data-svg="close" data-i18n-title="night.close" title="Close"></button></div>
-    <div id="spaceOpsTabs" class="night-tabs space-ops-tabs" role="tablist">
-      <button id="spaceOpsTab-stand" class="night-tab" role="tab" data-tab="stand" aria-controls="spaceOpsPane-stand" aria-selected="true" data-i18n="space.ops.tab.stand">Stand</button>
-      <button id="spaceOpsTab-sound" class="night-tab" role="tab" data-tab="sound" aria-controls="spaceOpsPane-sound" aria-selected="false" tabindex="-1" data-i18n="space.ops.tab.sound">Sound</button>
-      <button id="spaceOpsTab-guests" class="night-tab" role="tab" data-tab="guests" aria-controls="spaceOpsPane-guests" aria-selected="false" tabindex="-1" data-i18n="space.ops.tab.guests">Guests</button>
-      <button id="spaceOpsTab-hands" class="night-tab" role="tab" data-tab="hands" aria-controls="spaceOpsPane-hands" aria-selected="false" tabindex="-1" data-i18n="space.ops.tab.hands">Hands</button>
-      <button id="spaceOpsTab-report" class="night-tab" role="tab" data-tab="report" aria-controls="spaceOpsPane-report" aria-selected="false" tabindex="-1" data-i18n="space.ops.tab.report">Report</button>
-    </div>
     <div class="night-panes">
-    <section id="spaceOpsPane-stand" class="night-sec night-pane" data-pane="stand" role="tabpanel" aria-labelledby="spaceOpsTab-stand">
+    <section id="spaceOpsPane-now" class="night-sec night-pane" data-pane="now" role="tabpanel" aria-labelledby="spaceOpsTab-now">
       <div id="spaceOpsHealth" class="space-ops-health" role="status" hidden><p class="space-ops-health-t" data-i18n="space.ops.health">Needs attention</p><ul id="spaceOpsHealthList"></ul></div>
+      <div class="space-ops-grid">
+        <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.today">Today</p>
+          <div id="spaceOpsBig" class="space-ops-big">
+            <div><span data-i18n="space.ops.n.players">Players</span><b id="spaceOpsBigN"></b></div>
+            <div><span data-i18n="space.ops.n.played">Played</span><b id="spaceOpsBigM"></b></div>
+            <div><span data-i18n="space.ops.n.longest">Longest</span><b id="spaceOpsBigL"></b></div></div>
+          <button id="spaceOpsToReport" class="night-btn space-ops-small" data-i18n="space.ops.tab.report">Report</button></div>
+        <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.quick">Quick</p>
+          <div id="spaceOpsQRoomRow" class="night-row"><span class="night-row-lab" data-i18n="space.ops.room">Room</span><div id="spaceOpsQRoom" class="night-seg space-ops-seg"></div></div>
+          <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.sound">Instrument</span><div id="spaceOpsQSound" class="night-seg space-ops-seg"></div></div>
+          <label class="night-vol space-ops-vol"><span class="night-vico" data-svg="music"></span><span class="night-lab" data-i18n="space.ops.music">Music level</span><span class="night-vol-in"><input id="spaceOpsQMusic" type="range" min="0" max="1" step="0.01" value="0.6"></span></label></div>
+      </div>
+      <div class="space-ops-box space-ops-statebox"><p class="space-ops-bh" data-i18n="space.ops.h.state">The stand</p><ul id="spaceOpsState" class="space-ops-state"></ul></div>
+    </section>
+    <section id="spaceOpsPane-stand" class="night-sec night-pane" data-pane="stand" role="tabpanel" aria-labelledby="spaceOpsTab-stand" hidden>
+      <div class="space-ops-grid">
+      <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.screen">On the screen</p>
+      <div id="spaceOpsRoomRow" class="night-row"><span class="night-row-lab" data-i18n="space.ops.room">Room</span><div id="spaceOpsRoom" class="night-seg space-ops-seg"></div></div>
       <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.look">Look</span><div id="spaceOpsLook" class="night-seg space-ops-seg"></div></div>
       <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.backdrop">Background</span><div id="spaceOpsBack" class="night-seg space-ops-seg"></div></div>
       <p class="night-row-note" data-i18n="space.ops.backdropNote">Simple: a plain light instead of the room — lighter for a slow computer. The room is still heard.</p>
-      <div id="spaceOpsRoomRow" class="night-row"><span class="night-row-lab" data-i18n="space.ops.room">Room</span><div id="spaceOpsRoom" class="night-seg space-ops-seg"></div></div>
       <div class="night-row space-ops-logo"><span class="night-row-lab" data-i18n="space.ops.logo">Client logo</span>
       <span class="space-ops-logo-in"><img id="spaceOpsLogoPic" class="space-ops-logo-pic" alt="" hidden><button id="spaceOpsLogoPick" class="night-btn" data-i18n="space.ops.logoPick">Choose a picture</button><button id="spaceOpsLogoOff" class="night-btn" data-i18n="space.ops.logoOff" hidden>Remove</button></span>
       <input id="spaceOpsLogoIn" type="file" accept="image/*" hidden></div>
       <p id="spaceOpsLogoNote" class="night-row-note" data-i18n="space.ops.logoNote">Shown in the top corner. It stays on this device.</p>
-      <p id="spaceOpsLogoBad" class="night-row-note space-ops-bad" role="alert" data-i18n="space.ops.logoBad" hidden>This picture could not be read. Try a PNG or JPEG.</p>
-      <div class="night-row space-ops-langrow"><span class="night-row-lab" data-i18n="space.ops.lang">Language</span><select id="spaceOpsLang" class="space-ops-sel" aria-label="Language"></select></div>
+      <p id="spaceOpsLogoBad" class="night-row-note space-ops-bad" role="alert" data-i18n="space.ops.logoBad" hidden>This picture could not be read. Try a PNG or JPEG.</p></div>
+      <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.computer">This computer</p>
       <div class="night-row"><span class="night-row-lab" data-i18n="night.set.quality">Quality</span>
         <div id="nightQualSeg" class="night-seg"><button data-q="full" data-i18n="night.q.detailedShort">Detailed</button><button data-q="reduced" data-i18n="night.q.standard">Standard</button><button data-q="light" data-i18n="night.q.light">Light</button></div></div>
-      <button id="spaceOpsFs" class="night-btn space-ops-wide" data-i18n="night.fs.enter">Full screen</button>
+      <div class="night-row space-ops-langrow"><span class="night-row-lab" data-i18n="space.ops.lang">Language</span><select id="spaceOpsLang" class="space-ops-sel" aria-label="Language"></select></div>
+      <button id="spaceOpsFs" class="night-btn space-ops-wide" data-i18n="night.fs.enter">Full screen</button></div>
+      </div>
     </section>
     <section id="spaceOpsPane-sound" class="night-sec night-pane" data-pane="sound" role="tabpanel" aria-labelledby="spaceOpsTab-sound" hidden>
-      <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.sound">Sound</span><div id="spaceOpsSound" class="night-seg space-ops-seg"></div></div>
+      <div class="space-ops-grid">
+      <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.playing">What plays</p>
       <button id="spaceOpsRotate" class="night-tg"><span class="night-vico" data-svg="note-follow"></span><span class="night-tg-lab"><span data-i18n="space.ops.rotate">A new mood, sound and music for each player</span></span><span class="night-tsw"><span></span></span></button>
+      <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.sound">Sound</span><div id="spaceOpsSound" class="night-seg space-ops-seg"></div></div>
       <div id="spaceOpsMoodRow" class="night-row"><span class="night-row-lab" data-i18n="night.mood">Mood</span><div id="spaceOpsMood" class="night-seg space-ops-seg"></div></div>
       <div class="night-row"><span class="night-row-lab" data-i18n="night.music">Music</span><div id="spaceOpsBed" class="night-seg space-ops-seg"></div></div>
+      <button id="nightMusicAnswerTg" class="night-tg"><span class="night-vico" data-svg="music"></span><span class="night-tg-lab"><span data-i18n="night.set.answer">Music answers my notes</span><span class="night-tg-note" data-i18n="night.set.answerNote">Its next chord leans toward what I played.</span></span><span class="night-tsw"><span></span></span></button>
+      <button id="spaceOpsNotes" class="night-tg"><span class="night-vico" data-svg="note-stay"></span><span class="night-tg-lab"><span data-i18n="space.ops.notesStay">Notes stay in place</span></span><span class="night-tsw"><span></span></span></button></div>
+      <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.levels">Levels and the hall</p>
       <label class="night-vol space-ops-vol"><span class="night-vico" data-svg="music"></span><span class="night-lab" data-i18n="space.ops.music">Music level</span><span class="night-vol-in"><input id="spaceOpsMusic" type="range" min="0" max="1" step="0.01" value="0.6"></span></label>
       <label id="nightRoomSoundRow" class="night-vol" hidden><span class="night-vico" data-svg="forest"></span><span class="night-lab" data-i18n="night.roomSounds">Room sounds</span><span class="night-vol-in"><input id="nightRoomSound" type="range" min="0" max="1" step="0.01" value="0.6"></span></label>
-      <button id="nightMusicAnswerTg" class="night-tg"><span class="night-vico" data-svg="note-stay"></span><span class="night-tg-lab"><span data-i18n="night.set.answer">Music answers my notes</span><span class="night-tg-note" data-i18n="night.set.answerNote">Its next chord leans toward what I played.</span></span><span class="night-tsw"><span></span></span></button>
-      <button id="spaceOpsNotes" class="night-tg"><span class="night-vico" data-svg="note-stay"></span><span class="night-tg-lab"><span data-i18n="space.ops.notesStay">Notes stay in place</span></span><span class="night-tsw"><span></span></span></button>
       <!-- SPACE-23: the room's sound — four presets and three bands on the master EQ (apps/space/eq.js) -->
       <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.eq">Room sound</span><div id="spaceOpsEq" class="night-seg space-ops-seg"></div></div>
       <div class="night-sl"><div class="night-sl-lab"><span data-i18n="space.eq.low">Bass</span><span id="spaceEqVal-low"></span></div><input id="spaceEq-low" type="range" min="-9" max="9" step="1" value="0"></div>
       <div class="night-sl"><div class="night-sl-lab"><span data-i18n="space.eq.mid">Middle</span><span id="spaceEqVal-mid"></span></div><input id="spaceEq-mid" type="range" min="-9" max="9" step="1" value="0"></div>
       <div class="night-sl"><div class="night-sl-lab"><span data-i18n="space.eq.high">Treble</span><span id="spaceEqVal-high"></span></div><input id="spaceEq-high" type="range" min="-9" max="9" step="1" value="0"></div>
-      <p class="night-note" data-i18n="space.eq.note">Booming bass in the hall? Choose «Echoing hall» or turn the bass down. A harsh, sharp sound: «Softer treble».</p>
+      <p class="night-note" data-i18n="space.eq.note">Booming bass in the hall? Choose «Echoing hall» or turn the bass down. A harsh, sharp sound: «Softer treble».</p></div>
+      </div>
     </section>
     <section id="spaceOpsPane-guests" class="night-sec night-pane" data-pane="guests" role="tabpanel" aria-labelledby="spaceOpsTab-guests" hidden>
+      <div class="space-ops-grid">
+      <div class="space-ops-box">
       <button id="spaceOpsDemo" class="night-tg"><span class="night-vico" data-svg="hand"></span><span class="night-tg-lab"><span data-i18n="space.ops.demo">Demo play when nobody is there</span></span><span class="night-tsw"><span></span></span></button>
       <button id="spaceOpsLesson" class="night-tg"><span class="night-vico" data-svg="lantern"></span><span class="night-tg-lab"><span data-i18n="space.ops.lesson">A short lesson for each player</span></span><span class="night-tsw"><span></span></span></button>
-      <button id="spaceOpsShort" class="night-tg"><span class="night-vico" data-svg="note-stay"></span><span class="night-tg-lab"><span data-i18n="space.ops.short">Busy hours: three steps instead of six</span></span><span class="night-tsw"><span></span></span></button>
+      <button id="spaceOpsShort" class="night-tg"><span class="night-vico" data-svg="ops-people"></span><span class="night-tg-lab"><span data-i18n="space.ops.short">Busy hours: three steps instead of six</span></span><span class="night-tsw"><span></span></span></button></div>
+      <div class="space-ops-box">
       <div class="night-row"><span class="night-row-lab" data-i18n="night.set.dots">Hands on screen</span>
         <div id="nightDotsSeg" class="night-seg night-seg-2"><button data-dots="tips" data-i18n="night.set.tips">Fingertips</button><button data-dots="all" data-i18n="night.set.all">All points</button></div></div>
-      <button id="nightFieldTg" class="night-tg"><span class="night-vico" data-svg="note-stay"></span><span class="night-tg-lab"><span data-i18n="night.field">Show the full note field</span></span><span class="night-tsw"><span></span></span></button>
+      <button id="nightFieldTg" class="night-tg"><span class="night-vico" data-svg="background"></span><span class="night-tg-lab"><span data-i18n="night.field">Show the full note field</span></span><span class="night-tsw"><span></span></span></button></div>
+      </div>
     </section>
     <section id="spaceOpsPane-hands" class="night-sec night-pane" data-pane="hands" role="tabpanel" aria-labelledby="spaceOpsTab-hands" hidden>
+      <div class="space-ops-grid"><div class="space-ops-box">
       <div class="night-calrow"><span id="nightCalState"></span><button id="nightCalGo" class="night-lnk"></button></div>
       <p id="nightCalStore" class="night-note" hidden></p>
       <div id="nightCamSec" class="night-row" hidden><span class="night-row-lab" data-i18n="night.set.camera">Camera</span><div id="nightCamSeg" class="night-seg"></div></div>
@@ -741,8 +775,10 @@
       <button id="nightCalReset" class="night-lnk" data-i18n="night.cal.reset">Reset hand settings</button>
       <div id="nightCalResetQ" hidden><p data-i18n="night.cal.resetQ"></p>
         <div class="night-btns"><button id="nightCalResetNo" class="night-btn" data-i18n="night.cal.cancel">Cancel</button><button id="nightCalResetYes" class="night-btn go" data-i18n="night.cal.resetDo">Reset</button></div></div>
+      </div></div>
     </section>
     <section id="spaceOpsPane-report" class="night-sec night-pane" data-pane="report" role="tabpanel" aria-labelledby="spaceOpsTab-report" hidden>
+      <div class="space-ops-grid"><div class="space-ops-box">
       <div class="space-ops-count"><div class="night-row"><span class="night-row-lab" data-i18n="space.ops.today">Today</span><span id="spaceOpsStats" class="space-ops-nums"></span></div>
       <div class="night-btns space-ops-cbtns"><button id="spaceOpsSave" class="night-btn" data-i18n="space.ops.save">Save the report</button><button id="spaceOpsClear" class="night-btn" data-i18n="space.ops.clear">Clear the counts</button></div>
       <p class="night-row-note" data-i18n="space.ops.countNote">Numbers only, kept on this device. The report is a file for a spreadsheet.</p></div>
@@ -752,9 +788,10 @@
       <div id="nightWriteBox" class="night-write" hidden><span id="nightWriteAddr" class="night-write-addr"></span>
         <div class="night-btns"><button id="nightWriteCopy" class="night-btn" data-i18n="night.write.copy">Copy address</button><a id="nightWriteMail" class="night-btn night-write-mail" data-i18n="night.write.mail">Open mail app</a></div></div>
       </div>
+      </div></div>
     </section>
     </div>
-    <div class="night-btns"><button id="spaceOpsDone" class="night-btn go" data-i18n="space.ops.done">Done</button></div>
+    </div>
   </div>
   <div id="nightClipVeil" class="night-clipveil" hidden></div>
   <div id="nightClip" class="night-card night-glass night-clipcard" role="dialog" aria-modal="true" aria-labelledby="nightClipTitle" hidden>
