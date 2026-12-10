@@ -6,8 +6,9 @@
 <!-- PRIV1 (hard rule #33): the browser itself refuses any address not listed here. connect-src/script-src name only our own origin (CORE-22:
      MediaPipe's pinned files are served from it too, core/vendor/mediapipe/; register tools/licences.json); the Vercel counter is same-origin. No inline script (the counter's stub is
      core/va-stub.js); 'wasm-unsafe-eval' lets the hand model's WebAssembly compile; inline style attributes stay allowed. A new host needs
-     the user's decision, a register entry and a line here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+     the user's decision, a register entry and a line here. SPACE-29 (the founder, 2026-12-09): Space alone also allows https: in connect-src —
+     the clip storage the operator types in (apps/space/clips.js sends only there; off by default). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https:; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <!-- CORE-11: this app's own names in the shared stores (core/storens.js): on one origin with Full it never reads Full's settings or songs -->
 <meta name="handsong-store" content="space">
@@ -667,12 +668,17 @@
       <h2 class="space-wait-h"><span data-i18n="space.wait1">Play music</span> <em data-i18n="space.wait2">with your hands</em></h2>
       <p class="space-wait-sub" data-i18n="space.waitSub">No instrument, no lessons. Just raise your hand.</p>
       <ol class="space-wait-steps"><li><b>1</b><span data-i18n="space.ws1">Raise your hand</span></li><li><b>2</b><span><span data-i18n="space.ws2">Touch your thumb to a finger</span> <small data-i18n="space.ws2b">Each finger is a note</small></span></li><li><b>3</b><span><span data-i18n="space.ws3">Your other hand</span> <small data-i18n="space.ws3b">changes the sound</small></span></li></ol>
-    </div></div>
+    </div>
+    <!-- SPACE-29: the player's clip by QR (clips.js): shown a while after a play, on the waiting screen -->
+    <div id="spaceClipQr" class="space-clipqr" role="status" hidden><canvas id="spaceClipQrCv" class="space-clipqr-cv" width="320" height="320" aria-hidden="true"></canvas>
+      <div class="space-clipqr-tx"><b data-i18n="space.clip.qr">Your clip</b><span data-i18n="space.clip.scan">Point your phone's camera here</span><small data-i18n="space.clip.privacy">No camera image in the clip. It is kept by the organiser.</small></div></div></div>
   <!-- SPACE-10: the client's logo (logo.js): top-right, large on the waiting screen, smaller in play -->
   <img id="spaceLogo" class="space-logo" alt="" hidden>
   <!-- SPACE-27: THE OPERATOR'S CONSOLE (ops.js) — the panel over the whole screen: a menu on the left (Now, Screen, Sound, Players, Hands, Report)
        and the chosen page on the right, its settings in cards. «Now» = what needs attention, today's numbers, three quick controls (copies of the
        Sound and Screen ones) and the stand's state. Every control of SPACE-18's five tabs is here with its id and its wiring. -->
+  <!-- SPACE-28: the stand asleep outside its hours (sleep.js): black, nothing on it -->
+  <div id="spaceSleep" class="space-sleep" aria-hidden="true" hidden></div>
   <div id="spaceOps" class="night-card space-ops" role="dialog" aria-modal="true" aria-labelledby="spaceOpsTitle" hidden>
     <nav class="space-ops-nav">
       <div class="space-ops-brand"><span class="night-vico" data-svg="settings"></span><span id="spaceOpsTitle" class="space-ops-name" data-i18n="space.ops.title">Stand settings</span></div>
@@ -691,6 +697,7 @@
       <button id="spaceOpsClose" class="night-ibtn night-ibtn-in" data-svg="close" data-i18n-title="night.close" title="Close"></button></div>
     <div class="night-panes">
     <section id="spaceOpsPane-now" class="night-sec night-pane" data-pane="now" role="tabpanel" aria-labelledby="spaceOpsTab-now">
+      <div id="spaceOpsSleep" class="space-ops-sleep" role="status" hidden><span id="spaceOpsSleepTx"></span><button id="spaceOpsSleepBtn" class="night-btn" type="button"></button></div>
       <div id="spaceOpsHealth" class="space-ops-health" role="status" hidden><p class="space-ops-health-t" data-i18n="space.ops.health">Needs attention</p><ul id="spaceOpsHealthList"></ul></div>
       <div class="space-ops-grid">
         <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.today">Today</p>
@@ -704,7 +711,14 @@
           <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.sound">Instrument</span><div id="spaceOpsQSound" class="night-seg space-ops-seg"></div></div>
           <label class="night-vol space-ops-vol"><span class="night-vico" data-svg="music"></span><span class="night-lab" data-i18n="space.ops.music">Music level</span><span class="night-vol-in"><input id="spaceOpsQMusic" type="range" min="0" max="1" step="0.01" value="0.6"></span></label></div>
       </div>
+      <div class="space-ops-grid">
       <div class="space-ops-box space-ops-statebox"><p class="space-ops-bh" data-i18n="space.ops.h.state">The stand</p><ul id="spaceOpsState" class="space-ops-state"></ul></div>
+      <div class="space-ops-box space-ops-checkbox"><p class="space-ops-bh" data-i18n="space.ops.h.check">Before opening</p>
+        <button id="spaceOpsCheck" class="night-btn go space-ops-wide" type="button" data-i18n="space.check.go">Check the stand</button>
+        <div id="spaceOpsCheckBar" class="space-ops-checkbar" hidden><i></i></div>
+        <p id="spaceOpsCheckNote" class="night-row-note" data-i18n="space.check.note">Five seconds: the camera, the light, the picture and the sound. A short test sound plays.</p>
+        <ul id="spaceOpsCheckList" class="space-ops-checklist"></ul></div>
+      </div>
     </section>
     <section id="spaceOpsPane-stand" class="night-sec night-pane" data-pane="stand" role="tabpanel" aria-labelledby="spaceOpsTab-stand" hidden>
       <div class="space-ops-grid">
@@ -718,11 +732,27 @@
       <input id="spaceOpsLogoIn" type="file" accept="image/*" hidden></div>
       <p id="spaceOpsLogoNote" class="night-row-note" data-i18n="space.ops.logoNote">Shown in the top corner. It stays on this device.</p>
       <p id="spaceOpsLogoBad" class="night-row-note space-ops-bad" role="alert" data-i18n="space.ops.logoBad" hidden>This picture could not be read. Try a PNG or JPEG.</p></div>
+      <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.brand">Colour and words</p>
+      <div class="night-row space-ops-brandrow"><span class="night-row-lab" data-i18n="space.ops.brand">Colour</span><div id="spaceOpsBrand" class="space-ops-swatches"></div></div>
+      <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.brandOwn">Any colour</span><span class="space-ops-brandin"><input id="spaceOpsBrandIn" type="color" aria-label="Colour"><span id="spaceOpsBrandPrev" class="space-ops-brandprev" data-i18n="space.ops.brandPrev">Start</span></span></div>
+      <p class="night-row-note" data-i18n="space.ops.brandNote">Buttons, accents and the light take this colour. The text on it is chosen by itself.</p>
+      <label class="space-ops-field"><span data-i18n="space.ops.w1">Headline, line 1</span><input id="spaceOpsW1" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <label class="space-ops-field"><span data-i18n="space.ops.w2">Headline, line 2 (in colour)</span><input id="spaceOpsW2" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <label class="space-ops-field"><span data-i18n="space.ops.wSub">The line under it</span><input id="spaceOpsWSub" type="text" maxlength="120" autocomplete="off" spellcheck="false"></label>
+      <p class="night-row-note" data-i18n="space.ops.wNote">Empty: the stand's own words, in every language. Typed words show as typed.</p>
+      <button id="spaceOpsWReset" class="night-btn space-ops-small" type="button" data-i18n="space.ops.wReset">Back to the stand's words</button></div>
+      <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.hours">Opening hours</p>
+      <button id="spaceOpsHours" class="night-tg"><span class="night-vico" data-svg="ops-clock"></span><span class="night-tg-lab"><span data-i18n="space.ops.hours">Work by the clock</span></span><span class="night-tsw"><span></span></span></button>
+      <div class="night-row space-ops-hoursrow"><span class="night-row-lab" data-i18n="space.ops.from">From</span><input id="spaceOpsFrom" class="space-ops-time" type="time" value="09:00"><span class="night-row-lab space-ops-to" data-i18n="space.ops.to">to</span><input id="spaceOpsTo" class="space-ops-time" type="time" value="21:00"></div>
+      <p class="night-row-note" data-i18n="space.ops.hoursNote">Outside these hours: a black screen, no sound, a light load. The stand wakes by itself. Never in the middle of someone's play.</p>
+      <button id="spaceOpsSleepNow" class="night-btn space-ops-small" type="button" data-i18n="space.sleep.now">Sleep now</button></div>
       <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.computer">This computer</p>
       <div class="night-row"><span class="night-row-lab" data-i18n="night.set.quality">Quality</span>
         <div id="nightQualSeg" class="night-seg"><button data-q="full" data-i18n="night.q.detailedShort">Detailed</button><button data-q="reduced" data-i18n="night.q.standard">Standard</button><button data-q="light" data-i18n="night.q.light">Light</button></div></div>
       <div class="night-row space-ops-langrow"><span class="night-row-lab" data-i18n="space.ops.lang">Language</span><select id="spaceOpsLang" class="space-ops-sel" aria-label="Language"></select></div>
-      <button id="spaceOpsFs" class="night-btn space-ops-wide" data-i18n="night.fs.enter">Full screen</button></div>
+      <button id="spaceOpsFs" class="night-btn space-ops-wide" data-i18n="night.fs.enter">Full screen</button>
+      <div class="night-row space-ops-pinrow"><span class="night-row-lab" data-i18n="space.ops.pin">Panel PIN</span><span class="space-ops-pinin"><input id="spaceOpsPinIn" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" aria-label="PIN"><button id="spaceOpsPinSet" class="night-btn" type="button" data-i18n="space.ops.pinSet">Set</button><button id="spaceOpsPinOff" class="night-btn" type="button" data-i18n="space.ops.pinOff">Remove</button></span></div>
+      <p id="spaceOpsPinState" class="night-row-note"></p></div>
       </div>
     </section>
     <section id="spaceOpsPane-sound" class="night-sec night-pane" data-pane="sound" role="tabpanel" aria-labelledby="spaceOpsTab-sound" hidden>
@@ -755,6 +785,13 @@
       <div class="night-row"><span class="night-row-lab" data-i18n="night.set.dots">Hands on screen</span>
         <div id="nightDotsSeg" class="night-seg night-seg-2"><button data-dots="tips" data-i18n="night.set.tips">Fingertips</button><button data-dots="all" data-i18n="night.set.all">All points</button></div></div>
       <button id="nightFieldTg" class="night-tg"><span class="night-vico" data-svg="background"></span><span class="night-tg-lab"><span data-i18n="night.field">Show the full note field</span></span><span class="night-tsw"><span></span></span></button></div>
+      <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.clips">The clip by QR</p>
+      <button id="spaceOpsClips" class="night-tg"><span class="night-vico" data-svg="clip-rec"></span><span class="night-tg-lab"><span data-i18n="space.ops.clips">A clip of each play, by QR code</span></span><span class="night-tsw"><span></span></span></button>
+      <label class="space-ops-field"><span data-i18n="space.ops.clipUrl">Storage address</span><input id="spaceOpsClipUrl" type="url" inputmode="url" placeholder="clips.example.org" autocomplete="off" spellcheck="false"></label>
+      <label class="space-ops-field"><span data-i18n="space.ops.clipKey">Storage key</span><input id="spaceOpsClipKey" type="password" autocomplete="off" spellcheck="false"></label>
+      <button id="spaceOpsClipTest" class="night-btn space-ops-small space-ops-clipbtn" type="button" data-i18n="space.ops.clipTest">Check the connection</button>
+      <p id="spaceOpsClipState" class="night-row-note" role="status"></p>
+      <p class="night-row-note" data-i18n="space.ops.clipsNote">The clip is the game's picture and its sound, never the camera's image. It goes only to the address above, the organiser's own storage. The storage program and its guide: in the operator's guide.</p></div>
       </div>
     </section>
     <section id="spaceOpsPane-hands" class="night-sec night-pane" data-pane="hands" role="tabpanel" aria-labelledby="spaceOpsTab-hands" hidden>
@@ -788,10 +825,24 @@
       <div id="nightWriteBox" class="night-write" hidden><span id="nightWriteAddr" class="night-write-addr"></span>
         <div class="night-btns"><button id="nightWriteCopy" class="night-btn" data-i18n="night.write.copy">Copy address</button><a id="nightWriteMail" class="night-btn night-write-mail" data-i18n="night.write.mail">Open mail app</a></div></div>
       </div>
-      </div></div>
+      </div>
+      <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.remote">Look after it from afar</p>
+      <button id="spaceOpsRemote" class="night-tg"><span class="night-vico" data-svg="ops-now"></span><span class="night-tg-lab"><span data-i18n="space.ops.remote">Send the stand's state</span></span><span class="night-tsw"><span></span></span></button>
+      <label class="space-ops-field"><span data-i18n="space.ops.remoteName">The stand's name</span><input id="spaceOpsRemoteName" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <div id="spaceOpsRemoteBox" class="space-ops-remote" hidden><canvas id="spaceOpsRemoteQr" class="space-ops-remoteqr" width="200" height="200" aria-hidden="true"></canvas>
+        <div class="space-ops-remotetx"><span data-i18n="space.ops.remoteCode">The stand's code</span><b id="spaceOpsRemoteCode" class="space-ops-code"></b><small data-i18n="space.ops.remoteOpen">Scan with your phone: the status page opens with this stand.</small>
+          <a id="spaceOpsRemoteLink" class="night-lnk" target="_blank" rel="noopener" data-i18n="space.ops.remoteLink">Open the status page</a></div></div>
+      <p id="spaceOpsRemoteState" class="night-row-note" role="status"></p>
+      <p class="night-row-note" data-i18n="space.ops.remoteNote">Every 5 minutes, numbers only: the camera, the sound, today's players, the version, what needs attention. No picture, no sound.</p></div>
+      </div>
     </section>
     </div>
     </div>
+  </div>
+  <!-- SPACE-28: the PIN pad before the panel (pin.js) -->
+  <div id="spacePin" class="space-pin" role="dialog" aria-modal="true" aria-labelledby="spacePinMsg" hidden>
+    <div class="space-pin-card"><p id="spacePinMsg" class="space-pin-msg" aria-live="polite"></p><div id="spacePinDots" class="space-pin-dots" aria-hidden="true"></div>
+      <div id="spacePinPad" class="space-pin-pad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button id="spacePinCancel" class="space-pin-x" data-i18n="space.pin.cancel">Cancel</button><button data-d="0">0</button><button data-d="back" class="space-pin-x" data-i18n-title="space.pin.back" title="Erase" aria-label="Erase"><span class="night-vico" data-svg="ops-erase"></span></button></div></div>
   </div>
   <div id="nightClipVeil" class="night-clipveil" hidden></div>
   <div id="nightClip" class="night-card night-glass night-clipcard" role="dialog" aria-modal="true" aria-labelledby="nightClipTitle" hidden>

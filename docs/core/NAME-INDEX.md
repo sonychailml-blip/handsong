@@ -864,6 +864,11 @@ NIGHT-4: THE MUSIC BED v2's DRIVER (live and offline).
 - fn (6): `bed2Load`, `bed2On`, `bed2Off`, `bed2Volume`, `bed2Tick`, `bed2Plan`
 - → ./sound/bed2.js (1): `bed2Stats`
 
+## apps/space/brand.js
+SPACE-28 — THE CLIENT'S OWN COLOUR AND WORDS (the operator's panel, Screen page; the founder, 2026-12-09).
+- const (11): `BRAND`, `lumOf`, `contrastOf`, `mixHex`, `brandInk`, `brandOnChange`, `brandOf`, `brandShown`, `brandStage`, `brandWords`, `brandDbg`
+- fn (4): `brandLift`, `brandSet`, `brandWordsSet`, `brandWire`
+
 ## apps/space/calib.js
 NIGHT-2 stage 2: the hand's calibration screens over CORE-1's engine (core/handcal.js; design docs/night/design/NIGHT-2-calibration/DESIGN.md).
 - const (8): `CAL_KEY`, `CAL_OPEN`, `travelS`, `travelPos`, `fxV`, `fxPos`, `calActive`, `calDbg`
@@ -878,6 +883,16 @@ NIGHT-10 — CHOOSING THE CAMERA (Settings → Camera).
 NIGHT-7 — THE FIRST CARDS: after the calibration offer on a first start (and from Settings → «How to play»), four short cards with simple drawn pictures, written from the real gestures (core/gestur…
 - const (7): `cardsEnvNow`, `CARDS_KEY`, `cardsDue`, `cardsDone`, `cardsOpen`, `cardsDbg`, `cardsEnvDbg`
 - fn (2): `cardsShow`, `cardsWire`
+
+## apps/space/check.js
+SPACE-28 — THE CHECK BEFORE OPENING (the operator's «Now» page; the founder, 2026-12-09).
+- const (5): `CHECK`, `checkBusy`, `checkLast`, `checkSoundDoor`, `checkDbg`
+- fn (2): `checkJudge`, `checkRun`
+
+## apps/space/clips.js
+SPACE-29 — THE PLAYER'S CLIP BY QR (the founder, 2026-12-09: variant B — each play recorded whole; the organiser chooses where the clips live).
+- const (7): `CLIPS`, `clipsOnChange`, `clipsSettings`, `clipPage`, `clipsCounts`, `clipsCardDbg`, `clipsDbg`
+- fn (7): `clipsBase`, `clipsSet`, `clipsWhyNot`, `clipsDrawQr`, `clipsMode`, `clipsPing`, `clipsWire`
 
 ## apps/space/coach.js
 NIGHT-11 part 4 — PLAY FIRST, TEACH INSIDE: the DOM side of the one coaching line (the law: pure/coach.js).
@@ -1005,7 +1020,7 @@ NIGHT-17 (a copy of Light's LIGHT-30/31 law; part 2's «reverb» is Night's «de
 ## apps/space/lifecycle.js
 NIGHT-11 part 1 — WHEN THE PHONE LOOKS AWAY (audit W1, W2, W3).
 - const (4): `lifeSoundOn`, `lifeDbg`, `lifeLockDropDbg`, `lifeOldDbg`
-- fn (1): `lifeStart`
+- fn (2): `lifeStart`, `lifeHold`
 
 ## apps/space/logo.js
 SPACE-10 — THE CLIENT'S LOGO: a picture the operator chooses on this device (the operator's panel), shown in the top-right corner — large on the waiting screen, smaller while someone plays.
@@ -1027,13 +1042,18 @@ NIGHT-11 — ONE NOTICE LINE for what needs a tap now: the sound stopped by the 
 
 ## apps/space/ops.js
 SPACE-9 — THE OPERATOR'S PANEL.
-- const (6): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `opsOpen`, `opsDbg`
+- const (7): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `opsOpen`, `opsOnClose`, `opsDbg`
 - fn (5): `opsShow`, `opsTab`, `opsSpan`, `opsState`, `opsWire`
 
 ## apps/space/persist.js
 NIGHT-15: ASK ONCE TO KEEP NIGHT'S FILES (pure/persist.js decides).
 - const (1): `persistDbg`
 - fn (3): `persistAsk`, `persistSoon`, `persistInfo`
+
+## apps/space/pin.js
+SPACE-28 — A PIN FOR THE OPERATOR'S PANEL (optional; the founder, 2026-12-09).
+- const (5): `PIN`, `pinValid`, `pinOn`, `pinDbg`, `pinUnlockDbg`
+- fn (4): `pinSet`, `pinClose`, `pinAsk`, `pinWire`
 
 ## apps/space/pure/ambience.js
 THE AMBIENCE'S SEEDED LAWS (RUN 7, C4c; docs/night/QUALITY.md points 1, 5, 8; Night's own since CORE-7): pure (rule #36), node-tested (data row «NIGHT cricket schedule (app)»).
@@ -1156,6 +1176,11 @@ SPACE-3 — ONE PLAYER (pure; the data row «SPACE one player (app)»): of the h
 - const (2): `PLAYER`, `handSizeOf`
 - fn (2): `playerKeep`, `playerFilter`
 
+## apps/space/pure/qr.js
+SPACE-29 — A QR CODE, OUR OWN (written from the published standard, ISO/IEC 18004: byte mode, error correction level M, versions 1–10 — up to 213 bytes, enough for a clip's address).
+- const (3): `QR`, `qrFormatBits`, `qrVersionBits`
+- fn (5): `rsEcc`, `qrVersionFor`, `qrCodewords`, `qrPenalty`, `qrMatrix`
+
 ## apps/space/pure/quality.js
 NIGHT-16 — THE QUALITY CHOICE: one control, heaviest to lightest.
 - const (4): `QUALITIES`, `qualityFrom`, `qualityState`, `firstQualityOf`
@@ -1184,6 +1209,11 @@ RAIN-R1 — THE RAIN'S START SCREEN IS ALIVE: a few drops slide down the glass o
 DESIGN-1 part D: THE START SCREEN'S STILL AND THE REVEAL — the law (pure, rule #36; data row «NIGHT start still (app)»).
 - const (9): `STILL`, `STILL_PHASES`, `stillEase`, `stillDot`, `stillFile`, `stillTan`, `stillWidest`, `stillVeilMax`, `DOT`
 - fn (7): `stillPhase`, `stillLook`, `stillFit`, `stillVeil`, `dotFlare`, `dotGate`, `dotFlight`
+
+## apps/space/remote.js
+SPACE-30 — THE STAND LOOKED AFTER FROM AFAR (the founder, 2026-12-09).
+- const (7): `REMOTE`, `remoteOnChange`, `remoteSettings`, `remotePage`, `remoteCounts`, `remoteDbg`, `remotePosterDbg`
+- fn (5): `remoteSnapshot`, `remoteSend`, `remoteSet`, `remoteNewCode`, `remoteStart`
 
 ## apps/space/roomdoors.js
 RAIN-4: A ROOM'S OWN MUSIC — the shell's doors (core/legacy-ui/ui.js shellDoors) seen through the current room.
@@ -1534,7 +1564,7 @@ CORE-20: Night fetches only the modes it plays — every room's moods and the pa
 
 ## apps/space/scene/host.js
 THE SCENE HOST and Night's BACKGROUNDS (VIS1b, RUN 6; Night's own since CORE-8 — the shared UI reaches it through hooks.scene).
-- const (36): `BACKGROUNDS`, `sceneRoomAdd`, `sceneRoomRemove`, `sceneRooms`, `sceneRoom`, `sceneRoomSet`, `SCENE_LEVEL_DEFAULT`, `SCENE_FADE`, `scenePausing`, `sceneParDbg`, `COMPILE_LOG`, `sceneFrameTap`, `sceneFlyPick`, `sceneFlyAt`, `sceneFlyLand`, `sceneRestDbg`, `sceneLitDbg`, `sceneHeardDbg`, `backgroundOf`, `sceneLightInPlace`, `setSceneLight`, `sceneLevel`, `sceneShadowDbg`, `sceneOptDbg`, `sceneInfo`, `sceneRoomDbg`, `sceneLostDbg`, `sceneStartLevelDbg`, `sceneHoldDbg`, `sceneGuardDbg`, `sceneLevelDbg`, `sceneHeldDbg`, `sceneProgramsDbg`, `sceneClockDbg`, `sceneBedDbg`, `sceneOpenDbg`
+- const (37): `BACKGROUNDS`, `sceneRoomAdd`, `sceneRoomRemove`, `sceneRooms`, `sceneRoom`, `sceneRoomSet`, `SCENE_LEVEL_DEFAULT`, `SCENE_FADE`, `scenePausing`, `sceneParDbg`, `COMPILE_LOG`, `sceneFrameTap`, `sceneSleep`, `sceneFlyPick`, `sceneFlyAt`, `sceneFlyLand`, `sceneRestDbg`, `sceneLitDbg`, `sceneHeardDbg`, `backgroundOf`, `sceneLightInPlace`, `setSceneLight`, `sceneLevel`, `sceneShadowDbg`, `sceneOptDbg`, `sceneInfo`, `sceneRoomDbg`, `sceneLostDbg`, `sceneStartLevelDbg`, `sceneHoldDbg`, `sceneGuardDbg`, `sceneLevelDbg`, `sceneHeldDbg`, `sceneProgramsDbg`, `sceneClockDbg`, `sceneBedDbg`, `sceneOpenDbg`
 - fn (11): `loadThree`, `sceneOpen`, `sceneFadeOut`, `sceneSwitch`, `sceneClose`, `sceneRest`, `setBackground`, `setSceneLevel`, `sceneSnapDbg`, `sceneShotDbg`, `sceneLoseDbg`
 
 ## apps/space/scene/lightskip.js
@@ -1551,6 +1581,11 @@ DESIGN-1 part C: THE SETTINGS IN THREE SHORT TABS — Sound · Picture · Hands 
 RUN 7 (C6 + C11, Night plan §5; docs/night/QUALITY.md points 4, 5, 6, 9, 10) — THE NIGHT SHELL (DOM side; the logic is core/nightui.js).
 - const (14): `LEAN_PATH`, `MUSIC_KEYS`, `musicModeOf`, `firstGpu`, `REACH`, `spaceLessonDbg`, `spaceTimbreDbg`, `spaceMusicDbg`, `nightAudioSessionDbg`, `nightEarlyDbg`, `qualityOf`, `nightClockDbg`, `nightShellDbg`, `nightSleepDbg`
 - fn (6): `nightShellWire`, `nightShellFace`, `spaceMixDbg`, `nightMusicHoldDbg`, `qualitySet`, `nightLabelsDbg`
+
+## apps/space/sleep.js
+SPACE-28 — THE STAND'S HOURS (the operator's panel, Screen page; the founder, 2026-12-09: «works from 9:00 to 21:00»).
+- const (10): `SLEEP`, `minOf`, `sleepOnChange`, `sleepHours`, `sleepOn`, `sleepWokenUntil`, `sleepOpenNow`, `sleepDbg`, `sleepClockDbg`, `sleepResetDbg`
+- fn (6): `hoursInside`, `sleepSet`, `sleepWake`, `sleepNow`, `sleepCancel`, `sleepStart`
 
 ## apps/space/sound/ambience.js
 THE ROOMS' AMBIENCE (RUN 7, C4c; Night's own since CORE-7): drone + wind + distant crickets + one soft echo (NIGHT-8: + the stream), built from a room's NATURE recipe (the forest's: apps/night/room…
@@ -1578,7 +1613,7 @@ SPACE-18 step 3 — THE LOOKS' OWN BACKDROPS (no WebGL; drawn by the scene host'
 
 ## apps/space/stand.js
 SPACE-2 — THE STAND LOOP: the waiting screen, the play, the return.
-- const (13): `STAND`, `standOnReset`, `standOnPlayer`, `standIdle`, `standWaiting`, `standDbg`, `standOps`, `standOnOps`, `standOpsShow`, `standResetDbg`, `standOpsDbg`, `standHandsDbg`, `standAwayDbg`
+- const (14): `STAND`, `standOnReset`, `standOnPlayer`, `standOnMode`, `standIdle`, `standWaiting`, `standDbg`, `standOps`, `standOnOps`, `standOpsShow`, `standResetDbg`, `standOpsDbg`, `standHandsDbg`, `standAwayDbg`
 - fn (3): `standStart`, `standFrame`, `standWire`
 
 ## apps/space/start.js
@@ -1589,6 +1624,11 @@ NIGHT-11 part 2 — THE START'S OWN WORDS (audit W4, W9).
 ## apps/space/startbg.js
 SPACE-18 step 5 — THE START PAGE'S OWN PICTURE: the look's light (Beam: a stage light on a ring on the floor; Gallery: a dark hall) behind the start card, drawn by stage.js into a canvas of the sta…
 - const (1): `startBgDbg`
+
+## apps/space/status.js
+SPACE-30 — THE STANDS' STATUS PAGE (status.html; opened on the operator's phone).
+- const (2): `STATUS`, `statusDbg`
+- fn (1): `standView`
 
 ## apps/space/still.js
 DESIGN-1 part D: THE START SCREEN'S STILL, ITS LIGHTS AND THE REVEAL (the law: pure/still.js).
@@ -2800,6 +2840,10 @@ SPACE-23 / CORE-37 — row «SPACE room sound (EQ)».
 SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — its profile (profile.space) applied, its own storage namespace, its own name on the page and in the manifest, no Night name o…
 - fn (1): `checkSpaceIdentity`
 
+## tools/probes/space/kit.js
+SPACE-28 — inside row «SPACE stand page»: the client's colour and words, the opening hours, the check before opening, the panel's PIN.
+- fn (1): `checkKit`
+
 ## tools/probes/space/loud.js
 SPACE-23 — row «SPACE loudness even».
 - const (1): `LOUD_BAND`
@@ -2809,7 +2853,7 @@ SPACE-23 — row «SPACE loudness even».
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_571 modules, 4704 exported names._
+_580 modules, 4793 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

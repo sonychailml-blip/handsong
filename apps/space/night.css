@@ -13,8 +13,8 @@
   --night-brand:var(--space-brand); --night-on-brand:var(--space-on-brand);   /* UI-1: the brand's light IS the room's tint (Begin, the emblem's dot, the subtitle, the start's dot): lime in the forest, amber in the rain */
   --space-brand:#ffc978; --space-on-brand:#1a1206; --space-ui:var(--space-brand); --space-on-ui:var(--space-on-brand); --space-gallery-brand:#f2efe8; --space-gallery-on-brand:#141414;
   --space-beam-surface:rgba(20,17,14,.6); --space-beam-surface-plain:rgba(13,11,9,.95); --space-gallery-surface:rgba(30,31,33,.6); --space-gallery-surface-plain:rgba(22,23,25,.96);
-  --space-card:rgba(8,8,8,.92); --space-card-line:rgba(255,201,120,.25); --space-card-r:28px; --space-card-align:center; --space-card-items:center; --space-kick-ink:var(--space-brand);
-  --space-go-r:999px; --space-go-glow:0 0 60px rgba(255,201,120,.35); --space-foot-justify:center; --space-gallery-card:#121315; --space-gallery-card-line:rgba(255,255,255,.1);   /* SPACE-18: the stand's own light (look «Beam»), no longer the room's tint — the brand stays when the room changes; every interface accent (--space-ui) is the brand: the room's tint (--night-tint, set by tint.js) colours only the room's own drawing — the hand, the glow */
+  --space-card:rgba(8,8,8,.92); --space-card-line:color-mix(in srgb, var(--space-brand) 25%, transparent); --space-card-r:28px; --space-card-align:center; --space-card-items:center; --space-kick-ink:var(--space-brand);
+  --space-go-r:999px; --space-go-glow:0 0 60px color-mix(in srgb, var(--space-brand) 35%, transparent); --space-foot-justify:center; --space-gallery-card:#121315; --space-gallery-card-line:rgba(255,255,255,.1);   /* SPACE-18: the stand's own light (look «Beam»), no longer the room's tint — the brand stays when the room changes; every interface accent (--space-ui) is the brand: the room's tint (--night-tint, set by tint.js) colours only the room's own drawing — the hand, the glow */
   --night-tint:#c8f56a; --night-on-tint:#0b1205;   /* the forest's tint (its record); a room's own replaces it at run time */
   --night-accent:var(--space-ui);   /* the accent parts of the drawn icons (core/icons.js reads this name): they follow the room */
   --night-surface:rgba(20,28,44,.52); --night-surface-plain:rgba(12,17,28,.94); --night-hairline:rgba(200,215,240,.20); --night-raised:rgba(255,255,255,.06);
@@ -715,3 +715,73 @@ body.night-boot #start #loadmsg:empty{ display:none; }
 :root{ --space-drift-scale:1.03; }
 #scene, #canvas, #nightShell .space-logo, #nightShell .night-bars, #start.on .startCard, .space-start-bg{ animation:space-drift var(--space-drift-t) ease-in-out infinite; }
 #scene, #canvas, .space-start-bg{ scale:var(--space-drift-scale); }
+/* SPACE-28 — the client's colour and words, the opening hours, the check before opening, the PIN pad, the stand asleep */
+:root{ --space-sw:34px; --space-sleep-bg:#000; --space-pin-key:clamp(64px, 11vh, 96px); --space-pin-fs:clamp(26px, 4.4vh, 40px); --space-pin-dot:18px; --space-pin-shake:6px;
+  --space-ops-sw:transparent; --space-bad:#ff8a7a; --space-check-bar:6px; --space-pin-shake-t:.4s; --space-bad-glow:0 0 var(--space-ops-dot) var(--space-bad); }
+#nightShell .space-sleep{ position:fixed; inset:0; background:var(--space-sleep-bg); pointer-events:auto; cursor:none; }
+#nightShell .space-sleep[hidden]{ display:none; }
+.space-ops [data-pane="now"] > .space-ops-grid + .space-ops-grid{ margin-top:var(--night-pad); }
+.space-ops-grid .space-ops-statebox{ margin-top:0; }
+.space-ops-sleep{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--night-gap-sm) var(--night-gap); margin:0 0 var(--night-pad); padding:var(--night-pad) var(--night-pad-lg);
+  border:1px solid var(--space-ui); border-radius:var(--space-ops-box-r); font-size:var(--night-fs-value); color:var(--night-ink); background:color-mix(in srgb, var(--space-ui) 7%, transparent); }
+.space-ops-sleep > span{ flex:1 1 16em; }
+#nightShell .space-ops-sleep .night-btn{ flex:none; padding:0 var(--night-pad-lg); }
+.space-ops-sleep[hidden]{ display:none; }
+.space-ops-checkbar{ height:var(--space-check-bar); margin:var(--night-gap) 0 0; border-radius:var(--night-r-pill); background:var(--night-hairline); overflow:hidden; }
+.space-ops-checkbar i{ display:block; height:100%; width:0; background:var(--space-ui); transition:width 200ms linear; }
+.space-ops-checklist{ list-style:none; margin:var(--night-gap) 0 0; padding:0; display:grid; gap:var(--night-gap); }
+.space-ops-checklist li{ display:grid; grid-template-columns:var(--space-ops-dot) minmax(0,1fr); column-gap:var(--night-gap); align-items:baseline; font-size:var(--night-fs-value); color:var(--night-ink); }
+.space-ops-checklist li::before{ content:""; width:var(--space-ops-dot); height:var(--space-ops-dot); border-radius:50%; background:var(--space-ok); box-shadow:var(--space-ok-glow); align-self:center; }
+.space-ops-checklist li.warn::before{ background:var(--night-warm); box-shadow:var(--space-warn-glow); }
+.space-ops-checklist li.bad::before{ background:var(--space-bad); box-shadow:var(--space-bad-glow); }
+.space-ops-checklist small{ grid-column:2; margin-top:var(--night-gap-sm); font-size:var(--night-fs-small); line-height:var(--night-lh); color:var(--night-ink-dim); }
+.space-ops-swatches{ flex:1 1 18em; display:flex; flex-wrap:wrap; gap:var(--night-gap-sm); margin:var(--night-gap-sm) 0; }
+#nightShell .space-ops-sw{ width:var(--space-sw); height:var(--space-sw); min-width:var(--space-sw); padding:0; border-radius:50%; border:2px solid var(--night-hairline); background:var(--space-ops-sw); cursor:pointer; }
+#nightShell .space-ops-sw[data-id="look"]{ width:auto; padding:0 var(--night-gap); border-radius:var(--night-r-pill); background:var(--night-raised); color:var(--night-ink); font:inherit; font-size:var(--night-fs-small); }
+#nightShell .space-ops-sw.on{ border-color:var(--night-ink); box-shadow:var(--night-tint-ring); }
+.space-ops-brandin{ flex:1 1 18em; display:flex; align-items:center; gap:var(--night-gap); }
+.space-ops-brandin input[type="color"]{ width:calc(var(--space-sw) * 1.6); height:var(--space-sw); padding:0; border:1px solid var(--night-hairline); border-radius:var(--night-r-card); background:none; cursor:pointer; }
+.space-ops-brandprev{ display:inline-flex; align-items:center; min-height:var(--space-sw); padding:0 var(--night-pad-lg); border-radius:var(--space-go-r); background:var(--night-brand); color:var(--night-on-brand); font-weight:var(--night-fw-bold); font-size:var(--night-fs-value); }
+.space-ops-field{ display:grid; gap:var(--night-gap-sm); margin:var(--night-gap) 0 0; font-size:var(--night-fs-small); color:var(--night-ink-dim); }
+.space-ops-field input, .space-ops-time, .space-ops-pinin input{ min-height:var(--space-ops-ctl); padding:0 var(--night-gap); border-radius:var(--night-r-card); border:1px solid var(--night-hairline);
+  background:var(--night-raised); color:var(--night-ink); font:inherit; font-size:var(--night-fs-value); }
+.space-ops-field input:focus, .space-ops-time:focus, .space-ops-pinin input:focus{ outline:2px solid var(--space-ui); outline-offset:0; }
+.space-ops-hoursrow{ flex-wrap:wrap; align-items:center; gap:var(--night-gap); }
+.space-ops .space-ops-hoursrow .space-ops-to{ flex:none; }
+.space-ops-time:disabled{ opacity:.45; }
+.space-ops-pinin{ flex:1 1 18em; display:flex; flex-wrap:wrap; gap:var(--night-gap-sm); align-items:center; }
+.space-ops-pinin input{ width:6em; letter-spacing:.3em; text-align:center; }
+#nightShell .space-pin{ position:fixed; inset:0; display:grid; place-items:center; background:var(--space-ops-veil); pointer-events:auto; }
+#nightShell .space-pin[hidden]{ display:none; }
+.space-pin-card{ padding:var(--night-pad-lg); border-radius:var(--space-ops-r); background:var(--night-surface-plain); border:1px solid var(--night-hairline); box-shadow:var(--night-shadow); text-align:center; }
+.space-pin-msg{ margin:0 0 var(--night-pad); font-size:var(--night-fs-value); color:var(--night-ink); min-height:1.4em; }
+.space-pin-dots{ display:flex; justify-content:center; gap:var(--night-pad); margin:0 0 var(--night-pad-lg); }
+.space-pin-dots i{ width:var(--space-pin-dot); height:var(--space-pin-dot); border-radius:50%; border:2px solid var(--night-ink-dim); }
+.space-pin-dots i.on{ background:var(--space-ui); border-color:var(--space-ui); }
+.space-pin-dots.shake{ animation:space-pin-shake var(--space-pin-shake-t) linear 1; }
+@keyframes space-pin-shake{ 25%{ transform:translateX(calc(var(--space-pin-shake) * -1)); } 75%{ transform:translateX(var(--space-pin-shake)); } }
+.space-pin-pad{ display:grid; grid-template-columns:repeat(3, var(--space-pin-key)); gap:var(--night-gap); }
+#nightShell .space-pin-pad button{ width:var(--space-pin-key); height:var(--space-pin-key); border-radius:50%; border:1px solid var(--night-hairline); background:var(--night-raised); color:var(--night-ink);
+  font-family:var(--night-font-display); font-size:var(--space-pin-fs); cursor:pointer; display:grid; place-items:center; }
+#nightShell .space-pin-pad button:disabled{ opacity:.35; }
+#nightShell .space-pin-pad button.space-pin-x{ border-color:transparent; background:none; font-family:var(--night-font-body); font-size:var(--night-fs-small); color:var(--night-ink-dim); }
+/* SPACE-29 — the player's clip by QR on the waiting screen: the code on white (a quiet zone of its own), the words beside it */
+:root{ --space-qr:clamp(170px, 26vh, 300px); --space-qr-r:16px; --space-qr-pad:14px; --space-qr-bg:#fff; --space-qr-w:clamp(160px, 18vw, 300px); }
+#nightShell .space-clipqr{ position:absolute; right:var(--space-pad); bottom:var(--space-pad); display:flex; align-items:center; gap:var(--night-pad); padding:var(--space-qr-pad);
+  border-radius:var(--space-qr-r); background:var(--night-surface-plain); border:1px solid var(--space-card-line); box-shadow:var(--night-shadow); pointer-events:none; }
+#nightShell .space-clipqr[hidden]{ display:none; }
+.space-clipqr-cv{ width:var(--space-qr); height:var(--space-qr); border-radius:calc(var(--space-qr-r) * .5); background:var(--space-qr-bg); image-rendering:pixelated; }
+.space-clipqr-tx{ display:flex; flex-direction:column; gap:var(--night-gap-sm); max-width:var(--space-qr-w); font-family:var(--night-font-body); color:var(--night-ink); }
+.space-clipqr-tx b{ font-family:var(--night-font-display); font-size:var(--space-fs-sub); font-weight:var(--night-fw-bold); color:var(--night-brand); }
+.space-clipqr-tx span{ font-size:var(--night-fs-value); line-height:var(--night-lh); }
+.space-clipqr-tx small{ font-size:var(--night-fs-small); line-height:var(--night-lh); color:var(--night-ink-dim); }
+@media (max-aspect-ratio: 6/5){ #nightShell .space-clipqr{ left:var(--space-pad); right:var(--space-pad); bottom:auto; top:calc(var(--space-pad) * 2.4); justify-content:center; } }
+#nightShell .space-ops-clipbtn{ margin-top:var(--night-gap); }
+/* SPACE-30 — looked after from afar: the stand's code large, a QR to the status page beside it */
+:root{ --space-remote-qr:120px; --space-code-fs:clamp(22px, 3vh, 30px); }
+.space-ops-remote{ display:flex; align-items:center; gap:var(--night-pad); margin-top:var(--night-gap); }
+.space-ops-remote[hidden]{ display:none; }
+.space-ops-remoteqr{ flex:none; width:var(--space-remote-qr); height:var(--space-remote-qr); border-radius:var(--night-r-card); background:var(--space-qr-bg); image-rendering:pixelated; }
+.space-ops-remotetx{ display:flex; flex-direction:column; gap:var(--night-gap-sm); min-width:0; font-size:var(--night-fs-small); color:var(--night-ink-dim); }
+.space-ops-code{ font-family:var(--night-font-display); font-size:var(--space-code-fs); letter-spacing:.12em; color:var(--night-ink); font-variant-numeric:tabular-nums; }
+.space-ops-remotetx .night-lnk{ margin:0 !important; }

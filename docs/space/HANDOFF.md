@@ -17,34 +17,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   `e1c8d581b206ac60.vercel-dns-017.com` (DNS only). Publish: `git push origin dev:space-release`.
 - `SPACE-6` … `SPACE-9` (2026-12-07/08): the lesson, the chosen look, the first look's fixes, the operator's panel — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-6 … SPACE-9», at SPACE-26).
 - `SPACE-10` … `SPACE-13` (2026-12-08): the client's logo, the counter and report, screen care, the operator's guide — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-10 … SPACE-13», at SPACE-27).
-- `SPACE-14` (2026-12-08): the soak (scratch scripts `tools/.out/space-14/soak.mjs`, `fast.mjs`, `fast2.mjs`). 48 min of synthetic players
-  (the session ended there): 0 errors, 0 crashes, audio steady, heap after GC +~4.5 MB/h. Targeted: 150 players → listeners and nodes flat,
-  ~8 KB heap per player; panel and room switches → flat (+0.3 MB per room switch). Open: a full 10-hour run
-  (`node tools/.out/space-14/soak.mjs 600 long`, in any terminal).
-- `SPACE-15` (2026-12-08, the founder's four points): (1) the FIRST hand in view plays the notes, the second shapes the sound, left or right
-  alike (`handorder.js`, law `pure/handorder.js`: last in boot's `frameFilter`, each hand's label rewritten by its job; jobs follow the palm's
-  place; a lone effects hand at rest takes the notes after 0.5 s). The stand's lesson names no side (`space.learn.raise/raiseOther/effects`,
-  eight languages). (2) The depth reached only half the bar: SPACE-3's `REACH=0.5` → 1, and an uncalibrated stand's depth was the laptop law
-  (full at 2 m) → each player's own near point (their nearest reach, smoothed) fed to the core's calibrated law (CORE-35 `near`). (3) Both
-  sensitivities start at the top (2×; once per device and after «reset», `handsong.space.standSens`); the travel slider works uncalibrated.
-  (4) The demo's hand: its points came from the probes' pose (fingers fanned from the pinch point) under a silhouette of another shape → both
-  now from the showing hand's law (`learnhand.ghostPoints`, + `roll`), fingers curl in/out over 90/80 ms, the hand leans and sways.
-  Rows: «SPACE hand order (app)», «SPACE demo play (app)» + the drawn hand read by the core's pinch rule (and its CONTROL).
-  15b: the lesson's showing hand is drawn for the hand that really plays (each track votes the camera's left/right; `handSides()`), the other
-  one for the effects steps.
-- `SPACE-16` (2026-12-08, the founder: «do all that can be done now», after the market notes `docs/space/MARKET.md`): (1) busy hours — the
-  panel's «Busy hours: three steps instead of six» (shown while the lesson is on; `handsong.space.standShort`): raise → pinch → echo, each step
-  passing after 8 s at most (`LEARN.standShort`, `standShortMs`, `standPlan`), about half a minute. (2) Burn-in: the bars the demo's hand shows
-  drift with the waiting words. (3) The site's Space page answers the venues' questions (SITE-14). Rows: «SPACE lesson per player (app)» +3
-  (busy hours, its CONTROL), browser «SPACE stand page» + the busy-hours switch. Open, the founder's: auto-start after a restart (rule #1), a
-  take-home clip by QR (rule #33), duo play; a real-stand test; the 10-hour soak.
-- `SPACE-17` (2026-12-08, the founder: «the look as now, more hands recognised, more hands play notes»; + `CORE-36`): up to four hands at once.
-  `main.js`: `boot({ maxHands:4 })` (the detector's third model, CORE-36) and `setOwnPerHand(true)` (each hand its own live voices). The order
-  (`pure/handorder.js`): the oldest play hand is the lead (depth, lesson); a new hand shapes the sound only while none does and it looks like the
-  lead's own other hand (not the lead's camera side, within 7 hand sizes, a like size); every other hand plays notes. Labels: the lead keeps
-  the play label, other play hands get it with their track number ('Right#3'). Voices (profile): firefly 16, handpan 8, singing bowl 6. The
-  player filter already kept every hand of like size (people side by side), unchanged. Rows: «SPACE hand order (app)» 29 cases; browser
-  «SPACE stand page» + four hands asked, three hands on three owners (CONTROL by side: one). Open: the cost of four hands on a real stand computer.
+- `SPACE-14` … `SPACE-17` (2026-12-08): the soak, hand order and depth, busy hours, four hands — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-14 … SPACE-17», at SPACE-28).
 - `SPACE-18` steps 1–3 (2026-12-08): the ring mark, Inter, the amber brand, the looks Beam | Gallery, the backgrounds Room | Simple — full text moved to `archive/HANDOFF-history.md` («SPACE-18 steps 1–3»).
 - `SPACE-18` step 4 (2026-12-08, the founder: «make it most convenient for the operator»): ONE operator panel in five tabs — Stand (look,
   background, room, logo, language, quality, full screen), Sound (sound, new per player, mood, music, music level, room sounds, the music's
@@ -131,3 +104,25 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   the game». Every control kept its id and wiring (a script compared the old and new markup: no id lost). Mocks and shots:
   `tools/.out/space-27/` (option-*, now-* before, final-* after). Row «SPACE stand page» proves every control is seen on its page (CONTROL:
   one hidden is caught), the quick copies drive the real settings, the numbers, the state, the badge, the clock. 22 new keys × 8 languages.
+- `SPACE-28` (2026-12-09, the founder: «do everything we planned», 6 hours): the venue's own stand. **Colour** (`brand.js`): ten presets
+  + any colour (Screen page «Colour and words»), the ink on it chosen by contrast (WCAG), a too-dark colour lifted to luminance 0.2; drives
+  `--space-brand`/`--space-on-brand` and the beam's tints (`stage.js beamCol`). **Own words** for the waiting screen (two lines + a small one,
+  empty = ours in every language). **Opening hours** (`sleep.js`, Screen page): outside them, once the stand waits and the console is closed,
+  it sleeps — black screen (`#spaceSleep`), no WebGL frames (`scene/host.js sceneSleep`), no detection (`main.js detectPause`), sound
+  suspended (`lifecycle.js lifeHold`); a tap wakes it for an hour; «Sleep now». **Pre-open check** (`check.js`, Now page): 5 s — camera
+  frames, picture fps, sound running + a three-note test; green/amber per line. **PIN** (`pin.js`, «This computer»): 4 digits before the
+  console opens; 5 wrong → 30 s wait; `?resetpin` in the address clears it. Rows: `tools/probes/space/kit.js` (called from «SPACE stand page»).
+- `SPACE-29` (2026-12-09, the founder chose variant B): **a clip by QR** (`clips.js`, Players page; off by default). Each play is filmed by
+  `film.js` (the room only — never the camera's image; ≤ 180 s, ≥ 6 s), PUT to the VENUE'S OWN storage (`<address>/clips/<id>.mp4`, a
+  Bearer key; typed in the panel; https only, an address without a scheme taken as https), then the waiting screen shows a QR to
+  `<address>/v/<id>` for 20 s with «The clip has no camera image; it is kept by the organiser». Our own QR encoder `pure/qr.js` (ISO/IEC
+  18004, byte mode, ECC M, v1–10; checked against an outside decoder in a scratch run; data row «SPACE QR code (app)»). The storage program:
+  `tools/space-clips/server.mjs` (zero dependencies; clips deleted after DAYS, default 14; page ru/en; `README.ru.md`/`README.md`, check
+  `node tools/space-clips/check.mjs`). ⛳ Space's CSP `connect-src 'self' https:` (the founder's decision; static check 16 holds Space to
+  its own line, Full/Night/Light unchanged; the runner's CSP control uses an http host for Space).
+- `SPACE-30` (2026-12-09): **looked after from afar** (`remote.js`, Report page; off by default). Switched on: a code `ABCD-EFGH` + a secret,
+  every 5 min a post of numbers only (frames, light, sound, players, minutes, clips, version, asleep) to OUR `/api/status` (root `api/status.mjs`,
+  answers only in the Space project; the first post claims the code with the secret's hash; kept 7 days); the panel shows the code, a QR and
+  the link to `status.html#c=CODE` (green / amber / grey dots, several codes). Storage: Upstash Redis via the Vercel marketplace (env
+  `KV_REST_API_URL`/`KV_REST_API_TOKEN`) — ⚠️ the founder must add it once (terms need a person). Register «upstash-redis-status».
+  Check `node tools/space-status-check.mjs`. Open: a real phone scanning a real clip; the storage on a real server; Upstash connected.

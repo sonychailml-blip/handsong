@@ -70,6 +70,38 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   Google Sheets: one table by day, one by hour). **Clear the counts** — press twice — before a new event. Licences; Write to us.
 - The panel closes by itself after a minute, or with **Back to the game** (bottom left), the cross or the Escape key.
 
+## Your colour and your words (Screen page)
+- **Colour and words**: ten ready colours or your own (the colour field). The text on it turns dark or light by itself so it is always
+  readable; a very dark colour is lifted a little so the light still shows. The waiting screen's two lines and its small line can be your
+  own words (up to 40, 40 and 120 letters); an empty field brings back ours, in every language. **Back to the stand's words** clears all three.
+
+## Opening hours (Screen page)
+- **Opening hours** (switch **Work by the clock**): from … to … . Outside them, once nobody plays and the panel is closed, the stand sleeps: a black screen, no picture
+  drawn, the camera not read, the sound paused. A touch or a click wakes it for an hour. **Sleep now** sends it to sleep at once (the Now page: **Wake for an hour**). The
+  Now page says when it sleeps and wakes.
+
+## The check before opening (Now page)
+- **Check the stand** (5 seconds): the camera's frames a second, the picture's speed, the sound — each line green or amber with a short
+  advice — and a three-note test sound. Do it each morning before the doors open.
+
+## The PIN (Screen page, «This computer»)
+- Four digits asked before the panel opens (so a visitor who finds the corner cannot change anything). Five wrong tries → a 30-second wait.
+  **Remove** turns it off. Forgot it: open the stand's address with `?resetpin` at the end — the PIN is cleared.
+
+## A clip by QR (Players page, optional, off by default)
+- When it is on, each play is filmed — the room and the music only, **never the camera's image** — and sent to **your own storage**.
+  After the play the waiting screen shows a QR code for 20 seconds; the player scans it and gets the clip on the phone. Under the code:
+  «The clip has no camera image; it is kept by the organiser».
+- Your storage is a small program from us (`tools/space-clips/`, instructions inside, 15–30 minutes with a technician): it keeps the
+  clips and deletes each after 14 days (you can change it). In the panel type its **address** and **key**, then **Check the connection**.
+- Without the internet the clip is not made and the code does not show; the stand plays as usual.
+
+## Watching the stand from afar (Report page, optional, off by default)
+- **Send the stand's state** (box «Look after it from afar»): the stand gets a code (like `K7QM-3XPA`) and every 5 minutes sends a few numbers — camera frames,
+  light, sound, players today, minutes, clips, version, asleep — to Handsong. No picture, no sound, nothing about people.
+- Scan the QR in the panel (or open its link) on your phone: a page with a dot for each stand — green: all well; amber: something needs
+  you or no news for over 12 minutes; grey: no news for over an hour. Several stands can be on one page.
+
 ## How the stand behaves
 - Nobody there: the waiting screen — «Play music with your hands», three steps, a showing hand. Once a minute the demo plays.
 - A hand comes: the screen clears and the person plays. Up to four hands play at once — two people side by side can play together; people
@@ -79,7 +111,8 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 - No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new mood, sound and music, new lesson).
 - Every 10 minutes with nobody there the words fade away for 20 seconds, and they drift a little all the time. This protects
   the screen from burn-in.
-- Nothing leaves the computer: no picture, no sound, no data about people. The counts are numbers only.
+- Nothing leaves the computer: no picture, no sound, no data about people. The counts are numbers only. Only if you switch them on: a clip
+  (no camera image) goes to YOUR storage, and a few numbers about the stand go to Handsong (the two optional sections above).
 
 ## The computer
 **Windows**

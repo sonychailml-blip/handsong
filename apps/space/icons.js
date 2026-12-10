@@ -24,5 +24,8 @@ export const NIGHT_ICONS=Object.freeze({
   'ops-people':[['line','circle',{ cx:9, cy:8, r:3 }], ['line','path',{ d:'M3.5 19a5.5 5.5 0 0 1 11 0M15.5 14.2A4.5 4.5 0 0 1 21 18.5' }], ['acc','circle',{ cx:17, cy:9, r:2.4 }]],
   'ops-report':[['line','path',{ d:'M4 4v16h16' }], ['line','path',{ d:'M8.5 16v-4M12.5 16V8' }], ['acc-line','path',{ d:'M16.5 16v-6' }]],
   'ops-back':[['line','path',{ d:'M14.5 6l-6 6 6 6' }]],
+  /* SPACE-28: the opening hours a clock face, erase a key with a cross */
+  'ops-clock':[['line','circle',{ cx:12, cy:12, r:8.5 }], ['line','path',{ d:'M12 7v5l3.2 2' }], ['acc','circle',{ cx:12, cy:12, r:1.3 }]],
+  'ops-erase':[['line','path',{ d:'M9 5.5h11v13H9l-6-6.5z' }], ['acc-line','path',{ d:'M12 9.5l5 5M17 9.5l-5 5' }]],
 });
 for(const [name, shapes] of Object.entries(NIGHT_ICONS)){ const why=svgIconAdd(name, shapes); if(why) console.warn('[night] icon:', why); }   // eslint-disable-line no-console

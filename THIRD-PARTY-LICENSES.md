@@ -26,8 +26,10 @@ _Generated from `tools/licences.json` by `node tools/check-licences.mjs --write`
 | Item | Version | Licence | Use | Addresses / files | Source |
 |---|---|---|---|---|---|
 | Vercel Web Analytics — page-view counter of the Vercel deployment | hosted | service-terms | service | /_vercel/insights/script.js | https://vercel.com/docs/analytics |
+| Upstash Redis (Vercel Marketplace) — the store behind Handsong Space's remote status (/api/status) | hosted | service-terms | service | api/status.mjs | https://upstash.com/docs/redis/features/restapi |
 
 - **Vercel Web Analytics — page-view counter of the Vercel deployment** — decision: Q14 (user, 2026-10-14): keep it and name it in the privacy notice. Cookieless page views only; never sees camera, sound or hand data. Inactive on GitHub Pages (the path does not resolve there). Vercel Hobby forbids commercial use — a paid plan or other hosting before selling (BACKLOG strategy). · Script served by Vercel from the same origin; the one-line stub that queues calls before it loads is our own code (core/va-stub.js, outside index.html so the CSP needs no inline script). SITE-9 (the founder, 2026-11-29: «нам нужен счетчик посещений на сайте»): the brand site handsong.app counts its page views the same way (its own stub apps/site/va.js; every page but the 404).
+- **Upstash Redis (Vercel Marketplace) — the store behind Handsong Space's remote status (/api/status)** — decision: SPACE-30 (the founder, 2026-12-09: «делаем присмотр для стендов как ты предложил»; Vercel: «можешь сам там включить всё что нужно»). Server side only: the Space project's function writes each opted-in stand's latest numbers (no picture, sound, hand data or typed words) for 7 days; the stand and the status page talk only to our own origin. · Reached with the integration's variables KV_REST_API_URL / KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_*), never a URL in code. Free tier: about 500 000 commands a month — about 600 per stand per day.
 
 ## Links the person opens (nothing is sent by the app)
 

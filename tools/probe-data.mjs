@@ -3726,6 +3726,30 @@ async function spaceCountApp(){
   ok('CONTROL: two days, two day rows', K.countCsv(T, 'x').split('\r\n').filter(l=>/^2026-12-0\d,1,/.test(l)).length===2);
   return { cases:n, total:d.length, differences:d };
 }
+/* SPACE-29: our own QR code (apps/space/pure/qr.js) against the standard's own tables — the format words of level M for the eight masks, the
+   version word of version 7, the Reed–Solomon bytes of the standard's «HELLO WORLD» 1-M example; the fixed parts in place (three finders, the
+   timing rows, the dark module); the smallest version chosen; too long a text refused. Two prints pinned: matrices an independent decoder
+   (jsQR 1.4.0, run once in SPACE-29, outside the repo) read back exactly — version 3 and version 10 (the version words). CONTROL: one module
+   flipped changes the print. */
+async function spaceQrApp(){
+  const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
+  const Q=await import(new URL('../apps/space/pure/qr.js', import.meta.url).href);
+  const FM=['101010000010010','101000100100101','101111001111100','101101101001011','100010111111001','100000011001110','100111110010111','100101010100000'];
+  FM.forEach((w,m)=>ok('format word, mask '+m, Q.qrFormatBits(m).toString(2).padStart(15,'0')===w));
+  ok('version word 7: '+Q.qrVersionBits(7).toString(16), Q.qrVersionBits(7)===0x07c94);
+  ok('Reed–Solomon (1-M HELLO WORLD)', Q.rsEcc([32,91,11,120,209,114,220,77,67,64,236,17,236,17,236,17],10).join()==='196,35,39,119,235,215,231,226,93,23');
+  const h=a=>{ let x=2166136261; for(const c of a){ x^=c+48; x=Math.imul(x,16777619)>>>0; } return x.toString(16); };
+  const A=Q.qrMatrix('https://clips.example.org/v/abc123'), B=Q.qrMatrix('https://x.example/'+'q'.repeat(190));
+  ok(`versions: ${A.version} / ${B.version}`, A.version===3 && A.size===29 && B.version===10 && B.size===57 && Q.qrVersionFor(213)===10 && Q.qrVersionFor(214)===null && Q.qrMatrix('x'.repeat(214))===null);
+  const finder=(q,x0,y0)=>{ for(let y=0;y<7;y++) for(let x=0;x<7;x++){ const d=Math.max(Math.abs(x-3),Math.abs(y-3)); if(q.dark(x0+x,y0+y)!==(d!==2)) return false; } return true; };
+  for(const q of [A,B]){ const N=q.size; ok('finders, v'+q.version, finder(q,0,0) && finder(q,N-7,0) && finder(q,0,N-7));
+    let t=true; for(let i=8;i<N-8;i++) if(q.dark(i,6)!==(i%2===0) || q.dark(6,i)!==(i%2===0)) t=false; ok('timing, v'+q.version, t); ok('the dark module, v'+q.version, q.dark(8,N-8)); }
+  const pa=h(A.modules), pb=h(B.modules);
+  ok('print v3: '+pa+' (mask '+A.mask+')', pa==='fdd6e303' && A.mask===3);
+  ok('print v10: '+pb+' (mask '+B.mask+')', pb==='3e351fc0' && B.mask===1);
+  const C=A.modules.slice(); C[100]^=1; ok('CONTROL: a flipped module kept the print', h(C)!==pa);
+  return { cases:n, total:d.length, differences:d };
+}
 /* SPACE-3: one player (apps/space/pure/player.js) — the player's two hands stay; someone behind (smaller than ratio × the largest) and a lone
    far passer-by (below floor) are dropped; every per-hand list is filtered alike; nothing dropped = the very same result; the frame's aspect
    is used (a palm lying sideways). CONTROL: with ratio and floor 0 every hand stays (the drops above are the filter's). */
@@ -3991,6 +4015,7 @@ const ROWS=[
   ['SPACE demo play (app)',    ()=>spaceDemoApp(),   r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-4
   ['SPACE lesson per player (app)', ()=>spaceLessonApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-6
   ['SPACE counter (app)',      ()=>spaceCountApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-11
+  ['SPACE QR code (app)',      ()=>spaceQrApp(),     r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-29
   ['SPACE hand order (app)',   ()=>spaceOrderApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-15
 ];
 

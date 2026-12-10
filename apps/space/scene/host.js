@@ -251,8 +251,11 @@ export function sceneClose(){ want=null; if(opening) openEnd(opening); stackSet(
 let frameTap=null;
 export const sceneFrameTap=fn=>{ frameTap= typeof fn==='function' ? fn : null; return !!frameTap; };
 /* the scene module (layer «scene»): the room at its own rate; a new solo note-on makes the playing light glint */
+/* SPACE-28: the stand asleep (sleep.js) — no room drawn, the backdrop black once */
+let asleep=false, sleptDrawn=false;
+export const sceneSleep=v=>{ asleep=!!v; sleptDrawn=false; last=0; return asleep; };
 function sceneFrame(t, bus){
-  if(!renderer || !room || compiling>0) return;
+  if(!renderer || !room || compiling>0 || asleep) return;
   const L=LV[level]; if(last && t-last < 1000/L.fps-2) return;
   const dt=last ? Math.min(0.05, (t-last)/1000) : 1/60; last=t;
   const N=bus.since('notes', notesSeq); notesSeq=N.seq; for(const it of N.items) if(it.kind==='on' && it.role==='ld') room.glint(0, it.vel);
@@ -300,6 +303,7 @@ stackAdd({ kind:'visual', id:'scene', layer:'scene', cost:{ cls:'heavy', gpu:tru
 /* the BACKDROP (layer «background»): Dark = black; the room = the 2D canvas cleared so the room shows through (or, without WebGL, the room's
    2D stand-in); Camera = nothing here (the camera module draws the picture) */
 function backdrop(t, bus){
+  if(asleep){ if(!sleptDrawn){ ctx.fillStyle=cv('hn-dark'); ctx.fillRect(0,0,cv2d.width,cv2d.height); sleptDrawn=true; } return; }
   roomHeard(t, bus);
   if(bg==='camera') return;
   const W=cv2d.width, H=cv2d.height;

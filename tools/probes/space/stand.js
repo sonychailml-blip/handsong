@@ -36,6 +36,7 @@ import { BUS } from '../../../core/pure/bus.js';
 import { chainKeyOf, nightView } from '../../../core/state.js';
 import { fxParamsOf } from '../../../core/gestures/fxhand.js';
 import { t, lang, setLang } from '../../../core/i18n.js';
+import { checkKit } from './kit.js';   // SPACE-28
 
 const frames=n=>new Promise(r=>{ const f=()=>{ if(--n<=0) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
 const wait=ms=>new Promise(r=>setTimeout(r, ms));
@@ -385,7 +386,8 @@ async function checkRest(ok, notes, $){
         const seen=el=>{ const r=el.getBoundingClientRect(), c=C.getBoundingClientRect(); return r.width>0 && r.height>0 && r.left>=c.left-1 && r.right<=c.right+1; };
         const IDS=['spaceOpsLook','spaceOpsRoom','spaceOpsBack','spaceOpsLogoPick','spaceOpsLang','nightQualSeg','spaceOpsSound','spaceOpsMood','spaceOpsBed','spaceOpsMusic','nightMusicAnswerTg','spaceOpsNotes',
           'spaceOpsRotate','spaceOpsEq','spaceEq-low','spaceEq-mid','spaceEq-high','spaceOpsDemo','spaceOpsLesson','nightDotsSeg','nightFieldTg','nightCalGo','nightTravel','nightFxSens','nightCalReset',
-          'spaceOpsSave','spaceOpsClear','nightLicences','nightWrite','spaceOpsQRoom','spaceOpsQSound','spaceOpsQMusic','spaceOpsToReport','spaceOpsDone','spaceOpsClose'];
+          'spaceOpsSave','spaceOpsClear','nightLicences','nightWrite','spaceOpsQRoom','spaceOpsQSound','spaceOpsQMusic','spaceOpsToReport','spaceOpsDone','spaceOpsClose',
+          'spaceOpsBrand','spaceOpsBrandIn','spaceOpsW1','spaceOpsW2','spaceOpsWSub','spaceOpsHours','spaceOpsFrom','spaceOpsTo','spaceOpsPinIn','spaceOpsPinSet','spaceOpsCheck'];   // SPACE-28
         const lost=[]; for(const id of IDS){ const el=$(id), pane=el && el.closest('[data-pane]'); if(pane) opsTab(pane.dataset.pane); await frames(1);
           const off=el && el.closest('[hidden]'); if(!el || (!off && !seen(el))) lost.push(id); }
         ok('controls not seen on their page: '+JSON.stringify(lost), !lost.length);
@@ -414,6 +416,7 @@ async function checkRest(ok, notes, $){
         ok('the clock does not tick while open', opsDbg().ticking);
       } finally{ opsShow(false); opsTab(tab0); healthClearDbg(); }
       ok('the clock still ticks after closing', !opsDbg().ticking); }
+    await checkKit(ok, notes);   // SPACE-28
     notes.push(`rest every ${STAND.restEveryMs/60000} min for ${STAND.restMs/1000} s; drift ${getComputedStyle(document.documentElement).getPropertyValue('--space-drift-t').trim()}`);
   } finally{ standHandsDbg(null); }
 }

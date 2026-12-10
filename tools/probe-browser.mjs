@@ -1492,18 +1492,21 @@ async function session(port, plan, label){
       seen.length=0;
     }
     /* PRIV1: no CSP violation in the whole session; CONTROL — a fetch to an unlisted host must be refused by connect-src (no request leaves) */
-    res.csp=await within(page.evaluate(async ()=>{
-      const meta=!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'), before=window.__csp.slice();
-      let blocked=false, err=''; try{ await fetch('https://example.com/handsong-csp-control'); }catch(e){ blocked=true; err=String(e&&e.message||e); }
+    /* SPACE-29: Space's connect-src also allows https: (the clip storage the operator types in) — its control asks plain http (refused), its policy
+       must say exactly «'self' https:», and the model's old host is judged by that policy, not fetched (it would leave the machine) */
+    res.csp=await within(page.evaluate(async (space)=>{
+      const metaEl=document.querySelector('meta[http-equiv="Content-Security-Policy"]'), meta=!!metaEl, before=window.__csp.slice();
+      const cs=metaEl ? ((metaEl.getAttribute('content')||'').match(/connect-src ([^;]*)/)||[,''])[1].trim() : '';
+      let blocked=false, err=''; try{ await fetch((space ? 'http' : 'https')+'://example.com/handsong-csp-control'); }catch(e){ blocked=true; err=String(e&&e.message||e); }
       /* CORE-22 CONTROL: MediaPipe's OLD hosts are refused too — the model by connect-src, the library by script-src (nothing leaves) */
       /* the addresses carry the control's mark (the network row sets marked requests aside: a refused import still shows as a request); the CSP refuses by host, so the old paths' hosts are what is tested */
-      let oldModel=false, oldLib=false; try{ await fetch('https://storage.googleapis.com/mediapipe-models/hand_landmarker/handsong-csp-control.task'); }catch(e){ oldModel=true; }
+      let oldModel=false, oldLib=false; if(space) oldModel= cs==="'self' https:"; else try{ await fetch('https://storage.googleapis.com/mediapipe-models/hand_landmarker/handsong-csp-control.task'); }catch(e){ oldModel=true; }
       try{ await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/handsong-csp-control.mjs'); }catch(e){ oldLib=true; }
       await new Promise(r=>setTimeout(r,300));
       const v=window.__csp.slice(before.length);
-      const old=oldModel && oldLib && v.some(x=>/connect-src/.test(x.dir)&&/storage\.googleapis\.com/.test(x.uri)) && v.some(x=>/script-src/.test(x.dir)&&/cdn\.jsdelivr\.net/.test(x.uri));
-      return { meta, list:before, blocked, err, ctl:v.some(x=>/connect-src/.test(x.dir)&&/example\.com/.test(x.uri)) && old, old };
-    }), 30e3, 'the CSP check');
+      const old=oldModel && oldLib && (space || v.some(x=>/connect-src/.test(x.dir)&&/storage\.googleapis\.com/.test(x.uri))) && v.some(x=>/script-src/.test(x.dir)&&/cdn\.jsdelivr\.net/.test(x.uri));
+      return { meta, list:before, blocked, err, ctl:v.some(x=>/connect-src/.test(x.dir)&&/example\.com/.test(x.uri)) && old, old, connect:cs };
+    }, SPACE_PAGE), 30e3, 'the CSP check');
     /* CORE-11: THE STORAGE CENSUS, judged — Night touches only its own names: the namespace («handsong.night.…», «….night»), its own
        «handsong.night…» keys and the old ones migrate.js moves, the scene level, its calibration scopes, and the two device facts shared on purpose
        (camera restore record, engine benchmark); never a songs database (the offer is gated off). CONTROLS: Night's census holds its namespaced
@@ -1533,7 +1536,7 @@ async function session(port, plan, label){
     { const N=res.net; N.pass=!N.bad.length && N.n>0 && N.ctl;
       out(`[${label}] network (PRIV1, LAT2): ${N.n} request(s) of the page and its workers (${N.workers} worker(s) started${N.workerUrls.length?': '+[...new Set(N.workerUrls)].join(', '):''}) — ${N.bad.length?N.bad.length+' OUTSIDE the own origin: '+N.bad.slice(0,5).join(', '):'all to the own origin (MediaPipe files included)'} · control (a worker asking an unlisted host) ${N.ctl?'caught':'NOT CAUGHT'} → ${N.pass?'PASS':'NOT A PASS'}`); }
     { const C=res.csp; C.pass=C.meta && !C.list.length && C.blocked && C.ctl;
-      out(`[${label}] CSP (PRIV1): policy ${C.meta?'present':'MISSING'} · ${C.list.length} violation(s) during the run${C.list.length?' — '+C.list.slice(0,5).map(x=>`${x.dir} ${x.uri} (${x.src}:${x.line})`).join('; '):''} · control fetch to https://example.com ${C.blocked&&C.ctl?'refused by connect-src':'NOT REFUSED ('+(C.err||'it went out')+')'} · CONTROL MediaPipe's old hosts (the model, the library) ${C.old?'refused':'NOT REFUSED'} → ${C.pass?'PASS':'NOT A PASS'}`); }
+      out(`[${label}] CSP (PRIV1): policy ${C.meta?'present':'MISSING'} · ${C.list.length} violation(s) during the run${C.list.length?' — '+C.list.slice(0,5).map(x=>`${x.dir} ${x.uri} (${x.src}:${x.line})`).join('; '):''} · control fetch to ${SPACE_PAGE?'http':'https'}://example.com${SPACE_PAGE?' (Space connect-src: '+C.connect+')':''} ${C.blocked&&C.ctl?'refused by connect-src':'NOT REFUSED ('+(C.err||'it went out')+')'} · CONTROL MediaPipe's old hosts (the model, the library) ${C.old?'refused':'NOT REFUSED'} → ${C.pass?'PASS':'NOT A PASS'}`); }
     if(NIGHT_PAGE && !DUMP && !(EVAL && THROTTLE) && !(EVAL && has('--no-ui'))){   // CORE-25: --eval --no-ui skips them too (iteration mode: only the rows touched)   // CORE-20: not after a throttled --eval (its page runs 4× slower); NIGHT-7b: stale saved values → the start card still fully labelled (it reloads the page)
       /* each: [name, check, time limit, in --ui-only]; DESIGN-1: --ui-only keeps the start, cards, settings, coaching and texts checks — not the music, full
          screen, camera choice or the start timeline (timing: CLAUDE.md «Check levels») */

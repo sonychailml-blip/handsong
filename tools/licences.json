@@ -75,6 +75,20 @@
       "notes": "Script served by Vercel from the same origin; the one-line stub that queues calls before it loads is our own code (core/va-stub.js, outside index.html so the CSP needs no inline script). SITE-9 (the founder, 2026-11-29: «нам нужен счетчик посещений на сайте»): the brand site handsong.app counts its page views the same way (its own stub apps/site/va.js; every page but the 404)."
     },
     {
+      "id": "upstash-redis-status",
+      "name": "Upstash Redis (Vercel Marketplace) — the store behind Handsong Space's remote status (/api/status)",
+      "class": "service",
+      "use": "service",
+      "version": "hosted",
+      "licence": "service-terms",
+      "source": "https://upstash.com/docs/redis/features/restapi",
+      "files": [
+        "api/status.mjs"
+      ],
+      "decision": "SPACE-30 (the founder, 2026-12-09: «делаем присмотр для стендов как ты предложил»; Vercel: «можешь сам там включить всё что нужно»). Server side only: the Space project's function writes each opted-in stand's latest numbers (no picture, sound, hand data or typed words) for 7 days; the stand and the status page talk only to our own origin.",
+      "notes": "Reached with the integration's variables KV_REST_API_URL / KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_*), never a URL in code. Free tier: about 500 000 commands a month — about 600 per stand per day."
+    },
+    {
       "id": "link-feedback-form",
       "name": "Feedback form (Google Forms) — a link the person opens",
       "class": "link",

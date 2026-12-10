@@ -17,13 +17,19 @@ import { bedSetMode, bedModeOf, bedSetVolume, bedVolumeOf, bedSetAnswer, bedAnsw
 import { t, L, onLangChange } from '../../core/i18n.js';
 import { svgIcon } from '../../core/icons.js';
 import { handOrderReset } from './handorder.js';   // SPACE-15: each player's own hand order and near point
-import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, standOnPlayer, standWaiting, standOnOps, STAND } from './stand.js';
-import { opsWire, opsShow, opsFlag, opsFlagSet } from './ops.js';   // SPACE-9: the operator's panel
+import { standStart, standFrame, standWire, standOps, standIdle, standOnReset, standOnPlayer, standWaiting, standOnOps, standOnMode, STAND } from './stand.js';
+import { opsWire, opsShow, opsFlag, opsFlagSet, opsOpen, opsOnClose } from './ops.js';   // SPACE-9: the operator's panel
+import { brandWire } from './brand.js';   // SPACE-28: the client's colour and words
+import { sleepStart } from './sleep.js';   // SPACE-28: the opening hours
+import { checkSoundDoor } from './check.js';   // SPACE-28: the check's test sound
+import { pinWire, pinAsk } from './pin.js';   // SPACE-28: the panel's PIN
+import { clipsWire, clipsMode } from './clips.js';   // SPACE-29: the clip by QR
+import { remoteStart } from './remote.js';   // SPACE-30: looked after from afar (only when switched on)
 import { logoApply } from './logo.js';   // SPACE-10
 import { countBegin, countFrame, countEnd, countWire } from './count.js';   // SPACE-11
 import { demoReal, demoEnable, demoEnabled } from './demo.js';   // SPACE-4: the stand counts real hands only (never the demo's drawn one)   // SPACE-2: the stand loop
 import { nightView, setNightView, chainKeyOf, setVolFloor, setHoldFollows } from '../../core/state.js';
-import { scaleById, scaleView } from '../../core/scales.js';   // NIGHT-7c: the profile's own view for the music before the profile applies
+import { scaleById, scaleView, leadFreq } from '../../core/scales.js';   // NIGHT-7c: the profile's own view for the music before the profile applies
 import { profileOf } from '../../core/profile.js';
 import { fsBegin, fsStarted, fsToggle, fsOn, fsOnChange, fsCanToggle } from './fullscreen.js';   // NIGHT-7c: full screen (NIGHT-8b: never while the camera is undecided)
 import { devItems } from './edition.js';   // NIGHT-7b: the release edition (a players' build, or ?release) hides the development items
@@ -278,7 +284,13 @@ function opsWireShell(){
     setBed:m=>{ bedSetMode(m, room().bed, room().bed2); save(MUSIC_KEYS.mode, m); if(amb) ambienceOn(true, roomSound()); render(); },
     notesStay:()=> !!D && D.noteMode()==='hold', setNotesStay:v=>{ if(!D) return; D.setNoteMode(v ? 'hold' : 'note'); render(); },
     fs:()=>({ can:fsCanToggle(), on:fsOn() }), fsToggle:()=>fsToggle().then(()=>render()) });
-  standOnOps(()=>opsShow(true));
+  standOnOps(()=>pinAsk(()=>opsShow(true)));   // SPACE-28: through the PIN pad when a PIN is set
+  brandWire(); pinWire(); sleepStart({ panelOpen:opsOpen, onPanelClose:opsOnClose });
+  clipsWire({ bg:backgroundOf }); standOnMode(clipsMode);   // SPACE-29: one clip per stretch of play
+  remoteStart();
+  /* SPACE-28: the check's test sound — three notes of the current scale in the current instrument */
+  checkSoundDoor(()=>{ if(!AC || !D) return false; const i=timbreIdx('ld', D.timbre());
+    [0,2,4].forEach((d,k)=>setTimeout(()=>{ const own='check:'+k; leadOn(own, leadFreq(d, 1), 0.6, i); setTimeout(()=>leadOff(own), 450); }, k*380)); return true; });
 }
 /* SPACE-19: each new player — the next mood, sound and music, each in its own shuffled circle (every pair of a room sounds well: the founder);
    the music changes only while it plays (Off stays off); the operator's switch off keeps all three */

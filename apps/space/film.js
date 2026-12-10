@@ -68,10 +68,10 @@ async function recStop(st, stopMs){
     sound:'the browser\'s own MP4 recorder (sound from the master)', soundSec:null, finishMs:Math.round(now()-stopMs), err:st.err } }; }
 const clipName=()=>{ const d=new Date(), p=n=>String(n).padStart(2, '0'); return `handsong-space-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp4`; };
 
-/* start: throws a short reason when it cannot. o.onStop(reason) — called when it stops by itself (the 60-s cap) */
+/* start: throws a short reason when it cannot. o.onStop(reason) — called when it stops by itself (the cap: FILM.maxSec, or o.maxSec — SPACE-29) */
 export async function filmStart(o={}){
   if(S) return S; const sup=filmSupport(); if(!sup.video) throw new Error(sup.why);
-  const q=FILM_Q[o.quality]||FILM_Q.b, st={ q, qKey:FILM_Q[o.quality] ? o.quality : 'b', bars:0, t0:null, last:-1e9, frames:0, dropped:0, video:[], vcfg:null, audio:[], acfg:null, aFirst:null, aDone:false, err:null, started:now(), onStop:o.onStop||null, comp:null, cx:null, enc:null, aenc:null, tap:null, size:null, codec:null, overlay:false };
+  const q=FILM_Q[o.quality]||FILM_Q.b, st={ q, qKey:FILM_Q[o.quality] ? o.quality : 'b', bars:0, t0:null, last:-1e9, frames:0, dropped:0, video:[], vcfg:null, audio:[], acfg:null, aFirst:null, aDone:false, err:null, started:now(), onStop:o.onStop||null, maxSec:o.maxSec>0 ? +o.maxSec : FILM.maxSec, comp:null, cx:null, enc:null, aenc:null, tap:null, size:null, codec:null, overlay:false };
   st.way=sup.way; st.type=sup.type; S=st;
   /* the sound first (so it covers the first frame): the audio thread's blocks → AudioData → AAC; each block's moment heard from the output timestamp */
   if(st.way==='codecs' && sup.codecsSound){ try{ const tap=await tapBuild(); st.tap=tap; const rate=AC.sampleRate;
@@ -106,7 +106,7 @@ export async function filmStart(o={}){
     st.lastT=t;
     if(st.enc){ const f=new VideoFrame(st.comp, { timestamp:Math.round((t-st.t0)*1000) }); try{ st.enc.encode(f, { keyFrame:st.frames%FILM.keyEvery===0 }); st.frames++; }catch(e){ st.err='video: '+(e&&e.message||e); } f.close(); }
     else if(st.way==='recorder'){ if(!st.rec) recBegin(st); st.frames++; }   // SHARE-4: the recorder takes the canvas as it changes
-    if(!st.capped && (t-st.t0)/1000>=FILM.maxSec){ st.capped=true; const cb=st.onStop; setTimeout(()=>{ if(cb) cb('the 60-second limit'); }, 0); } });
+    if(!st.capped && (t-st.t0)/1000>=st.maxSec){ st.capped=true; const cb=st.onStop; setTimeout(()=>{ if(cb) cb('the '+st.maxSec+'-second limit'); }, 0); } });   // SPACE-29: o.maxSec (the stand's clips)
   return st; }
 
 export const filmState=()=>S ? { on:true, sec:S.t0==null ? 0 : (now()-S.t0)/1000, frames:S.frames, dropped:S.dropped, size:S.size, codec:S.codec, err:S.err, sound: S.way==='recorder' ? !!S.rec : !!S.aFirst, hands:S.overlay, bars:S.bars, quality:S.qKey, way:S.way } : { on:false };

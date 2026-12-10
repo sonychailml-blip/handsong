@@ -3,6 +3,7 @@
    right, a floor line. The still part is drawn once per screen size and look into a canvas of its own, then copied each frame; on top: a few
    dust motes drifting slowly (seeded, no garbage per frame) and a soft light at each hand in the brand's colour (a sprite per colour). */
 import { cv } from '../../core/palette.js';
+import { brandStage } from './brand.js';   // SPACE-28: the operator's colour tints the Beam light
 
 export const STAGE=Object.freeze({ motes:48, moteR:[0.5, 2], moteA:[0.1, 0.45], driftPx:18, driftS:[9, 23], handR:[40, 120] });
 const rgba=(hex, a)=>{ const h=String(hex).replace('#',''), n=parseInt(h.length===3 ? h.replace(/./g,'$&$&') : h, 16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
@@ -18,13 +19,15 @@ const M=new Float32Array(STAGE.motes*6);   // per mote: u, v (0…1 in its area)
   for(let i=0;i<STAGE.motes;i++){ const o=i*6; M[o]=r(); M[o+1]=r(); M[o+2]=STAGE.moteR[0]+r()*(STAGE.moteR[1]-STAGE.moteR[0]); M[o+3]=STAGE.moteA[0]+r()*(STAGE.moteA[1]-STAGE.moteA[0]);
     M[o+4]=STAGE.driftS[0]+r()*(STAGE.driftS[1]-STAGE.driftS[0]); M[o+5]=r()*6.283; } }
 
-function drawBeam(c, W, H, place){ const L=stageLayout(W, H, place), top=-H*0.04, light=cv('stage-beam-light');
+const BEAM_TOK=Object.freeze({ light:()=>cv('stage-beam-light'), ring:()=>cv('stage-beam-ring'), dust:()=>cv('stage-beam-dust') });
+const beamCol=k=>{ const B=brandStage(); return B ? B[k] : BEAM_TOK[k](); };
+function drawBeam(c, W, H, place){ const L=stageLayout(W, H, place), top=-H*0.04, light=beamCol('light');
   c.fillStyle=cv('stage-beam-base'); c.fillRect(0,0,W,H);
   let g=c.createLinearGradient(0,top,0,L.fy); g.addColorStop(0, rgba(light,.42)); g.addColorStop(1, rgba(light,.05));
   c.fillStyle=g; c.beginPath(); c.moveTo(L.cx-L.bw/2,top); c.lineTo(L.cx+L.bw/2,top); c.lineTo(L.cx+L.fw/2,L.fy); c.lineTo(L.cx-L.fw/2,L.fy); c.closePath(); c.fill();
   const R=L.fw*0.62; g=c.createRadialGradient(L.cx,L.fy,R*0.02,L.cx,L.fy,R); g.addColorStop(0, rgba(light,.5)); g.addColorStop(.6, rgba(light,.12)); g.addColorStop(1, rgba(light,0));
   c.save(); c.translate(L.cx,L.fy); c.scale(1,.16); c.translate(-L.cx,-L.fy); c.fillStyle=g; c.beginPath(); c.arc(L.cx,L.fy,R,0,6.283); c.fill();
-  c.strokeStyle=rgba(cv('stage-beam-ring'),.9); c.lineWidth=Math.max(3, W*0.0036); c.beginPath(); c.arc(L.cx,L.fy,L.fw*0.5,0,6.283); c.stroke(); c.restore(); }
+  c.strokeStyle=rgba(beamCol('ring'),.9); c.lineWidth=Math.max(3, W*0.0036); c.beginPath(); c.arc(L.cx,L.fy,L.fw*0.5,0,6.283); c.stroke(); c.restore(); }
 function drawGallery(c, W, H, place){ const L=stageLayout(W, H, place), light=cv('stage-gallery-light');
   let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0, cv('stage-gallery-top')); g.addColorStop(.7, cv('stage-gallery-mid')); g.addColorStop(1, cv('stage-gallery-low')); c.fillStyle=g; c.fillRect(0,0,W,H);
   g=c.createRadialGradient(L.cx,H*0.2,H*0.02,L.cx,H*0.3,H*0.9); g.addColorStop(0, rgba(light,.16)); g.addColorStop(1, rgba(light,0)); c.fillStyle=g; c.fillRect(0,0,W,H);
@@ -36,10 +39,10 @@ function glowSprite(c){ if(sprite && spriteCol===c) return sprite; const s=docum
 
 /* the frame: the still part (made again when the size, the look or the place changes), the motes, a light at each hand ({ x, y, d, glow } in canvas pixels) */
 export function stageDraw(ctx, W, H, hands, look, now, place){
-  const k=W+'x'+H+':'+look+':'+(place||'');
+  const B=brandStage(), k=W+'x'+H+':'+look+':'+(place||'')+':'+(B ? B.light : '');
   if(k!==key || !still){ if(!still) still=document.createElement('canvas'); still.width=W; still.height=H; const c=still.getContext('2d'); (look==='gallery' ? drawGallery : drawBeam)(c, W, H, place); key=k; }
   ctx.drawImage(still, 0, 0);
-  const L=stageLayout(W, H, place), beam=look!=='gallery', s=now/1000, dust=cv(beam ? 'stage-beam-dust' : 'stage-gallery-dust'), d=STAGE.driftPx*Math.min(W,H)/1080;
+  const L=stageLayout(W, H, place), beam=look!=='gallery', s=now/1000, dust=beam ? beamCol('dust') : cv('stage-gallery-dust'), d=STAGE.driftPx*Math.min(W,H)/1080;
   for(let i=0;i<STAGE.motes;i++){ const o=i*6, u=M[o], v=M[o+1], w=Math.sin(s*6.283/M[o+4]+M[o+5]);
     let x, y; if(beam){ y=v*L.fy; const half=(L.bw+(L.fw-L.bw)*v)/2; x=L.cx+(u*2-1)*half*0.9; } else { x=W*(0.45+u*0.5); y=v*L.floor; }
     ctx.globalAlpha=M[o+3]*(0.75+0.25*w); ctx.fillStyle=dust; ctx.beginPath(); ctx.arc(x+w*d, y-((s/M[o+4])%1)*d*2, M[o+2]*Math.min(W,H)/1080*1.6, 0, 6.283); ctx.fill(); }

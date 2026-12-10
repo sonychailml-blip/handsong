@@ -1,0 +1,25 @@
+/* SPACE-30 — the stands' status page (status.js builds the markup). Its own small set of tokens: the stand's look (dark, amber accent). */
+:root{ --st-bg:#0b0b0b; --st-card:#161616; --st-line:rgba(255,255,255,.1); --st-ink:#f0ede6; --st-dim:#a7a39a; --st-brand:#ffc978; --st-on-brand:#1a1206;
+  --st-ok:#8fe3b0; --st-warn:#ffb35c; --st-off:#6b6b6b; --st-r:16px; --st-pad:16px; --st-gap:10px; --st-dot:12px; --st-fs:17px; --st-fs-h:26px; --st-fs-s:14px;
+  --st-w:640px; --st-ctl:48px; --st-font:system-ui, -apple-system, "Segoe UI", sans-serif; }
+html, body{ margin:0; background:var(--st-bg); color:var(--st-ink); font:var(--st-fs)/1.45 var(--st-font); }
+body{ max-width:var(--st-w); margin:0 auto; padding:var(--st-pad); box-sizing:border-box; }
+.st-head h1{ margin:var(--st-gap) 0 0; font-size:var(--st-fs-h); }
+.st-hint{ margin:var(--st-gap) 0 0; color:var(--st-dim); font-size:var(--st-fs-s); }
+.st-add{ display:flex; gap:var(--st-gap); margin:var(--st-pad) 0; }
+.st-add input{ flex:1; min-width:0; min-height:var(--st-ctl); padding:0 var(--st-pad); border-radius:var(--st-r); border:1px solid var(--st-line); background:var(--st-card); color:var(--st-ink);
+  font:inherit; letter-spacing:.12em; text-transform:uppercase; }
+.st-add button{ min-height:var(--st-ctl); padding:0 var(--st-pad); border:0; border-radius:var(--st-r); background:var(--st-brand); color:var(--st-on-brand); font:inherit; font-weight:700; }
+.st-err{ color:var(--st-warn); }
+.st-list{ list-style:none; margin:0; padding:0; display:grid; gap:var(--st-gap); }
+.st-stand{ padding:var(--st-pad); border-radius:var(--st-r); background:var(--st-card); border:1px solid var(--st-line); }
+.st-top{ display:flex; align-items:center; gap:var(--st-gap); }
+.st-dot{ flex:none; width:var(--st-dot); height:var(--st-dot); border-radius:50%; background:var(--st-off); }
+.st-stand.ok .st-dot{ background:var(--st-ok); box-shadow:0 0 var(--st-dot) var(--st-ok); }
+.st-stand.warn .st-dot{ background:var(--st-warn); box-shadow:0 0 var(--st-dot) var(--st-warn); }
+.st-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.st-ago{ color:var(--st-dim); font-size:var(--st-fs-s); }
+.st-x{ border:0; background:none; color:var(--st-dim); font:inherit; font-size:var(--st-fs-s); padding:0 0 0 var(--st-gap); }
+.st-lines{ list-style:none; margin:var(--st-gap) 0 0; padding:0; color:var(--st-dim); font-size:var(--st-fs-s); }
+.st-lines li.w{ color:var(--st-warn); }
+.st-code{ display:block; margin-top:var(--st-gap); color:var(--st-off); letter-spacing:.12em; font-size:var(--st-fs-s); }

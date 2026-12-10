@@ -197,7 +197,7 @@ const GLOBALS=new Set((
   'Int16Array Int32Array Uint8Array Uint8ClampedArray Uint16Array Uint32Array parseInt parseFloat isNaN isFinite encodeURIComponent '+
   'decodeURIComponent encodeURI decodeURI globalThis queueMicrotask structuredClone console setTimeout clearTimeout setInterval clearInterval '+
   /* браузер */ 'window self document navigator location history screen performance localStorage sessionStorage indexedDB IDBKeyRange crypto '+
-  'fetch URL URLSearchParams Blob File FileReader DataTransfer Image ImageData Path2D OffscreenCanvas WebGLRenderingContext WebGL2RenderingContext TextEncoder TextDecoder AbortController Event EventTarget '+
+  'fetch Response URL URLSearchParams Blob File FileReader DataTransfer Image ImageData Path2D OffscreenCanvas WebGLRenderingContext WebGL2RenderingContext TextEncoder TextDecoder AbortController Event EventTarget '+
   'CustomEvent HTMLElement HTMLCanvasElement HTMLVideoElement alert confirm prompt matchMedia getComputedStyle requestAnimationFrame '+
   'cancelAnimationFrame innerWidth innerHeight devicePixelRatio MediaRecorder MediaStream KeyboardEvent AudioContext OfflineAudioContext webkitAudioContext OscillatorNode BiquadFilterNode GainNode WaveShaperNode DelayNode ConstantSourceNode '+
   'AudioWorkletNode OfflineAudioCompletionEvent DOMException addEventListener removeEventListener MessageChannel PerformanceObserver '+
@@ -296,6 +296,11 @@ const NET_LISTED={
   'core/handdet.js':    { importVar:[1,'imports MediaPipe Tasks Vision — CORE-22: from our own copy (core/vendor/mediapipe/, both apps opt in) or, by default, from jsDelivr (register entry mediapipe-tasks-vision; it loads its WASM from the same place — CSP script-src/connect-src); in the worker too'],
                      fetch:[2,'downloads the hand model once (register entry mediapipe-hand-landmarker: CORE-22 our own copy, or by default storage.googleapis.com/mediapipe-models — CSP connect-src) for both models (L1, L2); CORE-18: the same file streamed with its progress when the app asks (one of the two runs)'] },
 };
+/* SPACE-29: the stand's clip by QR — Space's own call sites */
+NET_LISTED['apps/space/clips.js']={ fetch:[2,'SPACE-29: the clip of a play (an MP4 of the game picture and its sound, never the camera image) PUT to the storage address the operator typed in the panel, and GET of that storage /ping for «Check the connection» — off by default, https only (CSP connect-src https: on Space alone, the founder decision of 2026-12-09); nothing else is sent'] };
+/* SPACE-30: the stands' remote status — the stand's post and the status page's read, both to our own origin (/api/status) */
+NET_LISTED['apps/space/remote.js']={ fetch:[1,'SPACE-30: a stand whose operator switched it on posts numbers only (camera fps, sound, today counts, version, attention ids) to /api/status on our own origin every 5 minutes; off by default'] };
+NET_LISTED['apps/space/status.js']={ fetch:[1,'SPACE-30: the status page reads /api/status on our own origin for the stand codes typed on that phone'] };
 /* SPACE-1: apps/space began as a byte copy of apps/night — a Night entry holds for its copy while the copy's file exists; Space's own new call sites fail as usual */
 for(const [f,v] of Object.entries({ ...NET_LISTED })){ const sf='apps/space/'+f.slice('apps/night/'.length);
   if(f.startsWith('apps/night/') && !NET_LISTED[sf] && existsSync(join(ROOT,sf))) NET_LISTED[sf]=Object.fromEntries(Object.entries(v).map(([k,[c,why]])=>[k,[c,'Space, from Night (SPACE-1): '+why]])); }
@@ -563,11 +568,14 @@ function pagesCheck(pages){ const bad=[]; const idsOf={}; for(const [a,h] of Obj
   const lightReach=reachOf('apps/light/main.js');
   for(const f of files){ const apps= f.startsWith('core/') ? ['full','night','space', ...(lightReach.has(f) ? ['light'] : [])] : f.startsWith('apps/full/') ? ['full'] : f.startsWith('apps/night/') ? ['night'] : f.startsWith('apps/light/') ? ['light'] : f.startsWith('apps/space/') ? ['space'] : [];   // LIGHT-2: the third page
     for(const a of apps) for(const id of new Set(idsRead(mods[f]))) if(!idsOf[a].has(id) && !dynamic.has(id) && !IDS_OPTIONAL.has(id)) bad.push(`${f}: reads #${id}, which the ${a} page does not have`); }
-  if(cspOf(pages.full)!==cspOf(pages.night) || cspOf(pages.full)!==cspOf(pages.light) || cspOf(pages.full)!==cspOf(pages.space) || !cspOf(pages.full)) bad.push('the Content-Security-Policy line differs between the pages (rule #33)');   // LIGHT-2: three pages
+  /* SPACE-29 (the founder, 2026-12-09): Space's line is the others' with one word more — connect-src also allows https:, for the clip storage the operator types in (clips.js sends only there) */
+  const spaceCsp=cspOf(pages.full).replace("connect-src 'self';", "connect-src 'self' https:;");
+  if(cspOf(pages.full)!==cspOf(pages.night) || cspOf(pages.full)!==cspOf(pages.light) || cspOf(pages.space)!==spaceCsp || spaceCsp===cspOf(pages.full) || !cspOf(pages.full)) bad.push('the Content-Security-Policy line differs between the pages (rule #33; Space: the line of the others + «https:» in connect-src)');   // LIGHT-2: three pages
   return bad; }
 { const pages={ full:readFileSync(join(ROOT,'apps/full/index.html'),'utf8'), night:readFileSync(join(ROOT,'apps/night/index.html'),'utf8'), light:readFileSync(join(ROOT,'apps/light/index.html'),'utf8'), space:readFileSync(join(ROOT,'apps/space/index.html'),'utf8') };
   fails.push(...pagesCheck(pages));
-  if(!pagesCheck({ ...pages, light:pages.light.replace("default-src 'self'","default-src 'self' https://x.example") }).some(x=>/Content-Security-Policy/.test(x))) fails.push('pages CONTROL: an altered CSP on the Light page was not caught');   // LIGHT-2
+  if(!pagesCheck({ ...pages, light:pages.light.replace("default-src 'self'","default-src 'self' https://x.example") }).some(x=>/Content-Security-Policy/.test(x))) fails.push('pages CONTROL: an altered CSP on the Light page was not caught');
+  if(!pagesCheck({ ...pages, space:pages.space.replace("connect-src 'self' https:;","connect-src 'self' https: http:;") }).some(x=>/Content-Security-Policy/.test(x))) fails.push('pages CONTROL: a Space CSP widened past https: was not caught');   // SPACE-29   // LIGHT-2
   if(!pagesCheck({ ...pages, full:pages.full.replace(/\bid="startBtn"/,'id="startBtnGone"') }).some(x=>/#startBtn\b/.test(x)) || !pagesCheck({ ...pages, night:pages.night.replace("default-src 'self'","default-src 'self' https://x.example") }).some(x=>/Content-Security-Policy/.test(x)))
     fails.push('pages CONTROL: a removed id or an altered CSP was not caught — the check cannot fail'); }
 /* 17) LIGHT-3 — LIGHT ON ITS OWN (the founder: «only what it really has; nothing hidden, nothing unused loaded»): no module reached from

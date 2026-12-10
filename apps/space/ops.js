@@ -16,6 +16,12 @@ import { noticeList } from './notice.js';   // SPACE-27: the stand's state
 import { lifeSoundOn } from './lifecycle.js';
 import { latReport } from '../../core/legacy-ui/latmeter.js';
 import { DARK_FPS } from '../../core/pure/camlight.js';
+import { BRAND, brandOf, brandSet, brandWords, brandWordsSet } from './brand.js';   // SPACE-28: the client's colour and words
+import { sleepHours, sleepSet, sleepOn, sleepWokenUntil, sleepOpenNow, sleepWake, sleepNow, sleepCancel, sleepDbg, sleepOnChange } from './sleep.js';   // the opening hours
+import { checkRun, checkBusy, checkLast } from './check.js';   // the check before opening
+import { pinOn, pinSet, pinValid } from './pin.js';   // the panel's PIN
+import { clipsSettings, clipsSet, clipsPing, clipsCounts, clipsWhyNot, clipsOnChange, clipsDrawQr } from './clips.js';   // SPACE-29: the clip by QR
+import { remoteSettings, remoteSet, remoteCounts, remotePage, remoteOnChange } from './remote.js';   // SPACE-30: looked after from afar   // SPACE-29: the clip by QR
 
 export const OPS_TABS=Object.freeze(['now', 'stand', 'sound', 'guests', 'hands', 'report']);
 export const OPS=Object.freeze({ idleMs:60000, sureMs:4000, tickMs:2000, keys:Object.freeze({ demo:'handsong.standDemo', lesson:'handsong.standLesson', short:'handsong.standShort', rotate:'handsong.standRotate' }) });
@@ -25,10 +31,12 @@ const save=(k,v)=>{ try{ localStorage.setItem(nsKey(k), v); }catch(e){} };
 /* a stored switch ('1' / '0'), else its default */
 export const opsFlag=(name, def)=>{ const v=load(OPS.keys[name]); return v==='1' ? true : v==='0' ? false : !!def; };
 export const opsFlagSet=(name, v)=>save(OPS.keys[name], v ? '1' : '0');
-let A=null, idleT=0, tickT=0, open=false, opened=0, bad=false, sure=0, tab='now';
+let A=null, idleT=0, tickT=0, open=false, opened=0, bad=false, sure=0, tab='now', pinMsg='', ping=null;
 export const opsOpen=()=>open;
+const CLOSE=[]; export const opsOnClose=f=>{ CLOSE.push(f); };   // SPACE-28: the hours look again when the panel closes
 function idle(){ clearTimeout(idleT); if(open) idleT=setTimeout(()=>opsShow(false), OPS.idleMs); }
-export function opsShow(v){ const el=$('spaceOps'); if(!el || !A) return; open=!!v; el.hidden=!open; bad=false; sure=0; clearTimeout(idleT); clearInterval(tickT); tickT=0;
+export function opsShow(v){ const el=$('spaceOps'); if(!el || !A) return; const was=open; open=!!v; el.hidden=!open; bad=false; sure=0; pinMsg=''; clearTimeout(idleT); clearInterval(tickT); tickT=0;
+  if(was && !open) for(const f of CLOSE) f();
   if(open){ opened++; if(A.refresh) A.refresh(); opsTab(healthItems().length ? 'now' : tab); render(); idle(); tickT=setInterval(()=>{ if(tab==='now') renderNow(); }, OPS.tickMs); } }
 /* one tab shown (the panes share one cell), the tab marked; the tab chosen stays while the page lives */
 export function opsTab(name, focus=false){ if(!OPS_TABS.includes(name)) return tab; tab=name;
@@ -59,6 +67,7 @@ function render(){ if(!open || !A) return;
   $('spaceOpsMusic').value=$('spaceOpsQMusic').value=String(A.music()); $('spaceOpsLang').value=lang;
   { const u=logoOf(), pic=$('spaceOpsLogoPic'); pic.hidden=!u; if(u){ if(pic.getAttribute('src')!==u) pic.setAttribute('src', u); } else pic.removeAttribute('src');
     $('spaceOpsLogoOff').hidden=!u; $('spaceOpsLogoBad').hidden=!bad; }
+  renderBrand(); renderHours(); renderPin(); renderClips(); renderRemote();
   { const c=countToday(), m=ms=>(ms/60000).toFixed(1);   // SPACE-11: today's numbers; «Clear» asks once more
     $('spaceOpsStats').textContent=t('space.ops.stats', { n:c.players, m:m(c.ms), l:m(c.longest) });
     $('spaceOpsClear').textContent=t(performance.now()<sure ? 'space.ops.clearSure' : 'space.ops.clear'); }
@@ -77,8 +86,54 @@ export function opsState(){ const ids=noticeList().map(n=>n.id), out=[];
   { const on=lifeSoundOn(); out.push({ key: on ? 'space.state.sound' : 'space.state.soundOff', ok:on }); }
   out.push({ key: ids.includes('update') ? 'space.state.verNew' : 'space.state.ver', ok:!ids.includes('update') });
   { const q=$('nightQualSeg') && $('nightQualSeg').querySelector('button.on'); if(q) out.push({ key:'space.state.quality', params:{ q:t(q.dataset.i18n) }, ok:true }); }
+  { const H=sleepHours(); if(H.on) out.push({ key:'space.state.hours', params:{ f:H.from, t:H.to }, ok:true }); }   // SPACE-28
+  { const C=clipsSettings(); if(C.on){ const n=clipsCounts(), why=clipsWhyNot(); out.push(why ? { key:'space.state.clipsOff', ok:false } : { key:'space.state.clips', params:{ m:n.made, s:n.sent }, ok:!n.failed }); } }   // SPACE-29
   return out; }
+/* SPACE-28: the colour (the look's own, ten presets, any colour) with a sample of Begin; the three lines of words (a field being typed in is left alone) */
+function renderBrand(){ const box=$('spaceOpsBrand'), cur=brandOf();
+  if(!box.children.length){ const mk=(id, hex)=>{ const b=document.createElement('button'); b.type='button'; b.dataset.id=id; b.className='space-ops-sw';
+      if(hex){ b.style.setProperty('--space-ops-sw', hex); b.title=hex; b.setAttribute('aria-label', hex); } b.onclick=()=>{ brandSet(hex); render(); idle(); }; return b; };
+    box.append(mk('look', null), ...BRAND.presets.map(([id, hex])=>mk(id, hex))); }
+  for(const b of box.children){ const hex=b.dataset.id==='look' ? null : BRAND.presets.find(p=>p[0]===b.dataset.id)[1]; b.classList.toggle('on', hex===cur || (!hex && !cur)); if(!hex) b.textContent=t('space.ops.brandLook'); }
+  const inp=$('spaceOpsBrandIn'); if(document.activeElement!==inp) inp.value=cur || getComputedStyle(document.documentElement).getPropertyValue('--space-brand').trim() || '#ffffff';
+  const W=brandWords(); for(const [k, key, id] of [['h1','space.wait1','spaceOpsW1'], ['h2','space.wait2','spaceOpsW2'], ['sub','space.waitSub','spaceOpsWSub']]){ const f=$(id); f.placeholder=t(key); if(document.activeElement!==f) f.value=W[k]; }
+  $('spaceOpsWReset').hidden=!(W.h1 || W.h2 || W.sub); }
+/* the opening hours: the switch, the two times, «Sleep now»; on «Now» a line while asleep, woken or about to sleep */
+function renderHours(){ const H=sleepHours(); tg('spaceOpsHours', H.on);
+  for(const [id, v] of [['spaceOpsFrom', H.from], ['spaceOpsTo', H.to]]){ const f=$(id); f.disabled=!H.on; if(document.activeElement!==f) f.value=v; }
+  $('spaceOpsSleepNow').hidden=!H.on || sleepOn(); }
+function renderSleep(){ const box=$('spaceOpsSleep'), tx=$('spaceOpsSleepTx'), b=$('spaceOpsSleepBtn'), H=sleepHours(), D=sleepDbg(), woke=sleepWokenUntil();
+  const at=ms=>new Date(ms).toLocaleTimeString(lang, { hour:'2-digit', minute:'2-digit' });
+  let k=null, p=null, btn=null, run=null;
+  if(sleepOn()){ k= D.forced ? 'space.sleep.onNow' : 'space.sleep.on'; p={ t:H.from }; btn='space.sleep.wake'; run=sleepWake; }
+  else if(D.forced){ k='space.sleep.soon'; btn='space.sleep.cancel'; run=sleepCancel; }
+  else if(woke && !sleepOpenNow()){ k='space.sleep.woken'; p={ t:at(woke) }; btn='space.sleep.now'; run=sleepNow; }
+  box.hidden=!k; if(!k) return; tx.textContent=t(k, p); b.textContent=t(btn); b.onclick=()=>{ run(); render(); idle(); }; }
+/* SPACE-29: the clip by QR — the switch, the address and key (a field being typed in is left alone), the connection check's answer, today's numbers */
+function renderClips(){ const C=clipsSettings(); tg('spaceOpsClips', C.on);
+  for(const [id, v] of [['spaceOpsClipUrl', C.url], ['spaceOpsClipKey', C.key]]){ const f=$(id); if(document.activeElement!==f) f.value=v; }
+  const why=clipsWhyNot(), n=clipsCounts(), el=$('spaceOpsClipState');
+  const words= ping==='busy' ? t('space.clip.pinging') : ping ? (ping.ok ? t(ping.days ? 'space.clip.pingDays' : 'space.clip.pingOk', { d:ping.days }) : t('space.clip.ping.'+ping.why))
+    : C.on && why && why!=='off' ? t('space.clip.why.'+why) : C.on ? t('space.clip.counts', { m:n.made, s:n.sent, f:n.failed }) : '';
+  el.textContent=words; el.classList.toggle('space-ops-bad', !!(ping && ping!=='busy' && !ping.ok) || (C.on && !!why && why!=='off') || n.failed>0); }
+/* SPACE-30: looked after from afar — the switch, the stand's name, its code with a QR to the status page, the last post */
+let remoteQr='';
+function renderRemote(){ const R=remoteSettings(), box=$('spaceOpsRemoteBox'); tg('spaceOpsRemote', R.on); const f=$('spaceOpsRemoteName'); if(document.activeElement!==f) f.value=R.name;
+  box.hidden=!R.on || !R.code; if(!box.hidden){ $('spaceOpsRemoteCode').textContent=R.code; const u=remotePage(); $('spaceOpsRemoteLink').href=u; if(remoteQr!==u){ remoteQr=u; clipsDrawQr($('spaceOpsRemoteQr'), u); } }
+  const n=remoteCounts(), st=$('spaceOpsRemoteState');
+  st.textContent= !R.on ? '' : n.last ? t('space.remote.sent', { t:n.last.toLocaleTimeString(lang, { hour:'2-digit', minute:'2-digit' }) }) + (n.lastErr ? ' · '+t('space.remote.fail') : '') : n.lastErr ? t('space.remote.fail') : t('space.remote.never');
+  st.classList.toggle('space-ops-bad', !!(R.on && n.lastErr)); }
+/* the panel's PIN: set (four digits), removed; a word on what is on */
+function renderPin(){ const on=pinOn(); $('spaceOpsPinOff').hidden=!on; $('spaceOpsPinState').textContent=t(pinMsg || (on ? 'space.ops.pinOnNote' : 'space.ops.pinNone')); }
+/* the check before opening: the bar while it runs, then each line with a mark and what to do */
+function renderCheck(frac){ const bar=$('spaceOpsCheckBar'), go=$('spaceOpsCheck'), busy=checkBusy(); bar.hidden=!busy; go.disabled=busy;
+  if(frac!=null) bar.firstElementChild.style.width=Math.round(frac*100)+'%';
+  go.textContent=t(busy ? 'space.check.running' : checkLast() ? 'space.check.again' : 'space.check.go');
+  const L=checkLast(); $('spaceOpsCheckList').replaceChildren(...(L && !busy ? L.items : []).map(i=>{ const li=document.createElement('li'); li.className=i.ok;
+    const a=document.createElement('span'); a.textContent=t(i.key, i.params); li.append(a);
+    if(i.tip){ const s=document.createElement('small'); s.textContent=t(i.tip); li.append(s); } return li; })); }
 function renderNow(){ if(!open) return;
+  renderSleep(); if(!checkBusy()) renderCheck();
   const n=healthItems().length, b=$('spaceOpsBadge'); b.hidden=!n; b.textContent=String(n);
   const c=countToday(); $('spaceOpsBigN').textContent=String(c.players); $('spaceOpsBigM').textContent=opsSpan(c.ms); $('spaceOpsBigL').textContent=opsSpan(c.longest);
   $('spaceOpsClock').textContent=t('space.ops.up', { t:new Date().toLocaleTimeString(lang, { hour:'2-digit', minute:'2-digit' }), d:opsSpan(performance.now()) });
@@ -102,6 +157,28 @@ export function opsWire(api){ A=api; const el=$('spaceOps'); if(!el) return;
   $('spaceOpsLogoPick').onclick=()=>$('spaceOpsLogoIn').click();
   $('spaceOpsLogoIn').onchange=e=>{ const f=e.target.files && e.target.files[0]; e.target.value=''; logoFromFile(f).then(ok=>{ bad=!ok; render(); }); };
   $('spaceOpsLogoOff').onclick=()=>{ logoClear(); bad=false; render(); };
+  /* SPACE-28: the colour, the words, the hours, the PIN, the check */
+  $('spaceOpsBrandIn').oninput=e=>{ brandSet(e.target.value); render(); };
+  for(const [k, id] of [['h1','spaceOpsW1'], ['h2','spaceOpsW2'], ['sub','spaceOpsWSub']]) $(id).oninput=e=>{ brandWordsSet({ [k]:e.target.value }); $('spaceOpsWReset').hidden=false; };
+  $('spaceOpsWReset').onclick=()=>{ brandWordsSet({ h1:'', h2:'', sub:'' }); render(); };
+  $('spaceOpsHours').onclick=()=>{ sleepSet({ on:!sleepHours().on }); render(); };
+  $('spaceOpsFrom').onchange=e=>{ sleepSet({ from:e.target.value }); render(); }; $('spaceOpsTo').onchange=e=>{ sleepSet({ to:e.target.value }); render(); };
+  $('spaceOpsSleepNow').onclick=()=>{ sleepNow(); opsTab('now', true); render(); };
+  sleepOnChange(()=>{ if(open) render(); });
+  $('spaceOpsPinSet').onclick=()=>{ const f=$('spaceOpsPinIn'), v=f.value.trim(); if(pinValid(v) && pinSet(v)){ f.value=''; pinMsg='space.ops.pinSaved'; } else pinMsg='space.ops.pinBad'; render(); };
+  $('spaceOpsPinIn').onkeydown=e=>{ if(e.key==='Enter') $('spaceOpsPinSet').click(); };
+  $('spaceOpsPinOff').onclick=()=>{ pinSet(null); pinMsg=''; render(); };
+  /* SPACE-29: the clip by QR */
+  $('spaceOpsClips').onclick=()=>{ clipsSet({ on:!clipsSettings().on }); ping=null; render(); };
+  $('spaceOpsClipUrl').onchange=e=>{ clipsSet({ url:e.target.value }); ping=null; render(); };
+  $('spaceOpsClipKey').onchange=e=>{ clipsSet({ key:e.target.value }); ping=null; render(); };
+  $('spaceOpsClipTest').onclick=()=>{ clipsSet({ url:$('spaceOpsClipUrl').value, key:$('spaceOpsClipKey').value }); ping='busy'; render(); clipsPing().then(r=>{ ping=r; render(); idle(); }); };
+  clipsOnChange(()=>{ if(open) renderClips(); });
+  /* SPACE-30 */
+  $('spaceOpsRemote').onclick=()=>{ remoteSet({ on:!remoteSettings().on }); render(); };
+  $('spaceOpsRemoteName').onchange=e=>{ remoteSet({ name:e.target.value }); render(); };
+  remoteOnChange(()=>{ if(open) renderRemote(); });
+  $('spaceOpsCheck').onclick=()=>{ if(checkBusy()) return; const run=checkRun(f=>{ renderCheck(f); idle(); }); renderCheck(0); run.then(()=>{ renderCheck(); idle(); }); };
   /* SPACE-11: the report saved as a file; the counts cleared on a second tap within OPS.sureMs */
   $('spaceOpsSave').onclick=()=>{ countSave(); render(); };
   $('spaceOpsClear').onclick=()=>{ const t0=performance.now(); if(t0<sure){ countClear(); sure=0; } else { sure=t0+OPS.sureMs; setTimeout(render, OPS.sureMs+50); } render(); };

@@ -22,11 +22,13 @@ const effects=()=>{ const P=profileOf(profileCurrent()); return P && P.effects ?
 function snapFx(){ const key=chainKeyOf('ld'), o={};
   for(const id of effects()){ const ps=fxParamsOf(key, id); if(!ps.length) return null; o[id]=ps.map(p=>p.get()); }
   return o; }
-let onReset=null, onPlayer=null;
+let onReset=null, onPlayer=null, onMode=null;
 /* SPACE-4: what else a reset does (the shell: the next sound) */
 export const standOnReset=f=>{ onReset=f; };
 /* SPACE-6: what a new player's arrival does (the shell: the lesson) */
 export const standOnPlayer=f=>{ onPlayer=f; };
+/* SPACE-29: every change between play and waiting (the clips: one per stretch of play) */
+export const standOnMode=f=>{ onMode=f; };
 function reset(){ resets++; fresh=true; if(onReset) try{ onReset(); }catch(e){ console.warn('[stand] reset', e); }   // eslint-disable-line no-console
   if(!snap) return;
   const key=chainKeyOf('ld'); for(const id of Object.keys(snap)){ const ps=fxParamsOf(key, id); ps.forEach((p,i)=>{ if(snap[id][i]!=null) p.set(snap[id][i]); }); } }
@@ -44,7 +46,8 @@ export function standFrame(now, x={}){
   if(!st.played && !snap) snap=snapFx();
   const was=st.mode, r=standStep(st, { dt, hands: pin!=null ? pin : x.hands }); st=r.st;
   if(st.mode!==was){ show(st.mode==='wait');
-    if(st.mode==='play' && fresh){ fresh=false; players++; if(onPlayer) try{ onPlayer(); }catch(e){ console.warn('[stand] player', e); } } }   // eslint-disable-line no-console
+    if(st.mode==='play' && fresh){ fresh=false; players++; if(onPlayer) try{ onPlayer(); }catch(e){ console.warn('[stand] player', e); } }   // eslint-disable-line no-console
+    if(onMode) try{ onMode(st.mode); }catch(e){ console.warn('[stand] mode', e); } }   // eslint-disable-line no-console
   if(r.reset) reset();
   { const rest= st.mode==='wait' && standRest(st.away); if(rest!==resting){ resting=rest; document.body.classList.toggle('space-rest', rest); } }   // SPACE-12: the words rest now and then
   demoTick(now, standIdle());   // SPACE-4: a phrase now and then while nobody is there

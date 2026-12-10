@@ -9260,3 +9260,34 @@ Layout: `core/` (`pure/`, `legacy-ui/`, `data/`), `apps/full/`, `apps/night/`, `
   that reopens Chrome after a crash; macOS), a troubleshooting table, before/after the event. Not tried on a real stand: the kiosk lines and
   the `.bat`. ⚠️ Open: after a restart someone must press Start once (rule #1: sound only after a person's press) — an auto-start is the
   founder's decision.
+
+# SPACE track, SPACE-14 … SPACE-17 (moved from docs/space/HANDOFF.md at SPACE-28, 2026-12-09, word for word)
+
+- `SPACE-14` (2026-12-08): the soak (scratch scripts `tools/.out/space-14/soak.mjs`, `fast.mjs`, `fast2.mjs`). 48 min of synthetic players
+  (the session ended there): 0 errors, 0 crashes, audio steady, heap after GC +~4.5 MB/h. Targeted: 150 players → listeners and nodes flat,
+  ~8 KB heap per player; panel and room switches → flat (+0.3 MB per room switch). Open: a full 10-hour run
+  (`node tools/.out/space-14/soak.mjs 600 long`, in any terminal).
+- `SPACE-15` (2026-12-08, the founder's four points): (1) the FIRST hand in view plays the notes, the second shapes the sound, left or right
+  alike (`handorder.js`, law `pure/handorder.js`: last in boot's `frameFilter`, each hand's label rewritten by its job; jobs follow the palm's
+  place; a lone effects hand at rest takes the notes after 0.5 s). The stand's lesson names no side (`space.learn.raise/raiseOther/effects`,
+  eight languages). (2) The depth reached only half the bar: SPACE-3's `REACH=0.5` → 1, and an uncalibrated stand's depth was the laptop law
+  (full at 2 m) → each player's own near point (their nearest reach, smoothed) fed to the core's calibrated law (CORE-35 `near`). (3) Both
+  sensitivities start at the top (2×; once per device and after «reset», `handsong.space.standSens`); the travel slider works uncalibrated.
+  (4) The demo's hand: its points came from the probes' pose (fingers fanned from the pinch point) under a silhouette of another shape → both
+  now from the showing hand's law (`learnhand.ghostPoints`, + `roll`), fingers curl in/out over 90/80 ms, the hand leans and sways.
+  Rows: «SPACE hand order (app)», «SPACE demo play (app)» + the drawn hand read by the core's pinch rule (and its CONTROL).
+  15b: the lesson's showing hand is drawn for the hand that really plays (each track votes the camera's left/right; `handSides()`), the other
+  one for the effects steps.
+- `SPACE-16` (2026-12-08, the founder: «do all that can be done now», after the market notes `docs/space/MARKET.md`): (1) busy hours — the
+  panel's «Busy hours: three steps instead of six» (shown while the lesson is on; `handsong.space.standShort`): raise → pinch → echo, each step
+  passing after 8 s at most (`LEARN.standShort`, `standShortMs`, `standPlan`), about half a minute. (2) Burn-in: the bars the demo's hand shows
+  drift with the waiting words. (3) The site's Space page answers the venues' questions (SITE-14). Rows: «SPACE lesson per player (app)» +3
+  (busy hours, its CONTROL), browser «SPACE stand page» + the busy-hours switch. Open, the founder's: auto-start after a restart (rule #1), a
+  take-home clip by QR (rule #33), duo play; a real-stand test; the 10-hour soak.
+- `SPACE-17` (2026-12-08, the founder: «the look as now, more hands recognised, more hands play notes»; + `CORE-36`): up to four hands at once.
+  `main.js`: `boot({ maxHands:4 })` (the detector's third model, CORE-36) and `setOwnPerHand(true)` (each hand its own live voices). The order
+  (`pure/handorder.js`): the oldest play hand is the lead (depth, lesson); a new hand shapes the sound only while none does and it looks like the
+  lead's own other hand (not the lead's camera side, within 7 hand sizes, a like size); every other hand plays notes. Labels: the lead keeps
+  the play label, other play hands get it with their track number ('Right#3'). Voices (profile): firefly 16, handpan 8, singing bowl 6. The
+  player filter already kept every hand of like size (people side by side), unchanged. Rows: «SPACE hand order (app)» 29 cases; browser
+  «SPACE stand page» + four hands asked, three hands on three owners (CONTROL by side: one). Open: the cost of four hands on a real stand computer.
