@@ -3760,6 +3760,30 @@ async function spaceLicenceApp(){
   const t2=tx.slice(0,10)+(tx[10]==='A' ? 'B' : 'A')+tx.slice(11), sp2=Lp.ticketSplit(t2+'.AA');
   ok('CONTROL: a changed byte reads as another payload', !sp2 || JSON.stringify(sp2.p)!==JSON.stringify(p));
   return { cases:n, total:d.length, differences:d }; }
+/* SPACE-33 — «SPACE phone control laws (app)»: apps/space/pure/control.js — the command law (only clean commands; a value clamped; CONTROLS: a
+   command outside the law, a forged list id, a wrong type refused), the snapshot law (only its fields; markup and length cut; a forged mode read as
+   'start'), the phone's view (no key hash, no licence key), the stand's due list (done and stale skipped) and the numbering (after what the stand did) */
+async function spaceControlApp(){
+  const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
+  const C=await import(new URL('../apps/space/pure/control.js', import.meta.url).href), now=1e12;
+  ok('a room, a switch, the music level, the hours, an action pass', !!C.ctlCmd('room', 'room.rain') && !!C.ctlCmd('demo', false) && C.ctlCmd('music', 0.426).v===0.43 && !!C.ctlCmd('hours', { on:true, from:'08:30', to:'23:00' }) && !!C.ctlCmd('act', 'reload'));
+  ok('the music level clamped', C.ctlCmd('music', -3).v===0 && C.ctlCmd('music', 9).v===1);
+  ok('CONTROL: a command outside the law refused', C.ctlCmd('eval', 'x')===null && C.ctlCmd('act', 'format')===null);
+  ok('CONTROL: a forged id refused', C.ctlCmd('room', '<script>')===null && C.ctlCmd('timbre', 'a'.repeat(65))===null);
+  ok('CONTROL: a wrong type refused', C.ctlCmd('demo', 'yes')===null && C.ctlCmd('music', '1')===null && C.ctlCmd('hours', { on:true, from:'8:00', to:'22:00' })===null);
+  const s=C.ctlSnap({ name:'<b>Hall</b>'+'x'.repeat(60), mode:'root', rooms:[['room.forest', 'Forest'], ['<x>', 'bad']], ctl:'f'.repeat(64), lic:'ABCD-EFGH-JKMN', extra:1, check:{ at:5, items:[{ key:'space.check.cam', ok:'ok', params:{ n:30 } }, { key:'x', ok:'ok' }] } }, now);
+  ok('the snapshot keeps only its fields', !('extra' in s) && s.at===now && s.v===1);
+  ok('… the name cut and without markup', s.name.length===40 && !/[<>]/.test(s.name));
+  ok('… a forged mode read as start, a forged room dropped, a stray check line dropped', s.mode==='start' && s.rooms.length===1 && s.check.items.length===1);
+  const v=C.ctlPublic(s); ok('the phone sees no key hash and no licence key', !('ctl' in v) && !('lic' in v) && v.name===s.name);
+  ok('the steady part leaves the clock and the counts out', C.ctlSteady({ ...s, at:1, players:9 })===C.ctlSteady({ ...s, at:2, players:10 }) && C.ctlSteady({ ...s, room:'x' })!==C.ctlSteady(s));
+  const doc={ cmds:[{ n:2, at:now, k:'demo', v:true }, { n:1, at:now, k:'demo', v:false }, { n:3, at:now-C.CTL.cmdMaxAgeMs-1, k:'demo', v:true }, { n:4, at:now-5, k:'room', v:'r' }] };
+  ok('the stand does what it has not, in order, and nothing stale', JSON.stringify(C.ctlDue(doc, 1, now).map(c=>c.n))==='[2,4]');
+  const p=C.ctlPush({ seq:2, cmds:doc.cmds }, { k:'demo', v:true }, 7, now);
+  ok('a new command is numbered after what the stand did', p.seq===8 && p.cmds[p.cmds.length-1].n===8);
+  let big={}; for(let i=0;i<30;i++) big=C.ctlPush(big, { k:'demo', v:true }, 0, now);
+  ok('only the last '+C.CTL.keep+' kept', big.cmds.length===C.CTL.keep && big.seq===30);
+  return { cases:n, total:d.length, differences:d }; }
 async function spaceQrApp(){
   const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
   const Q=await import(new URL('../apps/space/pure/qr.js', import.meta.url).href);
@@ -4046,6 +4070,7 @@ const ROWS=[
   ['SPACE counter (app)',      ()=>spaceCountApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-11
   ['SPACE QR code (app)',      ()=>spaceQrApp(),     r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-29
   ['SPACE licence laws (app)', ()=>spaceLicenceApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-31
+  ['SPACE phone control laws (app)', ()=>spaceControlApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-33
   ['SPACE hand order (app)',   ()=>spaceOrderApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-15
 ];
 

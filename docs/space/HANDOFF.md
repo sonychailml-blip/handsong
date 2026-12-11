@@ -20,34 +20,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
 - `SPACE-14` … `SPACE-17` (2026-12-08): the soak, hand order and depth, busy hours, four hands — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-14 … SPACE-17», at SPACE-28).
 - `SPACE-18` steps 1–3 (2026-12-08): the ring mark, Inter, the amber brand, the looks Beam | Gallery, the backgrounds Room | Simple — full text moved to `archive/HANDOFF-history.md` («SPACE-18 steps 1–3»).
 - `SPACE-18` steps 4–5 (2026-12-08): one operator panel in five tabs; the start page in the look's own design — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-18 steps 4–5», at SPACE-31).
-- `SPACE-19` (2026-12-08, the founder: every pair of a room sounds well; shuffled circle; the operator can pin): at each reset (15 s without a
-  hand) the stand moves the MOOD, the SOUND and the MUSIC, each in its own shuffled circle (`apps/space/pure/shuffle.js bagNext`: random order,
-  each once per round, never the current one — no repeat in a row). Music Off stays off. The panel switch «A new mood, sound and music for each
-  player» (`handsong.standRotate`, on by default) off = all three stay. The changes are not stored (a reload starts from the operator's own
-  choice). Probe: six resets move all three (CONTROL), off keeps them, the circle law (CONTROL); the stand rows put the mix back.
-- `SPACE-20` (2026-12-08, the founder: «iPhone-level quality»; the 10-hour soak later): OFFLINE proved — `node tools/smoke-paths.mjs --space`
-  has «Space offline» (deploy tree: the precache fills after Start, a second visit offline starts and detects a camera frame, no listed file asked
-  of the network; CONTROL: without the worker the page does not open). Space's build keeps the rain's media with the LATER files (topped up after
-  the start), none on demand — a room switch never waits for the venue's Wi-Fi. POLISH (captures `tools/.out/space-20/`): own app icons (ring
-  mark, `tools/space-icons.mjs`, register «space-app-icons»), own link picture (`site-images.mjs --only space-share` → `spaceShare`), manifest
-  and theme colour #080808, the licences page in the stand's dark (Space only), the start's loading line, messenger box and «Try again» in the
-  look's shapes, the waiting line without a lone last word; Night's Andika and Literata removed from Space. Smoke fixed for Space (its font, its
-  panel). Open: the 10-hour soak; a real stand; the site's Space page still shows Night's emblem (a SITE run).
-- `SPACE-21` (2026-12-09, the founder: «make sure there is burn-in protection»): the drift now runs ALWAYS, in play too — the room (`#scene`) and
-  the 2D canvas over it (the plain light's beam and ring, the hands' lights, the camera picture) at scale 1.03 (margin 1.5 % > drift 1.1vw/1.4vh:
-  no edge ever shows), the depth bars and the logo, the start card and its light. `drift.js` pins every drift to the document's clock (startTime 0;
-  a room switch makes `#scene` anew — it rejoins the 2D canvas). Probe: in play all drift, margin law (CONTROL scale 1), one clock (CONTROL: a
-  restarted drift seen and pinned back). Waiting words still rest 20 s every 10 min.
-  The 10-hour soak after it: 254 players, 0 errors, 0 crashes, audio steady; heap after GC 25 -> 59 MB (~3 MB/h, slowing) — found at
-  SPACE-22. Long frames 1.3-1.8 s about once in 70 min while waiting (headless). Smoke `--space` PASS.
-- `SPACE-22` (2026-12-09, the founder: autostart, why memory grows, the site, a setup film): **autostart** `apps/space/autostart.js` — with
-  `?autostart` and a browser that lets sound play (a silent sound element at volume 0, never an audio context — rule #1) Begin's own handler
-  runs; the launcher `docs/space/stand.bat` (kiosk, `--autoplay-policy=no-user-gesture-required`, own profile, reopen loop; OPERATOR.md/.ru).
-  **Nightly fresh start** (only with `?autostart`): after 20 h, 03:00–06:00, 10 quiet minutes (or 48 h) → reload. **Memory**: plain play
-  flattens within an hour (+2.4 MB, last 15 min +0.08); audio nodes and listeners steady; room round trips with play add ~0.7 MB each and stop
-  after ~4 (rain 27, forest 31 MB): caches of built sounds and rooms (rule #3), bounded — no leak fix needed; the nightly start is the guard.
-  Probe «SPACE stand page»: nothing starts without `?autostart`, the once-a-day law, CONTROL a law without the hour. Site: SITE-16. The setup
-  film (dev): `tools/space-setup/` (`node tools/space-setup/render.mjs ru|en [--stills]`, three.js scene → ffmpeg) → `tools/.out/space-22/setup-*.mp4`.
+- `SPACE-19` … `SPACE-22` (2026-12-08/09): the shuffled circle, offline proved + polish, drift always, autostart + nightly start + memory — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-19 … SPACE-22», at SPACE-33).
 - `SPACE-23` (2026-12-09, the founder: «yes, the equalizer and the loudness levelling»; + `CORE-37`): **the room's sound** — the panel's
   Sound tab: «Room sound» Balanced | Echoing hall (bass −6) | Softer treble (−5) | Small speakers (−4/+2/+1) and three sliders Bass / Middle /
   Treble ±9 dB (`apps/space/eq.js`, stored `handsong.standEq` via nsKey, applied at the face) on the core's opt-in master EQ (CORE-37
@@ -135,4 +108,17 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   every 10 s; never forever — offline or after 180 s it opens as before (Detailed held at Standard, NIGHT-14c). (3) The panel's selects draw
   their open list dark (`color-scheme`, opaque options). Checks: `tools/probes/space/prep.js` in row «SPACE stand page» (CONTROL: files
   forced missing → Start waits, bar shown; progress moves it; in → ends); smoke's Space `play` waits for `space-preparing` to go.
-  Open question: the start room is still random per visit (inherited from Night) — a stand may want the operator's room.
+  The start room is the operator's since SPACE-33.
+- `SPACE-33` (2026-12-11, the founder: «we prepare the remote control ourselves and count on the internet» + the offline line, the Mac
+  key, the stand's room; NOT code mixing): **phone control** — `control.js` (on by default, the founder's decision; panel switch; off under
+  `?probe`): every 30 s (3 s while a phone watches) the stand POSTs `/api/control` (root `api/control.mjs`, Space project only, Upstash): its
+  snapshot (settings, mode, today's numbers, licence end, last check — law `pure/control.js ctlSnap`, never a picture) when changed / watched /
+  every 5 min, and takes the commands newer than its last done (≤ 10 min old, a fixed list `CTL_PICKS/FLAGS/ACTS`, checked again by the
+  stand) through the panel's doors. Code + secret shared with `remote.js`. The phone page `phone.html#c=CODE&k=KEY` (key 32 chars; its sha256
+  rides in the snapshot; the hash wiped, stands kept on the phone): state, sleep/hours, room, instrument, mood, music, tone, players' switches,
+  check, update, restart; «Sent…» → «Done». Panel → Report «Run it from a phone» (QR, link, «New link» twice). The keys page: a «Stand»
+  line + «Run the stand» (`phone.html#c=CODE&a=1`, the tab's admin password). **Offline line** on Now (`prep.js prepOffline`): ready /
+  downloading N% / missing. **Room kept** (`roomswitch.js roomKeep`, `handsong.space.standRoom`; `guard.js startRoom`). Mac launcher with
+  `k=` (OPERATOR). Fixed `status.js` (SPACE-30: its start line was inside a comment — the status page was blank). Checks: `node
+  tools/space-control-check.mjs`, data row «SPACE phone control laws (app)», `tools/probes/space/ctl.js`, probe-browser «SPACE side pages».
+  Cost: ~3 750 Upstash commands and ~2 900 function calls per stand a day (free tier ≈ 4 stands).

@@ -103,6 +103,19 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 - Scan the QR in the panel (or open its link) on your phone: a page with a dot for each stand — green: all well; amber: something needs
   you or no news for over 12 minutes; grey: no news for over an hour. Several stands can be on one page.
 
+## Running the stand from your phone (Report page, on by default)
+- Box **Run it from a phone**: scan its QR code with your phone (or open its link). A page opens with the stand's state (start screen,
+  waiting, someone playing, asleep), today's players and minutes, and the main settings: sleep now / wake up, opening hours, room,
+  instrument, mood, music and its level, the sound's tone, the players' switches, a 5-second check, the new version, a restart (tap twice).
+  A change reaches the stand in a few seconds while the page is open on the phone; «Sent…» turns into «Done» when the stand has done it.
+- **Keep the link to yourself**: whoever has it can run the stand. Given it to the wrong person: press **New link** in the box (twice) —
+  the old link stops working at once. The phone keeps the stands it opened (a list on its page), so you scan once.
+- How it works: every 30 seconds the stand asks Handsong whether there are commands (every 3 seconds while the page is open on a phone).
+  It sends its settings and today's numbers — no picture, no sound, nothing about people. It needs the internet; without it the stand
+  plays as usual and the phone page says «not in touch». Do not want it: switch **Let a phone run the stand** off.
+- The **Now** page shows «Phone control: in touch» (or «no connection») and whether the stand is **ready to work without the internet**:
+  «Downloading for work without the internet: N%» while the room's files come down; when it says ready, the internet can go.
+
 ## The licence key
 - The stand opens with **a key from Handsong** (three groups of four letters and digits). The personal link carries it; it can also be typed
   on the stand's first screen. **One key = one computer.** A demo key runs up to 14 days on up to three computers and shows a small «Demo»;
@@ -120,6 +133,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   far behind do not.
 - The first hand in view plays the notes (left or right, either one); the same person's second hand shapes the sound, another person's hand plays notes too. The depth (moving the hand away from
   the screen) starts from each player's own nearest reach, so it works wherever they stand.
+- The stand opens the room chosen last (in the panel, from the phone or with the Room button), also after a restart.
 - No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new mood, sound and music, new lesson).
 - Every 10 minutes with nobody there the words fade away for 20 seconds, and they drift a little all the time. This protects
   the screen from burn-in.
@@ -152,8 +166,10 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   played for 10 minutes, it reloads and starts again by itself (a few seconds). A stand that never has such an hour does it after 48 hours.
 **macOS**
 - System Settings → Lock Screen / Displays: never turn off; Battery: prevent sleep when plugged in. Focus: Do Not Disturb.
-- Kiosk: `open -na "Google Chrome" --args --kiosk --autoplay-policy=no-user-gesture-required --user-data-dir="$HOME/HandsongStand" "https://space.handsong.app/?autostart"`;
-  put it in an Automator app and add that to Login Items to start with the Mac.
+- Kiosk (put your key after `k=` — the letters after `?k=` in your personal link):
+  `open -na "Google Chrome" --args --kiosk --noerrdialogs --autoplay-policy=no-user-gesture-required --user-data-dir="$HOME/HandsongStand" --no-first-run "https://space.handsong.app/?autostart&k=YOUR-KEY"`;
+  put it in an Automator app («Run Shell Script») and add that to Login Items to start with the Mac. As on Windows, open the key only in
+  this Chrome (its own profile `HandsongStand`), not in your usual one as well.
 
 ⚠️ Opened another way (a plain browser, a bookmark), the stand waits: someone presses **Start the stand** once — browsers allow sound only
 after a person's press.

@@ -405,6 +405,47 @@ async function nightHeard(page){
   h.view=await page.evaluate(async ()=>(await import('/apps/night/bed2.js')).bed2ViewDbg()); h.startEnded=ended;
   return h;
 }
+/* SPACE-33: SPACE'S SIDE PAGES, each in a fresh context with its server answers made up here (nothing leaves the machine): the status page shows its
+   stand on load (SPACE-30's start had sat behind a comment — the page stayed blank); the keys page shows its login; the phone page shows a stand,
+   wipes the key from the address and keeps it on the phone, sends ONE command on a tap and says «Done» once the stand reports it (CONTROL: a wrong
+   key — the page says the link no longer works). */
+async function uiSpacePages(page, label){
+  const lines=[], bad=[], ok=(what, c)=>{ if(c) lines.push(what); else bad.push(what); };
+  const ctx=await page.context().browser().newContext({ viewport:{ width:400, height:860 }, locale:'en-US' }), origin=new URL(page.url()).origin, CODE='K7QM-3XPA', KEY='k'.repeat(32);
+  const json=(r, status, o)=>r.fulfill({ status, contentType:'application/json', body:JSON.stringify(o) });
+  try{
+    await ctx.route('**/api/status**', r=>json(r, 200, { ok:true, now:Date.now(), stands:[{ code:CODE, status:{ name:'Hall A', at:Date.now(), cam:30, light:true, sound:true, players:3, playedMin:7, attention:[] } }] }));
+    let p=await ctx.newPage(); await p.goto(origin+'/apps/space/status.html#c='+CODE);
+    const st=await p.waitForFunction(()=>{ const n=document.querySelector('.st-stand .st-name'); return n && n.textContent; }, null, { timeout:15e3 }).then(h=>h.jsonValue(), ()=>null);
+    ok('the status page shows its stand on load: '+st, st==='Hall A'); await p.close();
+    p=await ctx.newPage(); await p.goto(origin+'/apps/space/admin.html');
+    ok('the keys page shows its login', await p.waitForSelector('.ad-login input[type=password]', { timeout:15e3 }).then(()=>true, ()=>false)); await p.close();
+    const snap={ v:1, at:Date.now(), name:'Hall A', done:0, mode:'wait', lang:'', hours:{ on:false, from:'09:00', to:'21:00' }, woken:0, forced:false, open:true,
+      room:'room.forest', rooms:[['room.forest', 'Forest'], ['room.rain', 'Rain']], timbre:'t1', timbres:[['t1', 'Bells'], ['t2', 'Strings']], mood:'', moods:[], bed:'still', beds:[['off', 'Off'], ['still', 'Still']],
+      eq:'flat', eqs:[['flat', 'Flat']], music:0.6, demo:true, lesson:false, short:false, rotate:true, notes:false, players:3, playedMin:7, cam:30, sound:true, update:false, offline:'ready', offP:100, licEnd:0, check:null, checking:false };
+    const got=[]; let seq=0;
+    await ctx.route('**/api/control', r=>{ const b=JSON.parse(r.request().postData()||'{}'); got.push(b);
+      if(b.key!==KEY) return json(r, 403, { ok:false, why:'key' });
+      if(b.op==='cmd'){ seq++; const n=seq; setTimeout(()=>{ snap.done=n; snap[b.k]=b.v; }, 400); return json(r, 200, { ok:true, now:Date.now(), n }); }
+      snap.at=Date.now(); return json(r, 200, { ok:true, now:Date.now(), snap, seq }); });
+    p=await ctx.newPage(); await p.goto(origin+'/apps/space/phone.html#c='+CODE+'&k='+KEY);
+    const named=await p.waitForFunction(()=>{ const b=document.querySelector('.ph-top b'); return b && b.textContent; }, null, { timeout:15e3 }).then(h=>h.jsonValue(), ()=>null);
+    const after=await p.evaluate(()=>({ hash:location.hash, kept:localStorage.getItem('handsong.space.phoneStands')||'' }));
+    ok('the phone page shows the stand, wipes the key from the address, keeps it on the phone: '+named, named==='Hall A' && after.hash==='' && after.kept.includes(CODE));
+    await p.locator('.ph-opt', { hasText:'Rain' }).click();
+    let cmd=null; for(let i=0;i<50 && !cmd;i++){ cmd=got.find(x=>x.op==='cmd')||null; if(!cmd) await p.waitForTimeout(100); }
+    ok('a tap sends one command: '+JSON.stringify(cmd && { k:cmd.k, v:cmd.v }), !!cmd && cmd.k==='room' && cmd.v==='room.rain' && got.filter(x=>x.op==='cmd').length===1);
+    const done=await p.waitForFunction(()=>!!document.querySelector('.ph-state.done'), null, { timeout:15e3 }).then(()=>true, ()=>false);
+    const chosen=await p.evaluate(()=>{ const o=document.querySelector('.ph-opt.on'); return o && o.textContent; });
+    ok('«Done» once the stand reports it; the room shown as chosen: '+chosen, done && chosen==='Rain');
+    await p.goto(origin+'/apps/space/phone.html#c='+CODE+'&k='+'x'.repeat(32));
+    const refused=await p.waitForSelector('.ph-err', { timeout:15e3 }).then(e=>e.textContent(), ()=>null);
+    ok('CONTROL: a wrong key — the page says so: '+refused, !!refused && /no longer works/.test(refused));
+    await p.close();
+  } catch(e){ bad.push('ERROR — '+(e && e.message || e)); }
+  finally{ await ctx.close().catch(()=>{}); }
+  return { pass:!bad.length, lines:[...lines.map(l=>`${label}: ${l}`), ...bad.map(b=>`${label}: NOT A PASS — ${b}`)] };
+}
 async function uiNightStale(page, label){
   const lines=[], bad=[];
   await page.evaluate(L=>{ for(const [k,v] of L) localStorage.setItem(k,v); }, NIGHT_STALE);
@@ -1540,6 +1581,9 @@ async function session(port, plan, label){
       out(`[${label}] network (PRIV1, LAT2): ${N.n} request(s) of the page and its workers (${N.workers} worker(s) started${N.workerUrls.length?': '+[...new Set(N.workerUrls)].join(', '):''}) — ${N.bad.length?N.bad.length+' OUTSIDE the own origin: '+N.bad.slice(0,5).join(', '):'all to the own origin (MediaPipe files included)'} · control (a worker asking an unlisted host) ${N.ctl?'caught':'NOT CAUGHT'} → ${N.pass?'PASS':'NOT A PASS'}`); }
     { const C=res.csp; C.pass=C.meta && !C.list.length && C.blocked && C.ctl;
       out(`[${label}] CSP (PRIV1): policy ${C.meta?'present':'MISSING'} · ${C.list.length} violation(s) during the run${C.list.length?' — '+C.list.slice(0,5).map(x=>`${x.dir} ${x.uri} (${x.src}:${x.line})`).join('; '):''} · control fetch to ${SPACE_PAGE?'http':'https'}://example.com${SPACE_PAGE?' (Space connect-src: '+C.connect+')':''} ${C.blocked&&C.ctl?'refused by connect-src':'NOT REFUSED ('+(C.err||'it went out')+')'} · CONTROL MediaPipe's old hosts (the model, the library) ${C.old?'refused':'NOT REFUSED'} → ${C.pass?'PASS':'NOT A PASS'}`); }
+    if(SPACE_PAGE && !DUMP && !(EVAL && has('--no-ui'))){   // SPACE-33: the side pages (status, keys, phone controls)
+      res.side=await within(uiSpacePages(page, `[${label}] SPACE side pages`), 120e3, 'the side pages').catch(e=>({ pass:false, lines:[`[${label}] SPACE side pages: ERROR — ${e&&e.message||e}`] }));
+      for(const l of res.side.lines) out(l); }
     if(NIGHT_PAGE && !DUMP && !(EVAL && THROTTLE) && !(EVAL && has('--no-ui'))){   // CORE-25: --eval --no-ui skips them too (iteration mode: only the rows touched)   // CORE-20: not after a throttled --eval (its page runs 4× slower); NIGHT-7b: stale saved values → the start card still fully labelled (it reloads the page)
       /* each: [name, check, time limit, in --ui-only]; DESIGN-1: --ui-only keeps the start, cards, settings, coaching and texts checks — not the music, full
          screen, camera choice or the start timeline (timing: CLAUDE.md «Check levels») */
@@ -1711,6 +1755,7 @@ for(const s of sessions){
   if(!s.runs.length && !s.error && !EVAL && !LEAK && !s.dumped && !UI_ONLY) pass=false;
   if(UI_ONLY && !s.stale && !s.error) pass=false;   // DESIGN-1: a --ui-only run that ran no UI check is no pass
   if(s.ui){ out(`[${s.label}] UI checks (section rename, bend drag, song file, autosave): ${s.ui.pass?'PASS':'NOT A PASS'}`); if(!s.ui.pass) pass=false; }
+  if(s.side){ out(`[${s.label}] SPACE side pages (status on load, keys login, phone controls; SPACE-33): ${s.side.pass?'PASS':'NOT A PASS'}`); if(!s.side.pass) pass=false; }
   if(s.stale){ out(`[${s.label}] NIGHT stale saved values, music from Begin, full screen, first frames, camera choice, honest start, how to play, settings tabs, reveal, start timeline, first contact order (NIGHT-7b, 7c, 8b, 10, 11, 12, DESIGN-1): ${s.stale.pass?'PASS':'NOT A PASS'}`); if(!s.stale.pass) pass=false; }
   if(!s.error){ out(`[${s.label}] CSP (PRIV1): ${s.csp&&s.csp.pass?'PASS — no violation, the control fetch and the old MediaPipe hosts refused':'NOT A PASS'}`); if(!(s.csp&&s.csp.pass)) pass=false;
     out(`[${s.label}] network (PRIV1, LAT2): ${s.net&&s.net.pass?`PASS — ${s.net.n} requests, all to the own origin (MediaPipe's files included)`:'NOT A PASS'}`); if(!(s.net&&s.net.pass)) pass=false;

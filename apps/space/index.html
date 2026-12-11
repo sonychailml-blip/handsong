@@ -862,6 +862,15 @@
           <a id="spaceOpsRemoteLink" class="night-lnk" target="_blank" rel="noopener" data-i18n="space.ops.remoteLink">Open the status page</a></div></div>
       <p id="spaceOpsRemoteState" class="night-row-note" role="status"></p>
       <p class="night-row-note" data-i18n="space.ops.remoteNote">Every 5 minutes, numbers only: the camera, the sound, today's players, the version, what needs attention. No picture, no sound.</p></div>
+      <!-- SPACE-33: run from a phone (apps/space/control.js) — on by default; its QR opens phone.html with this stand's control key -->
+      <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.ctl">Run it from a phone</p>
+      <button id="spaceOpsCtl" class="night-tg"><span class="night-vico" data-svg="ops-now"></span><span class="night-tg-lab"><span data-i18n="space.ops.ctl">Let a phone run the stand</span></span><span class="night-tsw"><span></span></span></button>
+      <div id="spaceOpsCtlBox" class="space-ops-remote" hidden><canvas id="spaceOpsCtlQr" class="space-ops-remoteqr" width="200" height="200" aria-hidden="true"></canvas>
+        <div class="space-ops-remotetx"><small data-i18n="space.ops.ctlOpen">Scan with your phone: the stand's controls open. Keep the link to yourself: whoever has it can run the stand.</small>
+          <a id="spaceOpsCtlLink" class="night-lnk" target="_blank" rel="noopener" data-i18n="space.ops.ctlLink">Open the controls</a>
+          <button id="spaceOpsCtlNew" class="night-lnk space-ops-ctlnew" type="button" data-i18n="space.ops.ctlNew">New link (the old one stops working)</button></div></div>
+      <p id="spaceOpsCtlState" class="night-row-note" role="status"></p>
+      <p class="night-row-note" data-i18n="space.ops.ctlNote">Every 30 seconds the stand asks Handsong for commands (every 3 seconds while the controls are open on a phone). It sends its settings and today's numbers — no picture, no sound.</p></div>
       </div>
     </section>
     </div>

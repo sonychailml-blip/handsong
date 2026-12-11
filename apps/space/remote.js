@@ -50,6 +50,8 @@ export function remoteNewCode(){ R.code=''; R.secret=''; ensureId(); changed(); 
 /* the status page's address for this stand (the panel's QR) */
 export const remotePage=()=>new URL('status.html', import.meta.url).href+(R.code ? '#c='+R.code : '');
 export function remoteStart(){ schedule(); }
+/* SPACE-33: the stand's code and secret for the phone control too (control.js): made here once, the same pair the status page knows */
+export function remoteId(){ ensureId(); return { code:R.code, secret:R.secret }; }
 export const remoteCounts=()=>({ sent, failed, last, lastErr });
 /* probe only */
 export const remoteDbg=()=>({ on:R.on, code:R.code, hasSecret:!!R.secret, sent, failed, lastErr, ticking:!!timer });

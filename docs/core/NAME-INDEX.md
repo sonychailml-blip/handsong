@@ -909,6 +909,11 @@ STATS-1 — «WRITE TO US» in Settings: the address as selectable text, a copy 
 - const (1): `contactDbg`
 - fn (1): `contactWire`
 
+## apps/space/control.js
+SPACE-33 — THE STAND RUN FROM A PHONE (the founder, 2026-12-11: «the operator does not walk up to the laptop; we prepare the remote control ourselves, and there is internet»).
+- const (6): `CONTROL`, `controlOnChange`, `controlSettings`, `controlLink`, `controlCounts`, `controlDbg`
+- fn (7): `controlSnapshot`, `controlPull`, `controlWire`, `controlSet`, `controlNewKey`, `controlPostDbg`, `controlStoreDbg`
+
 ## apps/space/count.js
 SPACE-11 — THE STAND'S COUNTER (its law: pure/count.js).
 - const (5): `COUNT_KEY`, `dayOf`, `countToday`, `countPlaying`, `countDbg`
@@ -1052,13 +1057,18 @@ NIGHT-11 — ONE NOTICE LINE for what needs a tap now: the sound stopped by the 
 
 ## apps/space/ops.js
 SPACE-9 — THE OPERATOR'S PANEL.
-- const (7): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `opsOpen`, `opsOnClose`, `opsDbg`
+- const (8): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `opsOpen`, `opsRefresh`, `opsOnClose`, `opsDbg`
 - fn (5): `opsShow`, `opsTab`, `opsSpan`, `opsState`, `opsWire`
 
 ## apps/space/persist.js
 NIGHT-15: ASK ONCE TO KEEP NIGHT'S FILES (pure/persist.js decides).
 - const (1): `persistDbg`
 - fn (3): `persistAsk`, `persistSoon`, `persistInfo`
+
+## apps/space/phone.js
+SPACE-33 — A STAND RUN FROM A PHONE (phone.html; the founder, 2026-12-11: «the operator does not walk up to the laptop»).
+- const (2): `PHONE`, `phoneDbg`
+- fn (1): `phonePostDbg`
 
 ## apps/space/pin.js
 SPACE-28 — A PIN FOR THE OPERATOR'S PANEL (optional; the founder, 2026-12-09).
@@ -1068,7 +1078,7 @@ SPACE-28 — A PIN FOR THE OPERATOR'S PANEL (optional; the founder, 2026-12-09).
 ## apps/space/prep.js
 SPACE-32 — THE STAND OPENS AT ITS QUALITY (the founder: «it must open at high at once; a loading bar, so a person sees it is getting ready»).
 - const (4): `PREP`, `prepReady`, `prepOk`, `prepDbg`
-- fn (3): `prepWire`, `prepForceDbg`, `prepRestartDbg`
+- fn (5): `prepOffline`, `prepWire`, `prepFilesDbg`, `prepForceDbg`, `prepRestartDbg`
 
 ## apps/space/pure/ambience.js
 THE AMBIENCE'S SEEDED LAWS (RUN 7, C4c; docs/night/QUALITY.md points 1, 5, 8; Night's own since CORE-7): pure (rule #36), node-tested (data row «NIGHT cricket schedule (app)»).
@@ -1114,6 +1124,11 @@ NIGHT-10 — THE CAMERAS AS THE PERSON READS THEM (pure, rule #36; data row «NI
 NIGHT-11 part 4 — PLAY FIRST, TEACH INSIDE (REVIEW-1 wow-gap §1).
 - const (4): `COACH`, `COACH_IDS`, `COACH_KEY`, `coachNew`
 - fn (3): `coachSeen`, `coachStep`, `coachOrderOk`
+
+## apps/space/pure/control.js
+SPACE-33 — THE STAND RUN FROM A PHONE: the laws shared by the stand (apps/space/control.js), the phone page (apps/space/phone.js) and the server (api/control.mjs keeps a copy of them; tools/space-c…
+- const (8): `CTL`, `CTL_PICKS`, `CTL_FLAGS`, `CTL_ACTS`, `CTL_MODES`, `ctlPublic`, `ctlSteady`, `ctlDue`
+- fn (3): `ctlCmd`, `ctlSnap`, `ctlPush`
 
 ## apps/space/pure/count.js
 SPACE-11 — THE STAND'S COUNTS (pure; the data row «SPACE counter (app)»).
@@ -1237,7 +1252,7 @@ DESIGN-1 part D: THE START SCREEN'S STILL AND THE REVEAL — the law (pure, rule
 ## apps/space/remote.js
 SPACE-30 — THE STAND LOOKED AFTER FROM AFAR (the founder, 2026-12-09).
 - const (7): `REMOTE`, `remoteOnChange`, `remoteSettings`, `remotePage`, `remoteCounts`, `remoteDbg`, `remotePosterDbg`
-- fn (5): `remoteSnapshot`, `remoteSend`, `remoteSet`, `remoteNewCode`, `remoteStart`
+- fn (6): `remoteSnapshot`, `remoteSend`, `remoteSet`, `remoteNewCode`, `remoteStart`, `remoteId`
 
 ## apps/space/roomdoors.js
 RAIN-4: A ROOM'S OWN MUSIC — the shell's doors (core/legacy-ui/ui.js shellDoors) seen through the current room.
@@ -1579,8 +1594,8 @@ RAIN-0: the rain room's 2D STAND-IN — the «low» level and the fallback witho
 
 ## apps/space/roomswitch.js
 NIGHT-3 stage 5 part 2: THE ROOM SWITCH — one door for everything a room change touches, in this order: the music bed fades out and holds (it takes the new room's recipes while silent); the picture…
-- const (10): `ROOM_KEY`, `ROOM_NAME_MS`, `roomCurrent`, `roomNature`, `natureModule`, `natureLayersDbg`, `glowFollowDbg`, `roomNext`, `roomSwitchDbg`, `natureAmbDbg`
-- fn (11): `natureLoad`, `natureRecOf`, `natureRecPcm`, `natureRecStereo`, `natureDensity`, `natureFocus`, `natureSkip`, `natureRain`, `natureLight`, `roomRestore`, `roomSwitch`
+- const (11): `ROOM_KEY`, `ROOM_NAME_MS`, `roomCurrent`, `roomNature`, `natureModule`, `natureLayersDbg`, `ROOM_STAND_KEY`, `glowFollowDbg`, `roomNext`, `roomSwitchDbg`, `natureAmbDbg`
+- fn (12): `natureLoad`, `natureRecOf`, `natureRecPcm`, `natureRecStereo`, `natureDensity`, `natureFocus`, `natureSkip`, `natureRain`, `natureLight`, `roomKeep`, `roomRestore`, `roomSwitch`
 
 ## apps/space/scalepick.js
 CORE-20: Night fetches only the modes it plays — every room's moods and the page profile's moods (core/scalepick.js reads the profile) — and what they need.
@@ -1637,7 +1652,7 @@ SPACE-18 step 3 — THE LOOKS' OWN BACKDROPS (no WebGL; drawn by the scene host'
 
 ## apps/space/stand.js
 SPACE-2 — THE STAND LOOP: the waiting screen, the play, the return.
-- const (14): `STAND`, `standOnReset`, `standOnPlayer`, `standOnMode`, `standIdle`, `standWaiting`, `standDbg`, `standOps`, `standOnOps`, `standOpsShow`, `standResetDbg`, `standOpsDbg`, `standHandsDbg`, `standAwayDbg`
+- const (15): `STAND`, `standOnReset`, `standOnPlayer`, `standOnMode`, `standIdle`, `standWaiting`, `standMode`, `standDbg`, `standOps`, `standOnOps`, `standOpsShow`, `standResetDbg`, `standOpsDbg`, `standHandsDbg`, `standAwayDbg`
 - fn (3): `standStart`, `standFrame`, `standWire`
 
 ## apps/space/start.js
@@ -2856,6 +2871,10 @@ SPACE-1: the probe entry of the Space page (?probe): its own rows behind its own
 - → ./space/loud.js (1): `checkSpaceLoud`
 - → ./space/stand.js (1): `checkSpaceStand`
 
+## tools/probes/space/ctl.js
+SPACE-33 — inside row «SPACE stand page»: the stand run from a phone, ready without the internet, the operator's room remembered.
+- fn (1): `checkCtl`
+
 ## tools/probes/space/eq.js
 SPACE-23 / CORE-37 — row «SPACE room sound (EQ)».
 - fn (1): `checkSpaceEq`
@@ -2885,7 +2904,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_587 modules, 4834 exported names._
+_591 modules, 4869 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

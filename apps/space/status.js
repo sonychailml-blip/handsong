@@ -44,6 +44,8 @@ function render(){ const B=document.body; B.replaceChildren();
     if(st && st.name) li.append(el('small', 'st-code', c)); list.append(li); }
   B.append(list); }
 function fromHash(){ const m=/[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if(m && addCodes(m[1])) history.replaceState(null, '', location.pathname+location.search); }
-if(typeof document!=='undefined' && document.body && /status\.html$/.test(location.pathname)){   // only on its own page (a probe may import the law) fromHash(); render(); refresh(); timer=setInterval(refresh, STATUS.everyMs); addEventListener('hashchange', ()=>{ fromHash(); refresh(); });
+/* only on its own page (a probe may import the law). SPACE-33: the start sat behind this comment, so the page stayed blank until it was hidden and shown again */
+if(typeof document!=='undefined' && document.body && /status\.html$/.test(location.pathname)){
+  fromHash(); render(); refresh(); timer=setInterval(refresh, STATUS.everyMs); addEventListener('hashchange', ()=>{ fromHash(); refresh(); });
   addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') refresh(); }); onLangChange(render); }
 export const statusDbg=()=>({ codes:[...codes], err, ticking:!!timer, got: data ? data.stands.length : 0 });

@@ -37,6 +37,8 @@ function show(on){ const el=$('spaceWait'); document.body.classList.toggle('spac
 export const standIdle=()=>!!st && st.mode==='wait' && st.away>=STAND.resetMs;
 /* SPACE-6: the waiting screen shows (the lesson waits unseen meanwhile) */
 export const standWaiting=()=>!!st && st.mode==='wait';
+/* SPACE-33: the stand's mode for the phone ('off' before Begin, then its law's 'wait' / 'play') */
+export const standMode=()=>st ? st.mode : 'off';
 /* after Begin: the stand starts waiting */
 export function standStart(){ if(st) return; st=standNew(); last=0; show(true); }
 /* once per screen frame: x = { hands (how many in view), paused (a notice, the calibration…: the waiting screen is not drawn) } */

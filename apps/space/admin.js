@@ -5,6 +5,7 @@
 import { nsKey } from '../../core/storens.js';
 
 export const ADMIN_PAGE=Object.freeze({ key:'handsong.adminPass', path:'/api/licence', limitMs:15000, addDays:30 });
+const CONTROL_PATH='/api/control';   // SPACE-33
 const RU=/^ru\b/i.test(navigator.language||'');
 const W=RU ? {
   title:'Ключи стендов Space', pass:'Пароль', enter:'Войти', bad:'Неверный пароль.', wait:'Слишком много попыток. Подождите 10 минут.', nopass:'Пароль ещё не задан в Vercel (SPACE_ADMIN_PASSWORD).',
@@ -12,26 +13,30 @@ const W=RU ? {
   create:'Создать ключ', made:'Ключ создан. Отправьте эту ссылку:', copy:'Скопировать ссылку', copied:'Скопировано', list:'Все ключи', refresh:'Обновить', none:'Ключей пока нет.',
   kinds:{ demo:'Демо', pilot:'Пилот', year:'Год', event:'Мероприятие' }, states:{ new:'Ещё не открыт', on:'Работает', ended:'Срок закончился', off:'Отключён' },
   first:'Открыт впервые', until:'До', comps:'Компьютеры', plays:'Игр с рукой', min:'мин', last:'Последняя игра', never:'—', add:'+30 дней', unbind:'Отвязать компьютеры', off:'Отключить', on:'Включить',
-  sure:'Нажмите ещё раз', logout:'Выйти', created:'Создан' } : {
+  sure:'Нажмите ещё раз', logout:'Выйти', created:'Создан', stand:'Стенд', heard:'последний раз на связи', control:'Управлять стендом' } : {
   title:'Space stand keys', pass:'Password', enter:'Enter', bad:'Wrong password.', wait:'Too many tries. Wait 10 minutes.', nopass:'No password set in Vercel yet (SPACE_ADMIN_PASSWORD).',
   err:'The server did not answer. Try again.', setup:'The key server is not set up yet.', make:'New key', who:'For (firm)', kind:'Kind', days:'Days', devs:'Computers', note:'Note (for you)',
   create:'Make the key', made:'Key made. Send this link:', copy:'Copy link', copied:'Copied', list:'All keys', refresh:'Refresh', none:'No keys yet.',
   kinds:{ demo:'Demo', pilot:'Pilot', year:'Year', event:'Event' }, states:{ new:'Not opened yet', on:'Running', ended:'Ended', off:'Switched off' },
   first:'First opened', until:'Until', comps:'Computers', plays:'Plays with a hand', min:'min', last:'Last play', never:'—', add:'+30 days', unbind:'Free its computers', off:'Switch off', on:'Switch on',
-  sure:'Tap again', logout:'Log out', created:'Made' };
+  sure:'Tap again', logout:'Log out', created:'Made', stand:'Stand', heard:'last in touch', control:'Run the stand' };
 const KIND_DEF={ demo:{ days:14, devs:3 }, pilot:{ days:30, devs:1 }, year:{ days:365, devs:1 }, event:{ days:3, devs:1 } };
 const el=(tag, cls, txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
 const dt=ms=>ms ? new Date(ms).toLocaleDateString(RU ? 'ru' : 'en', { day:'numeric', month:'short', year:'numeric' }) : W.never;
 const linkOf=k=>location.origin+'/?k='+k;
 let pass=(()=>{ try{ return sessionStorage.getItem(nsKey(ADMIN_PAGE.key))||''; }catch(e){ return ''; } })(), keys=null, msg='', made=null, sure='', sureAt=0, busy=false;
-const POST0=body=>fetch(ADMIN_PAGE.path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), cache:'no-store', signal:AbortSignal.timeout(ADMIN_PAGE.limitMs) });
+const POST0=(body, path=ADMIN_PAGE.path)=>fetch(path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), cache:'no-store', signal:AbortSignal.timeout(ADMIN_PAGE.limitMs) });
 let post=POST0;
-async function call(op, extra){ busy=true; try{ const r=await post({ op, pass, ...extra }); const j=await r.json().catch(()=>({ ok:false, why:'server' }));
+async function call(op, extra, path){ busy=true; try{ const r=await post({ op, pass, ...extra }, path); const j=await r.json().catch(()=>({ ok:false, why:'server' }));
     if(!j.ok){ msg= j.why==='password' ? W.bad : j.why==='wait' ? W.wait : j.why==='no password set' ? W.nopass : j.why==='not set up' ? W.setup : W.err;
       if(j.why==='password'){ pass=''; try{ sessionStorage.removeItem(nsKey(ADMIN_PAGE.key)); }catch(e){} } }
     return j; }
   catch(e){ msg=W.err; return { ok:false }; } finally{ busy=false; } }
-async function refresh(){ const j=await call('list'); if(j.ok){ keys=j.keys; msg=''; } render(); }
+/* SPACE-33: each key's stand (the last one that ran with it and reported to /api/control) — its name, its last word, «Run the stand» */
+let standsOf=new Map();
+async function refresh(){ const j=await call('list'); if(j.ok){ keys=j.keys; msg='';
+    const s=await call('stands', {}, CONTROL_PATH); standsOf=new Map(s.ok && Array.isArray(s.stands) ? s.stands.map(x=>[x.key, x]) : []); if(!s.ok) msg=''; }
+  render(); }
 function copy(text, btn){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(()=>{ btn.textContent=W.copied; }, ()=>{}); }   // no clipboard: the link stays shown to copy by hand
 /* a button that acts on a second tap within 4 s (switching off, freeing computers) */
 function sureBtn(label, id, go){ const b=el('button', 'ad-btn', sure===id && performance.now()<sureAt ? W.sure : label); b.type='button';
@@ -56,10 +61,12 @@ function card(k){ const li=el('li', 'ad-key '+k.state), top=el('div', 'ad-top');
   li.append(el('p', 'ad-sub', W.kinds[k.kind]+' · '+k.days+' · '+k.key+(k.note ? ' · '+k.note : '')));
   li.append(ln(W.created, dt(k.made)), ln(W.first, dt(k.first)), ln(W.until, dt(k.end)), ln(W.comps, k.dev.length+' / '+k.devs+(k.dev.length ? ' ('+k.dev.map(d=>d.os).join(', ')+')' : '')),
     ln(W.plays, k.plays+' · '+k.min+' '+W.min), ln(W.last, dt(k.lastPlay)));
+  const st=standsOf.get(k.key); if(st) li.append(ln(W.stand, (st.name || st.code)+' · '+W.heard+' '+(st.at ? new Date(st.at).toLocaleString(RU ? 'ru' : 'en', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : W.never)));
   const bt=el('div', 'ad-btns'), c=el('button', 'ad-btn', W.copy); c.type='button'; c.onclick=()=>copy(linkOf(k.key), c);
   const add=el('button', 'ad-btn', W.add); add.type='button'; add.onclick=async ()=>{ if(!busy){ await call('extend', { key:k.key, days:ADMIN_PAGE.addDays }); refresh(); } };
   bt.append(c, add, sureBtn(W.unbind, 'u'+k.key, async ()=>{ await call('unbind', { key:k.key }); refresh(); }),
     k.off ? (b=>{ b.type='button'; b.onclick=async ()=>{ await call('restore', { key:k.key }); refresh(); }; return b; })(el('button', 'ad-btn', W.on)) : sureBtn(W.off, 'o'+k.key, async ()=>{ await call('revoke', { key:k.key }); refresh(); }));
+  if(st){ const a=el('a', 'ad-btn ad-ctl', W.control); a.href='phone.html#c='+st.code+'&a=1'; bt.prepend(a); }   // the same tab: the password of this tab goes along
   li.append(bt); return li; }
 function render(){ const B=document.body; B.replaceChildren(); const head=el('header', 'ad-head'); head.append(el('h1', null, W.title)); B.append(head);
   if(msg) B.append(el('p', 'ad-err', msg));

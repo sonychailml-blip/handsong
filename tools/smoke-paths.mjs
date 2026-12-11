@@ -50,7 +50,7 @@ async function cdnCache(ctx){   // the runner's cached MediaPipe files: a smoke 
     if(r.status()===200){ await writeFile(f,body); await writeFile(f+'.json',JSON.stringify({ url:u, headers })); }
     return route.fulfill({ status:r.status(), headers, body }); });
 }
-const ALLOWED_404=/\/_vercel\/insights\/script\.js$/;
+const ALLOWED_404=/\/_vercel\/insights\/script\.js$|\/api\/control$/;   // SPACE-33: the stand asks the Space project's own function for phone commands (absent on this server, like the counter)
 const HOSTS=[];   // CORE-22: our own origin only (MediaPipe's files are served from it)
 async function run(app, dir, prefix, breakWorklet=false, measureOn=true, query=''){   // NIGHT-7b: query '?release' — the players' edition on the repo's own page
   const label=`${app}${dir===ROOT?'':' (built)'} at ${prefix}${query}`, bad=[], miss=s=>bad.push(s), served=[], srv=await serve(dir,prefix,served,breakWorklet?'ks-worklet.js':null), origin=`http://127.0.0.1:${srv.address().port}`;
@@ -271,7 +271,7 @@ async function lightPrecacheRow(dir){
           return out; }, { files:L.files, pre:PRE });
         if(k.names.length!==1) miss('caches after the first visit: '+k.names.join(', '));
         if(k.extra.length) miss('cached outside the list: '+k.extra.slice(0,5).join(', ')); if(k.missing.length) miss('listed but not cached: '+k.missing.slice(0,5).join(', ')); if(k.wrong.length) miss('cached with another hash: '+k.wrong.slice(0,5).join(', '));
-        const uncovered=[...seen].filter(x=>!listed.has(x) && !/^(_vercel\/|sw\.js$|favicon\.ico$)/.test(x) && !/vision_wasm_nosimd/.test(x)); if(uncovered.length) miss('the start fetched files the list does not hold: '+uncovered.slice(0,6).join(', '));
+        const uncovered=[...seen].filter(x=>!listed.has(x) && !/^(_vercel\/|sw\.js$|favicon\.ico$|api\/)/.test(x) && !/vision_wasm_nosimd/.test(x));   /* SPACE-33: api/ = a function call, never a file */ if(uncovered.length) miss('the start fetched files the list does not hold: '+uncovered.slice(0,6).join(', '));
         notes.push(`first visit: ${L.files.length} listed (version ${L.version}), every wanted file cached with its hash, nothing outside, the start's ${seen.size} own files covered`); } }
     await p.close();
     await ctx.setOffline(true); const failedListed=[]; const onFail=q=>{ const u=new URL(q.url()); if(u.origin===origin && listed.has(decodeURIComponent(u.pathname.slice(1)))) failedListed.push(u.pathname); }; ctx.on('requestfailed', onFail);
@@ -315,7 +315,7 @@ async function spacePrecacheRow(dir){
           return out; }, { files:L.files, pre:PRE });
         if(k.names.length!==1) miss('caches after the first visit: '+k.names.join(', '));
         if(k.extra.length) miss('cached outside the list: '+k.extra.slice(0,5).join(', ')); if(k.missing.length) miss('listed but not cached: '+k.missing.slice(0,5).join(', ')); if(k.wrong.length) miss('cached with another hash: '+k.wrong.slice(0,5).join(', '));
-        const uncovered=[...seen].filter(x=>!listed.has(x) && !/^(_vercel\/|sw\.js$|favicon\.ico$)/.test(x) && !/vision_wasm_nosimd/.test(x)); if(uncovered.length) miss('the start fetched files the list does not hold: '+uncovered.slice(0,6).join(', '));
+        const uncovered=[...seen].filter(x=>!listed.has(x) && !/^(_vercel\/|sw\.js$|favicon\.ico$|api\/)/.test(x) && !/vision_wasm_nosimd/.test(x));   /* SPACE-33: api/ = a function call, never a file */ if(uncovered.length) miss('the start fetched files the list does not hold: '+uncovered.slice(0,6).join(', '));
         notes.push(`first visit: ${L.files.length} listed (version ${L.version}), every wanted file cached with its hash, nothing outside, the start's ${seen.size} own files covered`); } }
     await p.close();
     await ctx.setOffline(true); const failedListed=[]; const onFail=q=>{ const u=new URL(q.url()); if(u.origin===origin && listed.has(decodeURIComponent(u.pathname.slice(1)))) failedListed.push(u.pathname); }; ctx.on('requestfailed', onFail);
@@ -382,7 +382,7 @@ async function precacheRows(dir){
       const k=await census(p, LA.files); if(k.names.filter(n=>n.startsWith('handsong-night-precache-')).length!==1 || k.names.length!==1) miss('caches after the first visit: '+k.names.join(', '));
       if(k.extra.length) miss('cached outside the list: '+k.extra.slice(0,5).join(', ')); if(k.missing.length) miss('listed but not cached: '+k.missing.slice(0,5).join(', ')); if(k.wrong.length) miss('cached with another hash: '+k.wrong.slice(0,5).join(', '));
       /* not counted: the Vercel counter, the worker's own script, the browser's own icon request (NIGHT-14b: this check sat behind a comment and never ran) */
-      const uncovered=[...seen].filter(x=>!listed.has(x) && !/^(_vercel\/|sw\.js$|favicon\.ico$)/.test(x) && !/vision_wasm_nosimd/.test(x)); if(uncovered.length) miss('the start fetched files the list does not hold: '+uncovered.slice(0,6).join(', '));
+      const uncovered=[...seen].filter(x=>!listed.has(x) && !/^(_vercel\/|sw\.js$|favicon\.ico$|api\/)/.test(x) && !/vision_wasm_nosimd/.test(x));   /* SPACE-33: api/ = a function call, never a file */ if(uncovered.length) miss('the start fetched files the list does not hold: '+uncovered.slice(0,6).join(', '));
       await p.evaluate(async ()=>{ const c=await caches.open((await caches.keys())[0]); await c.put('/not-listed.txt', new Response('x')); });
       const kc=await census(p, LA.files); if(!kc.extra.includes('not-listed.txt')) miss('CONTROL: an entry outside the list was not seen — «nothing outside the list» cannot fail'); else notes.push('CONTROL: an entry outside the list is seen');
       await p.evaluate(async ()=>{ const c=await caches.open((await caches.keys())[0]); await c.delete('/not-listed.txt'); });

@@ -30,6 +30,9 @@
   var ROOMS={ forest:'room.forest', rain:'room.rain' };
   function startRoom(){ var w=(/[?&]room=(\w+)/.exec(q)||[])[1], r=Math.random(), f=/[?&]probe\b/.test(q) && /[?&]rnd=([0-9.]+)/.exec(q); if(f) r=+f[1];
     if(w && ROOMS[w]) return ROOMS[w];
+    /* SPACE-33: a stand opens the room its operator chose last (roomswitch.js roomKeep); an automated browser only when the address asks ?room=kept */
+    var kept=null; try{ kept=localStorage.getItem('handsong.space.standRoom'); }catch(e){}
+    if(kept && (kept===ROOMS.forest || kept===ROOMS.rain) && (!navigator.webdriver || w==='kept')) return kept;
     if(navigator.webdriver && w!=='random') return ROOMS.forest;
     return r<0.5 ? ROOMS.forest : ROOMS.rain; }
   try{ document.documentElement.setAttribute('data-room', startRoom()); }catch(e){}

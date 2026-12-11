@@ -9306,3 +9306,34 @@ Layout: `core/` (`pure/`, `legacy-ui/`, `data/`), `apps/full/`, `apps/night/`, `
   look's light (`startbg.js` → `stageDraw(…, 'side')`, ~30 fps, only while `#start.on`), the ring clear of the card; the room's still hidden
   under it until «Start the stand», then the room opens as before. Footer: privacy line, then language + Privacy, then the panel hint. TV size
   tier (≥1600×900). Browser «SPACE stand page»: canvas placed and stopped, footer holds rule-#33 items, ring clear of a 720 px card (CONTROL).
+
+# SPACE track, SPACE-19 … SPACE-22 (moved from docs/space/HANDOFF.md at SPACE-33, 2026-12-11, word for word)
+
+- `SPACE-19` (2026-12-08, the founder: every pair of a room sounds well; shuffled circle; the operator can pin): at each reset (15 s without a
+  hand) the stand moves the MOOD, the SOUND and the MUSIC, each in its own shuffled circle (`apps/space/pure/shuffle.js bagNext`: random order,
+  each once per round, never the current one — no repeat in a row). Music Off stays off. The panel switch «A new mood, sound and music for each
+  player» (`handsong.standRotate`, on by default) off = all three stay. The changes are not stored (a reload starts from the operator's own
+  choice). Probe: six resets move all three (CONTROL), off keeps them, the circle law (CONTROL); the stand rows put the mix back.
+- `SPACE-20` (2026-12-08, the founder: «iPhone-level quality»; the 10-hour soak later): OFFLINE proved — `node tools/smoke-paths.mjs --space`
+  has «Space offline» (deploy tree: the precache fills after Start, a second visit offline starts and detects a camera frame, no listed file asked
+  of the network; CONTROL: without the worker the page does not open). Space's build keeps the rain's media with the LATER files (topped up after
+  the start), none on demand — a room switch never waits for the venue's Wi-Fi. POLISH (captures `tools/.out/space-20/`): own app icons (ring
+  mark, `tools/space-icons.mjs`, register «space-app-icons»), own link picture (`site-images.mjs --only space-share` → `spaceShare`), manifest
+  and theme colour #080808, the licences page in the stand's dark (Space only), the start's loading line, messenger box and «Try again» in the
+  look's shapes, the waiting line without a lone last word; Night's Andika and Literata removed from Space. Smoke fixed for Space (its font, its
+  panel). Open: the 10-hour soak; a real stand; the site's Space page still shows Night's emblem (a SITE run).
+- `SPACE-21` (2026-12-09, the founder: «make sure there is burn-in protection»): the drift now runs ALWAYS, in play too — the room (`#scene`) and
+  the 2D canvas over it (the plain light's beam and ring, the hands' lights, the camera picture) at scale 1.03 (margin 1.5 % > drift 1.1vw/1.4vh:
+  no edge ever shows), the depth bars and the logo, the start card and its light. `drift.js` pins every drift to the document's clock (startTime 0;
+  a room switch makes `#scene` anew — it rejoins the 2D canvas). Probe: in play all drift, margin law (CONTROL scale 1), one clock (CONTROL: a
+  restarted drift seen and pinned back). Waiting words still rest 20 s every 10 min.
+  The 10-hour soak after it: 254 players, 0 errors, 0 crashes, audio steady; heap after GC 25 -> 59 MB (~3 MB/h, slowing) — found at
+  SPACE-22. Long frames 1.3-1.8 s about once in 70 min while waiting (headless). Smoke `--space` PASS.
+- `SPACE-22` (2026-12-09, the founder: autostart, why memory grows, the site, a setup film): **autostart** `apps/space/autostart.js` — with
+  `?autostart` and a browser that lets sound play (a silent sound element at volume 0, never an audio context — rule #1) Begin's own handler
+  runs; the launcher `docs/space/stand.bat` (kiosk, `--autoplay-policy=no-user-gesture-required`, own profile, reopen loop; OPERATOR.md/.ru).
+  **Nightly fresh start** (only with `?autostart`): after 20 h, 03:00–06:00, 10 quiet minutes (or 48 h) → reload. **Memory**: plain play
+  flattens within an hour (+2.4 MB, last 15 min +0.08); audio nodes and listeners steady; room round trips with play add ~0.7 MB each and stop
+  after ~4 (rain 27, forest 31 MB): caches of built sounds and rooms (rule #3), bounded — no leak fix needed; the nightly start is the guard.
+  Probe «SPACE stand page»: nothing starts without `?autostart`, the once-a-day law, CONTROL a law without the hour. Site: SITE-16. The setup
+  film (dev): `tools/space-setup/` (`node tools/space-setup/render.mjs ru|en [--stills]`, three.js scene → ffmpeg) → `tools/.out/space-22/setup-*.mp4`.
