@@ -30,4 +30,5 @@ body{ max-width:var(--ad-w); }
 .ad-btn{ min-height:calc(var(--st-ctl) * .8); padding:0 var(--st-pad); border-radius:var(--st-r); border:1px solid var(--st-line); background:transparent; color:var(--st-ink); font:inherit;
   font-size:var(--st-fs-s); cursor:pointer; }
 /* SPACE-33: «Run the stand» — a link to the phone page in this tab */
+.ad-del{ color:var(--st-warn); border-color:var(--st-warn); }   /* SPACE-34: delete, only on a switched-off key */
 .ad-ctl{ display:inline-flex; align-items:center; text-decoration:none; color:var(--st-on-brand); background:var(--st-brand); border-color:var(--st-brand); font-weight:700; }

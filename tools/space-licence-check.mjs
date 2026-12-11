@@ -2,7 +2,7 @@
    signing key is the TEST key (tools/space-licence/test-key.json). Another app's project → 404; not set up → 503; the admin page: no password /
    a wrong one refused, too many wrong ones wait, a key made; the stand: an unknown key, a good first start (its ticket proved with the public half
    and judged by the stand's own law), the same computer again, a second computer refused («busy»), a play counted, freeing too soon refused,
-   freeing after a month, a revoked key, an ended key; the list shows it all. CONTROL: a ticket with a changed payload fails the signature.
+   freeing after a month, a revoked key, an ended key; the list shows it all; a key deleted only once switched off (SPACE-34). CONTROL: a ticket with a changed payload fails the signature.
    Run: node tools/space-licence-check.mjs → a verdict line. */
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -24,6 +24,8 @@ globalThis.fetch=async (url, o)=>{ calls++; const c=JSON.parse(o.body), k=c[1], 
   else if(c[0]==='EXPIRE'){ const x=store.get(k); if(live(x)){ x.exp=now+(+c[2])*1000; result=1; } else result=0; }
   else if(c[0]==='SADD'){ const x=new Set(JSON.parse(get(k)||'[]')); c.slice(2).forEach(v=>x.add(v)); store.set(k, { v:JSON.stringify([...x]), exp:null }); result=1; }
   else if(c[0]==='SMEMBERS') result=JSON.parse(get(k)||'[]');
+  else if(c[0]==='SREM'){ const x=new Set(JSON.parse(get(k)||'[]')); c.slice(2).forEach(v=>x.delete(v)); store.set(k, { v:JSON.stringify([...x]), exp:null }); result=1; }
+  else if(c[0]==='DEL'){ result=c.slice(1).filter(x=>store.delete(x)).length; }
   else if(c[0]==='MGET') result=c.slice(1).map(get);
   else throw new Error('unexpected command '+c[0]);
   return new Response(JSON.stringify({ result }), { status:200 }); };
@@ -73,6 +75,13 @@ try{
   r=await call({ op:'list', pass:PASS }); const L=r.body && r.body.keys, pk=L && L.find(k=>k.key===key), dkv=L && L.find(k=>k.key===dk);
   ok('the list: '+JSON.stringify(pk), r.code===200 && L.length===2 && pk.plays===2 && pk.min===7.3 && pk.opens===1 && pk.dev.length===0 && pk.state==='ended' && dkv.dev.length===3 && dkv.opens===3);
   ok('the list holds no full device number', !JSON.stringify(L).includes(D1));
+  /* SPACE-34: delete — refused while the key works (CONTROL), then gone from the list and from the stands */
+  r=await call({ op:'delete', pass:PASS, key:dk }); ok('CONTROL: a working key is not deleted: 409', r.code===409 && r.body.why==='not off');
+  r=await call({ op:'list', pass:PASS }); ok('… and stays in the list', r.body.keys.some(k=>k.key===dk));
+  await call({ op:'revoke', pass:PASS, key:dk }); r=await call({ op:'delete', pass:PASS, key:dk }); ok('a switched-off key deleted: '+r.code, r.code===200 && r.body.gone===dk);
+  r=await call({ op:'list', pass:PASS }); ok('… gone from the list, the other kept', !r.body.keys.some(k=>k.key===dk) && r.body.keys.some(k=>k.key===key) && !store.has('lic:'+dk));
+  r=await call({ op:'activate', key:dk, dev:'c'.repeat(18) }); ok('… its stand hears «unknown»', r.code===404 && r.body.why==='unknown');
+  r=await call({ op:'delete', pass:'wrong', key }); ok('delete needs the password', r.code===403);
   for(let i=0;i<25;i++) await call({ op:'list', pass:'guess'+i });
   r=await call({ op:'list', pass:PASS }); ok('after many wrong passwords even the right one waits: 429', r.code===429);
   const kept=[...store.entries()].filter(([k])=>k.startsWith('lic:')).map(([,v])=>v.v).join();

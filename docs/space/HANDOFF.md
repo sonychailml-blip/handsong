@@ -122,3 +122,6 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   `k=` (OPERATOR). Fixed `status.js` (SPACE-30: its start line was inside a comment — the status page was blank). Checks: `node
   tools/space-control-check.mjs`, data row «SPACE phone control laws (app)», `tools/probes/space/ctl.js`, probe-browser «SPACE side pages».
   Cost: ~3 750 Upstash commands and ~2 900 function calls per stand a day (free tier ≈ 4 stands).
+- `SPACE-34` (2026-12-11, the founder: «сделай удаление ключей»): the keys page's «Delete for good» — only on a switched-off key, two
+  presses; `api/licence.mjs` op `delete` (refused 409 while the key works; removes `lic:KEY`, its place in `lic:all`, the stand link `rl:KEY`;
+  the stand then hears «unknown»). `node tools/space-licence-check.mjs` 35 checks (CONTROL: a working key is not deleted). `KEYS.ru.md`.

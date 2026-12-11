@@ -1,7 +1,7 @@
 /* SPACE-31 — THE FOUNDER'S KEYS PAGE (admin.html). The password (env SPACE_ADMIN_PASSWORD on Vercel) opens it; it is kept only for this tab
    (sessionStorage). Here: make a key for a firm (kind, days, computers, a note) and copy its personal link; see every key — opened or not, when,
    on how many computers, plays with a hand and their minutes; add days, free its computers, switch it off or on. Every call goes to our own
-   /api/licence; the page builds its own markup; its words are its own (Russian or English by the browser's language). */
+   /api/licence; SPACE-34: a switched-off key can be deleted (two presses). The page builds its own markup; its words are its own (Russian or English by the browser's language). */
 import { nsKey } from '../../core/storens.js';
 
 export const ADMIN_PAGE=Object.freeze({ key:'handsong.adminPass', path:'/api/licence', limitMs:15000, addDays:30 });
@@ -13,13 +13,13 @@ const W=RU ? {
   create:'Создать ключ', made:'Ключ создан. Отправьте эту ссылку:', copy:'Скопировать ссылку', copied:'Скопировано', list:'Все ключи', refresh:'Обновить', none:'Ключей пока нет.',
   kinds:{ demo:'Демо', pilot:'Пилот', year:'Год', event:'Мероприятие' }, states:{ new:'Ещё не открыт', on:'Работает', ended:'Срок закончился', off:'Отключён' },
   first:'Открыт впервые', until:'До', comps:'Компьютеры', plays:'Игр с рукой', min:'мин', last:'Последняя игра', never:'—', add:'+30 дней', unbind:'Отвязать компьютеры', off:'Отключить', on:'Включить',
-  sure:'Нажмите ещё раз', logout:'Выйти', created:'Создан', stand:'Стенд', heard:'последний раз на связи', control:'Управлять стендом' } : {
+  sure:'Нажмите ещё раз', logout:'Выйти', created:'Создан', stand:'Стенд', heard:'последний раз на связи', control:'Управлять стендом', del:'Удалить навсегда' } : {
   title:'Space stand keys', pass:'Password', enter:'Enter', bad:'Wrong password.', wait:'Too many tries. Wait 10 minutes.', nopass:'No password set in Vercel yet (SPACE_ADMIN_PASSWORD).',
   err:'The server did not answer. Try again.', setup:'The key server is not set up yet.', make:'New key', who:'For (firm)', kind:'Kind', days:'Days', devs:'Computers', note:'Note (for you)',
   create:'Make the key', made:'Key made. Send this link:', copy:'Copy link', copied:'Copied', list:'All keys', refresh:'Refresh', none:'No keys yet.',
   kinds:{ demo:'Demo', pilot:'Pilot', year:'Year', event:'Event' }, states:{ new:'Not opened yet', on:'Running', ended:'Ended', off:'Switched off' },
   first:'First opened', until:'Until', comps:'Computers', plays:'Plays with a hand', min:'min', last:'Last play', never:'—', add:'+30 days', unbind:'Free its computers', off:'Switch off', on:'Switch on',
-  sure:'Tap again', logout:'Log out', created:'Made', stand:'Stand', heard:'last in touch', control:'Run the stand' };
+  sure:'Tap again', logout:'Log out', created:'Made', stand:'Stand', heard:'last in touch', control:'Run the stand', del:'Delete for good' };
 const KIND_DEF={ demo:{ days:14, devs:3 }, pilot:{ days:30, devs:1 }, year:{ days:365, devs:1 }, event:{ days:3, devs:1 } };
 const el=(tag, cls, txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
 const dt=ms=>ms ? new Date(ms).toLocaleDateString(RU ? 'ru' : 'en', { day:'numeric', month:'short', year:'numeric' }) : W.never;
@@ -39,7 +39,7 @@ async function refresh(){ const j=await call('list'); if(j.ok){ keys=j.keys; msg
   render(); }
 function copy(text, btn){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(()=>{ btn.textContent=W.copied; }, ()=>{}); }   // no clipboard: the link stays shown to copy by hand
 /* a button that acts on a second tap within 4 s (switching off, freeing computers) */
-function sureBtn(label, id, go){ const b=el('button', 'ad-btn', sure===id && performance.now()<sureAt ? W.sure : label); b.type='button';
+function sureBtn(label, id, go, cls=''){ const b=el('button', 'ad-btn'+(cls ? ' '+cls : ''), sure===id && performance.now()<sureAt ? W.sure : label); b.type='button';
   b.onclick=()=>{ if(sure===id && performance.now()<sureAt){ sure=''; go(); } else { sure=id; sureAt=performance.now()+4000; render(); setTimeout(render, 4100); } }; return b; }
 function login(){ const f=el('form', 'ad-login'), inp=el('input'); inp.type='password'; inp.autocomplete='current-password'; inp.placeholder=W.pass; inp.setAttribute('aria-label', W.pass);
   const go=el('button', 'ad-go', W.enter); go.type='submit'; f.append(inp, go);
@@ -66,6 +66,7 @@ function card(k){ const li=el('li', 'ad-key '+k.state), top=el('div', 'ad-top');
   const add=el('button', 'ad-btn', W.add); add.type='button'; add.onclick=async ()=>{ if(!busy){ await call('extend', { key:k.key, days:ADMIN_PAGE.addDays }); refresh(); } };
   bt.append(c, add, sureBtn(W.unbind, 'u'+k.key, async ()=>{ await call('unbind', { key:k.key }); refresh(); }),
     k.off ? (b=>{ b.type='button'; b.onclick=async ()=>{ await call('restore', { key:k.key }); refresh(); }; return b; })(el('button', 'ad-btn', W.on)) : sureBtn(W.off, 'o'+k.key, async ()=>{ await call('revoke', { key:k.key }); refresh(); }));
+  if(k.off) bt.append(sureBtn(W.del, 'd'+k.key, async ()=>{ await call('delete', { key:k.key }); refresh(); }, 'ad-del'));   // SPACE-34: only after «Switch off»
   if(st){ const a=el('a', 'ad-btn ad-ctl', W.control); a.href='phone.html#c='+st.code+'&a=1'; bt.prepend(a); }   // the same tab: the password of this tab goes along
   li.append(bt); return li; }
 function render(){ const B=document.body; B.replaceChildren(); const head=el('header', 'ad-head'); head.append(el('h1', null, W.title)); B.append(head);

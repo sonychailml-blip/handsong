@@ -82,6 +82,9 @@ async function admin(op, b, res, now){ const pass=env('SPACE_ADMIN_PASSWORD'); i
     const r={ key, who:clean(b.who, ADMIN.whoMax), note:clean(b.note, ADMIN.noteMax), kind:b.kind, days, devs, made:now, first:null, end:null, off:false, dev:{} };
     await putRec(r); await db(['SADD', 'lic:all', key]); return reply(res, 200, { ok:true, key:view(r, now) }); }
   const r=await getRec(keyNorm(b.key)); if(!r) return reply(res, 404, { ok:false, why:'unknown' });
+  /* SPACE-34: delete — only a key switched off first; its record, its place in the list and its stand link go; the stand then reads «unknown» */
+  if(op==='delete'){ if(!r.off) return reply(res, 409, { ok:false, why:'not off' });
+    await db(['DEL', 'lic:'+r.key, 'rl:'+r.key]); await db(['SREM', 'lic:all', r.key]); return reply(res, 200, { ok:true, gone:r.key }); }
   if(op==='revoke') r.off=true;
   else if(op==='restore') r.off=false;
   else if(op==='unbind'){ r.dev={}; r.moved=0; }
@@ -96,7 +99,7 @@ export default async function handler(req, res){
   if(!DB_URL() || !DB_TOKEN() || !env('SPACE_TICKET_KEY')) return reply(res, 503, { ok:false, why:'not set up' });
   try{ const b=await body(req), op=String(b.op||''), now=Date.now();
     if(['activate', 'play', 'release'].includes(op)) return await stand(op, b, res, now);
-    if(['list', 'create', 'revoke', 'restore', 'unbind', 'extend'].includes(op)) return await admin(op, b, res, now);
+    if(['list', 'create', 'revoke', 'restore', 'unbind', 'extend', 'delete'].includes(op)) return await admin(op, b, res, now);
     return reply(res, 400, { ok:false, why:'op' });
   }catch(e){ return reply(res, 500, { ok:false, why:String(e && e.message || e).slice(0, 80) }); }
 }
