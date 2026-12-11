@@ -37,6 +37,7 @@ import { chainKeyOf, nightView } from '../../../core/state.js';
 import { fxParamsOf } from '../../../core/gestures/fxhand.js';
 import { t, lang, setLang } from '../../../core/i18n.js';
 import { checkKit } from './kit.js';   // SPACE-28
+import { checkLic } from './lic.js';   // SPACE-31
 
 const frames=n=>new Promise(r=>{ const f=()=>{ if(--n<=0) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
 const wait=ms=>new Promise(r=>setTimeout(r, ms));
@@ -417,6 +418,7 @@ async function checkRest(ok, notes, $){
       } finally{ opsShow(false); opsTab(tab0); healthClearDbg(); }
       ok('the clock still ticks after closing', !opsDbg().ticking); }
     await checkKit(ok, notes);   // SPACE-28
+    await checkLic(ok);   // SPACE-31
     notes.push(`rest every ${STAND.restEveryMs/60000} min for ${STAND.restMs/1000} s; drift ${getComputedStyle(document.documentElement).getPropertyValue('--space-drift-t').trim()}`);
   } finally{ standHandsDbg(null); }
 }

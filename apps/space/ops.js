@@ -22,6 +22,7 @@ import { checkRun, checkBusy, checkLast } from './check.js';   // the check befo
 import { pinOn, pinSet, pinValid } from './pin.js';   // the panel's PIN
 import { clipsSettings, clipsSet, clipsPing, clipsCounts, clipsWhyNot, clipsOnChange, clipsDrawQr } from './clips.js';   // SPACE-29: the clip by QR
 import { remoteSettings, remoteSet, remoteCounts, remotePage, remoteOnChange } from './remote.js';   // SPACE-30: looked after from afar   // SPACE-29: the clip by QR
+import { licInfo, licRelease, licForget } from './licence.js';   // SPACE-31: the stand's licence
 
 export const OPS_TABS=Object.freeze(['now', 'stand', 'sound', 'guests', 'hands', 'report']);
 export const OPS=Object.freeze({ idleMs:60000, sureMs:4000, tickMs:2000, keys:Object.freeze({ demo:'handsong.standDemo', lesson:'handsong.standLesson', short:'handsong.standShort', rotate:'handsong.standRotate' }) });
@@ -67,7 +68,7 @@ function render(){ if(!open || !A) return;
   $('spaceOpsMusic').value=$('spaceOpsQMusic').value=String(A.music()); $('spaceOpsLang').value=lang;
   { const u=logoOf(), pic=$('spaceOpsLogoPic'); pic.hidden=!u; if(u){ if(pic.getAttribute('src')!==u) pic.setAttribute('src', u); } else pic.removeAttribute('src');
     $('spaceOpsLogoOff').hidden=!u; $('spaceOpsLogoBad').hidden=!bad; }
-  renderBrand(); renderHours(); renderPin(); renderClips(); renderRemote();
+  renderBrand(); renderHours(); renderPin(); renderClips(); renderRemote(); renderLic();
   { const c=countToday(), m=ms=>(ms/60000).toFixed(1);   // SPACE-11: today's numbers; «Clear» asks once more
     $('spaceOpsStats').textContent=t('space.ops.stats', { n:c.players, m:m(c.ms), l:m(c.longest) });
     $('spaceOpsClear').textContent=t(performance.now()<sure ? 'space.ops.clearSure' : 'space.ops.clear'); }
@@ -123,6 +124,18 @@ function renderRemote(){ const R=remoteSettings(), box=$('spaceOpsRemoteBox'); t
   const n=remoteCounts(), st=$('spaceOpsRemoteState');
   st.textContent= !R.on ? '' : n.last ? t('space.remote.sent', { t:n.last.toLocaleTimeString(lang, { hour:'2-digit', minute:'2-digit' }) }) + (n.lastErr ? ' · '+t('space.remote.fail') : '') : n.lastErr ? t('space.remote.fail') : t('space.remote.never');
   st.classList.toggle('space-ops-bad', !!(R.on && n.lastErr)); }
+/* SPACE-31: the licence this computer holds — the key (its last group hidden), for whom, which kind, until when, offline until when; the two
+   buttons ask for a second press within OPS.sureMs (freeing moves the key away; another key locks the stand now) */
+let licSure='', licSureAt=0, licMsg='';
+function renderLic(){ const I=licInfo(), d=ms=>ms ? new Date(ms).toLocaleDateString(lang, { day:'numeric', month:'long', year:'numeric' }) : '—';
+  const key=I.key ? I.key.replace(/-[A-Z0-9]{4}$/, '-••••') : '—';
+  $('spaceOpsLicTx').textContent= I.ok ? [t('space.ops.licKey', { k:key }), I.who ? t('space.ops.licFor', { n:I.who }) : '', t('space.lic.kind.'+(['demo','pilot','year','event'].includes(I.kind) ? I.kind : 'year')),
+    t('space.ops.licUntil', { d:d(I.end) }), t('space.ops.licOffline', { d:d(I.exp) })].filter(Boolean).join(' · ') : t('space.ops.licNone');
+  const sure=k=>licSure===k && performance.now()<licSureAt;
+  $('spaceOpsLicFree').textContent=t(sure('free') ? 'space.ops.licSure' : 'space.ops.licFree'); $('spaceOpsLicFree').disabled=!I.ok;
+  $('spaceOpsLicOther').textContent=t(sure('other') ? 'space.ops.licSure' : 'space.ops.licOther');
+  $('spaceOpsLicState').textContent=licMsg ? t(licMsg) : ''; }
+function licPress(k, go){ const now=performance.now(); if(licSure===k && now<licSureAt){ licSure=''; go(); } else { licSure=k; licSureAt=now+OPS.sureMs; setTimeout(()=>{ if(open) renderLic(); }, OPS.sureMs+50); } renderLic(); }
 /* the panel's PIN: set (four digits), removed; a word on what is on */
 function renderPin(){ const on=pinOn(); $('spaceOpsPinOff').hidden=!on; $('spaceOpsPinState').textContent=t(pinMsg || (on ? 'space.ops.pinOnNote' : 'space.ops.pinNone')); }
 /* the check before opening: the bar while it runs, then each line with a mark and what to do */
@@ -178,6 +191,9 @@ export function opsWire(api){ A=api; const el=$('spaceOps'); if(!el) return;
   $('spaceOpsRemote').onclick=()=>{ remoteSet({ on:!remoteSettings().on }); render(); };
   $('spaceOpsRemoteName').onchange=e=>{ remoteSet({ name:e.target.value }); render(); };
   remoteOnChange(()=>{ if(open) renderRemote(); });
+  /* SPACE-31 */
+  $('spaceOpsLicFree').onclick=()=>licPress('free', ()=>{ licMsg='space.lic.why.checking'; renderLic(); licRelease().then(j=>{ licMsg=j.ok ? 'space.lic.why.released' : 'space.lic.why.'+(['soon','offline','server'].includes(j.why) ? j.why : 'server'); if(j.ok) opsShow(false); else renderLic(); }); });
+  $('spaceOpsLicOther').onclick=()=>licPress('other', ()=>{ licForget(); opsShow(false); });
   $('spaceOpsCheck').onclick=()=>{ if(checkBusy()) return; const run=checkRun(f=>{ renderCheck(f); idle(); }); renderCheck(0); run.then(()=>{ renderCheck(); idle(); }); };
   /* SPACE-11: the report saved as a file; the counts cleared on a second tap within OPS.sureMs */
   $('spaceOpsSave').onclick=()=>{ countSave(); render(); };

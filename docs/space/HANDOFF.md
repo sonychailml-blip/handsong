@@ -19,18 +19,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
 - `SPACE-10` … `SPACE-13` (2026-12-08): the client's logo, the counter and report, screen care, the operator's guide — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-10 … SPACE-13», at SPACE-27).
 - `SPACE-14` … `SPACE-17` (2026-12-08): the soak, hand order and depth, busy hours, four hands — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-14 … SPACE-17», at SPACE-28).
 - `SPACE-18` steps 1–3 (2026-12-08): the ring mark, Inter, the amber brand, the looks Beam | Gallery, the backgrounds Room | Simple — full text moved to `archive/HANDOFF-history.md` («SPACE-18 steps 1–3»).
-- `SPACE-18` step 4 (2026-12-08, the founder: «make it most convenient for the operator»): ONE operator panel in five tabs — Stand (look,
-  background, room, logo, language, quality, full screen), Sound (sound, new per player, mood, music, music level, room sounds, the music's
-  answer, notes stay), Guests (demo, lesson, busy hours, hand points, note field), Hands (setup, camera, travel, effects, reset), Report
-  (counts, licences, write to us). The controls moved from the inherited settings card keep their ids and wiring; «More settings» is gone;
-  the screen choice, «play with right/left» and «How to play» stay only in the unused inherited card. Cards: warm black (Beam), graphite
-  (Gallery). Phone: tabs in rows of three. Browser «SPACE stand page»: one pane per tab (CONTROL two panes), every setting inside the panel,
-  the background per choice.
-- `SPACE-18` step 5 (2026-12-08, the founder: «I thought we were changing this page's design»): the START PAGE in the look's own design (mocks
-  A/B) — Beam: warm black card, amber hairline, centred, glowing pill button; Gallery: graphite, square corners, left text, dashes. Behind it the
-  look's light (`startbg.js` → `stageDraw(…, 'side')`, ~30 fps, only while `#start.on`), the ring clear of the card; the room's still hidden
-  under it until «Start the stand», then the room opens as before. Footer: privacy line, then language + Privacy, then the panel hint. TV size
-  tier (≥1600×900). Browser «SPACE stand page»: canvas placed and stopped, footer holds rule-#33 items, ring clear of a 720 px card (CONTROL).
+- `SPACE-18` steps 4–5 (2026-12-08): one operator panel in five tabs; the start page in the look's own design — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-18 steps 4–5», at SPACE-31).
 - `SPACE-19` (2026-12-08, the founder: every pair of a room sounds well; shuffled circle; the operator can pin): at each reset (15 s without a
   hand) the stand moves the MOOD, the SOUND and the MUSIC, each in its own shuffled circle (`apps/space/pure/shuffle.js bagNext`: random order,
   each once per round, never the current one — no repeat in a row). Music Off stays off. The panel switch «A new mood, sound and music for each
@@ -126,3 +115,15 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   the link to `status.html#c=CODE` (green / amber / grey dots, several codes). Storage: Upstash Redis via the Vercel marketplace (env
   `KV_REST_API_URL`/`KV_REST_API_TOKEN`) — ⚠️ the founder must add it once (terms need a person). Register «upstash-redis-status».
   Check `node tools/space-status-check.mjs`. Open: a real phone scanning a real clip; the storage on a real server; Upstash connected.
+- `SPACE-31` (2026-12-11, the founder: «hide the open version; personal links to see who really looked; one stand, one computer, one key»):
+  **licence keys**. The stand opens only with a key (`ABCD-EFGH-JKMN`): a personal link `?k=` (taken and wiped from the address) or typed on
+  the LOCK CARD (`#spaceLock`, over the start card; «Start the stand» and `?autostart` wait for it). The first start asks `/api/licence` (root
+  `api/licence.mjs`, Space project only, Upstash) and keeps a signed TICKET (ECDSA P-256; private key only in Vercel env `SPACE_TICKET_KEY`,
+  public half `apps/space/pure/lickey.js`): ≤ 30 days offline, renewed quietly online once a day, a clock put back or > 720 h offline locks at
+  the next waiting moment. Kinds: demo 14 days / 3 computers / «Demo» mark; pilot 30, year 365, event 3 — one computer, the firm's name small
+  bottom-left (`#spaceLicMark`, drifting). Panel → Report → Licence: the key, «Free this computer» (once a month), «Enter another key». The
+  founder's page `apps/space/admin.html` (password env `SPACE_ADMIN_PASSWORD` — the founder sets it): make a key + its link, see opens,
+  computers, plays with a hand and minutes; +30 days, unbind, switch off/on (`docs/space/KEYS.ru.md`). Sent: key, a random device number, a
+  system word, play minutes (rule #33 exception, the founder's decision). Laws `apps/space/pure/licence.js` (data row «SPACE licence laws
+  (app)»); the server keeps its own copy, proved equal by `node tools/space-licence-check.mjs`. The checks open the stand with a TEST key
+  (`tools/space-licence/`: the runners serve its public half as lickey.js and seed a test ticket). Site: SITE-18.

@@ -1,0 +1,16 @@
+{
+ "note": "TEST ONLY - the checks sign tickets with it; no build trusts it (the shipped stand trusts apps/space/pure/lickey.js)",
+ "priv": {
+  "kty": "EC",
+  "x": "BDX5mFeFLYmSDZt9y0WvZ3eyuDl6zGGp0BxeXcbFUEs",
+  "y": "3wdK2mPdunW3WeZOBUZRNLX7gK7g7Y_xpqZBBDH4kMc",
+  "crv": "P-256",
+  "d": "8mQzYo4pgDnbE3CahYOK6h4-yOWugsZotcg1NF_burs"
+ },
+ "pub": {
+  "kty": "EC",
+  "x": "BDX5mFeFLYmSDZt9y0WvZ3eyuDl6zGGp0BxeXcbFUEs",
+  "y": "3wdK2mPdunW3WeZOBUZRNLX7gK7g7Y_xpqZBBDH4kMc",
+  "crv": "P-256"
+ }
+}

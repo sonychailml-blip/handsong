@@ -611,6 +611,23 @@
   </div>
 </div>
 
+<!-- SPACE-31: THE LOCK CARD (licence.js) — the stand opens with a key: a personal link (?k=…) or the key typed here. Shown over the start card
+     whenever this computer holds no good ticket; «Start the stand» does nothing meanwhile. Only the key and a random number go to Handsong (rule #33). -->
+<div id="spaceLock" class="space-lock" role="dialog" aria-modal="true" aria-labelledby="spaceLockT" hidden>
+  <div class="space-lock-card">
+    <div class="space-lock-head"><span class="space-mark" data-space-mark></span></div>
+    <h2 id="spaceLockT" data-i18n="space.lic.title">This is a Handsong Space stand</h2>
+    <p class="space-lock-body" data-i18n="space.lic.body">A music stand played with the hands, for exhibitions, museums and events. It opens with a key from Handsong.</p>
+    <p id="spaceLockWhy" class="space-lock-why" role="alert" hidden></p>
+    <label class="space-lock-lbl" for="spaceLockKey" data-i18n="space.lic.key">Licence key</label>
+    <div class="space-lock-row"><input id="spaceLockKey" class="space-lock-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="24">
+      <button id="spaceLockGo" class="night-begin space-lock-go" data-i18n="space.lic.go">Open the stand</button></div>
+    <p class="space-lock-links"><a href="https://handsong.app/space" target="_blank" rel="noopener" data-i18n="space.lic.more">About Space on handsong.app</a>
+      <a href="mailto:hello@handsong.app" data-i18n="space.lic.write">Write to us</a></p>
+    <p class="space-lock-priv" data-i18n="space.lic.privacy">Only the key and a random number of this computer go to Handsong: no picture, no sound.</p>
+  </div>
+</div>
+
 <!-- RUN 7 (C6 + C11): THE NIGHT SHELL — the user's design (Moonglass controls in a glass capsule, the Hush emblem). Shown only in the Night
      face (body.night); apps/night/shell.js drives it. Hands in view → only the scene; no hand for 1.5 s → the controls fade in. Every word is a
      dictionary key (en + ru), every picture a drawn icon by meaning (data-svg). No cents, Hz or role names anywhere. -->
@@ -674,6 +691,8 @@
       <div class="space-clipqr-tx"><b data-i18n="space.clip.qr">Your clip</b><span data-i18n="space.clip.scan">Point your phone's camera here</span><small data-i18n="space.clip.privacy">No camera image in the clip. It is kept by the organiser.</small></div></div></div>
   <!-- SPACE-10: the client's logo (logo.js): top-right, large on the waiting screen, smaller in play -->
   <img id="spaceLogo" class="space-logo" alt="" hidden>
+  <!-- SPACE-31: «Demo» on a demo key, the firm's name on a bought one (licence.js): small, bottom-left, drifting -->
+  <p id="spaceLicMark" class="space-lic-mark" aria-hidden="true" hidden></p>
   <!-- SPACE-27: THE OPERATOR'S CONSOLE (ops.js) — the panel over the whole screen: a menu on the left (Now, Screen, Sound, Players, Hands, Report)
        and the chosen page on the right, its settings in cards. «Now» = what needs attention, today's numbers, three quick controls (copies of the
        Sound and Screen ones) and the stand's state. Every control of SPACE-18's five tabs is here with its id and its wiring. -->
@@ -826,6 +845,13 @@
         <div class="night-btns"><button id="nightWriteCopy" class="night-btn" data-i18n="night.write.copy">Copy address</button><a id="nightWriteMail" class="night-btn night-write-mail" data-i18n="night.write.mail">Open mail app</a></div></div>
       </div>
       </div>
+      <!-- SPACE-31: the stand's licence (licence.js): what this computer holds; free it for another computer; another key -->
+      <div id="spaceOpsLic" class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.lic">Licence</p>
+      <p id="spaceOpsLicTx" class="space-ops-nums" role="status"></p>
+      <div class="night-btns space-ops-cbtns"><button id="spaceOpsLicFree" class="night-btn" data-i18n="space.ops.licFree">Free this computer</button>
+        <button id="spaceOpsLicOther" class="night-btn" data-i18n="space.ops.licOther">Enter another key</button></div>
+      <p id="spaceOpsLicState" class="night-row-note" role="status"></p>
+      <p class="night-row-note" data-i18n="space.ops.licNote">One key runs one computer. To move the stand to another computer, free this one first (with the internet; once a month), then open the key there.</p></div>
       <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.remote">Look after it from afar</p>
       <button id="spaceOpsRemote" class="night-tg"><span class="night-vico" data-svg="ops-now"></span><span class="night-tg-lab"><span data-i18n="space.ops.remote">Send the stand's state</span></span><span class="night-tsw"><span></span></span></button>
       <label class="space-ops-field"><span data-i18n="space.ops.remoteName">The stand's name</span><input id="spaceOpsRemoteName" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>

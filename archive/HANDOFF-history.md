@@ -9291,3 +9291,18 @@ Layout: `core/` (`pure/`, `legacy-ui/`, `data/`), `apps/full/`, `apps/night/`, `
   the play label, other play hands get it with their track number ('Right#3'). Voices (profile): firefly 16, handpan 8, singing bowl 6. The
   player filter already kept every hand of like size (people side by side), unchanged. Rows: «SPACE hand order (app)» 29 cases; browser
   «SPACE stand page» + four hands asked, three hands on three owners (CONTROL by side: one). Open: the cost of four hands on a real stand computer.
+
+# SPACE track, SPACE-18 steps 4–5 (moved from docs/space/HANDOFF.md at SPACE-31, 2026-12-11, word for word)
+
+- `SPACE-18` step 4 (2026-12-08, the founder: «make it most convenient for the operator»): ONE operator panel in five tabs — Stand (look,
+  background, room, logo, language, quality, full screen), Sound (sound, new per player, mood, music, music level, room sounds, the music's
+  answer, notes stay), Guests (demo, lesson, busy hours, hand points, note field), Hands (setup, camera, travel, effects, reset), Report
+  (counts, licences, write to us). The controls moved from the inherited settings card keep their ids and wiring; «More settings» is gone;
+  the screen choice, «play with right/left» and «How to play» stay only in the unused inherited card. Cards: warm black (Beam), graphite
+  (Gallery). Phone: tabs in rows of three. Browser «SPACE stand page»: one pane per tab (CONTROL two panes), every setting inside the panel,
+  the background per choice.
+- `SPACE-18` step 5 (2026-12-08, the founder: «I thought we were changing this page's design»): the START PAGE in the look's own design (mocks
+  A/B) — Beam: warm black card, amber hairline, centred, glowing pill button; Gallery: graphite, square corners, left text, dashes. Behind it the
+  look's light (`startbg.js` → `stageDraw(…, 'side')`, ~30 fps, only while `#start.on`), the ring clear of the card; the room's still hidden
+  under it until «Start the stand», then the room opens as before. Footer: privacy line, then language + Privacy, then the panel hint. TV size
+  tier (≥1600×900). Browser «SPACE stand page»: canvas placed and stopped, footer holds rule-#33 items, ring clear of a 720 px card (CONTROL).

@@ -785,3 +785,31 @@ body.night-boot #start #loadmsg:empty{ display:none; }
 .space-ops-remotetx{ display:flex; flex-direction:column; gap:var(--night-gap-sm); min-width:0; font-size:var(--night-fs-small); color:var(--night-ink-dim); }
 .space-ops-code{ font-family:var(--night-font-display); font-size:var(--space-code-fs); letter-spacing:.12em; color:var(--night-ink); font-variant-numeric:tabular-nums; }
 .space-ops-remotetx .night-lnk{ margin:0 !important; }
+/* SPACE-31: the lock card (licence.js) — over the start screen while this computer holds no good ticket; the start card hides under it, the
+   look's light (startbg.js) stays behind. The mark on a running stand: «Demo», or the firm's name — small, bottom-left, drifting */
+:root{ --space-lock-w:560px; --space-lock-in-fs:clamp(18px, 2.6vh, 24px); --space-lic-mark-a:.45; }
+body.space-locked #start .startCard{ visibility:hidden; }
+.space-lock{ position:fixed; inset:0; z-index:calc(var(--z-menu) + 2); display:grid; place-items:center; overflow:auto; padding:var(--night-pad);
+  font-family:var(--night-font-body); color:var(--night-ink); }
+.space-lock[hidden]{ display:none; }
+.space-lock-card{ width:min(var(--space-lock-w), 92vw); padding:var(--space-card-pad); background:var(--space-card); border:1px solid var(--space-card-line);
+  border-radius:var(--space-card-r); box-shadow:var(--night-shadow); text-align:var(--space-card-align); }
+.space-lock-head{ display:flex; justify-content:var(--space-card-items); margin-bottom:var(--night-pad-lg); }
+.space-lock-head .space-mark{ font-size:var(--space-card-word); }
+.space-lock h2{ margin:0 0 var(--night-gap); font-family:var(--night-font-display); font-size:var(--night-fs-title); font-weight:var(--night-fw-bold); line-height:var(--night-lh); }
+.space-lock-body, .space-lock-priv{ margin:0 0 var(--night-pad); font-size:var(--night-fs-body); line-height:var(--night-lh); color:var(--night-ink-dim); }
+.space-lock-priv{ margin:var(--night-pad) 0 0; font-size:var(--night-fs-small); }
+.space-lock-why{ margin:0 0 var(--night-pad); padding:var(--night-gap) var(--night-pad); border-radius:var(--night-r-card); border:1px solid var(--night-warm);
+  background:color-mix(in srgb, var(--night-warm) 9%, transparent); font-size:var(--night-fs-body); line-height:var(--night-lh); text-align:left; }
+.space-lock-why[hidden]{ display:none; }
+.space-lock-lbl{ display:block; margin:0 0 var(--night-gap-sm); font-size:var(--night-fs-label); color:var(--night-ink-dim); text-align:left; }
+.space-lock-row{ display:flex; flex-wrap:wrap; gap:var(--night-gap); align-items:center; }
+.space-lock-in{ flex:1 1 12em; min-height:var(--space-ops-ctl); padding:0 var(--night-pad); border-radius:var(--night-r-pill); border:1px solid var(--night-hairline);
+  background:var(--night-raised); color:var(--night-ink); font-family:var(--night-font-display); font-size:var(--space-lock-in-fs); letter-spacing:.12em; text-transform:uppercase; }
+.space-lock .night-begin.space-lock-go{ flex:0 1 auto; width:auto; margin:0 !important; }
+.space-lock .night-begin.space-lock-go:disabled{ opacity:.5; cursor:default; }
+.space-lock-links{ display:flex; flex-wrap:wrap; gap:var(--night-gap) var(--night-pad); justify-content:var(--space-card-items); margin:var(--night-pad-lg) 0 0; font-size:var(--night-fs-small); }
+.space-lock-links a{ color:var(--night-ink); }
+#nightShell .space-lic-mark{ position:absolute; left:var(--space-pad); bottom:calc(var(--space-pad) * .6); margin:0; font-size:var(--night-fs-small); letter-spacing:.06em;
+  color:var(--night-ink); opacity:var(--space-lic-mark-a); pointer-events:none; animation:space-drift var(--space-drift-t) ease-in-out infinite; }
+#nightShell .space-lic-mark[hidden]{ display:none; }

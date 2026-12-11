@@ -125,7 +125,7 @@ function home(lang){
 ${card('light', `<span class="screen">${pic('light-card',740,1151,'')}</span>`, C.light.go, LINKS.light, C.light.more, p('light'))}
 ${card('night', pic('night-card',740,1151,''), C.night.go, LINKS.night, C.night.more, p('night'))}
 ${card('demo', `<span class="screen">${pic('demo-card',740,1151,'',true)}</span>`, C.demo.go, LINKS.demo, C.demo.more, p('demo'))}
-${card('space', wall(lang,'',true), C.space.go, LINKS.space, C.space.more, p('space'))}
+${card('space', wall(lang,'',true), C.space.go, p('space')+'#contact', C.space.more, p('space'))}
 </div>
 </section>
 ${H.watch ? `<section id="watch" class="rule"><div class="wrap watch">
@@ -147,7 +147,7 @@ function appPage(lang,page){
   const t=T[lang], P=t[page], heroPic= page==='night' ? `<div class="hero-pic hero-night">${pic('night-card',740,1151,P.picAlt)}</div>`
     : page==='demo' ? `<div class="hero-pic hero-demo"><span class="screen">${pic('demo-card',740,1151,P.picAlt)}</span></div>`
     : page==='light' ? `<div class="hero-pic hero-light"><span class="screen">${pic('light-card',740,1151,P.picAlt)}</span></div>` : `<div class="hero-pic hero-space">${wall(lang,P.picAlt)}</div>`;
-  const goHref= page==='night' ? LINKS.night : page==='demo' ? LINKS.demo : page==='light' ? LINKS.light : page==='space' ? LINKS.space : '#contact';   // SITE-15: the stand itself
+  const goHref= page==='night' ? LINKS.night : page==='demo' ? LINKS.demo : page==='light' ? LINKS.light : page==='space' ? '#contact' : '#contact';   // SITE-15: the stand itself; SITE-18: it opens with a key now — the button asks for a demo
   let body=`<section class="wrap hero">
 ${heroPic}
 <div class="hero-text">

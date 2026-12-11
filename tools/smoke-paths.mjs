@@ -8,6 +8,7 @@
 import http from 'node:http';
 import net from 'node:net';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -15,6 +16,7 @@ import { chromium } from 'playwright-core';
 import { cpSync, rmSync, appendFileSync, existsSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import { readPrecache, rehashPrecache } from './precache.mjs';   // NIGHT-14
+import { LICKEY_PATH, testKeyJs, spaceTicketInit } from './space-licence/test-ticket.mjs';   // SPACE-31: Space opens only with a key — the test key and a test ticket
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), CDN_DIR=path.join(ROOT,'tools','.cdn-cache');
 const argv=process.argv.slice(2), out=s=>console.log(s), NO_CONTROL=argv.includes('--no-control');
@@ -34,7 +36,8 @@ function serve(dir, prefix, log, breakName){
     try{ let p=decodeURIComponent(P);
     if(!p.startsWith(prefix) || (breakName && p.endsWith('/'+breakName))) return no(); p=p.slice(prefix.length-1); if(p.endsWith('/')) p+='index.html';
     const f=path.join(dir,p); if(!f.startsWith(dir)){ r.writeHead(403); r.end(); return; }
-    const b=await readFile(f); log.push([P,200]); r.writeHead(200,{ 'content-type':MIME[path.extname(f).toLowerCase()]||'application/octet-stream', 'cache-control':'no-store' }); r.end(b); }
+    /* SPACE-31: the repo tree's stand trusts the test key here (a built tree has it written in) */
+    const b=LICKEY_PATH.test(p) ? Buffer.from(testKeyJs()) : await readFile(f); log.push([P,200]); r.writeHead(200,{ 'content-type':MIME[path.extname(f).toLowerCase()]||'application/octet-stream', 'cache-control':'no-store' }); r.end(b); }
     catch(e){ no(); } });
   return new Promise(res=>srv.listen(0,'127.0.0.1',()=>res(srv)));
 }
@@ -55,6 +58,7 @@ async function run(app, dir, prefix, breakWorklet=false, measureOn=true, query='
   const seen=[], talk=[], open=new Set(); let pageRef=null;
   try{
     const ctx=await browser.newContext({ viewport:{ width:1280, height:800 } }); await ctx.grantPermissions(['camera','microphone'],{ origin }); await cdnCache(ctx);
+    if(app==='space') await ctx.addInitScript(...spaceTicketInit());   // SPACE-31: a ticket signed by the test key
     await ctx.addInitScript(()=>{ window.__csp=[]; document.addEventListener('securitypolicyviolation', e=>window.__csp.push(e.effectiveDirective+' '+e.blockedURI)); });
     ctx.on('response', q=>{ const u=q.url(), st=q.status(); if(/^(data|blob):/.test(u)) return; seen.push([u,st]);
       if(st>=400 && !ALLOWED_404.test(u.split('?')[0])) miss(`HTTP ${st} ${u.replace(origin,'')}`);
@@ -296,7 +300,7 @@ async function spacePrecacheRow(dir){
   const play=async (p, what)=>{ await p.waitForSelector('#nightBegin',{ state:'visible', timeout:90e3 }); await p.waitForFunction(()=>!document.body.classList.contains('night-loading'), null, { timeout:90e3 }); await p.click('#nightBegin', { force:true });
     return until(p, ()=>window.__frames>0, null, 120e3, what+': a camera frame detected'); };
   try{
-    const ctx=await browser.newContext({ viewport:{ width:1280, height:800 } }); await ctx.grantPermissions(['camera','microphone'],{ origin }); await ctx.addInitScript(FRAMES_COUNTER);
+    const ctx=await browser.newContext({ viewport:{ width:1280, height:800 } }); await ctx.grantPermissions(['camera','microphone'],{ origin }); await ctx.addInitScript(FRAMES_COUNTER); await ctx.addInitScript(...spaceTicketInit());   // SPACE-31
     const seen=new Set(); ctx.on('request', q=>{ const u=new URL(q.url()); if(u.origin===origin && /^https?:$/.test(u.protocol)) seen.add(decodeURIComponent(u.pathname.slice(1))||'index.html'); });
     let p=await ctx.newPage(); await p.goto(origin+'/');
     if(await play(p,'first visit')){
@@ -617,6 +621,7 @@ if(argv.includes('--light-precache')){ const f=await lightPrecacheRow(build('lig
     out(`[smoke] --only ${argv[i+1]}: ${f} of ${N*list.length} failed (a diagnosis, not a verdict of the whole test)`); process.exit(f?1:0); } }
 /* SPACE-5: the client link's tree (Vercel production: the release edition, no probes; root and a sub-folder; a precache list) and its preview */
 async function spaceBuilt(){ let f=0; const prev=build('space','preview'), dep=build('space','deploy'), ed=await readFile(path.join(dep,'core/edition.js'),'utf8');
+  for(const d of [prev, dep]){ writeFileSync(path.join(d,'apps/space/pure/lickey.js'), testKeyJs()); rehashPrecache(d); }   // SPACE-31: the built stands trust the test key (their precache rehashed to match)
   if(!/EDITION='release'/.test(ed)){ out('[smoke] space deploy: NOT A PASS — not the release edition'); f++; }
   for(const prefix of ['/','/some/sub/']) if((await run('space',dep,prefix,false,false)).length) f++;
   if((await run('space',prev,'/')).length) f++; f+=await probeGate('space',dep,false); f+=await probeGate('space',prev,true);

@@ -843,6 +843,11 @@ handsong.app (SITE-1): the language.
 SITE-9: the page-view counter's queue (Vercel Web Analytics; register entry «vercel-web-analytics», decision Q14): calls made before /_vercel/insights/script.js loads are queued.
 - exports: none
 
+## apps/space/admin.js
+SPACE-31 — THE FOUNDER'S KEYS PAGE (admin.html).
+- const (2): `ADMIN_PAGE`, `adminDbg`
+- fn (1): `adminPostDbg`
+
 ## apps/space/audiolab.js
 AUDIO-3 — THE AUDIO LAB (development edition only; the founder hunts the rain's dropouts).
 - const (4): `LAB_LATENCY`, `labDbg`, `labWavDbg`, `labRecNodeDbg`
@@ -1017,6 +1022,11 @@ NIGHT-17 (a copy of Light's LIGHT-30/31 law; part 2's «reverb» is Night's «de
 - const (3): `LEARN`, `learnNew`, `standPlan`
 - fn (1): `learnStep`
 
+## apps/space/licence.js
+SPACE-31 — THE STAND OPENS WITH A KEY.
+- const (5): `LICENCE`, `licReady`, `licOk`, `licDbg`, `licTickDbg`
+- fn (8): `licMode`, `licInfo`, `licRelease`, `licForget`, `licWire`, `licPostDbg`, `licRecheckDbg`, `licStoreDbg`
+
 ## apps/space/lifecycle.js
 NIGHT-11 part 1 — WHEN THE PHONE LOOKS AWAY (audit W1, W2, W3).
 - const (4): `lifeSoundOn`, `lifeDbg`, `lifeLockDropDbg`, `lifeOldDbg`
@@ -1146,6 +1156,15 @@ NIGHT-11 part 2 — LINKS OPENED INSIDE A MESSENGER (audit W4).
 RAIN-3: A ROOM's LAYERED RECORDINGS — near and far, crossfaded by the focus — and its EVENT SOUNDS on a seeded schedule (pure, rule #36; data row «RAIN nature (app)»), run unchanged by the nature w…
 - const (3): `LAYERS`, `layerMinLen`, `layersStats`
 - fn (11): `layersEvents`, `layersNew`, `layersRec`, `layersPasses`, `layersTrams`, `layersDensity`, `layersFocus`, `layersRain`, `layersSkip`, `layersOn`, `layersOut`
+
+## apps/space/pure/licence.js
+SPACE-31 — THE STAND'S LICENCE, its laws (pure: no DOM, no network, no crypto; shared by the stand and api/licence.mjs).
+- const (6): `LIC`, `LIC_KINDS`, `keyOk`, `kindOf`, `payloadText`, `ticketStale`
+- fn (8): `keyNorm`, `keyMake`, `osOf`, `b64uOf`, `bytesOfB64u`, `ticketPayload`, `ticketSplit`, `ticketJudge`
+
+## apps/space/pure/lickey.js
+SPACE-31: the PUBLIC half of the key that signs the stands' tickets (its private half lives only in Vercel, env SPACE_TICKET_KEY).
+- const (1): `LIC_PUB`
 
 ## apps/space/pure/lofi.js
 RAIN-4c / RAIN-4d: THE ROOM'S MUSIC AS LO-FI (pure, rule #36; data row «RAIN lo-fi bed (app)»).
@@ -2844,6 +2863,10 @@ SPACE-1 — row «SPACE is its own app»: the copy of Night runs as Space — it
 SPACE-28 — inside row «SPACE stand page»: the client's colour and words, the opening hours, the check before opening, the panel's PIN.
 - fn (1): `checkKit`
 
+## tools/probes/space/lic.js
+SPACE-31 — inside row «SPACE stand page»: the stand opens with a key.
+- fn (1): `checkLic`
+
 ## tools/probes/space/loud.js
 SPACE-23 — row «SPACE loudness even».
 - const (1): `LOUD_BAND`
@@ -2853,7 +2876,7 @@ SPACE-23 — row «SPACE loudness even».
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_580 modules, 4793 exported names._
+_585 modules, 4825 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

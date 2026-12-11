@@ -3731,6 +3731,35 @@ async function spaceCountApp(){
    timing rows, the dark module); the smallest version chosen; too long a text refused. Two prints pinned: matrices an independent decoder
    (jsQR 1.4.0, run once in SPACE-29, outside the repo) read back exactly — version 3 and version 10 (the version words). CONTROL: one module
    flipped changes the print. */
+/* SPACE-31: the stand's licence laws (apps/space/pure/licence.js) — the key's form (typed loosely, made from random numbers), the payload text
+   both ways, the judge of a held ticket: good, another computer, the clock put back, the ticket over (renew) vs the key over (ended), too many
+   hours offline. CONTROL: a payload with a byte changed no longer reads as the same ticket */
+async function spaceLicenceApp(){
+  const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
+  const Lp=await import(new URL('../apps/space/pure/licence.js', import.meta.url).href);
+  ok('a loosely typed key', Lp.keyNorm(' abcd efgh-jkmn ')==='ABCD-EFGH-JKMN');
+  ok('letters outside the alphabet refused (O, I, 0, 1)', Lp.keyNorm('ABCD-EFGH-JKMO')==='' && Lp.keyNorm('ABCD-EFGH-JKM1')==='');
+  let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647); const many=new Set(); for(let i=0;i<500;i++){ const k=Lp.keyMake(rnd); if(!Lp.keyOk(k)) ok('a made key in form: '+k, false); many.add(k); }
+  ok('500 made keys all differ', many.size===500);
+  const rec={ key:'ABCD-EFGH-JKMN', who:'Firm', kind:'year', end:1e12+365*864e5 }, now=1e12, p=Lp.ticketPayload(rec, 'a'.repeat(20), now);
+  ok('the ticket lasts 30 days within the key', p.exp===now+30*864e5 && p.end===rec.end);
+  ok('a key near its end: the ticket stops with it', Lp.ticketPayload({ ...rec, end:now+5*864e5 }, 'x'.repeat(20), now).exp===now+5*864e5);
+  const tx=Lp.payloadText(p), sp=Lp.ticketSplit(tx+'.AAAA');
+  ok('the payload text reads back', sp && JSON.stringify(sp.p)===JSON.stringify(p));
+  ok('a non-ASCII name survives', Lp.ticketSplit(Lp.payloadText({ ...p, n:'Пиксель «AI»' })+'.AA').p.n==='Пиксель «AI»');
+  const J=(o)=>Lp.ticketJudge(p, { now, dev:'a'.repeat(20), ...o });
+  ok('good', J({})==='');
+  ok('another computer', J({ dev:'b'.repeat(20) })==='device');
+  ok('the clock put back past the latest time seen', J({ seenMax:now+3600e3 })==='clock');
+  ok('a few minutes back is forgiven', J({ seenMax:now+5*60e3 })==='');
+  ok('the ticket over: renew', J({ now:now+31*864e5, seenMax:0 })==='renew');
+  ok('the key over: ended', J({ now:rec.end+1 })==='ended');
+  ok('too many hours offline', J({ runMin:721*60 })==='hours');
+  ok('a stale ticket asks for a new one after a day', !Lp.ticketStale(p, now+3600e3) && Lp.ticketStale(p, now+25*3600e3));
+  ok('the system word', Lp.osOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')==='Windows' && Lp.osOf('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')==='iOS');
+  const t2=tx.slice(0,10)+(tx[10]==='A' ? 'B' : 'A')+tx.slice(11), sp2=Lp.ticketSplit(t2+'.AA');
+  ok('CONTROL: a changed byte reads as another payload', !sp2 || JSON.stringify(sp2.p)!==JSON.stringify(p));
+  return { cases:n, total:d.length, differences:d }; }
 async function spaceQrApp(){
   const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
   const Q=await import(new URL('../apps/space/pure/qr.js', import.meta.url).href);
@@ -4016,6 +4045,7 @@ const ROWS=[
   ['SPACE lesson per player (app)', ()=>spaceLessonApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-6
   ['SPACE counter (app)',      ()=>spaceCountApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-11
   ['SPACE QR code (app)',      ()=>spaceQrApp(),     r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-29
+  ['SPACE licence laws (app)', ()=>spaceLicenceApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-31
   ['SPACE hand order (app)',   ()=>spaceOrderApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-15
 ];
 

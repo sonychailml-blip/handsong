@@ -197,7 +197,7 @@ const GLOBALS=new Set((
   'Int16Array Int32Array Uint8Array Uint8ClampedArray Uint16Array Uint32Array parseInt parseFloat isNaN isFinite encodeURIComponent '+
   'decodeURIComponent encodeURI decodeURI globalThis queueMicrotask structuredClone console setTimeout clearTimeout setInterval clearInterval '+
   /* браузер */ 'window self document navigator location history screen performance localStorage sessionStorage indexedDB IDBKeyRange crypto '+
-  'fetch Response URL URLSearchParams Blob File FileReader DataTransfer Image ImageData Path2D OffscreenCanvas WebGLRenderingContext WebGL2RenderingContext TextEncoder TextDecoder AbortController Event EventTarget '+
+  'fetch Response URL URLSearchParams Blob File FileReader DataTransfer Image ImageData Path2D OffscreenCanvas WebGLRenderingContext WebGL2RenderingContext TextEncoder TextDecoder AbortController AbortSignal Event EventTarget '+
   'CustomEvent HTMLElement HTMLCanvasElement HTMLVideoElement alert confirm prompt matchMedia getComputedStyle requestAnimationFrame '+
   'cancelAnimationFrame innerWidth innerHeight devicePixelRatio MediaRecorder MediaStream KeyboardEvent AudioContext OfflineAudioContext webkitAudioContext OscillatorNode BiquadFilterNode GainNode WaveShaperNode DelayNode ConstantSourceNode '+
   'AudioWorkletNode OfflineAudioCompletionEvent DOMException addEventListener removeEventListener MessageChannel PerformanceObserver '+
@@ -300,6 +300,8 @@ const NET_LISTED={
 NET_LISTED['apps/space/clips.js']={ fetch:[2,'SPACE-29: the clip of a play (an MP4 of the game picture and its sound, never the camera image) PUT to the storage address the operator typed in the panel, and GET of that storage /ping for «Check the connection» — off by default, https only (CSP connect-src https: on Space alone, the founder decision of 2026-12-09); nothing else is sent'] };
 /* SPACE-30: the stands' remote status — the stand's post and the status page's read, both to our own origin (/api/status) */
 NET_LISTED['apps/space/remote.js']={ fetch:[1,'SPACE-30: a stand whose operator switched it on posts numbers only (camera fps, sound, today counts, version, attention ids) to /api/status on our own origin every 5 minutes; off by default'] };
+NET_LISTED['apps/space/licence.js']={ fetch:[1,'SPACE-31: the stand asks /api/licence on our own origin for its signed ticket (the key, a random device number, a system word) and posts the minutes of each play with a hand; nothing else'] };
+NET_LISTED['apps/space/admin.js']={ fetch:[1,'SPACE-31: the founder keys page talks to /api/licence on our own origin (its password, the keys it makes and changes)'] };
 NET_LISTED['apps/space/status.js']={ fetch:[1,'SPACE-30: the status page reads /api/status on our own origin for the stand codes typed on that phone'] };
 /* SPACE-1: apps/space began as a byte copy of apps/night — a Night entry holds for its copy while the copy's file exists; Space's own new call sites fail as usual */
 for(const [f,v] of Object.entries({ ...NET_LISTED })){ const sf='apps/space/'+f.slice('apps/night/'.length);

@@ -44,6 +44,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';   // CORE-20: --measure-start's ETags
+import { LICKEY_PATH, testKeyJs, spaceTicketInit, testPrivJwk } from './space-licence/test-ticket.mjs';   // SPACE-31: the stand opens only with a key — the runner's server serves the test public key, a Space context starts with a test ticket
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /* --cdn-cache: the pinned MediaPipe files (library, WASM, hand model — versioned URLs) are fetched once into tools/.cdn-cache/ and served
@@ -186,6 +187,7 @@ function serve(){
     try{
       const u=new URL(q.url,'http://x'); let p=decodeURIComponent(u.pathname); if(p.endsWith('/')) p+='index.html';
       const base=p.startsWith('/tools/.probe-logs/') ? ROOT : SERVE_ROOT, f=path.join(base, p); if(!f.startsWith(base)){ r.writeHead(403); r.end(); return; }
+      if(LICKEY_PATH.test(p)){ r.writeHead(200,{ 'content-type':'text/javascript', 'cache-control':'no-store' }); r.end(testKeyJs()); return; }   // SPACE-31: the test key, never the real one
       let b=await readFile(f);
       /* the measured page: its probes tag out (only what a visitor loads is counted); &nomp also takes out the build's modulepreload links (no routes: they turn the HTTP cache off) */
       if(MEASURE && /\/index\.html$/.test(p) && !p.startsWith('/tools/')){ let h=b.toString('utf8').replace(/<link rel="handsong-probes"[^>]*>\r?\n?/, ''); if(u.searchParams.has('nomp')) h=h.replace(/<link rel="modulepreload"[^>]*>\r?\n?/g, ''); b=Buffer.from(h, 'utf8'); }
@@ -1379,6 +1381,7 @@ async function session(port, plan, label){
     if(has('--stress-not-judged')) await ctx.addInitScript(()=>{ globalThis.__stressNotJudged=true; });
     /* SPLIT-2: this page's session rests on the Dark background (software WebGL in headless Chrome starves a small machine between rows); the forest rows choose the forest themselves */
     if(NIGHT_PAGE || SPACE_PAGE) await ctx.addInitScript(()=>{ try{ if(!localStorage.getItem('handsong.nightBg')) localStorage.setItem('handsong.nightBg','dark'); }catch(e){} });
+    if(SPACE_PAGE){ await ctx.addInitScript(...spaceTicketInit()); await ctx.addInitScript(j=>{ window.__spaceTestPriv=j; }, testPrivJwk()); }   // SPACE-31: a ticket signed by the test key; the key itself for the lic rows
     page=await ctx.newPage();
     page.on('worker', w=>{ const u=w.url().replace(origin,''); if(/net-control/.test(u)) return; res.net.workers++; res.net.workerUrls.push(u); });   // the control's worker is not counted
     const seen=[];   // строки проб этого прогона (для сводки)

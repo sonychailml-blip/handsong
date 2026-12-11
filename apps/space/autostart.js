@@ -2,7 +2,7 @@
    sound play without a press (the launcher's --autoplay-policy flag). The test is a silent sound element, never an audio context (rule #1):
    if it may play, Begin's own handler runs; otherwise the start card waits for a person's press, as before. */
 const ASK=(()=>{ try{ return new URLSearchParams(location.search).has('autostart'); }catch(e){ return false; } })();
-const S={ asked:ASK, tested:false, allowed:null, clicked:false, why:'' };
+const S={ asked:ASK, tested:false, allowed:null, clicked:false, why:'', lic:'' };
 export const autostartDbg=()=>({ ...S });
 /* a 0.05 s silent WAV (8 kHz, 8-bit), played at volume 0 but NOT muted: a muted element may always play, so it would prove nothing */
 function silentUrl(){ const n=400, b=new Uint8Array(44+n), v=new DataView(b.buffer), w=(o,s)=>{ for(let i=0;i<s.length;i++) b[o+i]=s.charCodeAt(i); };
@@ -15,6 +15,7 @@ async function run(){
   const t0=performance.now();   // waits for Begin to really work; gives up after 5 minutes (the card then waits for a press)
   while(!(window.__nightBoot && window.__nightBoot.state().done)){ if(performance.now()-t0>300e3){ S.why='boot timeout'; return; } await new Promise(r=>setTimeout(r,250)); }
   const st=document.getElementById('start'), go=document.getElementById('nightBegin'); if(!st || !go || !st.classList.contains('on')){ S.why='no start card'; return; }
+  try{ const Lc=await import('./licence.js'); S.lic='waiting'; await Lc.licReady(); S.lic='ok'; }catch(e){ S.why='licence'; return; }   // SPACE-31: only a stand with a good ticket starts
   S.allowed=await soundAllowed(); S.tested=true; if(!S.allowed) return;
   if(!st.classList.contains('on')) return;   // a person pressed meanwhile
   S.clicked=true; go.click(); }

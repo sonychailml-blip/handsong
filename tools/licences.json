@@ -76,16 +76,17 @@
     },
     {
       "id": "upstash-redis-status",
-      "name": "Upstash Redis (Vercel Marketplace) — the store behind Handsong Space's remote status (/api/status)",
+      "name": "Upstash Redis (Vercel Marketplace) — the store behind Handsong Space's remote status (/api/status) and its licence keys (/api/licence)",
       "class": "service",
       "use": "service",
       "version": "hosted",
       "licence": "service-terms",
       "source": "https://upstash.com/docs/redis/features/restapi",
       "files": [
-        "api/status.mjs"
+        "api/status.mjs",
+        "api/licence.mjs"
       ],
-      "decision": "SPACE-30 (the founder, 2026-12-09: «делаем присмотр для стендов как ты предложил»; Vercel: «можешь сам там включить всё что нужно»). Server side only: the Space project's function writes each opted-in stand's latest numbers (no picture, sound, hand data or typed words) for 7 days; the stand and the status page talk only to our own origin.",
+      "decision": "SPACE-30 (the founder, 2026-12-09: «делаем присмотр для стендов как ты предложил»; Vercel: «можешь сам там включить всё что нужно»). Server side only: the Space project's function writes each opted-in stand's latest numbers (no picture, sound, hand data or typed words) for 7 days; the stand and the status page talk only to our own origin.; SPACE-31 (the founder, 2026-12-11: the licence keys — «как ты считаешь верным», then the founder connected the database)",
       "notes": "Reached with the integration's variables KV_REST_API_URL / KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_*), never a URL in code. Free tier: about 500 000 commands a month — about 600 per stand per day."
     },
     {

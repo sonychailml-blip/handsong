@@ -1,7 +1,7 @@
 /* SPACE-21 — EVERY DRIFT ON ONE CLOCK. A CSS animation starts when its element appears, and the room's canvas (#scene) is made anew on each room
    switch: left alone it would start its drift from zero while the 2D canvas over it went on, and the two would part by up to the drift. Pinned to
    the document's time origin (startTime 0), every drifting part stands at the same offset at every moment, whenever it was made. */
-const SEL='#scene, #canvas, #nightShell .space-logo, #nightShell .night-bars, #start .startCard, .space-start-bg, .space-wait-mark, .space-wait-text';
+const SEL='#scene, #canvas, #nightShell .space-logo, #nightShell .space-lic-mark, #nightShell .night-bars, #start .startCard, .space-start-bg, .space-wait-mark, .space-wait-text';
 const pin=el=>{ if(!el.getAnimations) return; for(const a of el.getAnimations()) if(a.animationName==='space-drift' && a.startTime!==0) a.startTime=0; };
 export function driftPin(){ document.querySelectorAll(SEL).forEach(pin); }
 /* a new canvas, a class that starts a drift (the body's waiting, the start screen's on): pin again on the next frame (the animation exists once styled) */

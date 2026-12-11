@@ -16,7 +16,8 @@ For the person who sets up and looks after the stand at an event. Russian: `OPER
    the players (see «Three layouts» and «Why chest height» below).
 2. Leave free floor in front: the player stands about 1–2 m from the camera, with both hands in view.
 3. Turn off the computer's sleep, screen saver and notifications (see «The computer» below).
-4. Open **https://space.handsong.app** in Chrome. Allow the camera when Chrome asks.
+4. Open **your personal stand link** from Handsong (like `https://space.handsong.app/?k=ABCD-EFGH-JKMN`) in Chrome, with the internet on.
+   Allow the camera when Chrome asks. After this first start the stand works offline; the plain address https://space.handsong.app opens it too.
 5. Press **Start the stand**. The screen now waits for a player.
 6. Play it yourself: raise a hand, touch the thumb to each finger. Check the sound level.
 7. Open the stand settings (below) and choose the room, the sound, the music level, the language and your logo.
@@ -102,6 +103,17 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 - Scan the QR in the panel (or open its link) on your phone: a page with a dot for each stand — green: all well; amber: something needs
   you or no news for over 12 minutes; grey: no news for over an hour. Several stands can be on one page.
 
+## The licence key
+- The stand opens with **a key from Handsong** (three groups of four letters and digits). The personal link carries it; it can also be typed
+  on the stand's first screen. **One key = one computer.** A demo key runs up to 14 days on up to three computers and shows a small «Demo»;
+  a bought key shows your firm's name small in a corner.
+- The first start needs the internet. Then the stand plays offline for up to 30 days and renews the key by itself whenever it is online —
+  connect it now and then (once a month is enough). Do not put the computer's clock back: the stand notices and asks for the internet.
+- **Another computer** (Report page → Licence): **Free this computer** (with the internet; press twice; once a month), then open the key on the
+  new one. A broken or stolen computer: write to us and we free the key.
+- What goes to Handsong: the key, a random number of this computer, its system (Windows, macOS…) and the minutes of each play — no picture,
+  no sound, nothing about people.
+
 ## How the stand behaves
 - Nobody there: the waiting screen — «Play music with your hands», three steps, a showing hand. Once a minute the demo plays.
 - A hand comes: the screen clears and the person plays. Up to four hands play at once — two people side by side can play together; people
@@ -112,7 +124,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 - Every 10 minutes with nobody there the words fade away for 20 seconds, and they drift a little all the time. This protects
   the screen from burn-in.
 - Nothing leaves the computer: no picture, no sound, no data about people. The counts are numbers only. Only if you switch them on: a clip
-  (no camera image) goes to YOUR storage, and a few numbers about the stand go to Handsong (the two optional sections above).
+  (no camera image) goes to YOUR storage, and a few numbers about the stand go to Handsong (the two optional sections above). Always: the key check (see «The licence key»).
 
 ## The computer
 **Windows**
@@ -121,11 +133,15 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 - **The stand launcher** (full screen, starts by itself, opens again after a crash). Save this as `stand.bat` (a ready copy: `docs/space/stand.bat`):
   ```
   @echo off
+  set KEY=
   :again
-  "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --noerrdialogs --autoplay-policy=no-user-gesture-required --user-data-dir="%LOCALAPPDATA%\HandsongStand" --no-first-run "https://space.handsong.app/?autostart"
+  "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --noerrdialogs --autoplay-policy=no-user-gesture-required --user-data-dir="%LOCALAPPDATA%\HandsongStand" --no-first-run "https://space.handsong.app/?autostart&k=%KEY%"
   timeout /t 5
   goto again
   ```
+  **Your key:** write it into the line `set KEY=` (the letters after `?k=` in your personal link). The launcher's Chrome is a separate
+  browser: open the key only there, not in your usual Chrome as well (one key = one browser on one computer). Opened it in the usual Chrome
+  by mistake: there press Report → Licence → **Free this computer**, or write to us.
   Double-click it. The first time, allow the camera in its window. To leave: Alt+F4 (the launcher opens it again after 5 s — close the
   black launcher window first).
 - **Start with the computer:** press Win+R, type `shell:startup`, put `stand.bat` (or a shortcut to it) into that folder.
@@ -145,6 +161,7 @@ after a person's press.
 ## If something goes wrong
 | What you see | What to do |
 |---|---|
+| «This is a Handsong Space stand» and a key field | This computer has no working key: open your personal link (or type the key) with the internet on. The box above the field says why (no internet, the key runs on another computer, ended…). |
 | Hands do nothing | Check the light (from the front), that the camera sees the player, that nothing covers it. Settings → Hands → Camera: the right camera. Reload the page (F5) and press Start. |
 | The start card is back | The page reloaded. With the launcher (`stand.bat`) it starts by itself in a few seconds; otherwise press **Start the stand**. |
 | No sound | The computer's and the speakers' volume; the panel's music level; press Start after a reload. |

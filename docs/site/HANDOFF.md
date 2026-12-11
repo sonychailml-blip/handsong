@@ -18,6 +18,9 @@ Vercel → Add New Project → this repository:
 
 ## State
 - ✅ **Live** (the founder, 2026-11-23): https://handsong.app works — the Vercel project and DNS are set up. The waits below for the project and DNS are done; the founder's look at the pages stays open.
+- `SITE-18` (2026-12-11, with SPACE-31): the stand now opens with a key — the home's Space card button «Ask for a demo» / «Запросить демо» and
+  the Space page's main button «Ask for a demo or a pilot» go to the page's contact (were «Try» → space.handsong.app); the small line says the
+  stand opens with a personal key; the FAQ's setup answer says «your personal stand link». No page links to space.handsong.app now.
 - `SITE-17` (2026-12-09, the founder: specs for the camera and the laptop, the laptop's place, chest height): Space's page — «What you need»
   names a laptop of the last 6–8 years (4 cores, 8 GB, HDMI), a USB webcam (720p/1080p, 30 fps) or the laptop's own camera with a TV, a TV /
   LED wall / short-throw projector with its bottom edge at chest height; a new question «Where do the camera and the laptop go?» (EN/RU,
