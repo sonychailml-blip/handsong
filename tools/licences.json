@@ -735,6 +735,47 @@
       "replace": "kept — our own generated material (regenerate: node tools/site-images.mjs when the forest or the demo changes)"
     },
     {
+      "id": "site-space-pictures",
+      "name": "The Space pages' pictures on handsong.app (SITE-19): the forest and rain rooms while the demo hand plays, the stand's console and its phone controls (EN/RU), and the Space link picture",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "captures of our own stand (apps/space/ from this repository) by tools/site-space-shots.mjs: its rooms drawn by our own scenes (the forest floor uses the CC0 photo-scanned «Leaves Forest Ground», which asks for no attribution), its console and phone page over sample numbers; og.jpg is the stand's own link picture (apps/space/icons/og.jpg, tools/site-images.mjs --only space-share)",
+      "files": [
+        "apps/site/img/space/forest.webp",
+        "apps/site/img/space/forest.jpg",
+        "apps/site/img/space/rain.webp",
+        "apps/site/img/space/rain.jpg",
+        "apps/site/img/space/panel-en.webp",
+        "apps/site/img/space/panel-en.jpg",
+        "apps/site/img/space/panel-ru.webp",
+        "apps/site/img/space/panel-ru.jpg",
+        "apps/site/img/space/phone-en.webp",
+        "apps/site/img/space/phone-en.jpg",
+        "apps/site/img/space/phone-ru.webp",
+        "apps/site/img/space/phone-ru.jpg",
+        "apps/site/img/space/og.jpg"
+      ],
+      "replace": "kept — our own generated material (renew: node tools/site-space-shots.mjs)"
+    },
+    {
+      "id": "site-space-setup-film",
+      "name": "The Space setup film on handsong.app (SITE-19): where the screen, the camera and the laptop go, three layouts, why chest height — English and Russian, with posters",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "our own scene, all drawn by code with three.js r128 (MIT, the copy Space ships, its own register entry), rendered frame by frame (tools/space-setup/setup.html, render.mjs) and encoded by ffmpeg (a tool, not shipped); compressed for the web (1280 px, no sound)",
+      "files": [
+        "apps/site/video/space-setup-en.mp4",
+        "apps/site/video/space-setup-en-poster.jpg",
+        "apps/site/video/space-setup-ru.mp4",
+        "apps/site/video/space-setup-ru-poster.jpg"
+      ],
+      "replace": "kept — our own film (renew: node tools/space-setup/render.mjs ru|en, then the ffmpeg line in docs/site/HANDOFF.md SITE-19)"
+    },
+    {
       "id": "site-video",
       "name": "The brand site's home-page clip: Pachelbel's Canon played in Handsong (Light), recorded by Light's own clip button, and its poster",
       "class": "image",

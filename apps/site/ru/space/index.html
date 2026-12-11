@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Handsong Space — музыкальная инсталляция для вашей площадки</title>
-<meta name="description" content="Посетители играют руками в воздухе, а пространство отвечает светом и звуком. Для музеев, галерей, событий, отелей и детских центров. Пилоты открыты.">
+<title>Handsong Space — музыка руками для вашей площадки</title>
+<meta name="description" content="Интерактивный стенд, на котором любой посетитель играет музыку руками в воздухе — без инструмента, датчиков и обучения. Для музеев, событий, отелей и детских центров.">
 <link rel="canonical" href="https://handsong.app/ru/space/">
 <link rel="alternate" hreflang="en" href="https://handsong.app/space/">
 <link rel="alternate" hreflang="ru" href="https://handsong.app/ru/space/">
@@ -17,88 +17,114 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Handsong">
-<meta property="og:title" content="Handsong Space — музыкальная инсталляция для вашей площадки">
-<meta property="og:description" content="Посетители играют руками в воздухе, а пространство отвечает светом и звуком. Для музеев, галерей, событий, отелей и детских центров. Пилоты открыты.">
+<meta property="og:title" content="Handsong Space — музыка руками для вашей площадки">
+<meta property="og:description" content="Интерактивный стенд, на котором любой посетитель играет музыку руками в воздухе — без инструмента, датчиков и обучения. Для музеев, событий, отелей и детских центров.">
 <meta property="og:url" content="https://handsong.app/ru/space/">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:image" content="https://handsong.app/img/og.jpg">
+<meta property="og:image" content="https://handsong.app/img/space/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="hand·song">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Handsong Space — музыкальная инсталляция для вашей площадки">
-<meta name="twitter:description" content="Посетители играют руками в воздухе, а пространство отвечает светом и звуком. Для музеев, галерей, событий, отелей и детских центров. Пилоты открыты.">
-<meta name="twitter:image" content="https://handsong.app/img/og.jpg">
+<meta name="twitter:title" content="Handsong Space — музыка руками для вашей площадки">
+<meta name="twitter:description" content="Интерактивный стенд, на котором любой посетитель играет музыку руками в воздухе — без инструмента, датчиков и обучения. Для музеев, событий, отелей и детских центров.">
+<meta name="twitter:image" content="https://handsong.app/img/space/og.jpg">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js"></script>
 <script src="/va.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="/space.css">
+<script defer src="/space.js"></script>
 </head>
-<body>
-<header class="wrap top">
-<a class="back" href="/ru/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Все приложения</a>
-<div class="top-r"><a class="wordmark wordmark-s plain" href="/ru/" aria-label="Handsong — на главную">hand·song</a><span class="lang" role="group" aria-label="Язык"><span class="on" aria-current="page" lang="ru">RU</span><a href="/space/" lang="en" hreflang="en" data-lang="en" title="English">EN</a></span></div>
-</header>
+<body class="sp">
+<header class="sp-top"><div class="wrap sp-top-in">
+<a class="back sp-back" href="/ru/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span>Все приложения</span></a>
+<a class="sp-brand plain" href="/ru/space/" aria-label="Handsong Space"><svg class="sp-ring" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M14.5 7.2A14 14 0 1 0 25.5 7.2" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="5.2" r="2.6" fill="currentColor"/></svg><span class="sp-word">space</span><span class="sp-by">hand·song</span></a>
+<nav class="sp-nav" aria-label="Разделы"><a href="/ru/space/how/">Как это устроено</a><a href="/ru/space/start/">Начало работы</a><a href="/ru/space/guide/">Руководство</a><span class="lang" role="group" aria-label="Язык"><span class="on" aria-current="page" lang="ru">RU</span><a href="/space/" lang="en" hreflang="en" data-lang="en" title="English">EN</a></span><a class="btn btn-s sp-cta" href="/ru/space/#contact">Запросить демо</a></nav>
+</div></header>
 <main>
-<section class="wrap hero">
-<div class="hero-pic hero-space"><span class="wall" role="img" aria-label="Handsong Space: ночной лес на стене и посетитель перед ним"><span class="wall-proj"><picture><source type="image/webp" srcset="/img/space-wall-ru.webp"><img src="/img/space-wall-ru.jpg" alt="" width="720" height="405" decoding="async"></picture></span><span class="wall-beam"></span><span class="wall-person"></span></span></div>
-<div class="hero-text">
-<span class="label">Для площадок · пилоты открыты</span>
-<h1 class="h1 h1-app">Handsong <i>Space</i></h1>
-<p class="lead">Музыкальная инсталляция, в которой посетитель играет руками в воздухе, а пространство отвечает ему светом и звуком. Без сложного оборудования и без датчиков.</p>
-<div class="btns"><a class="btn btn-l" href="#contact">Запросить демо или пилот</a></div>
-<p class="fine">Стенд открывается личным ключом: напишите нам, и мы пришлём ссылку. Chrome на компьютере с камерой, лучше всего на большом экране. Изображение с камеры не покидает устройство.</p>
+<section class="sp-hero" data-fx>
+<div class="sp-hero-bg" aria-hidden="true"><picture class="sp-hero-img"><source type="image/webp" srcset="/img/space/forest.webp"><img src="/img/space/forest.jpg" alt="" width="1600" height="900" decoding="async" fetchpriority="high"></picture></div>
+<canvas class="sp-fx" aria-hidden="true"></canvas>
+<div class="sp-hero-veil" aria-hidden="true"></div>
+<div class="wrap sp-hero-in">
+<p class="sp-kicker"><svg class="sp-ring" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M14.5 7.2A14 14 0 1 0 25.5 7.2" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="5.2" r="2.6" fill="currentColor"/></svg><span>Handsong Space · для площадок</span></p>
+<h1 class="sp-h1">Музыка <i>в ваших руках</i></h1>
+<p class="sp-lead">Интерактивный стенд, на котором любой посетитель играет музыку руками в воздухе. Без инструмента, датчиков и обучения — пространство отвечает светом и звуком.</p>
+<div class="btns sp-hero-btns"><a class="btn btn-l sp-btn" href="#contact">Запросить демо</a><a class="btn btn-l btn-ghost sp-ghost" href="/ru/space/start/">У меня есть ссылка от вас</a></div>
+<p class="sp-hint"><span class="sp-hint-t" data-touch="Проведите пальцем по картинке — так стенд отвечает руке.">Проведите курсором по картинке — так стенд отвечает руке.</span> <button class="sp-sound" type="button" hidden data-on="Выключить звук" data-off="Включить звук" aria-pressed="false">Включить звук</button></p>
 </div>
+<a class="sp-scroll" href="#steps"><span>Дальше</span><i aria-hidden="true"></i></a>
 </section>
-<section class="rule"><div class="wrap stack">
-<h2 class="h2">Для каких пространств</h2>
-<div class="tiles">
-<div class="tile"><h3 class="h4">Музеи и галереи</h3><p class="soft">Научные, музыкальные и детские музеи, выставки и ночи музеев.</p></div>
-<div class="tile"><h3 class="h4">События и фестивали</h3><p class="soft">Фестивали света, конференции, корпоративные вечера, презентации.</p></div>
-<div class="tile"><h3 class="h4">Отели, спа и лаунжи</h3><p class="soft">Живой спокойный экран в зоне отдыха, который зовёт подойти и поиграть.</p></div>
-<div class="tile"><h3 class="h4">Детские центры</h3><p class="soft">Семейные пространства и сенсорные комнаты — для радости и отдыха.</p></div>
+<section id="steps" class="sp-sec"><div class="wrap">
+<h2 class="sp-h2 sp-center rv">Десять секунд от «подошёл» до «играю»</h2>
+<ol class="sp-steps">
+<li class="sp-step rv"><span class="sp-step-n">1</span><span class="sp-step-ic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M17 26V12a2.5 2.5 0 0 1 5 0v11M22 23V9a2.5 2.5 0 0 1 5 0v14M27 23V11a2.5 2.5 0 0 1 5 0v14M32 25v-8a2.5 2.5 0 0 1 5 0v13c0 8-5 13-12 13-5 0-8-2-11-6l-5-7a2.5 2.5 0 0 1 4-3l3 3"/></svg></span><h3 class="sp-h3">Поднимите руку</h3><p class="sp-soft">Камера под экраном видит её с одного-двух метров. Никаких кнопок, ничего не нужно держать.</p></li>
+<li class="sp-step rv"><span class="sp-step-n">2</span><span class="sp-step-ic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M14 30c-2-6 0-14 7-17 4-2 9-1 11 2M21 13v13M28 14l-2 12M13 31c3 6 8 9 14 9 7 0 11-5 11-12v-4"/><circle cx="26.5" cy="27" r="3.4"/><path d="M33 9l2-3M37 13l3-1M36 5.5l1.5 1.5"/></svg></span><h3 class="sp-h3">Коснитесь пальца большим пальцем</h3><p class="sp-soft">Каждый палец — нота, и все ноты подходят друг к другу. Что бы ни сыграл посетитель, звучит музыка.</p></li>
+<li class="sp-step rv"><span class="sp-step-n">3</span><span class="sp-step-ic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M6 30c4 0 4-8 8-8s4 8 8 8 4-14 8-14 4 14 8 14 4-6 6-6"/><circle cx="12" cy="11" r="2"/><circle cx="36" cy="8" r="1.6"/><circle cx="24" cy="6" r="1.2"/></svg></span><h3 class="sp-h3">Другая рука меняет звук</h3><p class="sp-soft">Ближе, дальше, раскрытая ладонь — звук меняется, а комната загорается под руками.</p></li>
+</ol>
+</div></section>
+<section class="sp-sec sp-worlds-sec"><div class="wrap">
+<div class="sp-head rv"><h2 class="sp-h2">Два мира для игры</h2><p class="sp-body">Стенд — это комната, в которую входишь. У каждой комнаты свои инструменты, своя музыка и свой свет, и они меняются для каждого нового игрока.</p></div>
+<div class="sp-worlds">
+<figure class="sp-world rv"><picture><source type="image/webp" srcset="/img/space/forest.webp"><img src="/img/space/forest.jpg" alt="Ночной лес" width="1600" height="900" decoding="async" loading="lazy"></picture><figcaption><b>Ночной лес</b><span>Светлячки и мягкие колокольчики. Тёплый тихий мир, который зовёт подойти ближе.</span></figcaption></figure>
+<figure class="sp-world rv"><picture><source type="image/webp" srcset="/img/space/rain.webp"><img src="/img/space/rain.jpg" alt="Дождь" width="1600" height="900" decoding="async" loading="lazy"></picture><figcaption><b>Дождь</b><span>Комната падающего света. Каждая нота расходится по ней, как капля по стеклу.</span></figcaption></figure>
+</div>
+<p class="sp-fine sp-center rv">Комната под вашу выставку, бренд или сезон — по запросу.</p>
+</div></section>
+<section class="sp-nums-sec" aria-label="Handsong Space"><div class="wrap"><ul class="sp-nums">
+<li class="rv"><b data-count="15">15</b><span>минут на установку</span></li>
+<li class="rv"><b data-count="0">0</b><span>датчиков и браслетов</span></li>
+<li class="rv"><b data-count="4">4</b><span>руки играют сразу</span></li>
+<li class="rv"><b data-count="8">8</b><span>языков</span></li>
+<li class="rv"><b data-count="30">30</b><span>дней без интернета</span></li>
+</ul></div></section>
+<section class="sp-sec"><div class="wrap">
+<h2 class="sp-h2 rv">Где это работает</h2>
+<div class="sp-tiles">
+<div class="sp-tile rv"><h3 class="sp-h3">Музеи и галереи</h3><p class="sp-soft">Научные, музыкальные и детские музеи, выставки и ночи музеев.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">События и фестивали</h3><p class="sp-soft">Фестивали света, конференции, запуски брендов, корпоративные вечера.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Отели, спа и лаунжи</h3><p class="sp-soft">Живой экран в тихой зоне, который зовёт гостей подойти и поиграть.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Детские центры</h3><p class="sp-soft">Семейные пространства и сенсорные комнаты — для радости и отдыха.</p></div>
 </div>
 </div></section>
-<section class="rule"><div class="wrap stack">
-<h2 class="h2">Под вашу площадку</h2>
-<p class="body">На стенде можно изменить всё. Под заказ мы делаем его для вашего пространства, а остальное ваш персонал настраивает на месте.</p>
-<div class="tiles">
-<div class="tile"><h3 class="h4">Ваш мир на экране</h3><p class="soft">Комната, нарисованная под вашу выставку, бренд или сезон, — или простой сценический свет в ваших цветах.</p></div>
-<div class="tile"><h3 class="h4">Ваша музыка</h3><p class="soft">Фоновая музыка, написанная для вашей площадки: тихая для лаунжа, яркая для фестиваля.</p></div>
-<div class="tile"><h3 class="h4">Ваш инструмент</h3><p class="soft">Звук под руками в вашей теме: колокольчики, струны, вода, стекло, синтезатор.</p></div>
-<div class="tile"><h3 class="h4">Настройка на месте</h3><p class="soft">В панели стенда: комнаты и оформление, звуки и настроения — одно постоянное или новое для каждого игрока, — громкость музыки, урок, восемь языков и ваш логотип.</p></div>
+<section class="sp-sec sp-custom-sec"><div class="wrap">
+<div class="sp-head rv"><h2 class="sp-h2">Под вашу площадку</h2><p class="sp-body">На стенде можно изменить всё. Под заказ мы делаем его для вашего пространства, а остальное ваш персонал настраивает на месте.</p></div>
+<div class="sp-tiles sp-tiles-glow">
+<div class="sp-tile rv"><h3 class="sp-h3">Ваш мир</h3><p class="sp-soft">Комната, нарисованная под вашу выставку, бренд или сезон, — или простой сценический свет в ваших цветах.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Ваша музыка</h3><p class="sp-soft">Фоновая музыка, написанная для вашей площадки: тихая для лаунжа, яркая для фестиваля.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Ваш инструмент</h3><p class="sp-soft">Звук под руками в вашей теме: колокольчики, струны, вода, стекло, синтезатор.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Ваш цвет и ваши слова</h3><p class="sp-soft">Ваш логотип, ваш цвет и ваши слова на экране ожидания, на восьми языках.</p></div>
 </div>
 </div></section>
-<section class="rule"><div class="wrap split">
-<div class="col"><h2 class="h2">Что нужно</h2><ul class="list">
-<li>Ноутбук не старше 6–8 лет с Chrome: 4 ядра, 8 ГБ памяти, выход HDMI</li>
-<li>USB веб-камера (720p или 1080p, 30 кадров/с) — или камера ноутбука, если экран — телевизор</li>
-<li>Телевизор, LED-экран или короткофокусный проектор; низ экрана примерно на уровне груди</li>
-<li>Колонки или звук самого экрана</li>
-</ul><p class="fine">Оборудование вы ставите сами по нашей инструкции. Мы даём программу и помогаем с настройкой.</p></div>
-<div class="col"><h2 class="h2">Почему это удобно</h2><ul class="list list-diff">
-<li><b>Приватно.</b> <span>Изображение с камеры не записывается и никуда не отправляется.</span></li>
-<li><b>Без контакта.</b> <span>Ничего не нужно трогать — только руки в воздухе.</span></li>
-<li><b>Понятно с первой секунды.</b> <span>Поднял руку — зазвучало. Играть может любой посетитель.</span></li>
-<li><b>Стартует сам.</b> <span>Включите компьютер — стенд откроется и будет ждать гостей. Для каждого игрока новое настроение, звук и музыка.</span></li>
+<section class="sp-sec"><div class="wrap sp-ops">
+<div class="sp-ops-text rv"><h2 class="sp-h2">Работает сам</h2><p class="sp-body">Утром включили компьютер — стенд открылся и ждёт гостей. Вечером, в час закрытия, он засыпает. Персоналу не нужно подходить к ноутбуку.</p>
+<ul class="sp-list">
+<li><b>Стартует сам</b> <span>Открывается сам после перезапуска или отключения света и раз в сутки начинает заново.</span></li>
+<li><b>Часы работы</b> <span>Вне них экран гаснет, камера отдыхает; касание будит стенд.</span></li>
+<li><b>С телефона</b> <span>Комната, звук, музыка, сон — с телефона сотрудника, за несколько секунд.</span></li>
+<li><b>Цифры за сегодня</b> <span>Игроки и минуты по дням и по часам; отчёт в одно нажатие.</span></li>
 </ul></div>
+<div class="sp-devices rv"><div class="sp-laptop"><picture><source type="image/webp" srcset="/img/space/panel-ru.webp"><img src="/img/space/panel-ru.jpg" alt="Панель стенда: игроки и минуты за сегодня, быстрые настройки и состояние стенда" width="1280" height="800" decoding="async" loading="lazy"></picture></div><div class="sp-phone"><picture><source type="image/webp" srcset="/img/space/phone-ru.webp"><img src="/img/space/phone-ru.jpg" alt="Управление стендом с телефона: состояние, часы работы и комната" width="480" height="1040" decoding="async" loading="lazy"></picture></div></div>
 </div></section>
-<section class="rule"><div class="wrap stack">
-<h2 class="h2">Частые вопросы</h2>
-<div class="tiles tiles-3">
-<div class="tile"><h3 class="h4">Сколько времени занимает установка?</h3><p class="soft">Около 15 минут: откройте в Chrome личную ссылку на стенд, разрешите камеру и включите полный экран. В комплекте — пошаговый список и инструкция для персонала. После первого запуска интернет не нужен.</p></div>
-<div class="tile"><h3 class="h4">Какие данные собирает стенд?</h3><p class="soft">Изображение с камеры не записывается и никуда не отправляется. Стенд считает только числа — сколько человек играли, сколько минут и в какие часы — и хранит их на вашем компьютере.</p></div>
-<div class="tile"><h3 class="h4">Что мы получим после мероприятия?</h3><p class="soft">Отчёт в одно нажатие: сколько человек играли по дням и по часам, общее и самое долгое время игры. Файл открывается в любой программе для таблиц.</p></div>
-<div class="tile"><h3 class="h4">А если что-то сломается?</h3><p class="soft">В инструкции для персонала написано, что делать, если что-то пошло не так. С нашим файлом запуска компьютер сам открывает стенд при включении и снова после сбоя: нажимать ничего не нужно.</p></div>
-<div class="tile"><h3 class="h4">Где ставить камеру и ноутбук?</h3><p class="soft">Камера — по центру, прямо под экраном, на уровне груди (1,2–1,4 м), смотрит на игрока в 1–2 м; свет на руки — спереди. Ноутбук — сбоку, от розетки. В инструкции три готовых варианта: телевизор с камерой ноутбука, короткофокусный проектор, LED-экран.</p></div>
-<div class="tile"><h3 class="h4">Сколько человек могут играть?</h3><p class="soft">До четырёх рук сразу: двое, стоящие рядом, играют вместе. Каждый новый игрок проходит короткий урок, а в час пик его можно сократить до трёх шагов — около полуминуты.</p></div>
-<div class="tile"><h3 class="h4">Можно ли сделать стенд под наш бренд?</h3><p class="soft">Да: ваш логотип на экране ожидания персонал ставит за минуту. Восемь языков. По запросу создадим свои комнаты и свои звуки под вашу площадку.</p></div>
-</div>
+<section class="sp-sec"><div class="wrap"><div class="sp-priv rv">
+<span class="sp-priv-ic" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 5l15 6v11c0 10-6 17-15 21C15 39 9 32 9 22V11z"/><path d="M17 24l5 5 9-10"/></svg></span>
+<div><h2 class="sp-h3 sp-priv-h">Изображение с камеры не покидает компьютер</h2><p class="sp-soft">Руку находит сам компьютер, кадр за кадром. Ничего не записывается, ничего о людях никуда не отправляется. <a href="/ru/space/how/#privacy">Что и куда передаётся</a></p></div>
+</div></div></section>
+<section class="sp-sec"><div class="wrap">
+<h2 class="sp-h2 sp-center rv">Как начать</h2>
+<ol class="sp-path">
+<li class="rv"><span class="sp-path-n">1</span><h3 class="sp-h3">Получите ссылку</h3><p class="sp-soft">Запросите демо — или откройте личную ссылку из нашего письма. Демо-ключ работает 14 дней на трёх компьютерах.</p></li>
+<li class="rv"><span class="sp-path-n">2</span><h3 class="sp-h3">Попробуйте за две минуты</h3><p class="sp-soft">На своём ноутбуке с его камерой: откройте ссылку, разрешите камеру, поднимите руку.</p></li>
+<li class="rv"><span class="sp-path-n">3</span><h3 class="sp-h3">Поставьте у себя</h3><p class="sp-soft">Телевизор, проектор или LED-экран. Мы поможем с установкой и будем на связи весь пилот.</p></li>
+</ol>
+<div class="btns sp-center-btns rv"><a class="btn btn-l sp-btn" href="/ru/space/start/">Начало работы</a><a class="btn btn-l btn-ghost sp-ghost" href="/ru/space/how/">Как это устроено</a></div>
 </div></section>
-<section id="contact" class="wrap band-wrap"><div class="band band-warm"><div class="band-col"><p class="band-h">Хотите попробовать у себя?</p><p class="soft">Сейчас мы проводим первые пилоты. Напишите, где и для кого вы хотите Handsong Space, — подготовим его под ваше пространство.</p></div><span class="email email-xl">hello@handsong.app</span></div></section>
+<section id="contact" class="sp-band-wrap"><div class="wrap"><div class="sp-band rv"><svg class="sp-ring" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M14.5 7.2A14 14 0 1 0 25.5 7.2" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="5.2" r="2.6" fill="currentColor"/></svg><div class="sp-band-col"><h2 class="sp-h2">Хотите увидеть это у себя?</h2><p class="sp-soft">Сейчас мы проводим первые пилоты. Расскажите о вашей площадке — пришлём личную демо-ссылку и поможем с установкой.</p></div>
+<div class="sp-band-btns"><a class="btn btn-l sp-btn" href="mailto:hello@handsong.app?subject=Handsong%20Space%20%E2%80%94%20%D0%B4%D0%B5%D0%BC%D0%BE%20%D0%B4%D0%BB%D1%8F%20%D0%BD%D0%B0%D1%88%D0%B5%D0%B9%20%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D0%BA%D0%B8&body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%9C%D1%8B%20%D1%85%D0%BE%D1%82%D0%B8%D0%BC%20%D0%BF%D0%BE%D0%BF%D1%80%D0%BE%D0%B1%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20Handsong%20Space.%0A%0A%D0%9F%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D0%BA%D0%B0%3A%0A%D0%93%D0%BE%D1%80%D0%BE%D0%B4%3A%0A%D0%94%D0%BB%D1%8F%20%D1%87%D0%B5%D0%B3%D0%BE%20(%D0%B2%D1%8B%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B0%2C%20%D1%81%D0%BE%D0%B1%D1%8B%D1%82%D0%B8%D0%B5%2C%20%D0%BB%D0%B0%D1%83%D0%BD%D0%B6%E2%80%A6)%3A%0A%D0%9A%D0%BE%D0%B3%D0%B4%D0%B0%3A%0A">Запросить демо</a><p class="sp-fine">Или напишите на <a class="sp-mail" href="mailto:hello@handsong.app">hello@handsong.app</a></p></div></div></div></section>
 </main>
 <footer class="foot">
 <div class="wrap foot-in">

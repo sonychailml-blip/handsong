@@ -40,7 +40,7 @@ hand's distance change by about 40 % from bottom to top, and the depth drifts by
 ## Choosing the laptop and the camera
 - **Laptop**: from the last 6–8 years; 4 cores or more (Intel Core i5 / AMD Ryzen 5 or better, or an Apple M1 or later); 8 GB of memory;
   an HDMI output (or a USB-C → HDMI adapter); Chrome up to date; on mains power. A separate graphics card helps but is not needed.
-- **Check before the event**: start the stand and play for 5 minutes. If the picture stutters, choose Stand → Background: Simple.
+- **Check before the event**: start the stand and play for 5 minutes. If the picture stutters, choose Screen → Background: Simple.
 - **Camera**: USB, 720p or 1080p, 30 frames per second, a field of view of 60–80°, automatic exposure, on a small tripod or a clamp. Most
   ordinary office webcams fit. Not needed: 4K (no gain, more load). Avoid very wide lenses (over 90°): the hands get small.
 - **The laptop's own camera** is fine for the small layout, when the laptop stands centred just below the screen at chest height.
@@ -182,7 +182,7 @@ after a person's press.
 | The start card is back | The page reloaded. With the launcher (`stand.bat`) it starts by itself in a few seconds; otherwise press **Start the stand**. |
 | No sound | The computer's and the speakers' volume; the panel's music level; press Start after a reload. |
 | Someone behind plays | Only the nearest person plays; keep the queue 2 m behind the player. |
-| The picture is slow or jerky | Better: a stronger computer (the stand is made for High). For today: Settings → Stand → Quality: Medium or Low, or Background: Simple. Close other programs. |
+| The picture is slow or jerky | Better: a stronger computer (the stand is made for High). For today: Settings → Screen → Quality: Medium or Low, or Background: Simple. Close other programs. |
 | Wrong language | The panel → Language. |
 | The panel does not open | Hold 2 seconds inside the very corner (top-left). With a mouse: press and hold the button. |
 | The screen goes dark | The computer's sleep or screen saver — see «The computer». |

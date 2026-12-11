@@ -8,12 +8,13 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { T, LINKS, ORIGIN } from './site/texts.mjs';
 import { GUIDE } from './site/guide.mjs';
+import { spacePages, SPACE_PAGES, SPACE_SLUG } from './site/space-pages.mjs';   // SITE-19: the Space pages
 import { SONGS, PUBLISHED } from '../apps/light/songs.js';   // SITE-11: the «Songs» page is made from Light's own list (one source)
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE=path.join(ROOT,'apps/site');
 export const CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
-export const PAGES=['home','light','night','demo','space','guide','songs'];   // SITE-10: + the guide to Handsong   // SITE-4: + Handsong (play.handsong.app), first   // SITE-2: «Install» renamed «Space» (/install redirects: apps/site/vercel.json)
-const SLUG={ home:'/', light:'/play/', night:'/night/', demo:'/demo/', space:'/space/', guide:'/guide/', songs:'/songs/' };
+export const PAGES=['home','light','night','demo','space','guide','songs','spaceHow','spaceStart','spaceGuide'];   // SITE-19: + Space's «How it works», «Getting started», the staff's guide;   // SITE-10: + the guide to Handsong   // SITE-4: + Handsong (play.handsong.app), first   // SITE-2: «Install» renamed «Space» (/install redirects: apps/site/vercel.json)
+const SLUG={ home:'/', light:'/play/', night:'/night/', demo:'/demo/', guide:'/guide/', songs:'/songs/', ...SPACE_SLUG };
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 export const pathOf=(lang,page)=>T[lang].prefix+SLUG[page];
 const other=l=>l==='en'?'ru':'en';
@@ -28,8 +29,9 @@ function langSwitch(lang,page,t){
   const a=l=>l===lang ? `<span class="on" aria-current="page" lang="${l}">${l.toUpperCase()}</span>` : `<a href="${pathOf(l,page)}" lang="${l}" hreflang="${l}" data-lang="${l}" title="${esc(T[l].name)}">${l.toUpperCase()}</a>`;
   return `<span class="lang" role="group" aria-label="${esc(t.nav.lang)}">${a('ru')}${a('en')}</span>`;
 }
-function head(lang,page,title,desc){
-  const t=T[lang], url=ORIGIN+pathOf(lang,page);
+/* SITE-19: o = { extra: more tags at the end of <head>, body: the body's class, og: the link picture's path } — Space's pages only */
+function head(lang,page,title,desc,o={}){
+  const t=T[lang], url=ORIGIN+pathOf(lang,page), og=ORIGIN+(o.og||'/img/og.jpg');
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -54,22 +56,22 @@ function head(lang,page,title,desc){
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="${t.ogLocale}">
 <meta property="og:locale:alternate" content="${T[other(lang)].ogLocale}">
-<meta property="og:image" content="${ORIGIN}/img/og.jpg">
+<meta property="og:image" content="${og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="hand·song">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${ORIGIN}/img/og.jpg">
+<meta name="twitter:image" content="${og}">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js"></script>
 <script src="/va.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
-</head>
-<body>
+${o.extra ? o.extra+'\n' : ''}</head>
+<body${o.body ? ` class="${o.body}"` : ''}>
 `;
 }
 function footer(lang,id){
@@ -179,35 +181,7 @@ ${P.feats.map(s=>`<li>${esc(s)}</li>`).join('\n')}
 `;   // SITE-8: Handsong's features, its clips' channels and the address
   if(page==='demo') body+=`<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(P.band)}</p><span class="email email-l">${LINKS.email}</span></div></section>
 `;
-  if(page==='space') body+=`<section class="rule"><div class="wrap stack">
-<h2 class="h2">${esc(P.spacesH)}</h2>
-<div class="tiles">
-${P.spaces.map(([h,s])=>`<div class="tile"><h3 class="h4">${esc(h)}</h3><p class="soft">${esc(s)}</p></div>`).join('\n')}
-</div>
-</div></section>
-${P.custom ? `<section class="rule"><div class="wrap stack">
-<h2 class="h2">${esc(P.customH)}</h2>
-<p class="body">${esc(P.customP)}</p>
-<div class="tiles">
-${P.custom.map(([h,s])=>`<div class="tile"><h3 class="h4">${esc(h)}</h3><p class="soft">${esc(s)}</p></div>`).join('\n')}
-</div>
-</div></section>
-` : ''}<section class="rule"><div class="wrap split">
-<div class="col"><h2 class="h2">${esc(P.needH)}</h2><ul class="list">
-${P.need.map(s=>`<li>${esc(s)}</li>`).join('\n')}
-</ul><p class="fine">${esc(P.needSmall)}</p></div>
-<div class="col"><h2 class="h2">${esc(P.easyH)}</h2><ul class="list list-diff">
-${P.easy.map(([b,s])=>`<li><b>${esc(b)}</b> <span>${esc(s)}</span></li>`).join('\n')}
-</ul></div>
-</div></section>
-${P.faq ? `<section class="rule"><div class="wrap stack">
-<h2 class="h2">${esc(P.faqH)}</h2>
-<div class="tiles tiles-3">
-${P.faq.map(([h,s])=>`<div class="tile"><h3 class="h4">${esc(h)}</h3><p class="soft">${esc(s)}</p></div>`).join('\n')}
-</div>
-</div></section>
-` : ''}<section id="contact" class="wrap band-wrap"><div class="band band-warm"><div class="band-col"><p class="band-h">${esc(P.bandH)}</p><p class="soft">${esc(P.bandP)}</p></div><span class="email email-xl">${LINKS.email}</span></div></section>
-`;
+  /* SITE-19: Space has its own pages (tools/site/space-pages.mjs) */
   return head(lang,page,P.title,P.desc)+appHeader(lang,page)+`<main>\n${body}</main>\n`+footer(lang);
 }
 /* SITE-10: the guide — a contents list, then a section per topic: its words on the left, a screenshot of Handsong on the right */
@@ -300,7 +274,8 @@ function sitemap(){
 /* every generated file: repo path → text */
 export function build(){
   const out={};
-  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : pg==='guide' ? guidePage(l) : pg==='songs' ? songsPage(l) : appPage(l,pg); }
+  const SP=spacePages({ head, footer, esc, pathOf, LINKS, T, langSwitch, CHEVRON });   // SITE-19
+  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : pg==='guide' ? guidePage(l) : pg==='songs' ? songsPage(l) : SPACE_PAGES.includes(pg) ? SP.build(l,pg) : appPage(l,pg); }
   out['apps/site/404.html']=page404();
   out['apps/site/sitemap.xml']=sitemap();
   out['apps/site/robots.txt']=`User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;

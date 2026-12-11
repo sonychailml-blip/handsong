@@ -839,6 +839,10 @@ NIGHT-8: THE NATURE WORKLET «night-nature» — the stream's murmur (the law an
 handsong.app (SITE-1): the language.
 - exports: none
 
+## apps/site/space.js
+handsong.app — the Space pages (SITE-19): the hero's light follows the pointer as the stand's room answers a hand (a drifting "ghost hand" when nobody moves); a soft note per pitch band, only after…
+- exports: none
+
 ## apps/site/va.js
 SITE-9: the page-view counter's queue (Vercel Web Analytics; register entry «vercel-web-analytics», decision Q14): calls made before /_vercel/insights/script.js loads are queued.
 - exports: none
@@ -2904,7 +2908,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_591 modules, 4869 exported names._
+_592 modules, 4869 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

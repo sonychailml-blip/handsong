@@ -18,6 +18,16 @@ Vercel → Add New Project → this repository:
 
 ## State
 - ✅ **Live** (the founder, 2026-11-23): https://handsong.app works — the Vercel project and DNS are set up. The waits below for the project and DNS are done; the founder's look at the pages stays open.
+- `SITE-19` (2026-12-12, the founder: «the most beautiful page that sells Space, then a quiet technical page with our film; lead the client
+  all the way» + «two ways in: our site and our letter»): Space's own four pages, both languages — the landing `/space/` (a living hero:
+  `apps/site/space.js` draws light where the pointer goes, a drifting «ghost hand» when idle, soft notes only after «Turn the sound on»;
+  steps, the two rooms, numbers, venues, made for you, «It runs itself» with the console and phone shots, privacy, «How to start», the
+  demo request as a mail with ready lines), «How it works» `/space/how/` (the setup film, equipment, layouts, setup, offline, console,
+  phone, «What goes where» — honest: key + computer number + play minutes, phone-control snapshot, optional status and clips), «Getting
+  started» `/space/start/` (try in two minutes on your laptop, the real stand, `stand.bat` download) and the staff guide `/space/guide/`
+  (made from `docs/space/OPERATOR*.md`, one source). Texts `tools/site/space.mjs`, pages `tools/site/space-pages.mjs`, style
+  `apps/site/space.css`; pictures `node tools/site-space-shots.mjs` → `apps/site/img/space/` (test key); film `apps/site/video/space-setup-*`
+  (render.mjs, then ffmpeg 1280 px crf 27, no sound). Letters for the founder: `docs/space/OUTREACH.ru.md`. Old `T.space` texts removed.
 - `SITE-18` (2026-12-11, with SPACE-31): the stand now opens with a key — the home's Space card button «Ask for a demo» / «Запросить демо» and
   the Space page's main button «Ask for a demo or a pilot» go to the page's contact (were «Try» → space.handsong.app); the small line says the
   stand opens with a personal key; the FAQ's setup answer says «your personal stand link». No page links to space.handsong.app now.

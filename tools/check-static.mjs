@@ -190,6 +190,7 @@ const RESERVED=new Set(('break case catch class const continue debugger default 
 const GLOBALS=new Set((
   /* SAFARI-1: an older iOS switches its audio session by playing our silent clip (an <audio> element) */ 'Audio '+
   /* DESIGN-1: the start still watches the start card */ 'MutationObserver '+
+  /* SITE-19: the Space pages fade sections in when they come into view (apps/site/space.js) */ 'IntersectionObserver '+
   /* NIGHT-14c: the forest asks the precache (Cache Storage) whether Detailed's pictures are in */ 'caches '+
   /* SHARE-1: a clip filmed in the browser (WebCodecs; the sound's track read as AudioData) */ 'VideoEncoder AudioEncoder VideoFrame AudioData XMLSerializer '+
   /* JavaScript */ 'Math JSON Object Array Number String Boolean Symbol BigInt Map Set WeakMap WeakSet WeakRef Promise Proxy Reflect Intl Date RegExp '+
