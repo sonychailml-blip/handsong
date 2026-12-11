@@ -91,6 +91,8 @@
       <li><span class="night-vico" data-svg="screen"></span><span data-i18n="space.stepScreen">A big screen at eye level.</span></li>
     </ol>
     <button id="nightBegin" class="night-only night-begin" data-i18n="space.begin" aria-busy="true">Start the stand</button>
+    <!-- SPACE-32: while the room's Detailed files are still coming, Start waits and this bar shows the download (apps/space/prep.js) -->
+    <div id="spacePrep" class="night-only space-prep" role="status" hidden><div class="space-prep-bar"><span id="spacePrepFill" class="space-prep-fill"></span></div><p id="spacePrepText" class="space-prep-text"></p><p class="space-prep-note" data-i18n="space.prep.note">The stand opens once everything has downloaded.</p></div>
     <!-- NIGHT-12: the same cards as Settings → How to play, over the start screen; closing them returns here (apps/night/shell.js) -->
     <button id="nightStartHowTo" class="night-only night-start-howto" data-i18n="night.howTo" hidden>How to play</button>
     <!-- NIGHT-11 part 2: «Still loading» or a failed load (apps/night/guard.js); a messenger's own browser: open the page in Chrome or Safari (apps/night/start.js) -->

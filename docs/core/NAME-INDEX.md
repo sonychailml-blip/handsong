@@ -1065,6 +1065,11 @@ SPACE-28 — A PIN FOR THE OPERATOR'S PANEL (optional; the founder, 2026-12-09).
 - const (5): `PIN`, `pinValid`, `pinOn`, `pinDbg`, `pinUnlockDbg`
 - fn (4): `pinSet`, `pinClose`, `pinAsk`, `pinWire`
 
+## apps/space/prep.js
+SPACE-32 — THE STAND OPENS AT ITS QUALITY (the founder: «it must open at high at once; a loading bar, so a person sees it is getting ready»).
+- const (4): `PREP`, `prepReady`, `prepOk`, `prepDbg`
+- fn (3): `prepWire`, `prepForceDbg`, `prepRestartDbg`
+
 ## apps/space/pure/ambience.js
 THE AMBIENCE'S SEEDED LAWS (RUN 7, C4c; docs/night/QUALITY.md points 1, 5, 8; Night's own since CORE-7): pure (rule #36), node-tested (data row «NIGHT cricket schedule (app)»).
 - const (1): `NATURE_CRICKETS`
@@ -1583,7 +1588,7 @@ CORE-20: Night fetches only the modes it plays — every room's moods and the pa
 
 ## apps/space/scene/host.js
 THE SCENE HOST and Night's BACKGROUNDS (VIS1b, RUN 6; Night's own since CORE-8 — the shared UI reaches it through hooks.scene).
-- const (37): `BACKGROUNDS`, `sceneRoomAdd`, `sceneRoomRemove`, `sceneRooms`, `sceneRoom`, `sceneRoomSet`, `SCENE_LEVEL_DEFAULT`, `SCENE_FADE`, `scenePausing`, `sceneParDbg`, `COMPILE_LOG`, `sceneFrameTap`, `sceneSleep`, `sceneFlyPick`, `sceneFlyAt`, `sceneFlyLand`, `sceneRestDbg`, `sceneLitDbg`, `sceneHeardDbg`, `backgroundOf`, `sceneLightInPlace`, `setSceneLight`, `sceneLevel`, `sceneShadowDbg`, `sceneOptDbg`, `sceneInfo`, `sceneRoomDbg`, `sceneLostDbg`, `sceneStartLevelDbg`, `sceneHoldDbg`, `sceneGuardDbg`, `sceneLevelDbg`, `sceneHeldDbg`, `sceneProgramsDbg`, `sceneClockDbg`, `sceneBedDbg`, `sceneOpenDbg`
+- const (38): `BACKGROUNDS`, `sceneRoomAdd`, `sceneRoomRemove`, `sceneRooms`, `sceneRoom`, `sceneRoomSet`, `SCENE_LEVEL_DEFAULT`, `sceneFilesIn`, `SCENE_FADE`, `scenePausing`, `sceneParDbg`, `COMPILE_LOG`, `sceneFrameTap`, `sceneSleep`, `sceneFlyPick`, `sceneFlyAt`, `sceneFlyLand`, `sceneRestDbg`, `sceneLitDbg`, `sceneHeardDbg`, `backgroundOf`, `sceneLightInPlace`, `setSceneLight`, `sceneLevel`, `sceneShadowDbg`, `sceneOptDbg`, `sceneInfo`, `sceneRoomDbg`, `sceneLostDbg`, `sceneStartLevelDbg`, `sceneHoldDbg`, `sceneGuardDbg`, `sceneLevelDbg`, `sceneHeldDbg`, `sceneProgramsDbg`, `sceneClockDbg`, `sceneBedDbg`, `sceneOpenDbg`
 - fn (11): `loadThree`, `sceneOpen`, `sceneFadeOut`, `sceneSwitch`, `sceneClose`, `sceneRest`, `setBackground`, `setSceneLevel`, `sceneSnapDbg`, `sceneShotDbg`, `sceneLoseDbg`
 
 ## apps/space/scene/lightskip.js
@@ -2872,11 +2877,15 @@ SPACE-23 — row «SPACE loudness even».
 - const (1): `LOUD_BAND`
 - fn (1): `checkSpaceLoud`
 
+## tools/probes/space/prep.js
+SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detailed files with a bar.
+- fn (1): `checkPrep`
+
 ## tools/probes/space/stand.js
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_585 modules, 4825 exported names._
+_587 modules, 4834 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

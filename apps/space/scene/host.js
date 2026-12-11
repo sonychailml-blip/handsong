@@ -67,6 +67,9 @@ function comeBack(){
   R.has({ level:'full' }).then(ok=>{ if(ok && held==='full') setSceneLevel('full'); }, ()=>{}); }
 addEventListener('night-files-in', ()=>{ if(held==='full'){ backDue=true; if(!room) comeBack(); } });
 document.addEventListener('visibilitychange', comeBack);
+/* SPACE-32: the chosen level's files of the current room are here without the network (true when nothing is held back: Standard or Light chosen,
+   no precache, a room without the check) — the start waits for them (apps/space/prep.js) so a stand opens at Detailed, never held at Standard */
+export const sceneFilesIn=()=>{ const R=ROOMS.get(roomId); return (held||level)!=='full' || !R || !R.has ? Promise.resolve(true) : R.has({ level:'full' }).catch(()=>true); };
 /* NIGHT-6: the music bed's events (bus «bed», each at its audio time) reach the room at the page time they are heard (the bus «audioClock», the
    shell's); bedLate — probe CONTROL only: map through the current time, ignoring the output latency. OPEN_LOG — every opening of this page
    session (the first is the cold one: three.js, the files, every program compiled) */

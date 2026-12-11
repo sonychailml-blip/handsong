@@ -297,8 +297,10 @@ async function spacePrecacheRow(dir){
   await new Promise(res=>srv.listen(0,'127.0.0.1',res)); const origin=`http://127.0.0.1:${srv.address().port}`;
   const browser=await chromium.launch({ channel:'chrome', headless:true, args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding'] });
   const until=async (p, fn, arg, ms, what)=>{ const t0=Date.now(); while(Date.now()-t0<ms){ if(await p.evaluate(fn, arg).catch(()=>false)) return true; await new Promise(r=>setTimeout(r,250)); } miss(`${what}: not within ${ms/1000} s`); return false; };
-  const play=async (p, what)=>{ await p.waitForSelector('#nightBegin',{ state:'visible', timeout:90e3 }); await p.waitForFunction(()=>!document.body.classList.contains('night-loading'), null, { timeout:90e3 }); await p.click('#nightBegin', { force:true });
-    return until(p, ()=>window.__frames>0, null, 120e3, what+': a camera frame detected'); };
+  const play=async (p, what)=>{ await p.waitForSelector('#nightBegin',{ state:'visible', timeout:90e3 }); await p.waitForFunction(()=>!document.body.classList.contains('night-loading') && !document.body.classList.contains('space-preparing'), null, { timeout:90e3 }); await p.click('#nightBegin', { force:true });
+    const got=await until(p, ()=>window.__frames>0, null, 120e3, what+': a camera frame detected');
+    if(!got) notes.push(what+', no frame — the page then: '+JSON.stringify(await p.evaluate(()=>({ body:document.body.className, start:(document.getElementById('start')||{}).className, frames:window.__frames, url:location.pathname+location.search }) ).catch(e=>'unreadable: '+e.message)));
+    return got; };
   try{
     const ctx=await browser.newContext({ viewport:{ width:1280, height:800 } }); await ctx.grantPermissions(['camera','microphone'],{ origin }); await ctx.addInitScript(FRAMES_COUNTER); await ctx.addInitScript(...spaceTicketInit());   // SPACE-31
     const seen=new Set(); ctx.on('request', q=>{ const u=new URL(q.url()); if(u.origin===origin && /^https?:$/.test(u.protocol)) seen.add(decodeURIComponent(u.pathname.slice(1))||'index.html'); });
@@ -594,7 +596,7 @@ async function precacheUrlRow(url, phone=false){
     await ctx.setOffline(true); if(px) px.off=true; p=await ctx.newPage();
     let nav=null; try{ nav=await p.goto(base,{ timeout:30e3 }); }catch(e){ miss('offline second visit: '+e.message.split('\n')[0]+' (the browser\'s offline page)'); }
     if(nav){ if(!nav.fromServiceWorker()) miss('offline second visit: the page did not come from the worker');
-      await p.waitForSelector('#nightBegin',{ state:'visible', timeout:90e3 }).catch(()=>{}); await p.waitForFunction(()=>!document.body.classList.contains('night-loading'), null, { timeout:90e3 }).catch(()=>{});
+      await p.waitForSelector('#nightBegin',{ state:'visible', timeout:90e3 }).catch(()=>{}); await p.waitForFunction(()=>!document.body.classList.contains('night-loading') && !document.body.classList.contains('space-preparing'), null, { timeout:90e3 }).catch(()=>{});
       if(await p.isVisible('#nightBegin')){ await p.click('#nightBegin'); if(await until(p, ()=>window.__frames>0, null, 120e3, 'offline second visit: a camera frame detected')) notes.push('offline second visit: the page from the worker, Begin works, a camera frame detected'); }
       else miss('offline second visit: Begin not visible'); }
     /* (3) CONTROL: the worker left with no answer for the navigation (its cached page deleted; the script of a worker cannot be swapped on a deployed

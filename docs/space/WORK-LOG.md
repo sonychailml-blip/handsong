@@ -244,3 +244,8 @@
 - Vercel (Claude Code, the founder's authorization 2026-12-09): env `SPACE_TICKET_KEY` (a fresh P-256 private JWK, sensitive, production + preview) — never printed or stored elsewhere. The founder connected Upstash (`KV_REST_API_*`); `SPACE_ADMIN_PASSWORD` is the founder's.
 - Tools: `check-static.mjs` (NET_LISTED licence/admin; GLOBALS `AbortSignal`), `probe-browser.mjs` and `smoke-paths.mjs` (the test key served as lickey.js; a test ticket seeded in Space contexts; built trees get the test key written in and their precache rehashed), `probe-data.mjs` (row «SPACE licence laws (app)»), `licences.json` (the Upstash entry covers `api/licence.mjs`).
 - Site (SITE-18): `tools/site/texts.mjs`, `tools/site-pages.mjs`; pages regenerated.
+
+## SPACE-32 — 2026-12-11 — the stand opens at its quality
+Track SPACE, run 32, 2026-12-11. Tree hashes: apps/space 1b9a58166fd6d9b5 → d82dcd0cddee9713; core 09a773ccf34af16e, apps/full 0148bb454440c3e3, apps/night 01e48ab7b26a947a, apps/light eb45619885105c52 unchanged.
+- New: `apps/space/prep.js` (Start waits for the room's Detailed files, the bar), `tools/probes/space/prep.js`. Changed: `guard.js` (one-time drop of a Light stored before SPACE-25), `scene/host.js` (`sceneFilesIn`), `sw.js` (top-up progress messages), `main.js` (`prepWire` after the room is known), `shell.js` (Begin waits), `autostart.js` (waits), `index.html` (`#spacePrep`), `night.css` (bar; the panel's selects dark), texts (2 keys × 8 languages).
+- Tools: `check-static.mjs` GLOBALS `MessageEvent`; `smoke-paths.mjs` Space `play` waits for `space-preparing` to go and says the page state when no frame comes; `tools/probes/space/stand.js` calls `checkPrep`.

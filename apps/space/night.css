@@ -376,6 +376,15 @@ body.night-boot #langSel option:checked{ background:var(--space-ui); color:var(-
 /* NIGHT-7: the start screen's privacy line; the first cards (their pictures: our own line drawings, apps/night/cards.js) */
 /* NIGHT-11 part 2: Begin reads as loading until it really works (apps/night/guard.js removes the class); the start's messages; a hidden Night-only item stays hidden */
 body.night-loading #nightBegin{ opacity:.5; pointer-events:none; cursor:progress; }
+/* SPACE-32: Start waits for the room's Detailed files; the bar under it shows the download (apps/space/prep.js) */
+:root{ --space-prep-h:6px; --space-prep-w:22em; }
+body.space-preparing #nightBegin{ opacity:.5; pointer-events:none; cursor:progress; }
+.space-prep{ margin:var(--night-gap) auto 0; max-width:var(--space-prep-w); text-align:center; }
+.space-prep[hidden]{ display:none; }
+.space-prep-bar{ height:var(--space-prep-h); border-radius:var(--night-r-pill); background:var(--night-hairline); overflow:hidden; }
+.space-prep-fill{ display:block; height:100%; width:0; border-radius:inherit; background:var(--space-ui); transition:width .4s ease-out; }
+.space-prep-text{ margin:var(--night-gap-sm) 0 0; color:var(--night-ink); font-size:var(--night-fs-value); }
+.space-prep-note{ margin:var(--night-gap-sm) 0 0; color:var(--night-ink-dim); font-size:var(--night-fs-small); }
 body.night-boot .night-only[hidden]{ display:none !important; }
 .night-boot-msg{ margin:var(--night-gap) 0 0; color:var(--night-ink); font-size:var(--night-fs-value); line-height:var(--night-lh); text-align:center; }
 .night-boot-msg .night-lnk{ margin:0 0 0 var(--night-gap-sm); }
@@ -635,6 +644,10 @@ body.space-nocursor, body.space-nocursor *{ cursor:none !important; }
 .space-ops .night-vol .night-lab{ flex:none; min-width:7em; font-size:var(--night-fs-value); color:var(--night-ink); }
 .space-ops-sel{ flex:1 1 14em; margin:var(--night-gap-sm) 0; min-height:var(--space-ops-ctl); padding:0 var(--night-gap); border-radius:var(--night-r-pill); border:1px solid var(--night-hairline);
   background:var(--night-raised); color:var(--night-ink); font:inherit; font-size:var(--night-fs-value); }
+/* the open list is drawn by the system (white behind light text without this): a dark control and opaque option colours, as #langSel */
+.space-ops-sel{ color-scheme:dark; }
+.space-ops-sel option{ background:var(--night-base); color:var(--night-ink); }
+.space-ops-sel option:checked{ background:var(--space-ui); color:var(--space-on-ui); }
 .space-ops-hint{ margin:var(--night-gap) auto 0; max-width:var(--space-demo-w); font-size:var(--night-fs-small); line-height:var(--night-lh); color:var(--night-ink-dim); text-align:center; }
 /* SPACE-10: the client's logo — top-right; large on the waiting screen, smaller while someone plays; never takes a touch */
 #nightShell .space-logo{ position:absolute; top:calc(var(--space-pad) * .75); right:var(--space-pad); max-height:var(--space-logo-h-play); max-width:var(--space-logo-w-play);

@@ -26,6 +26,7 @@ import { pinWire, pinAsk } from './pin.js';   // SPACE-28: the panel's PIN
 import { clipsWire, clipsMode } from './clips.js';   // SPACE-29: the clip by QR
 import { remoteStart } from './remote.js';   // SPACE-30: looked after from afar (only when switched on)
 import { licOk, licMode } from './licence.js';   // SPACE-31: the stand opens with a key
+import { prepOk } from './prep.js';   // SPACE-32: and at its quality
 import { logoApply } from './logo.js';   // SPACE-10
 import { countBegin, countFrame, countEnd, countWire } from './count.js';   // SPACE-11
 import { demoReal, demoEnable, demoEnabled } from './demo.js';   // SPACE-4: the stand counts real hands only (never the demo's drawn one)   // SPACE-2: the stand loop
@@ -228,7 +229,7 @@ function tick(now){
    them), Begin, the privacy line. «Begin» runs the very same start handler as Play, inside this click (rule #1). Only a person's own tap leads
    to the first cards (never a profile switch — the probes switch). */
 document.body.classList.add('night-boot');   // NIGHT-8b: the page's markup carries it already (the first paint is Night's); kept for a page without it
-$('nightBegin').onclick=()=>{ if(!licOk()) return;   // SPACE-31: no good ticket → the lock card covers the start; nothing starts
+$('nightBegin').onclick=()=>{ if(!licOk() || !prepOk()) return;   // SPACE-31: no good ticket → the lock card covers the start; nothing starts; SPACE-32: nor while the room's Detailed files are still coming (the bar shows)
   const go=$('startBtn').onclick; begun=true; firstRun=cardsDue(STORE); audioSessionPlayback(); if(go) go(); resumeInTap(); fsBegin(); musicEarly(); if(!START_OLD) forestEarly(); };   // NIGHT-11 part 3: the forest begins opening in the tap
 /* NIGHT-12: «How to play» on the start screen — the same cards over it; closing them returns to the start card (nothing else of the flow changes) */
 $('nightStartHowTo').onclick=()=>{ if(!$('start').classList.contains('on') || cardsOpen()) return; learnWant(true); $('nightBegin').onclick(); };   // NIGHT-17: starts the app with the in-play lesson (Begin's own handler, in this tap — rule #1)

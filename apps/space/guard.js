@@ -18,6 +18,10 @@
   function lang(){ try{ var s=localStorage.getItem('handsong.space.lang'); if(s && T[s]) return s; }catch(e){}
     var L=(navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language||'']; for(var i=0;i<L.length;i++){ var c=String(L[i]).slice(0,2).toLowerCase(); if(T[c]) return c; } return 'en'; }
   try{ document.documentElement.setAttribute('lang', lang()); }catch(e){}
+  /* SPACE-32: Light stored before SPACE-25 (a weak GPU's first visit stored it by itself) is dropped ONCE, before any module reads it: the stand
+     starts at Detailed; a choice made after this stays (the mark «handsong.space.qualityReset») */
+  try{ if(localStorage.getItem('handsong.space.qualityReset')==null){ if(localStorage.getItem('handsong.nightLight')==='1'){ localStorage.removeItem('handsong.nightLight'); localStorage.removeItem('handsong.sceneLevel'); }
+    localStorage.setItem('handsong.space.qualityReset', '1'); } }catch(e){}
   /* DESIGN-1 part D: which level's still the start screen shows from the first paint (night.css: html[data-still]) — the stored picture level */
   try{ document.documentElement.setAttribute('data-still', (localStorage.getItem('handsong.sceneLevel')||'full')==='full' ? 'full' : 'reduced'); }catch(e){}
   /* RAIN-R1: THE VISIT'S START ROOM — a random real room on every visit (the founder: sometimes the forest, sometimes the rain), or the one the address

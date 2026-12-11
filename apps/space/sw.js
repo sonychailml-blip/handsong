@@ -36,20 +36,23 @@ async function fetchChecked(url, f){
 }
 /* every wanted file of `files` into this version's cache, POOL at a time, in list order: kept if there with its hash, else copied from an older
    precache, else (fetch) downloaded and checked. strict: the first failure fails the whole fill; otherwise a failed file is skipped → failures */
-async function fill(files, { fetch:get=true, strict=true }={}){
+async function fill(files, { fetch:get=true, strict=true, each=null }={}){
   const c=await caches.open(NAME), olds=await Promise.all((await caches.keys()).filter(k=>k.startsWith(PREFIX) && k!==NAME).map(k=>caches.open(k)));
-  const todo=files.filter(wanted), failed=[]; let i=0, err=null;
+  const todo=files.filter(wanted), failed=[]; let i=0, err=null, n=0;
   const one=async f=>{ const url=new URL(f[0], SCOPE).href, same=r=>!!r && r.headers.get('x-handsong-sha256')===f[1];
     if(same(await c.match(url))) return;
     for(const o of olds){ const r=await o.match(url); if(same(r)){ await c.put(url, r); return; } }
     if(get) await c.put(url, await fetchChecked(url, f)); };
-  await Promise.all(Array.from({ length:POOL }, async ()=>{ while(i<todo.length && !err){ const f=todo[i++]; try{ await one(f); }catch(e){ if(strict) err=e; else failed.push(f[0]); } } }));
+  await Promise.all(Array.from({ length:POOL }, async ()=>{ while(i<todo.length && !err){ const f=todo[i++]; try{ await one(f); }catch(e){ if(strict) err=e; else failed.push(f[0]); } if(each) each(++n, todo.length); } }));
   if(err) throw err;
   return failed;
 }
-let topping=null;
+let topping=null, told=0;
+/* SPACE-32: the top-up's progress to the pages (files done / all, at most every 250 ms and at the end): the start screen's bar (apps/space/prep.js) */
+const tell=async (done, all)=>{ const now=Date.now(); if(done<all && now-told<250) return; told=now;
+  for(const c of await self.clients.matchAll({ type:'window' })) c.postMessage({ type:'handsong-space-fill', done, all }); };
 /* NIGHT-14c: a top-up that leaves nothing missing tells the pages ('handsong-space-files-in': a held Detailed may come back, scene/host.js) */
-const topUp=()=>topping || (topping=fill(FILES.filter(f=>f[4]!==2), { strict:false }).then(async failed=>{ if(!failed.length) for(const c of await self.clients.matchAll({ type:'window' })) c.postMessage({ type:'handsong-space-files-in' }); return failed; })
+const topUp=()=>topping || (topping=fill(FILES.filter(f=>f[4]!==2), { strict:false, each:tell }).then(async failed=>{ if(!failed.length) for(const c of await self.clients.matchAll({ type:'window' })) c.postMessage({ type:'handsong-space-files-in' }); return failed; })
   .catch(()=>[]).finally(()=>{ topping=null; }));
 self.addEventListener('install', e=>{ if(!PRECACHE){ self.skipWaiting(); return; }
   e.waitUntil((async ()=>{

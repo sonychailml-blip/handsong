@@ -34,9 +34,10 @@ import { video } from '../../core/vision.js';
 import { setOwnPerHand } from '../../core/state.js';   // SPACE-17
 import { demoFilter } from './demo.js';   // SPACE-4
 import { sleepOn } from './sleep.js';   // SPACE-28
+import { prepWire } from './prep.js';   // SPACE-32
 
 for(const R of ROOMS) sceneRoomAdd(R.record.id, { load:R.load, has:R.has, standIn:R.standIn, heard:R.heard, three:()=>import('./vendor/three-r128/three.min.js') });   // NIGHT-3: the rooms, by id (RAIN-R1: the rain's heard)
-roomRestore();   // RAIN-R1: the visit's start room (guard.js chose it: random, or the address's), before the first picture
+roomRestore(); prepWire();   // SPACE-32: Start waits for the room's Detailed files (after the room is known)   // RAIN-R1: the visit's start room (guard.js chose it: random, or the address's), before the first picture
 forestLabelWire();   // FOREST-2: only with ?forest=… in the address (otherwise it does nothing)
 camRestore();   // NIGHT-10: before the start — the start opens the kept camera (the default when it is gone)
 /* NIGHT-6 (the user): the current room's code and the files of its level are fetched while the start card shows, so the first opening finds them ready */
