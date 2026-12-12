@@ -259,3 +259,8 @@ Track SPACE, run 33, 2026-12-11. Tree hashes: apps/space d82dcd0cddee9713 → 9c
 ## SPACE-34 — 2026-12-11 — deleting a key
 Track SPACE, run 34, 2026-12-11. Tree hashes: apps/space 9c02d164751fc54d → 2a5a9bdf1f7e75e0; core 09a773ccf34af16e, apps/full 0148bb454440c3e3, apps/night 01e48ab7b26a947a, apps/light eb45619885105c52 unchanged.
 - `api/licence.mjs` (op `delete`, only a switched-off key), `apps/space/admin.js` (button «Delete for good», `sureBtn` optional class), `admin.css` (`.ad-del`), `tools/space-licence-check.mjs` (6 cases, DEL/SREM in its mock store), `docs/space/KEYS.ru.md`.
+
+## SPACE-35 — 2026-12-12 — honest privacy words, the full check, the long run
+Track SPACE, run 35, 2026-12-12. Tree hashes: apps/space 2a5a9bdf1f7e75e0 → 166d42b1cdf9c87c; apps/site 02d4e116bae48bc4 → 4a5e852255f306fe (the phone pictures); core 09a773ccf34af16e, apps/full 0148bb454440c3e3, apps/night 01e48ab7b26a947a, apps/light eb45619885105c52 unchanged.
+- Changed: `apps/space/texts.js` + `lang/{de,es,pt,fr,it,ka}.js` (`night.privacyBody`, `space.lic.privacy`), `index.html` (their fallbacks), `phone.css` (the switch knob a drawn circle); `apps/site/img/space/phone-{en,ru}.{webp,jpg}` (recaptured, `site-space-shots.mjs --only phone`).
+- Checks: the full Level 4 set (see the record); the soak scratch `tools/.out/space-35/soak.mjs` (summary `soak-night35-summary.json`).

@@ -124,4 +124,14 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   Cost: ~3 750 Upstash commands and ~2 900 function calls per stand a day (free tier ≈ 4 stands).
 - `SPACE-34` (2026-12-11, the founder: «сделай удаление ключей»): the keys page's «Delete for good» — only on a switched-off key, two
   presses; `api/licence.mjs` op `delete` (refused 409 while the key works; removes `lic:KEY`, its place in `lic:all`, the stand link `rl:KEY`;
-  the stand then hears «unknown»). `node tools/space-licence-check.mjs` 35 checks (CONTROL: a working key is not deleted). `KEYS.ru.md`.
+  the stand then hears «unknown»). `node tools/space-licence-check.mjs` 35 checks (CONTROL: a working key is not deleted). `KEYS.ru.md`.
+- `SPACE-35` (2026-12-12, the founder's night: «the plans and the checks»): **honest privacy words on the stand** — the start card's Privacy
+  (`night.privacyBody`, Space's own copy) now says what does leave: the key, a random computer number, play minutes, the day's numbers and settings
+  (phone control); a QR clip holds only music and lights and goes to the organiser's storage; the lock card's line adds the system name and play
+  minutes; 8 languages. The phone page's switch knob drawn as a circle (the inset shadow left a ring). **Full check** (Level 4): every Space
+  server check, licences, Space / Light / Full `--quick` suites, `smoke-paths --build` (one Night offline timing case rerun once → PASS), site-check
+  — PASS. Night's full suite: 84 rows, 5 differences in 3 rows (in-play lesson; hands follow the room + RAIN effects hand — a state-guard pair);
+  the same rows alone: PASS → the order between rows in Night's long run (Night's track; Night unchanged). **Soak 256 min** (scratch
+  `tools/.out/space-35/soak.mjs`: kiosk ?autostart, the test key, phone control on a mocked /api/control, players + demo, 52 phone commands,
+  watched spells, sleep-now/wake and hours tests, 2 restarts from the phone): 9/9 tests ok, 0 page errors, 0 crashes, every restart autostarted,
+  417/417 control asks ok, heap after GC 30.0 → 35.0 MB (max 37.4, slope −1.5 MB/h), audio clock 0.992…1.000 (mean 0.99997).

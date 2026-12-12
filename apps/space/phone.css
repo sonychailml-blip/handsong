@@ -24,8 +24,10 @@
 .ph-range{ width:100%; accent-color:var(--st-brand); min-height:var(--st-ctl); }
 .ph-tg{ display:flex; align-items:center; justify-content:space-between; gap:var(--st-gap); min-height:var(--st-ctl); padding:0 var(--st-pad); border-radius:var(--st-r); border:1px solid var(--st-line);
   background:transparent; color:var(--st-ink); font:inherit; text-align:left; cursor:pointer; }
-.ph-tg::after{ content:''; flex:none; width:calc(var(--st-dot) * 3.4); height:calc(var(--st-dot) * 2); border-radius:var(--ph-chip-r); background:var(--st-line); box-shadow:inset calc(var(--st-dot) * -1.4) 0 0 2px var(--st-card); }
-.ph-tg.on::after{ background:var(--st-ok); box-shadow:inset calc(var(--st-dot) * 1.4) 0 0 2px var(--st-card); }
+/* the knob is a drawn circle (an inset shadow left a thin ring on its side) */
+.ph-tg::after{ content:''; flex:none; width:calc(var(--st-dot) * 3.4); height:calc(var(--st-dot) * 2); border-radius:var(--ph-chip-r);
+  background:radial-gradient(circle calc(var(--st-dot) * 0.72) at var(--st-dot) 50%, var(--st-card) 90%, transparent 100%), var(--st-line); }
+.ph-tg.on::after{ background:radial-gradient(circle calc(var(--st-dot) * 0.72) at calc(100% - var(--st-dot)) 50%, var(--st-card) 90%, transparent 100%), var(--st-ok); }
 .ph-times{ display:flex; gap:var(--st-gap); }
 .ph-times label{ flex:1; display:grid; gap:4px; color:var(--st-dim); font-size:var(--st-fs-s); }
 .ph-times input{ min-height:var(--st-ctl); padding:0 var(--st-gap); border-radius:var(--st-r); border:1px solid var(--st-line); background:var(--st-bg); color:var(--st-ink); font:inherit; color-scheme:dark; }
