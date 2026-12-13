@@ -66,6 +66,10 @@ LIGHT-3 — LIGHT'S HANDS: core/gestures/hands.js and roles.js COPIED and cut to
 - const (12): `setLightFxSens`, `setLightDepthLaw`, `setLightTravel`, `setLightOctShift`, `lightOctShift`, `lightTrackKey`, `lightChainOfHand`, `setLightMirrorVolume`, `LIGHT_PINCH`, `setLightCoreLaws`, `setLightInstOf`, `setLightTrackFx`
 - fn (9): `setLightPerHandReverb`, `volX`, `lightMirrorFx`, `lightVoiceModeReset`, `lightHandsReset`, `lightHandsProbe`, `lightProcessHandsProbe`, `lightProcessHands`, `lightHandsView`
 
+## apps/jam/hear-worker.js
+JAM-10 — THE HEARING, OFF THE MAIN THREAD (a module worker; the founder: only if it never slows the hands or a note's start — the main thread runs both, and the hands' detection runs there too).
+- exports: none
+
 ## apps/jam/help.js
 JAM-3 — THE HELP, LIVE: engine.js asks it about every sounding note, every frame (the note's owner, its degree and octave, its Hz); it answers with a pitch to sound instead (a slide in progress, or…
 - const (2): `helpLevel`, `setHelpLevel`
@@ -111,8 +115,8 @@ LIGHT-30 — THE IN-PLAY LESSON'S LAW (pure, no DOM): steps the person does with
 
 ## apps/jam/listen.js
 JAM-1 — WHAT JAM HEARS: a microphone, or a browser tab's sound (Chrome and Edge on a computer: the person picks the tab and ticks «Share tab audio»).
-- const (17): `LISTEN`, `onHeard`, `listenKind`, `listenPlays`, `setListenClipMusic`, `listenBpm`, `listenNow`, `listenBeatFeedDbg`, `listenBeatResetDbg`, `setListenOwn`, `setListenLock`, `listenTuned`, `tabAudioOffered`, `micOffered`, `listenResetDbg`, `listenTabDbg`, `listenPlaysDbg`
-- fn (9): `setListenAhead`, `setListenMusicVol`, `listenClipAudio`, `setListenDuck`, `setListenRhythm`, `listenBeatAt`, `listenStart`, `listenStop`, `listenFeedDbg`
+- const (25): `LISTEN`, `onHeard`, `listenKind`, `listenPlays`, `setListenClipMusic`, `listenBpm`, `listenNow`, `listenBeatFeedDbg`, `listenBeatResetDbg`, `setListenOwn`, `setListenLock`, `listenTuned`, `tabAudioOffered`, `micOffered`, `listenCostDbg`, `listenDogDbg`, `listenHiddenDbg`, `listenWorkerDbg`, `listenWorkerSet`, `listenWorkerDumpDbg`, `listenWorkerCtlDbg`, `listenStarting`, `listenResetDbg`, `listenTabDbg`, `listenPlaysDbg`
+- fn (10): `setListenAhead`, `setListenMusicVol`, `listenClipAudio`, `setListenDuck`, `setListenRhythm`, `listenBeatAt`, `listenSourceDbg`, `listenStart`, `listenStop`, `listenFeedDbg`
 
 ## apps/jam/main.js
 LIGHT-3 — Handsong's entry (code id light).
@@ -131,6 +135,10 @@ LIGHT-23 — Light's note names, spelled by theory (spelling.js) for the scale a
 JAM-6 — THE BEAT (pure; runs in node): where the music's beats fall, from an onset strength sampled about a hundred times a second.
 - const (3): `BEAT`, `beatReset`, `beatBpm`
 - fn (6): `fluxOf`, `beatNew`, `tempoOf`, `phaseOf`, `beatStep`, `nextBeat`
+
+## apps/jam/pure/fft.js
+JAM-10 — THE SPECTRUM, AS THE BROWSER'S ANALYSER GIVES IT (pure: no DOM, no Web Audio; runs in node and in Jam's hearing worker).
+- fn (1): `spectrumDb`
 
 ## apps/jam/pure/hear.js
 JAM-1 — HEARING THE MUSIC (pure: no DOM, no Web Audio, no state of its own; runs in node — data row «JAM hearing»).
@@ -174,6 +182,10 @@ LIGHT-11 — LIGHT'S TIMBRES (the founder: few but good, from different families
 LIGHT-10 — OFFLINE AND «A NEW VERSION IS READY» (Night's way, apps/night/update.js, Light's own copy).
 - const (2): `UPDATE`, `lightUpdateDbg`
 - fn (2): `lightOfflineNow`, `lightUpdateWire`
+
+## apps/jam/worklets/hear-tap-worklet.js
+JAM-10 — THE HEARING'S TAP on the audio thread: the heard source's samples (mono: the channels' mean), handed in chunks of 1024 straight to Jam's hearing worker through a MessagePort the page passe…
+- exports: none
 
 ## apps/light/boot.js
 LIGHT-3 — LIGHT'S OWN START AND FRAME LOOP (option B: no shared legacy UI).
@@ -3153,7 +3165,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_642 modules, 5184 exported names._
+_645 modules, 5194 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

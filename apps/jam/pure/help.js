@@ -10,6 +10,7 @@ export const HELP=Object.freeze({
   holdMs:300,     // an avoid note touched shorter than this sounds as played (a passing note)
   graceMs:250,    // after a chord change, a held note waits this long before it moves (the chord is heard a little late)
   slideMs:160,    // the slide's length
+  fadeMs:250,     // JAM-10: a SOUNDING note that becomes muted (the chord changed) fades out over this, and back in (never a cut)
 });
 export const HELP_LEVELS=Object.freeze(['free','resolve','mute','chord']);
 const mod12=n=>((n%12)+12)%12;

@@ -21,13 +21,13 @@ import { keyNameIn } from './names.js';
 import { modeNameOf } from './modenames.js';
 import { spellScale } from './spelling.js';
 import { CHORDS, chordPcs } from './pure/hear.js';
-import { onHeard, listenStart, listenStop, listenKind, listenState, listenLevel, setListenOwn, listenTuned, tabAudioOffered, micOffered, listenPlays, setListenAhead, setListenMusicVol, setListenRhythm, setListenClipMusic, listenBeatAt, listenBpm, listenNow, listenOutLat, LISTEN } from './listen.js';
+import { onHeard, listenStart, listenStarting, listenStop, listenKind, listenState, listenLevel, setListenOwn, listenTuned, tabAudioOffered, micOffered, listenPlays, setListenAhead, setListenMusicVol, setListenRhythm, setListenClipMusic, listenBeatAt, listenBpm, listenNow, listenOutLat, LISTEN } from './listen.js';
 import { learnOn, learnBegin, learnJamSet, learnJamDue } from './learn.js';
 import { homeCardOpen } from './cards.js';
 import { clipBusy } from './clip.js';
 import { lightCalBusy } from './calib.js';
 
-export const JAM=Object.freeze({ fieldWaitMs:3000, toastMs:3200, askAfterMs:1500, levelLo:-75, levelHi:-25, pulseS:0.15, snapMaxS:0.12, learnAfterMs:2500 });   // JAM-8: Part 3 of the lesson waits this after the first listening; JAM-6: the pulse's length; the longest a note waits for the beat
+export const JAM=Object.freeze({ fieldWaitMs:3000, toastMs:3200, askAfterMs:1500, levelLo:-75, levelHi:-25, pulseS:0.15, snapMaxS:0.12, learnAfterMs:2500, levelMs:125 });   // JAM-8: Part 3 of the lesson waits this after the first listening; JAM-6: the pulse's length; the longest a note waits for the beat
 export const FIELD_SCALES=Object.freeze({ penta:Object.freeze({ major:'major-penta', minor:'minor-penta' }), scale:Object.freeze({ major:'major', minor:'natural-minor' }) });
 /* JAM-2: the SAFEST notes of a heard mode (the «Pentatonic» choice): its pentatonic when all five lie inside it — none of them clashes with the
    mode's own chords; the harmonic minor too (its ♭7 against the V chord's leading tone is the idiom's own «blue» note, and a minor song with a
@@ -84,7 +84,9 @@ function glowSync(){ const S=listenState(), ch= listenKind()!=='off' && S.chord 
   setLightGlow(prefs.glow && ch ? new Set(ch) : null); setLightDim(prefs.glow && ch ? dimmedPcs(prefs.help, ch) : null); setHelpLevel(prefs.help); }
 function level01(){ const v=listenLevel(); return Math.max(0, Math.min(1, (v-JAM.levelLo)/(JAM.levelHi-JAM.levelLo))); }
 let lastLv=-1;
-function levelPaint(){ const lv= listenKind()==='off' ? 0 : Math.round(level01()*10)/10; if(lv===lastLv) return; lastLv=lv;
+/* JAM-10: the level dot — at most 8 times a second, in five steps (measured: a change every frame cost 7 % of the frames at 4× CPU slowdown) */
+let lvAt=0;
+function levelPaint(now){ if(now-lvAt<JAM.levelMs) return; lvAt=now; const lv= listenKind()==='off' ? 0 : Math.round(level01()*4)/4; if(lv===lastLv) return; lastLv=lv;
   for(const id of ['jamPillDot','jamListenDot']){ const e=$(id); if(e) e.style.setProperty('--jam-lv', String(lv)); } }
 
 /* ── the source: started from the person's tap (a tab's choice needs one) ── */
@@ -151,7 +153,8 @@ function pulseTick(){ let v=0;
     if(b){ const since= t>=b.prev ? t-b.prev : t-(b.prev-b.period); if(since>=0 && since<JAM.pulseS) v=1-since/JAM.pulseS; } }
   setLightPulse(v); const on=v>0; if(on!==pulseOn){ pulseOn=on; const d=$('jamPillDot'); if(d) d.classList.toggle('jam-beat', on); } }
 /* JAM-8: what the lesson's Part 3 reads — listening, the chord heard, whether a sounding note is the chord's or a dimmed one */
-function jamLearnLook(){ const S=listenState(), on=listenKind()!=='off', ch= on && S.chord ? chordPcs(S.chord) : null, dim= ch ? dimmedPcs(prefs.help, ch) : [];
+function jamLearnLook(){ const S=listenState(), live=listenKind()!=='off', on=live || listenStarting(),   // JAM-10: a source being switched still counts as listening
+  ch= live && S.chord ? chordPcs(S.chord) : null, dim= ch ? dimmedPcs(prefs.help, ch) : [];
   return { listening:on, chord:!!ch, chordKey: ch ? S.chord.root+':'+S.chord.type : '', glow: !!ch && ownPcs.some(p=>ch.includes(p)), dim: ownPcs.some(p=>dim.includes(p)),
     nodim: prefs.help==='free', level: prefs.help }; }
 /* the card that asks once what to listen to (after the lesson, when nothing else is open) */
@@ -164,10 +167,10 @@ function frame(now, hands){
     for(const h of hands) if(h.play && h.pinch){ if(h.fn==='therm') add(h.deg); else for(const n of Object.values(h.fing||{})) add(n.deg); } }
   const pill=$('jamPill'), ctlOn=$('lightCtl').classList.contains('on'), show=lightStarted() && !ctlOn && !asking;
   if(pill.hidden===show) pill.hidden=!show;
-  pulseTick(); levelPaint(); if(readout && now-readT>=200){ readT=now; if(lightSheetKind()==='listen') readout(); else readout=null; }
+  pulseTick(); levelPaint(now); if(readout && now-readT>=200){ readT=now; if(lightSheetKind()==='listen') readout(); else readout=null; }
   if(pending && (!sounding || now-pending.since>=JAM.fieldWaitMs)) applyNow();
   /* JAM-8: Part 3 of the lesson, once, a moment after Jam first listens — when nothing else is open */
-  if(learnAt && listenKind()==='off') learnAt=0;
+  if(learnAt && listenKind()==='off' && !listenStarting()) learnAt=0;
   else if(learnAt && now>=learnAt && !learnOn() && !lightSheetOpen() && !homeCardOpen() && !clipBusy() && !asking && !lightCalBusy()){ learnAt=0; if(learnJamDue()) learnBegin('jhear'); }
   if(!PROBE && !prefs.asked && !asking && lightStarted() && now-startedAt>=JAM.askAfterMs && listenKind()==='off' && !learnOn() && !lightSheetOpen() && !homeCardOpen() && !clipBusy() && !lightCalBusy()) askShow();
 }
@@ -193,7 +196,7 @@ export function jamWire(fill){
 }
 export const jamBusy=()=>asking;   // the hand-setup offer waits while the card asks
 /* probe only */
-export const jamDbg=()=>({ prefs:{ ...prefs }, pending: pending && { tonic:pending.tonic, id:pending.id }, pill:$('jamPillText').textContent, hidden:$('jamPill').hidden, asking, kind:listenKind(), sounding });
+export const jamDbg=()=>({ prefs:{ ...prefs }, pending: pending && { tonic:pending.tonic, id:pending.id }, pill:$('jamPillText').textContent, hidden:$('jamPill').hidden, asking, kind:listenKind(), sounding, look:jamLearnLook() });
 export const jamPrefsDbg=p=>{ prefs={ ...prefs, ...p }; paint(); glowSync(); };
 export const jamApplyDbg=()=>{ schedule(); return applyNow(); };
 export const jamSnapDbg=()=>snapAt();   // JAM-6: where a note started now would wait (null: at once)

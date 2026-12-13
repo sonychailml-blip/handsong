@@ -15,7 +15,8 @@
                                                 share = Handsong's own link picture, apps/light/icons/og.jpg — LIGHT-25;
                                                 night-share = Handsong Night's link picture, apps/night/icons/og.jpg — NIGHT-17;
                                                 space-share = Handsong Space's, apps/space/icons/og.jpg — SPACE-5;
-                                                space-wall = the Space picture, the stand's own screen per language — SITE-16) */
+                                                space-wall = the Space picture, the stand's own screen per language — SITE-16;
+                                                jam-share = Handsong Jam's link picture, apps/jam/icons/og.jpg — JAM-10) */
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat, copyFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -147,6 +148,36 @@ async function share(){
   if(!r) throw new Error('share: no encoding under 150 KB');
   await writeFile(path.join(ROOT,'apps/light/icons/og.jpg'), dataBuf(r.u)); log(`share: apps/light/icons/og.jpg quality ${r.q}, ${r.n} bytes`); await ctx.close();
 }
+/* JAM-10: Handsong Jam's link picture (under a jam.handsong.app link; until JAM-10 Light's): 1200 × 630, drawn — Jam's note field as rows on the
+   dark teal ground, the chord's rows framed in teal and one sounding in amber (the app's look), a veil for the text; the emblem with the teal ring
+   (as Jam's icon), the hand·song wordmark, «JAM» and two lines; ≤ 150 KB */
+async function jamShare(){
+  const ctx=await browser.newContext({ viewport:{ width:1200, height:800 }, deviceScaleFactor:1 }), p=await ctx.newPage(); await p.goto(`${base}/apps/site/404.html`);
+  await p.evaluate(async ()=>{ for(const [fam,file,w] of [['Literata','literata-latin','300 400'],['Inter','inter-latin','400 600']]){
+    const f=new FontFace(fam, `url(/apps/site/fonts/${file}.woff2)`, { weight:w }); await f.load(); document.fonts.add(f); } });
+  const r=await p.evaluate(async BUDGET=>{
+    const W=1200, H=630, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+    const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#173430'); bg.addColorStop(1,'#08110f'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+    const rows=7, rh=H/rows, chord=new Set([1,3,5]), sound=3;   // a field of seven notes: the chord's three framed, one of them sounding
+    for(let i=0;i<rows;i++){ const y=i*rh; g.fillStyle= i%2 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.015)'; g.fillRect(0,y,W,rh);
+      if(chord.has(i)){ g.fillStyle='rgba(111,224,204,0.10)'; g.fillRect(0,y,W,rh); g.strokeStyle='rgba(111,224,204,0.75)'; g.lineWidth=3; g.strokeRect(5,y+4,W-10,rh-8); }
+      if(i===sound){ const a=g.createLinearGradient(0,0,W,0); a.addColorStop(0,'rgba(255,196,106,0)'); a.addColorStop(0.5,'rgba(255,196,106,0.55)'); a.addColorStop(1,'rgba(255,196,106,0)'); g.fillStyle=a; g.fillRect(8,y+7,W-16,rh-14); } }
+    const rg=g.createRadialGradient(W/2, H*0.5, 40, W/2, H*0.5, W*0.55); rg.addColorStop(0,'rgba(8,17,15,0.86)'); rg.addColorStop(0.6,'rgba(8,17,15,0.6)'); rg.addColorStop(1,'rgba(8,17,15,0.15)');
+    g.fillStyle=rg; g.fillRect(0,0,W,H);
+    const dots=[[-34,0,7],[-17,-11,7],[0,-19,10],[17,-11,7],[34,0,7]], ox=600, oy=212;
+    for(const [x,y,rr] of dots){ const mid=x===0; g.shadowBlur= mid ? 30 : 0; g.shadowColor='rgba(255,180,74,0.9)'; g.fillStyle= mid ? '#ffc46a' : 'rgba(246,241,232,0.8)';
+      g.beginPath(); g.arc(ox+x*1.6, oy+y*1.6, rr*0.8, 0, 7); g.fill(); }
+    g.shadowBlur=0; g.strokeStyle='#6fe0cc'; g.lineWidth=4; g.beginPath(); g.arc(ox, oy-19*1.6, 15, 0, 7); g.stroke();   // the chord's ring (Jam's icon)
+    g.shadowBlur=18; g.shadowColor='rgba(0,0,0,0.6)'; g.fillStyle='#f6f1e8'; g.textAlign='center'; g.textBaseline='alphabetic';
+    g.font='300 100px Literata'; g.letterSpacing='4px'; g.fillText('hand·song', 600, 330);
+    g.font='600 30px Inter'; g.letterSpacing='12px'; g.fillStyle='#6fe0cc'; g.fillText('JAM', 606, 382);
+    g.font='400 34px Inter'; g.letterSpacing='0.5px'; g.fillStyle='#ece4d6'; g.fillText('Play along with any song, with your hands', 600, 450);
+    g.font='400 24px Inter'; g.fillStyle='#ffc46a'; g.fillText('Jam hears the key and chords · free · in your browser', 600, 496);
+    const size=u=>Math.floor((u.length-u.indexOf(',')-1)*3/4);
+    for(let q=0.9;q>0.3;q-=0.04){ const u=c.toDataURL('image/jpeg', q); if(size(u)<=BUDGET) return { u, q:+q.toFixed(2), n:size(u) }; } return null; }, 150*1024);
+  if(!r) throw new Error('jam-share: no encoding under 150 KB');
+  await writeFile(path.join(ROOT,'apps/jam/icons/og.jpg'), dataBuf(r.u)); log(`jam-share: apps/jam/icons/og.jpg quality ${r.q}, ${r.n} bytes`); await ctx.close();
+}
 /* NIGHT-17: Handsong Night's link picture (under a night.handsong.app link): 1200 × 630, the forest frame (the cached render, as the site's og.jpg)
    under Night's emblem (the green-lit centre, as its app icon), the wordmark, «night» and two lines; ≤ 150 KB */
 /* SPACE-5: the same composition for Handsong Space (apps/space/icons/og.jpg): its own word and lines; Night's call passes nothing and draws as before */
@@ -266,5 +297,6 @@ try{
   if(ONLY==='video') await videos();
   if(ONLY==='night-share') await nightShare();   // NIGHT-17: only when asked
   if(ONLY==='space-share') await spaceShare();   // SPACE-5; SPACE-20: Space's own mark and look
+  if(ONLY==='jam-share') await jamShare();   // JAM-10: only when asked
   if(ONLY==='share') await share();   // LIGHT-25: only when asked   // SITE-8: only when asked (it needs the clip from tools/perform)
 } finally { await browser.close().catch(()=>{}); srv.close(); }

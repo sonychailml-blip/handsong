@@ -117,3 +117,22 @@ Tree hashes before: apps/jam 07efcda8d7a7232e (core 5e0a0d4c327effbe …). After
   them; never a microphone. Sheet: «Music in clips» + a note on someone else's song in a post (K9, 3 keys × 8 languages).
 - Checks: «JAM listening» step 3f (a 440 Hz tone as the tab: the mixed track carries it within 2 s; CONTROLS: no tab, the switch off); a
   mutation (the music not connected) made the row fail. A real tab and a real clip: the founder's check.
+
+# JAM-10 (JAM track, 2026-12-14): the hearing worker, the fade, Jam's pictures, awkward cases
+Tree hashes before: apps/jam 909b10931e39b462 (core 5e0a0d4c327effbe …). After: apps/jam 110fbb7af2db4b50; core 5e0a0d4c327effbe, full
+0148bb454440c3e3, night 01e48ab7b26a947a, light eb45619885105c52, space 8761dbbf0edd8879 — unchanged.
+- The founder: «all of it; a separate thread for the hearing only if it never slows the hand detection or a note's start».
+- Worker: `worklets/hear-tap-worklet.js` (audio thread) → MessagePort → `hear-worker.js` (`pure/fft.js` = the analyser's spectrum, the same
+  pure hearing and beat) → the page mirrors `S` / the beat. Fallback: the old path (`mainWire`). Measured (`tools/jam-load.mjs`): detections
+  6.6/s both ways; frames listening = idle (4× CPU: 422 → 422; old path 424 → 418); main-thread hearing 0.6–1.9 ms/s (old 34–101 ms/s),
+  longest block ≈ 1 ms (old 4–11 ms). The level dot: ≤ 8 paints/s, five steps, no transition (it cost 7 % of frames at 4×).
+- `help.js`: a sounding note muted by a chord change fades over `HELP.fadeMs` 250 ms (and back in). Texts: the start card and the meta say
+  «key and chords»; «Mute» says a slide keeps the previous note. Icons `tools/jam-icons.mjs`, link picture `site-images --only jam-share`
+  (register: `jam-app-icons`, `jam-share-picture`).
+- Awkward cases: `ended` watched from the stream's first moment; `listenStarting()` keeps Part 3 through a source switch; shown again: the
+  worker's watchdog starts over, a suspended context resumed (now or at the next touch).
+- Checks: «JAM listening» 3c fade (mutation: a cut → fails), 3f the tab ending mid-clip, 3g worker = analyser 0.00 dB (CONTROL no window
+  7 dB) + its beat 120 BPM, 3h hidden/shown (mutations: no watchdog reset, no wake → fail; the first version was a lottery on the watchdog's
+  tick — replaced by a look at the moment of showing), 3i the switch (mutation → fails). Two probe fixes: the Help's level set through the
+  prefs (each heard chord re-reads them), the spectra compared once the worker's ring is full. Static PASSED; probe-data PASS; Jam suite PASS;
+  smoke-paths --jam PASS (worker + worklet built and precached); jam-snap PASS.

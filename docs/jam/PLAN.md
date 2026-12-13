@@ -88,4 +88,6 @@ a short toast «Now in E♭ major».
   swing, a tempo change: 97–100 % of beats predicted within 40 ms (170 may read as 85: every other beat).
 - **JAM-7** Mute never breaks a sliding finger. **JAM-8** the lesson's Part 3 «playing with music». **JAM-9** the tab's music in clips.
   **SITE-23** Jam's card on handsong.app. The whole picture: `HOW-IT-WORKS.md`.
-- Not done: remembering the chord cycle (the founder: no). A real-music test set; its own share picture and a site page.
+- **JAM-10** the hearing in a worker (the founder: only if it never slows the hands or a note's start — measured: it does not, `HOW-IT-WORKS.md`
+  §17); a muted note fades; Jam's own icons and link picture; awkward cases (§16); Jam vs Light and carrying Light's fixes (§15).
+- Not done: remembering the chord cycle (the founder: no). A real-music test set; a site page.

@@ -102,6 +102,9 @@ word for word (`tools/doc-split-check.mjs` proves it); keep them current when a 
 - **JAM-2 additions.** `jam-hear-check` rows 9–11 + «CONTROLS (mode)»: the mode of 12 synthetic songs (major … Hungarian minor, double harmonic, blues, pentatonic), own notes KNOWN taken out, a modulation moves the mode (≤ 12 s); `--clips` also reports the clips by MODE. «JAM listening» adds a D Dorian vamp (→ D minor pentatonic, the pill «D Dorian»). `node tools/jam-snap.mjs --glow` (dev: the chord's glow in both fields, two notes drawn as played over a drawn room — boot.js `lightHandsShownDbg`, nothing sounds; `tools/.out/jam2/`).
 - **JAM-7…9 additions.** «JAM listening» step 3c + the Mute slide (JAM-7), step 3f the clip's music mix (a 440 Hz tone; CONTROLS no tab, switch off);
   «LIGHT in-play lesson» + Part 3's law and page (JAM-8); `jam-snap` shot 7 (the lesson with music); `site-images --only jam` (SITE-23).
+- **JAM-10 additions.** «JAM listening» 3c the fade, 3f the tab ending mid-clip, 3g the hearing worker on a live source (= the analyser; its
+  beat), 3h hidden / shown, 3i a source switch (≈ 17 s in all). `node tools/jam-load.mjs` (a measurement: main-thread cost, detections, frame
+  gaps; `--slow 4`, `--worker 0`). `node tools/jam-icons.mjs`; `site-images --only jam-share` (Jam's `og.jpg`).
 - **JAM-6 additions.** `jam-hear-check` rows «the beat (JAM-6)» (synthetic drum songs 75–170 BPM, swing, a tempo change, a noise) and «CONTROLS (beat)»; «JAM listening» adds the rhythm (onsets fed through `listenBeatFeedDbg`; `jamSnapDbg`).
 - **JAM-5 additions.** «JAM listening» adds Ahead: with `listenPlaysDbg(true)` a fed change is told the lag later (CONTROL: not playing, at once).
 - **JAM-4 additions.** `jam-hear-check` row «chords: shapes, inversions, a walking bass» (the chord bench: seven cases, the right notes and the right name, the first-right time) and «CONTROLS (chords)» (a naive bass, no naming from the bass).

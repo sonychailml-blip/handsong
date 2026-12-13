@@ -183,13 +183,26 @@
       "tool": "Claude Code (Anthropic); output owned by the user under Anthropic's commercial terms",
       "files": [
         "apps/light/icons/icon-192.png",
-        "apps/jam/icons/icon-192.png",
         "apps/light/icons/icon-512.png",
-        "apps/jam/icons/icon-512.png",
-        "apps/light/icons/icon-512-maskable.png",
-        "apps/jam/icons/icon-512-maskable.png"
+        "apps/light/icons/icon-512-maskable.png"
       ],
       "replace": "kept — the founder's chosen design (LIGHT-1)"
+    },
+    {
+      "id": "jam-app-icons",
+      "name": "App icons of Handsong Jam (code id jam) — the brand emblem: five dots in an arc, the amber centre in a teal ring, on a dark teal ground",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "AI-generated",
+      "source": "drawn by code by Claude Code in this project (tools/jam-icons.mjs, JAM-10: Light's emblem drawing with Jam's colours and the chord's ring; circles and radial gradients written as PNG; no font, no traced artwork)",
+      "tool": "Claude Code (Anthropic); output owned by the user under Anthropic's commercial terms",
+      "files": [
+        "apps/jam/icons/icon-192.png",
+        "apps/jam/icons/icon-512.png",
+        "apps/jam/icons/icon-512-maskable.png"
+      ],
+      "replace": "to be confirmed by the founder (JAM-10)"
     },
     {
       "id": "night-share-picture",
@@ -226,10 +239,22 @@
       "licence": "own-work",
       "source": "composed by tools/site-images.mjs --only share (LIGHT-25) from our own clip's poster (apps/site/video/canon-poster.jpg, register «site-video»); the emblem drawn by code; the text set in Literata and Inter (register: the site's fonts, OFL)",
       "files": [
-        "apps/light/icons/og.jpg",
-        "apps/jam/icons/og.jpg"
+        "apps/light/icons/og.jpg"
       ],
       "replace": "kept — our own composition (renew: node tools/site-images.mjs --only share)"
+    },
+    {
+      "id": "jam-share-picture",
+      "name": "Handsong Jam's link picture (code id jam): shown by messengers and social sites under a jam.handsong.app link — Jam's note field drawn as rows (the chord framed in teal, one note sounding), the emblem with the teal ring, the hand·song wordmark, «JAM» and two lines",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "drawn by tools/site-images.mjs --only jam-share (JAM-10); no photo; the text set in Literata and Inter (register: the site's fonts, OFL)",
+      "files": [
+        "apps/jam/icons/og.jpg"
+      ],
+      "replace": "kept — our own composition (renew: node tools/site-images.mjs --only jam-share)"
     },
     {
       "id": "forest-files",

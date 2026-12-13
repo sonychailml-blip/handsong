@@ -10,7 +10,7 @@ Five apps, one engine. Rules: `CLAUDE.md`. Every run belongs to one track: `CORE
 | **SITE** | `apps/site/` | `docs/site/HANDOFF.md`, `WORK-LOG.md` | ✅ Live (`SITE-1`…`SITE-22`). |
 | **LIGHT** | `apps/light/` | `docs/light/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | ✅ Live at https://play.handsong.app; `LIGHT-1`…`LIGHT-21`. **Clips: `VIDEOS.md` §7.** |
 | **SPACE** | `apps/space/` | `docs/space/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | The stand version; ⏸ paused at `SPACE-36` (ready for venues; see «Where we stopped»). |
-| **JAM** | `apps/jam/` | `docs/jam/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | `JAM-1`: Light that hears the music and follows its key. Not published yet. |
+| **JAM** | `apps/jam/` | `docs/jam/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | Light that hears the music: key, mode, chords (JAM-10). jam.handsong.app. |
 
 Roadmap: docs/ROADMAP.md — read it before proposing work.
 

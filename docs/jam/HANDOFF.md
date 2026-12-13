@@ -10,7 +10,8 @@ Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, 
 - `apps/jam/pure/hear.js` — the hearing (pure; runs in node): chroma, key (Krumhansl–Kessler), chord templates, tuning, and since JAM-2 the
   MODE (`MODES`, `modeScores`: the note set by likelihood, the home by bass / chord / note / key). Numbers in `HEAR`.
 - `apps/jam/pure/help.js` + `help.js` — the Help against the chord (JAM-3); `apps/jam/pure/beat.js` — the beat (JAM-6).
-- `apps/jam/listen.js` — the microphone / tab input → an analyser (silent) → `hearStep` ten times a second; tells key / chord / tune changes.
+- `apps/jam/listen.js` — the microphone / tab input → the hearing worker (JAM-10: `worklets/hear-tap-worklet.js` → `hear-worker.js`, spectrum by
+  `pure/fft.js`; the old main-thread analyser stays as the fallback) → `hearStep` ten times a second; tells key / chord / tune changes.
 - `apps/jam/jam.js` — the pill, the Listen sheet, the toast, the card that asks once; the field follows the mode (`heardHome`; before it the key;
   `SAFE` = the mode's pentatonic), when no hand sounds (≤ 3 s); the hands' own notes go to the hearing (`ownPcs`, microphone only).
 - `apps/jam/jamtexts.js` — the listening's texts in Light's eight languages (Georgian unchecked by a native reader, as Light's).
@@ -38,6 +39,8 @@ Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, 
 - `JAM-8` (2026-12-13): the lesson's Part 3 «playing with music» (once, at the first listening; and from the Listen sheet).
 - `JAM-9` (2026-12-13): clips carry the tab's music (switch «Music in clips», on); the live music ducked while a clip's card plays.
 - `SITE-23` (2026-12-13): Jam's card on handsong.app (5 cards: three, then two).
+- `JAM-10` (2026-12-14): the hearing in a worker (the hands and a note's start untouched — measured, `HOW-IT-WORKS.md` §17); a sounding note
+  muted by a chord change fades (250 ms); Jam's own icons and link picture; texts say «key and chords»; awkward cases (§16); Jam vs Light (§15).
 
 ## Open (the founder decides)
 1. The publish (above).
