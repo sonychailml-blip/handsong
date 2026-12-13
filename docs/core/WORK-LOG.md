@@ -4,6 +4,11 @@
 
 Each entry starts: track, number, date, tree hashes before and after (`node tools/tree-hash.mjs core apps/full apps/night`). History: `archive/WORK-LOG-before-split.md`. Checkpoints A–E of SPLIT-2 are its last sections.
 
+# CORE-38 (2026-12-13, part of JAM-1, iteration mode): Jam's pinned profile id and its engine-surface lines — data only
+Tree hashes before: core 09a773ccf34af16e · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a · apps/light eb45619885105c52 · apps/space 8761dbbf0edd8879. After: core — see `docs/jam/WORK-LOG.md` (JAM-1); full, night, light, space unchanged.
+- `core/pure/profile.js` `PROFILE_IDS` + `'profile.jam'` (appended; pinned, rule #37). `core/engine/surface.js`: Jam's copies of Light's lines (`apps/jam/*`, `tools/probes/jam/*`) and `apps/jam/listen.js` / `tools/probes/jam/listen.js` (`AC`: the heard music goes into an analyser on the same context). No behaviour of any app changes; no signature changed, no positional caller.
+- Checks: static PASSED; data PASS (C0 profile records with Jam's record; «JAM hearing»); Light suite and Full `--quick` re-run (verdicts in `docs/jam/WORK-LOG.md`). Night's full suite not run (iteration mode; the change is a list entry and a checker table).
+
 # CORE-37 (2026-12-09, part of SPACE-23, iteration mode): an app's opt-in master EQ — Space turns it on from its operator panel
 Tree hashes before: core 99607faa72d5effb · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a · apps/light eb45619885105c52. After: core 09a773ccf34af16e · apps/full, apps/night, apps/light unchanged.
 - `core/audio.js` `setMasterEq({low, mid, high})` (dB, clamped ±12) / `masterEq()`: three biquads — low shelf 120 Hz, peak 1 kHz (Q 0.7), high shelf 6 kHz — built on the FIRST call in the live engine only (`eqLive=!mkCtx`; a render copy never builds them) and inserted master → EQ → `mGlue||limiter`; later calls glide the gains (50 ms). Never called = no node, the old graph exactly; `masterPathKinds` lists `eq` only once built (Full's live path check unchanged). The probe capture taps the master before it, as before; `offlineTapMaster` is offline only.

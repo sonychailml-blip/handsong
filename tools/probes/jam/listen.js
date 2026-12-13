@@ -1,0 +1,62 @@
+/* JAM-1 row «JAM listening»: the app's own path from a heard spectrum to the note field, without a microphone — spectra built here (a C major
+   progression, then A minor), fed through listen.js's step (listenFeedDbg: the very frameOf → hearStep the analyser feeds), then jam.js moves the
+   field when no hand sounds: C major → C major pentatonic (the field «Pentatonic»), → C major (the field «The whole scale»), A minor → A minor
+   pentatonic. The chord's notes glow (draw.js's glow changes). The pill names the key. A key picked by hand pauses the following (CONTROL: with it
+   paused, the next heard key does not move the field). The listening sheet holds its source, readout and switches. No source is opened: the probe
+   never asks for a microphone or a tab (the feed reads as the source 'feed', and 'off' after the row). Everything is put back. */
+import { scaleId, tonic, aRef } from '../../../core/state.js';
+import { AC } from '../../../core/audio.js';
+import { t } from '../../../core/i18n.js';
+import { listenFeedDbg, listenResetDbg, listenState, listenKind, LISTEN } from '../../../apps/jam/listen.js';
+import { jamDbg, jamPrefsDbg, keyLabel, scaleFor, FIELD_SCALES } from '../../../apps/jam/jam.js';
+import { applyHeard, setA4, lightControlsOpenDbg } from '../../../apps/jam/controls.js';
+import { lightGlowV } from '../../../apps/jam/draw.js';
+
+const N=LISTEN.fft/2, FLOOR=-115;
+/* one analyser spectrum (dB) holding these MIDI notes, four partials each */
+export function spectrum(notes){ const db=new Float32Array(N).fill(FLOOR), binHz=AC.sampleRate/LISTEN.fft;
+  for(const m of notes){ const f=440*Math.pow(2, (m-69)/12);
+    for(let h=1;h<=4;h++){ const k=Math.round(f*h/binHz); if(k<2 || k>=N-2) continue; const v=-22-7*(h-1);
+      db[k]=Math.max(db[k], v); db[k-1]=Math.max(db[k-1], v-9); db[k+1]=Math.max(db[k+1], v-9); } }
+  return db; }
+const chord=(root, iv, bass=true)=>[...(bass ? [36+root] : []), ...iv.map(i=>60+((root+i)%12))];
+export const C_MAJ=[chord(0,[0,4,7]), chord(5,[0,4,7]), chord(7,[0,4,7,10]), chord(0,[0,4,7])];
+export const A_MIN=[chord(9,[0,3,7]), chord(2,[0,3,7]), chord(4,[0,4,7]), chord(9,[0,3,7])];
+export function feed(prog, seconds){ const steps=Math.round(seconds/0.1), per=Math.round(steps/prog.length/2); let i=0;
+  for(let s=0;s<steps;s++){ listenFeedDbg(spectrum(prog[Math.floor(s/per)%prog.length]), 0.1, false); i++; } return i; }
+const frames=n=>new Promise(r=>{ let k=0; const f=()=>{ if(++k>=n) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+async function until(ok, ms=3600){ const t0=performance.now(); while(performance.now()-t0<ms){ if(ok()) return true; await frames(2); } return ok(); }
+
+export async function checkJamListen(){
+  const diffs=[], miss=s=>diffs.push(s), keep={ scaleId, tonic, aRef, prefs:jamDbg().prefs };
+  try{
+    jamPrefsDbg({ follow:true, field:'penta', glow:true, tune:false }); listenResetDbg();
+    /* 1 — C major heard → C major pentatonic */
+    const g0=lightGlowV(); feed(C_MAJ, 10);
+    const S=listenState(); if(!S.key || S.key.tonic!==0 || S.key.minor) miss('C major progression heard as '+JSON.stringify(S.key));
+    if(!(await until(()=>scaleId===FIELD_SCALES.penta.major && tonic===0))) miss(`the field did not follow C major (pentatonic): ${scaleId} on ${tonic}`);
+    if(lightGlowV()===g0) miss('the chord\'s notes never glowed');
+    { const p=jamDbg().pill; if(!S.key || !p.startsWith(keyLabel(S.key))) miss(`the pill reads «${p}», not the key «${S.key && keyLabel(S.key)}»`); }
+    /* 2 — the whole scale */
+    jamPrefsDbg({ field:'scale' }); feed(C_MAJ, 1);
+    { const w=scaleFor({ tonic:0, minor:false }, 'scale'); lightControlsOpenDbg('listen');
+      const segs=document.querySelectorAll('#lightSheetBody .light-seg'); if(segs.length<5) miss(`the listening sheet holds ${segs.length} switches, not 5`);
+      const sc=[...segs[1].querySelectorAll('button')].find(b=>b.textContent===t('jam.notes.scale')); if(!sc) miss('no «The whole scale» button'); else sc.click();
+      if(!(await until(()=>scaleId===w && tonic===0))) miss(`the field did not become ${w}: ${scaleId} on ${tonic}`);
+      if(!document.querySelector('#lightSheetBody .jam-read')) miss('the sheet has no readout');
+      if(document.getElementById('lightSheetTitle').textContent!==t('jam.listen')) miss('the sheet\'s title is not «'+t('jam.listen')+'»'); }
+    lightControlsOpenDbg(null);
+    /* 3 — A minor (after a fresh start of the hearing) → A minor pentatonic */
+    jamPrefsDbg({ field:'penta' }); listenResetDbg(); feed(A_MIN, 10);
+    { const K=listenState().key; if(!K || K.tonic!==9 || !K.minor) miss('A minor progression heard as '+JSON.stringify(K)); }
+    if(!(await until(()=>scaleId===FIELD_SCALES.penta.minor && tonic===9))) miss(`the field did not follow A minor (pentatonic): ${scaleId} on ${tonic}`);
+    /* 4 — a key picked by hand pauses the following; CONTROL: C major heard then does not move the field */
+    lightControlsOpenDbg('key'); const kb=document.querySelectorAll('#lightSheetBody .light-keys button'); kb[2].click(); lightControlsOpenDbg(null);
+    if(jamDbg().prefs.follow!==false) miss('a key picked by hand did not pause the following');
+    const was={ scaleId, tonic }; listenResetDbg(); feed(C_MAJ, 10); await frames(6);
+    if(scaleId!==was.scaleId || tonic!==was.tonic) miss(`paused, the field still moved: ${was.scaleId}/${was.tonic} → ${scaleId}/${tonic}`);
+    if(!listenState().key) miss('paused, the hearing went deaf (the key should still be heard, only not applied)');   // the lock holds the key where it was; a fresh hearing still finds one
+    if(listenKind()!=='feed') miss('the probe\'s feed reads as the source «'+listenKind()+'» (a real source must never be opened here)');
+  }finally{ jamPrefsDbg(keep.prefs); listenResetDbg(); if(listenKind()!=='off') miss('the source is still «'+listenKind()+'» after the row'); applyHeard(keep.tonic, keep.scaleId); setA4(keep.aRef); lightControlsOpenDbg(null); }
+  return { pass:!diffs.length, diffs, note:'C major → '+FIELD_SCALES.penta.major+' / major, A minor → '+FIELD_SCALES.penta.minor+'; paused by a hand\'s pick (CONTROL)' };
+}

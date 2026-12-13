@@ -657,7 +657,7 @@ async function profileCore(){
   { const RV=await import(new URL('../apps/night/pure/room.js', import.meta.url).href), F=(await import(new URL('../apps/night/rooms/forest/pure/room.js', import.meta.url).href)).FOREST_ROOM;
     known.rooms=[...RV.ROOM_IDS]; known.ambiences=[F.nature.id]; }   // CORE-8: the app's rooms and ambiences (Night's catalogue)
   const recs=[];
-  for(const name of ['apps/full/data/full.json','apps/night/data/night.json','apps/light/data/light.json','apps/space/data/space.json']){ n++; let r; try{ r=JSON.parse(await readFile(new URL('../'+name, import.meta.url),'utf8')); }catch(e){ miss(name+': '+e.message); continue; }
+  for(const name of ['apps/full/data/full.json','apps/night/data/night.json','apps/light/data/light.json','apps/space/data/space.json','apps/jam/data/jam.json']){ n++; let r; try{ r=JSON.parse(await readFile(new URL('../'+name, import.meta.url),'utf8')); }catch(e){ miss(name+': '+e.message); continue; }
    // CORE-34: + Space
     recs.push(r); const why=P.checkProfile(r, known); if(why) miss(`${r.id||name}: ${why}`); }
   n++; if(JSON.stringify(recs.map(r=>r.id))!==JSON.stringify([...P.PROFILE_IDS])) miss('profile ids '+JSON.stringify(recs.map(r=>r.id))+' ≠ the pinned '+JSON.stringify(P.PROFILE_IDS));
@@ -4072,7 +4072,19 @@ const ROWS=[
   ['SPACE licence laws (app)', ()=>spaceLicenceApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-31
   ['SPACE phone control laws (app)', ()=>spaceControlApp(), r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-33
   ['SPACE hand order (app)',   ()=>spaceOrderApp(),  r=>({ cases:r.cases, diff:r.total, list:r.differences })],   // SPACE-15
+  ['JAM hearing (app)',        ()=>jamHearing(),     r=>({ cases:r.cases, diff:r.total, list:r.differences, notes:r.notes })],   // JAM-1
 ];
+/* JAM-1: the hearing (apps/jam/pure/hear.js) on synthetic music, exact (tools/jam-hear-check.mjs: keys, a modulation, chords, noise, tuning, own notes,
+   borrowed chords, with CONTROLS that must fail); and Jam's profile = Light's but for its id and name (Jam is Light that listens) */
+async function jamHearing(){
+  const d=[], notes=[]; let n=0;
+  const J=await import(new URL('./jam-hear-check.mjs', import.meta.url).href);
+  for(const r of J.jamHearRows()){ n++; if(!r.ok) d.push(r.name+': '+r.msg); }
+  const rd=async f=>JSON.parse(await readFile(new URL('../'+f, import.meta.url),'utf8')), L=await rd('apps/light/data/light.json'), Jp=await rd('apps/jam/data/jam.json');
+  n++; const strip=r=>JSON.stringify({ ...r, id:null, name:null }); if(strip(L)!==strip(Jp) || Jp.id!=='profile.jam') d.push('profile.jam must be Light\'s profile with its own id and name');
+  notes.push(n+' cases');
+  return { cases:n, total:d.length, differences:d, notes };
+}
 
 out(`[probe-data] running ${ROWS.length} checks (40 s to 2 min, depending on the machine; T2 is the longest) — one line per check as it finishes`);
 const keep={ log:console.log, warn:console.warn, table:console.table, info:console.info }, mute=()=>{};

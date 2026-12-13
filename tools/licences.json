@@ -183,8 +183,11 @@
       "tool": "Claude Code (Anthropic); output owned by the user under Anthropic's commercial terms",
       "files": [
         "apps/light/icons/icon-192.png",
+        "apps/jam/icons/icon-192.png",
         "apps/light/icons/icon-512.png",
-        "apps/light/icons/icon-512-maskable.png"
+        "apps/jam/icons/icon-512.png",
+        "apps/light/icons/icon-512-maskable.png",
+        "apps/jam/icons/icon-512-maskable.png"
       ],
       "replace": "kept — the founder's chosen design (LIGHT-1)"
     },
@@ -223,7 +226,8 @@
       "licence": "own-work",
       "source": "composed by tools/site-images.mjs --only share (LIGHT-25) from our own clip's poster (apps/site/video/canon-poster.jpg, register «site-video»); the emblem drawn by code; the text set in Literata and Inter (register: the site's fonts, OFL)",
       "files": [
-        "apps/light/icons/og.jpg"
+        "apps/light/icons/og.jpg",
+        "apps/jam/icons/og.jpg"
       ],
       "replace": "kept — our own composition (renew: node tools/site-images.mjs --only share)"
     },
@@ -634,7 +638,9 @@
         "apps/night/fonts/literata/literata-300-cyrillic.woff2",
         "apps/night/fonts/literata/OFL.txt",
         "apps/light/fonts/literata/literata-300-latin.woff2",
-        "apps/light/fonts/literata/OFL.txt"
+        "apps/jam/fonts/literata/literata-300-latin.woff2",
+        "apps/light/fonts/literata/OFL.txt",
+        "apps/jam/fonts/literata/OFL.txt"
       ],
       "notes": "RUN 7 (C11): Fraunces (the Moonglass proposal) has no Cyrillic (checked: vietnamese, latin-ext, latin only); Literata is a warm, soft book serif with a true Light weight and Cyrillic. Self-hosted, served from our own origin. LIGHT-2: the latin weight-300 file, unmodified, is Light's wordmark (apps/light/fonts/literata/).",
       "replace": "kept — the font of the user's chosen Night design (RUN 7, BACKLOG §7.19); not to be replaced"
@@ -684,8 +690,11 @@
         "apps/site/fonts/inter-cyrillic.woff2",
         "apps/site/fonts/OFL-Inter.txt",
         "apps/light/fonts/inter/inter-latin.woff2",
+        "apps/jam/fonts/inter/inter-latin.woff2",
         "apps/light/fonts/inter/inter-cyrillic.woff2",
+        "apps/jam/fonts/inter/inter-cyrillic.woff2",
         "apps/light/fonts/inter/OFL.txt",
+        "apps/jam/fonts/inter/OFL.txt",
         "apps/space/fonts/inter/inter-latin.woff2",
         "apps/space/fonts/inter/inter-cyrillic.woff2",
         "apps/space/fonts/inter/OFL.txt"

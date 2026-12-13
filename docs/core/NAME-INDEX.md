@@ -21,6 +21,145 @@ SPLIT-2: the Full app's entry.
 ================= ОБУЧЕНИЕ (список уроков + интерактивные шаги) ================= «Обучение» открывает СПИСОК коротких уроков (меню возможностей инструмента).
 - fn (2): `wireStarter`, `openLessons`
 
+## apps/jam/boot.js
+LIGHT-3 — LIGHT'S OWN START AND FRAME LOOP (option B: no shared legacy UI).
+- const (7): `PROFILE`, `onLightFrame`, `onLightStart`, `lightStarted`, `setLightFace`, `lightBootDbg`, `lightDrawAlwaysDbg`
+- fn (4): `lightFit`, `flare`, `lightPlay`, `lightBoot`
+
+## apps/jam/calib.js
+LIGHT-4 — THE HAND SETUP, as in Night (the founder): the playing hand held at the nearest point it reaches while playing, the whole hand in the frame; depth then counts from that point (0 near … 1 …
+- const (8): `lightCalOn`, `setLightCalTravel`, `lightCalBusy`, `lightCalProbeSet`, `CAL_OFFER`, `lightCalOfferResetDbg`, `lightCalCamera`, `lightCalDbg`
+- fn (8): `lightCalFrameProbe`, `lightCalFrame`, `lightCalStart`, `lightCalCancel`, `lightCalOffer`, `lightCalOfferTick`, `lightCalWire`, `lightCalForgetDbg`
+
+## apps/jam/cards.js
+LIGHT-5b/22 — ONE CARD: how to add Handsong to the iPhone's home screen (install.js opens it; Safari has no full screen and no install prompt).
+- const (3): `homeCardOpen`, `homeCardDbg`, `homeCardCloseDbg`
+- fn (2): `homeCardShow`, `homeCardWire`
+
+## apps/jam/clip.js
+LIGHT-5 — THE CLIP.
+- const (7): `CLIP`, `REC_FPS`, `MIME_ORDER`, `IOS`, `clipBusy`, `clipCanShare`, `lightClipDbg`
+- fn (6): `clipType`, `paintBars`, `paintMark`, `lightClipWire`, `lightClipRecordDbg`, `lightClipCloseDbg`
+
+## apps/jam/controls.js
+LIGHT-3b — THE CONTROLS WHEN THE HANDS LEAVE (variant B, the founder's choice at LIGHT-1) and their menus.
+- const (14): `scaleName`, `CTL_IDLE_MS`, `keyName`, `lightTimbreOf`, `songOffer`, `octRange`, `lightSheetAdd`, `lightSheetShow`, `lightSheetKind`, `lightOnManualPick`, `lightControlsDbg`, `lightCamFlipDbg`, `lightSheetOpen`, `lightControlsOpenDbg`
+- fn (11): `setScale`, `setKey`, `setA4`, `setTimbre`, `setHand`, `setField`, `setOct`, `applySong`, `setSens`, `lightControlsWire`, `applyHeard`
+
+## apps/jam/draw.js
+LIGHT-3 — LIGHT'S CANVAS: the camera picture (the cover crop: the same rectangle remaps the hands — rule #12; the front camera mirrored — rule #13, through core mirrored()), the note field and the …
+- const (5): `setLightGlow`, `lightGlowV`, `RING_FADE_MS`, `lightDrawAnimating`, `lightDrawClockDbg`
+- fn (3): `lightSyncViewRect`, `litFingers`, `lightDrawFrame`
+
+## apps/jam/engine.js
+LIGHT-3 — Light's LIVE NOTE ADAPTER: the hands' solo notes straight into the engine contract (core/audio.js noteOn / noteOff), priced as the shared live path prices them (core/live/eng.js ENG.leadO…
+- const (1): `lightNoteTapSet`
+- fn (3): `lightNoteOn`, `lightNoteOff`, `lightAllOff`
+
+## apps/jam/fullscreen.js
+LIGHT-8 — FULL SCREEN, the way Night does it (apps/night/fullscreen.js, NIGHT-7c/8b/11; apps never import each other, so Light keeps its own copy).
+- const (8): `fsApi`, `fsOn`, `fsStandalone`, `FS_RETRIES`, `fsStarted`, `fsOnChange`, `fsCanToggle`, `fsDbg`
+- fn (3): `fsBegin`, `fsCamera`, `fsToggle`
+
+## apps/jam/gestures.js
+LIGHT-3 — LIGHT'S HANDS: core/gestures/hands.js and roles.js COPIED and cut to what Light offers (option B, the founder 2026-11-27): one role, the solo; each hand's function note / hold / theremin …
+- const (12): `setLightFxSens`, `setLightDepthLaw`, `setLightTravel`, `setLightOctShift`, `lightOctShift`, `lightTrackKey`, `lightChainOfHand`, `setLightMirrorVolume`, `LIGHT_PINCH`, `setLightCoreLaws`, `setLightInstOf`, `setLightTrackFx`
+- fn (9): `setLightPerHandReverb`, `volX`, `lightMirrorFx`, `lightVoiceModeReset`, `lightHandsReset`, `lightHandsProbe`, `lightProcessHandsProbe`, `lightProcessHands`, `lightHandsView`
+
+## apps/jam/icons.js
+LIGHT-3b — LIGHT'S OWN DRAWN ICONS (our own work, rule #32; the shapes of the founder's approved drawing, tools/.out/light-ui/), added to the shared table through core's door (core/icons.js svgIcon…
+- const (1): `LIGHT_ICONS`
+
+## apps/jam/install.js
+LIGHT-22 — INSTALL HANDSONG (the founder: «people should be able to put it on their phone or computer straight from the site»).
+- const (2): `lightInstallDbg`, `lightInstallTapDbg`
+- fn (2): `lightInstallWire`, `lightInstallOfferDbg`
+
+## apps/jam/jam.js
+JAM-1 — JAM'S LISTENING, ON THE SCREEN AND IN THE FIELD.
+- const (8): `JAM`, `FIELD_SCALES`, `scaleFor`, `jamBusy`, `jamDbg`, `jamPrefsDbg`, `jamApplyDbg`, `jamAskDbg`
+- fn (4): `keyLabel`, `chordLabel`, `jamListen`, `jamWire`
+
+## apps/jam/jamtexts.js
+JAM-1 — JAM'S OWN TEXTS (the listening: the card, the pill, the sheet, the messages), in Jam's eight languages (Light's: en, ru, es, pt, de, fr, it, ka; the Georgian awaits a native reader's check,…
+- const (1): `JAM_TEXT_KEYS`
+
+## apps/jam/lang.js
+LIGHT-9 — THE LANGUAGE BY HAND: a native picker on the start card listing Light's eight languages by their own names (core LANG_LABEL); a choice goes through core's door (setLang: kept on this devi…
+- const (1): `lightLangDbg`
+- fn (1): `lightLangWire`
+
+## apps/jam/learn.js
+LIGHT-30/31 — THE IN-PLAY LESSON (the founder, 2026-12-02: the cards before the first sound teach little; teach over the live screen instead).
+- const (4): `learnWant`, `learnDue`, `learnOn`, `learnDbg`
+- fn (3): `learnBegin`, `learnEnd`, `learnWire`
+
+## apps/jam/learnhand.js
+LIGHT-30 — THE SHOWING HAND of the in-play lesson (learn.js): a soft light silhouette that shows a movement once.
+- const (1): `ease`
+- fn (3): `ghostPoints`, `drawGhost`, `spark`
+
+## apps/jam/learnlaw.js
+LIGHT-30 — THE IN-PLAY LESSON'S LAW (pure, no DOM): steps the person does with their own hands while Light plays as always.
+- const (2): `LEARN`, `learnNew`
+- fn (1): `learnStep`
+
+## apps/jam/listen.js
+JAM-1 — WHAT JAM HEARS: a microphone, or a browser tab's sound (Chrome and Edge on a computer: the person picks the tab and ticks «Share tab audio»).
+- const (9): `LISTEN`, `onHeard`, `listenKind`, `setListenOwn`, `setListenLock`, `listenTuned`, `tabAudioOffered`, `micOffered`, `listenResetDbg`
+- fn (3): `listenStart`, `listenStop`, `listenFeedDbg`
+
+## apps/jam/main.js
+LIGHT-3 — Handsong's entry (code id light).
+- exports: none
+
+## apps/jam/modenames.js
+LIGHT-6 — THE MODE AND GROUP NAMES in Light's six added languages (es, pt, de, fr, it, ka).
+- const (3): `LIGHT_MODE_IDS`, `modeNameOf`, `groupNameOf`
+
+## apps/jam/names.js
+LIGHT-23 — Light's note names, spelled by theory (spelling.js) for the scale and key in play: the field's labels (draw.js), the key and its menu, the hands' octave ranges (controls.js), the clips' …
+- const (1): `spellOf`
+- fn (4): `degName`, `keyNameIn`, `pcName`, `noteNameAt`
+
+## apps/jam/pure/hear.js
+JAM-1 — HEARING THE MUSIC (pure: no DOM, no Web Audio, no state of its own; runs in node — data row «JAM hearing»).
+- const (8): `HEAR`, `KEY_PROFILE`, `CHORDS`, `keyPcs`, `chordPcs`, `sameKey`, `keyDistance`, `relativeOf`
+- fn (7): `frameOf`, `hearNew`, `keyScores`, `chordOf`, `hearStep`, `hearTuned`, `hearReset`
+
+## apps/jam/scalepick.js
+LIGHT-3 — only the modes Light plays: the page profile's moods (Full's «Familiar» section) and what they name.
+- exports: none
+
+## apps/jam/shell.js
+LIGHT-3 — LIGHT'S BARS, as in Night but by the founder's rule (LIGHT-1/2): one bar per effect finger — DLY VIB TRM BRT on the effects hand's side, shown from the moment an effects pinch starts unti…
+- const (7): `BAR_FX_MS`, `FX_BARS`, `shownAt`, `drivenIndex`, `lightShellFrameDbg`, `lightShellPokeDbg`, `lightShellDbg`
+- fn (2): `sideOf`, `lightShellWire`
+
+## apps/jam/songs.js
+LIGHT-19 / LIGHT-21 — SONG LINKS.
+- const (6): `SONG_FORMAT`, `SONG_BASE`, `SONGS`, `PUBLISHED`, `ALIASES`, `songTitle`
+- fn (6): `aliasOf`, `songIdOf`, `songFromUrl`, `songUrlForget`, `resolveSong`, `validateSongs`
+
+## apps/jam/spelling.js
+LIGHT-23 — NOTE NAMES AS MUSIC THEORY WRITES THEM (the founder: «every note named correctly»).
+- const (1): `accStr`
+- fn (2): `spellScale`, `octaveOf`
+
+## apps/jam/texts.js
+LIGHT-2 — LIGHT'S OWN TEXTS.
+- const (1): `LIGHT_TEXTS`
+
+## apps/jam/timbres.js
+LIGHT-11 — LIGHT'S TIMBRES (the founder: few but good, from different families; a lead is the heart of Light; 2–3 basses; a timbre per hand).
+- const (7): `LIGHT_RECORDS`, `LIGHT_GROUPS`, `LIGHT_TIMBRES`, `timbreName`, `timbreGroupName`, `timbreEntry`, `lightTimbresAvailable`
+- fn (1): `lightTimbresInstall`
+
+## apps/jam/update.js
+LIGHT-10 — OFFLINE AND «A NEW VERSION IS READY» (Night's way, apps/night/update.js, Light's own copy).
+- const (2): `UPDATE`, `lightUpdateDbg`
+- fn (2): `lightOfflineNow`, `lightUpdateWire`
+
 ## apps/light/boot.js
 LIGHT-3 — LIGHT'S OWN START AND FRAME LOOP (option B: no shared legacy UI).
 - const (7): `PROFILE`, `onLightFrame`, `onLightStart`, `lightStarted`, `setLightFace`, `lightBootDbg`, `lightDrawAlwaysDbg`
@@ -2512,6 +2651,97 @@ PROBE1: Tuning and editor-row probes: pitch from the tuning index, editor rows, 
 PROBE1: Arrangement-window and mixer probes: every track reachable, AR1, MX1, MX2, AR2.
 - fn (5): `checkMixer`, `checkPan`, `checkArrange`, `checkTrackLook`, `checkTracks`
 
+## tools/probes/jam.js
+LIGHT-2/3: the probe entry of the Light page (?probe): its own rows behind its own small lock (core's console guard imports the auto-freeze and autosave, Full's code — Light's page must load none, …
+- const (2): `all`, `api`
+- fn (2): `light`, `install`
+- → ./jam/alone.js (1): `checkLightAlone`
+- → ./jam/bars.js (1): `checkLightBars`
+- → ./jam/calib.js (1): `checkLightCalib`
+- → ./jam/cards.js (1): `checkLightCards`
+- → ./jam/clip.js (1): `checkLightClip`
+- → ./jam/controls.js (1): `checkLightControls`
+- → ./jam/feel.js (1): `checkLightFeel`
+- → ./jam/hands.js (1): `checkLightHands`
+- → ./jam/install.js (1): `checkLightInstall`
+- → ./jam/learn.js (1): `checkLightLearn`
+- → ./jam/listen.js (1): `checkJamListen`
+- → ./jam/perhand.js (1): `checkLightPerHand`
+- → ./jam/songs.js (1): `checkLightSongs`
+- → ./jam/spelling.js (1): `checkLightNames`
+- → ./jam/start.js (1): `checkLightStart`
+- → ./jam/texts.js (1): `checkLightTexts`
+- → ./jam/timbres.js (1): `checkLightTimbres`
+
+## tools/probes/jam/alone.js
+LIGHT-3 row «LIGHT on its own» (the founder: «only what it really has; nothing hidden, nothing unused loaded»), measured in the running page — runs FIRST, before any row that imports core's gesture…
+- fn (1): `checkLightAlone`
+
+## tools/probes/jam/bars.js
+LIGHT-3 row «LIGHT bars and one axis»: the four effect bars (DLY VIB TRM BRT, one per finger, in the chain's order) and REV exist and rest hidden with no hand in view; ONE axis per effect in the li…
+- fn (1): `checkLightBars`
+
+## tools/probes/jam/calib.js
+LIGHT-4 row «LIGHT hand setup»: (1) offered once — with no setup kept and never offered, the offer shows; a second call does not; (2) the routine on a synthetic hand held still at its nearest point…
+- fn (1): `checkLightCalib`
+
+## tools/probes/jam/cards.js
+LIGHT-5b row «LIGHT cards, flare, bars in the clip»: (1) the iPhone's home-screen card has its title, text and drawn picture; the privacy line stands on the start page (LIGHT-32: the teaching cards…
+- fn (1): `checkLightCards`
+
+## tools/probes/jam/clip.js
+LIGHT-5 row «LIGHT clip»: (1) the format — MP4 first (the founder): where the browser records MP4 the clip is MP4; the order puts every MP4 ahead of WebM (CONTROL: a list with WebM first would not)…
+- fn (1): `checkLightClip`
+
+## tools/probes/jam/controls.js
+LIGHT-3b row «LIGHT controls and menus»: with no hand in view the controls show (variant B) and read the live state (the key and A4, the scale, the sound); each sheet holds what it must (12 keys an…
+- fn (1): `checkLightControls`
+
+## tools/probes/jam/feel.js
+LIGHT-13 row «LIGHT rings, pinch, pads, scales»: (1) the pinch distances: a right hand whose ring finger stands 0.26 and little finger 0.28 from the thumb (in Full's palm units) sounds both — CONTR…
+- fn (1): `checkLightFeel`
+
+## tools/probes/jam/hands.js
+LIGHT-3 row «LIGHT hands = core hands»: Light's hands (apps/jam/gestures.js, a cut copy of core's) must make EXACTLY the note calls core's gesture machine makes on the same synthetic hands — the so…
+- fn (1): `checkLightHands`
+
+## tools/probes/jam/install.js
+LIGHT-22 row «LIGHT install»: (1) without the browser's offer (and not an iPhone) the button stays hidden; (2) with an offer it shows, named in the language; (3) a dismissed offer saves nothing; an…
+- fn (1): `checkLightInstall`
+
+## tools/probes/jam/learn.js
+LIGHT-30 row «LIGHT in-play lesson»: (1) the law on an acted hand with its own clock: the four steps pass in order and end; nothing passes without the action (CONTROL: an idle hand sees no step pas…
+- fn (1): `checkLightLearn`
+
+## tools/probes/jam/listen.js
+JAM-1 row «JAM listening»: the app's own path from a heard spectrum to the note field, without a microphone — spectra built here (a C major progression, then A minor), fed through listen.js's step …
+- const (2): `C_MAJ`, `A_MIN`
+- fn (3): `spectrum`, `feed`, `checkJamListen`
+
+## tools/probes/jam/perhand.js
+LIGHT-6b row «LIGHT each hand its own reverb»: with both hands playing notes, (1) the left hand's voices go to the second solo head and the right hand's to the live one (the engine's router at each…
+- fn (1): `checkLightPerHand`
+
+## tools/probes/jam/songs.js
+LIGHT-19 / LIGHT-21 row «LIGHT song links»: (0) the format's rules hold (validateSongs against what Light offers: every published id opens, every sound and scale offered, groups offered, no alias c…
+- fn (1): `checkLightSongs`
+
+## tools/probes/jam/spelling.js
+LIGHT-23 row «LIGHT note names»: every scale Light offers in all 12 keys, spelled by theory (apps/jam/spelling.js via names.js): (1) every name sounds as its note (letter + accidentals = the pitch …
+- fn (1): `checkLightNames`
+
+## tools/probes/jam/start.js
+LIGHT-2/3 row «LIGHT start and profile»: after ▶ the page runs in Light's profile through Light's own doors — its first mood (minor pentatonic), its one timbre (SuperSaw), key A, the playing hand r…
+- fn (1): `checkLightStart`
+
+## tools/probes/jam/texts.js
+LIGHT-6 row «LIGHT eight languages»: (1) every Light text key has a text in each of the eight languages, and so do the shared start messages on Light's page; (2) every key the page names ([data-i18…
+- fn (1): `checkLightTexts`
+
+## tools/probes/jam/timbres.js
+LIGHT-11 row «LIGHT timbres»: (1) fourteen timbres to pick, Light's six own records installed for the session (pack ids «light/…», none refused by core's bounds); (2) every timbre and group named i…
+- fn (1): `checkLightTimbres`
+
 ## tools/probes/light.js
 LIGHT-2/3: the probe entry of the Light page (?probe): its own rows behind its own small lock (core's console guard imports the auto-freeze and autosave, Full's code — Light's page must load none, …
 - const (2): `all`, `api`
@@ -2908,7 +3138,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_592 modules, 4869 exported names._
+_639 modules, 5131 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

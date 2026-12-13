@@ -69,8 +69,8 @@ if(!QUICK && !ALL && !REPEAT && !has('--night')) QUICK=true;   // RUN 7: --night
 /* SPLIT-2: --app full|night picks the page (night: no seed, no UI song checks, P.night by default); --json FILE writes the results for tools/split-compare.mjs;
    --dump NAME FILE writes the JSON of P[NAME]() (a baseline made on unchanged code). */
 const APP=val('--app','full'), JSON_OUT=val('--json',null), DUMP=(()=>{ const i=argv.indexOf('--dump'); return i>=0 ? [argv[i+1], argv[i+2]] : null; })();
-const NIGHT_PAGE=APP==='night', LIGHT_PAGE=APP==='light', SPACE_PAGE=APP==='space';   // SPACE-1: --app space (its own small entry: P.space = P.all = P.quick)   // LIGHT-2: --app light (no seed, no UI song checks; P.light = P.all = P.quick)
-if(!['full','night','light','space'].includes(APP)){ console.log('[probe-browser] --app must be full, night, light or space'); process.exit(2); }
+const NIGHT_PAGE=APP==='night', LIGHT_PAGE=APP==='light' || APP==='jam', SPACE_PAGE=APP==='space';   // SPACE-1: --app space (its own small entry: P.space = P.all = P.quick)   // LIGHT-2: --app light (no seed, no UI song checks; P.light = P.all = P.quick)
+if(!['full','night','light','space','jam'].includes(APP)){ console.log('[probe-browser] --app must be full, night, light, space or jam'); process.exit(2); }   // JAM-1: Jam runs as Light does (its copy), in its own namespace
 /* --root DIR: serve a built preview (tools/build.mjs --probes): the page is at its root */
 const SERVE_ROOT=val('--root',null) ? path.resolve(val('--root',null)) : ROOT, ENTRY=SERVE_ROOT!==ROOT ? '/index.html?probe' : `/apps/${APP}/index.html?probe`;
 if(NIGHT_PAGE && !has('--quick') && !has('--all')) QUICK=false;
@@ -1563,9 +1563,9 @@ async function session(port, plan, label){
       /* SPACE-1: Space touches its namespace («handsong.space.…», «….space») and, until SPACE-2 gives them names of its own, the raw «handsong.night…» keys its
          copy of Night's code reads (a different origin from Night's in a build), the scene level, the calibration scopes and the device facts */
       const OKS=[/^ls:handsong\.space\./, /^ls:handsong\.night(?!\.)/, /^ls:handsong\.sceneLevel$/, /^ls:handsong\.handCal\.((dev-)?night|probe)$/, /^ls:handsong\.(camTest|engBench)$/, /^idb:handsong-user\.space$/];
-      const OKL=[/^ls:handsong\.light\./, /^ls:handsong\.handCal\.(light|probe)$/, /^ls:handsong\.(camTest|engBench)$/, /^idb:handsong-user\.light$/, /^ls:handsong\.nightBg$/];
+      const OKL=[new RegExp('^ls:handsong\\.'+APP+'\\.'), new RegExp('^ls:handsong\\.handCal\\.('+APP+'|probe)$'), /^ls:handsong\.(camTest|engBench)$/, new RegExp('^idb:handsong-user\\.'+APP+'$'), /^ls:handsong\.nightBg$/];   // JAM-1: Light's rule in the page's own namespace
       const bad= NIGHT_PAGE ? L.filter(x=>!OK.some(r=>r.test(x))) : SPACE_PAGE ? L.filter(x=>!OKS.some(r=>r.test(x))) : LIGHT_PAGE ? L.filter(x=>!OKL.some(r=>r.test(x))) : L.filter(x=>/^ls:handsong\.night\.|\.night$/.test(x));
-      const need= NIGHT_PAGE ? ['ls:handsong.night.lang','idb:handsong-user.night'] : SPACE_PAGE ? ['ls:handsong.space.lang','idb:handsong-user.space'] : LIGHT_PAGE ? ['ls:handsong.light.lang','idb:handsong-user.light'] : ['ls:handsong.lang','idb:handsong-user','idb:handsong-songs'], miss=need.filter(x=>!L.includes(x));
+      const need= NIGHT_PAGE ? ['ls:handsong.night.lang','idb:handsong-user.night'] : SPACE_PAGE ? ['ls:handsong.space.lang','idb:handsong-user.space'] : LIGHT_PAGE ? ['ls:handsong.'+APP+'.lang','idb:handsong-user.'+APP] : ['ls:handsong.lang','idb:handsong-user','idb:handsong-songs'], miss=need.filter(x=>!L.includes(x));
       res.store={ list:L, bad, miss, pass:!bad.length && !miss.length };
       out(`[${label}] storage (CORE-11): ${L.length} name(s) touched — ${bad.length?bad.length+((NIGHT_PAGE||SPACE_PAGE||LIGHT_PAGE)?' NOT OF THIS APP: ':' IN THE NIGHT NAMESPACE: ')+bad.join(', '):((NIGHT_PAGE||SPACE_PAGE||LIGHT_PAGE)?'all its own or device facts':'none in the Night namespace')} · control (${need.join(', ')}) ${miss.length?'MISSING: '+miss.join(', '):'seen'} → ${res.store.pass?'PASS':'NOT A PASS'}`);
       await log('[storage census] '+L.join(' | ')); }
