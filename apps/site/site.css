@@ -77,7 +77,8 @@ i{font-style:italic}
 .intro .btns{margin-top:14px;justify-content:center}
 .apps{width:100%;display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:stretch}
 .app{flex:1 1 300px;max-width:370px;min-width:0;display:flex;flex-direction:column;gap:18px}
-@media (min-width:1100px){ .app{flex-basis:230px} }   /* SITE-4: four cards in one row on a wide screen (two by two in between, one column on a phone) */
+@media (min-width:1100px){ .app{flex-basis:230px} }
+@media (min-width:1100px){ .apps:has(> .app:nth-child(5)) .app{flex-basis:300px} }   /* SITE-23: five cards — three, then two, each two buttons on one line */   /* SITE-4: four cards in one row on a wide screen (two by two in between, one column on a phone) */
 .app-pic{display:block;aspect-ratio:9/14;position:relative;border-radius:var(--r-card);overflow:hidden;text-decoration:none;isolation:isolate;transition:transform .35s ease, box-shadow .35s ease}
 .app-pic:hover{transform:translateY(-3px)}
 .app-pic picture,.app-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -94,6 +95,9 @@ i{font-style:italic}
 .app-light .app-pic{background:linear-gradient(165deg,#2a2018 0%,#120f0c 100%);box-shadow:0 30px 80px -30px rgba(255,180,74,.35)}
 .app-light .app-cap{background:none}
 .app-light .badge,.hero-light~.hero-text .label{color:var(--light)}
+.app-jam .app-pic{background:linear-gradient(165deg,#16302c 0%,#0b1312 100%);box-shadow:0 30px 80px -30px rgba(90,210,195,.35)}   /* SITE-23: Jam — the chord glow's teal */
+.app-jam .app-cap{background:none}
+.app-jam .badge{color:#7fe0d0}
 .app-demo .app-pic{background:linear-gradient(165deg,#1e2840 0%,#0d111a 100%);box-shadow:0 30px 80px -30px rgba(120,150,230,.35)}
 .app-demo .app-cap{background:none}
 .app-demo .badge,.hero-demo~.hero-text .label{color:var(--demo)}

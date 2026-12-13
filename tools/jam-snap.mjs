@@ -2,7 +2,8 @@
    test beep — never the person's browser data). Writes tools/.out/jam1/snap-<viewport>-<screen>.png and prints one line per step:
    the start card; after Play, the card that asks once; «Listen with the microphone» (the fake microphone really opened: the source reads 'mic', the
    level moves); then the microphone stopped and a C major progression fed through the app's own hearing step (the probe's spectra): the pill
-   names the key and chord, the field follows, the chord glows; the controls with Jam's line; the listening sheet. Every wait has an upper limit.
+   names the key and chord, the field follows, the chord glows; the controls with Jam's line; the listening sheet; JAM-8: the lesson's Part 3 (heard,
+   then its second step). Every wait has an upper limit.
      node tools/jam-snap.mjs            laptop 1280×800 and phone 390×844
      node tools/jam-snap.mjs --glow     JAM-2: the chord's glow (a teal frame) in both fields, two notes drawn as played (E: in the C chord, D: not)
                                         → tools/.out/jam2/glow-<viewport>-<field>.png */
@@ -48,7 +49,7 @@ try{
     await p.goto(origin+'/apps/jam/index.html'); await p.waitForSelector('#startBtn', { state:'visible', timeout:60e3 }); await p.waitForTimeout(800); await shot('1-start');
     await p.click('#startBtn');
     say(await until(p, async ()=>{ const B=await import('/apps/jam/boot.js'); return B.lightStarted(); }, null, 120e3), `${name}: started`);
-    await p.evaluate(async ()=>{ (await import('/apps/jam/learn.js')).learnEnd(); });   // the first start's lesson (the card waits for its end)
+    await p.evaluate(async ()=>{ (await import('/apps/jam/learn.js')).learnEnd(); localStorage.setItem('handsong.jam.jamLearn','1'); });   // the first start's lesson (the card waits for its end); JAM-8: Part 3 shown at the end only
     say(await until(p, ()=>!document.getElementById('jamAsk').hidden, null, 15e3), `${name}: the card asks what to listen to`); await p.waitForTimeout(300); await shot('2-ask');
     if(GLOW){ await p.click('#jamAskLater'); await glowShots(p, name, shot); await ctx.close(); continue; }
     await p.click('#jamAskMic');
@@ -61,6 +62,10 @@ try{
     await p.waitForTimeout(300); await shot('4-heard');
     await p.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).lightControlsOpenDbg('listen'); }); await p.waitForTimeout(500); await shot('5-sheet');
     await p.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).lightControlsOpenDbg(null); }); await p.waitForTimeout(900); await shot('6-controls');
+    /* JAM-8: the lesson's Part 3 over the heard C chord — it passes «Jam is listening» by itself and asks for a glowing note */
+    await p.evaluate(async ()=>{ localStorage.removeItem('handsong.jam.jamLearn'); (await import('/apps/jam/learn.js')).learnBegin('jhear'); });
+    const lz=await until(p, async ()=>{ const D=(await import('/apps/jam/learn.js')).learnDbg(); return D.st && D.st.step==='jglow' && !D.st.ok; }, null, 8e3);
+    const la=await p.evaluate(async ()=>(await import('/apps/jam/learn.js')).learnDbg().a); say(lz && la && !/jam\.learn/.test(la), `${name}: the lesson with music — heard, then «${la}»`); await p.waitForTimeout(400); await shot('7-lesson');
     await ctx.close(); }
 }finally{ await browser.close(); srv.close(); }
 console.log(`[jam-snap] ${bad ? 'NOT A PASS — '+bad+' step(s) failed' : 'PASS'} — captures in tools/.out/${GLOW ? 'jam2' : 'jam1'}/`);

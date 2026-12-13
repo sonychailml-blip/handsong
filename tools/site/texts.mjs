@@ -2,7 +2,7 @@
    docs/site/site-design/copy-en.md (English). tools/site-pages.mjs turns them into apps/site/**.html; tools/site-check.mjs proves the pages current.
    Edit a text here, then: node tools/site-pages.mjs --write */
 export const ORIGIN='https://handsong.app';
-export const LINKS={ light:'https://play.handsong.app', night:'https://night.handsong.app', demo:'https://demo.handsong.app', space:'https://space.handsong.app', youtube:'https://www.youtube.com/@handsongapp',
+export const LINKS={ light:'https://play.handsong.app', jam:'https://jam.handsong.app', night:'https://night.handsong.app', demo:'https://demo.handsong.app', space:'https://space.handsong.app', youtube:'https://www.youtube.com/@handsongapp',
   instagram:'https://www.instagram.com/handsongapp', tiktok:'https://www.tiktok.com/@handsongapp', email:'hello@handsong.app' };
 
 export const T={
@@ -15,6 +15,7 @@ en:{ lang:'en', ogLocale:'en_US', prefix:'', name:'English',
     h1:['Music with your hands ', 'in the air'], sub:'Play music with your hands in front of your camera. Free, in your browser.', play:'Play now',
     cards:{
       light:{ badge:'New', name:'Handsong', text:'Melodies and chords with both hands, a theremin, 17 sounds, 19 scales — and a clip in one tap.', go:'Play', more:'More', aria:'Handsong — more' },
+      jam:{ badge:'New', name:'Jam', text:'Play along with any song: Jam hears the music and keeps your notes in its key and chords.', go:'Play', aria:'Handsong Jam — play' },
       night:{ badge:'Available', name:'Night', text:'Quiet, living music in a night forest that answers your playing.', go:'Play', more:'More', aria:'Handsong Night — more' },
       demo:{ badge:'Early version', name:'Tech demo', text:'The first open version of the instrument: modes, sounds and effects, played with both hands.', go:'Open', more:'More', aria:'Handsong tech demo — more' },
       space:{ badge:'For venues', name:'Space', text:'A musical installation for museums, galleries and events: your camera and projector.', go:'Ask for a demo', more:'More', aria:'Handsong Space — more' } },
@@ -81,6 +82,7 @@ ru:{ lang:'ru', ogLocale:'ru_RU', prefix:'/ru', name:'Русский',
     h1:['Музыка руками ', 'в воздухе'], sub:'Играйте музыку руками перед камерой. Бесплатно, прямо в браузере.', play:'Играть сейчас',
     cards:{
       light:{ badge:'Новое', name:'Handsong', text:'Мелодии и аккорды двумя руками, терменвокс, 17 звуков, 19 ладов — и ролик одним касанием.', go:'Играть', more:'Подробнее', aria:'Handsong — подробнее' },
+      jam:{ badge:'Новое', name:'Jam', text:'Играйте вместе с любой песней: Jam слышит музыку и держит ваши ноты в её тональности и аккордах.', go:'Играть', aria:'Handsong Jam — играть' },
       night:{ badge:'Доступно', name:'Night', text:'Тихая живая музыка в ночном лесу, который отвечает на вашу игру.', go:'Играть', more:'Подробнее', aria:'Handsong Night — подробнее' },
       demo:{ badge:'Ранняя версия', name:'Технодемо', text:'Первая открытая версия инструмента: лады, звуки и эффекты, игра двумя руками.', go:'Открыть', more:'Подробнее', aria:'Handsong технодемо — подробнее' },
       space:{ badge:'Для площадок', name:'Space', text:'Музыкальная инсталляция для музеев, галерей и событий: ваша камера и проектор.', go:'Запросить демо', more:'Подробнее', aria:'Handsong Space — подробнее' } },

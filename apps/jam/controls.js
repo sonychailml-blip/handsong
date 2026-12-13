@@ -190,6 +190,7 @@ export function lightControlsWire(fill){
 export const lightSheetAdd=(kind, title, build)=>{ EXTRA.set(kind, { title, build }); };
 export const lightSheetShow=kind=>{ openSheet(kind); };
 export const lightSheetKind=()=>sheet;
+export const lightSheetHide=()=>{ if(sheet) closeSheet(); };   // JAM-8: the Listen sheet's lesson button
 export const lightOnManualPick=f=>{ onManual= typeof f==='function' ? f : ()=>{}; };
 export function applyHeard(k, id){ const ok=setScale(id); setKey(k); prefsSave(); render(); if(sheet) openSheet(sheet); return ok; }
 /* probe only */

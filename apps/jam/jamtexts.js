@@ -153,4 +153,61 @@ const ROWS6={
 for(const [l, row] of Object.entries(ROWS6)){ if(!DICTS[l]) continue; K6.forEach((k,i)=>{ DICTS[l][k]=row[i]; }); }
 /* Light's own lines that name the app (install, ready offline): «Handsong» → «Handsong Jam» in every language */
 for(const T of Object.values(DICTS)) for(const k of ['light.install','light.offline.ok']) if(typeof T[k]==='string' && !T[k].includes('Handsong Jam')) T[k]=T[k].replace('Handsong','Handsong Jam');
-export const JAM_TEXT_KEYS=[...K, ...K3, ...K5, ...K6];
+/* JAM-9: the tab's music in the clips */
+const K9=['jam.clipMusic','jam.clipMusic.note','jam.clipMusic.offNote'];
+const ROWS9={
+  en:['Music in clips','A clip you record carries this tab\'s music too. A site may mute or remove a post with someone else\'s song.','Clips carry only what you play.'],
+  ru:['Музыка в видео','В записанный ролик попадает и музыка этой вкладки. Сайт может заглушить или убрать пост с чужой песней.','В ролик попадает только ваша игра.'],
+  es:['Música en los vídeos','El vídeo que grabes lleva también la música de esta pestaña. Una web puede silenciar o quitar una publicación con una canción ajena.','Los vídeos llevan solo lo que tocas.'],
+  pt:['Música nos vídeos','O vídeo que você gravar leva também a música desta aba. Um site pode silenciar ou remover uma publicação com a música de outra pessoa.','Os vídeos levam só o que você toca.'],
+  de:['Musik in Clips','Ein Clip, den du aufnimmst, enthält auch die Musik dieses Tabs. Eine Website kann einen Beitrag mit fremdem Song stummschalten oder entfernen.','Clips enthalten nur, was du spielst.'],
+  fr:['Musique dans les vidéos','Une vidéo enregistrée contient aussi la musique de cet onglet. Un site peut couper le son ou retirer une publication avec la chanson d\'un autre.','Les vidéos ne contiennent que ce que vous jouez.'],
+  it:['Musica nei video','Il video che registri contiene anche la musica di questa scheda. Un sito può silenziare o rimuovere un post con una canzone altrui.','I video contengono solo ciò che suoni.'],
+  ka:['მუსიკა ვიდეოში','ჩაწერილ ვიდეოში ამ ჩანართის მუსიკაც მოხვდება. საიტმა შეიძლება ჩაახშოს ან წაშალოს პოსტი სხვისი სიმღერით.','ვიდეოში მხოლოდ თქვენი დაკვრა ხვდება.'] };
+for(const [l, row] of Object.entries(ROWS9)){ if(!DICTS[l]) continue; K9.forEach((k,i)=>{ DICTS[l][k]=row[i]; }); }
+/* JAM-8: the lesson's Part 3 — playing with music */
+const K8=['jam.learn.open','jam.learn.jhear','jam.learn.jhear.b','jam.learn.jglow','jam.learn.jglow.b','jam.learn.jfollow','jam.learn.jfollow.b','jam.learn.jdim',
+  'jam.learn.jdim.b.resolve','jam.learn.jdim.b.mute','jam.learn.jdim.b.chord','jam.learn.jdim.b.free','jam.learn.quiet','jam.learn.quiet.b','jam.learn.jend','jam.learn.jend.b'];
+const ROWS8={
+  en:['How to play with the music','Jam is listening','In a moment the notes of the chord playing now light up on the field.','Play a glowing note','The glowing notes are the chord the music plays now — they always fit.',
+    'Follow the glow','When the chord changes, the glow moves. Play a glowing note over two chords.','Hold a dim note',
+    'Dim notes rub against the chord. Hold one — Jam slides it onto the chord\'s note.','Dim notes rub against the chord, so Jam keeps them silent. Slide onto one from a glowing note — the sound goes on.',
+    'Every note you touch sounds as the chord\'s nearest note. Hold a dim one and hear it.','Dim notes rub against the chord — they sound as they are.',
+    'Jam hears no chord yet','Turn the music up, or pick a song with clear chords.','Now play along!','The Help, the rhythm and music in clips are all in Listen.'],
+  ru:['Как играть с музыкой','Jam слушает','Сейчас на поле загорятся ноты аккорда, который звучит в музыке.','Сыграйте светящуюся ноту','Светящиеся ноты — это аккорд, который играет музыка сейчас. Они подходят всегда.',
+    'Идите за свечением','Аккорд сменился — свечение переехало. Сыграйте светящуюся ноту на двух аккордах.','Подержите тусклую ноту',
+    'Тусклые ноты спорят с аккордом. Подержите такую — Jam мягко переведёт её на ноту аккорда.','Тусклые ноты спорят с аккордом, поэтому Jam их не играет. Перейдите на тусклую со светящейся — звук продолжится.',
+    'Любая нота звучит как ближайшая нота аккорда. Подержите тусклую и послушайте.','Тусклые ноты спорят с аккордом — они звучат как есть.',
+    'Jam пока не слышит аккорда','Сделайте музыку громче или выберите песню с ясными аккордами.','Теперь играйте вместе!','Помощь, ритм и музыка в видео — всё в «Слушать».'],
+  es:['Cómo tocar con la música','Jam está escuchando','En un momento se iluminan en el campo las notas del acorde que suena ahora.','Toca una nota iluminada','Las notas iluminadas son el acorde que suena ahora: siempre encajan.',
+    'Sigue la luz','Cuando cambia el acorde, la luz se mueve. Toca una nota iluminada en dos acordes.','Mantén una nota tenue',
+    'Las notas tenues chocan con el acorde. Mantén una: Jam la desliza a la nota del acorde.','Las notas tenues chocan con el acorde, así que Jam no las toca. Desliza hacia una desde una nota iluminada: el sonido sigue.',
+    'Cada nota suena como la nota más cercana del acorde. Mantén una tenue y escucha.','Las notas tenues chocan con el acorde: suenan tal cual.',
+    'Jam aún no oye ningún acorde','Sube la música o elige una canción con acordes claros.','¡Ahora toca con ella!','La ayuda, el ritmo y la música en los vídeos están en Escuchar.'],
+  pt:['Como tocar com a música','O Jam está ouvindo','Em um instante as notas do acorde que toca agora se acendem no campo.','Toque uma nota acesa','As notas acesas são o acorde que a música toca agora — sempre combinam.',
+    'Siga a luz','Quando o acorde muda, a luz se move. Toque uma nota acesa em dois acordes.','Segure uma nota apagada',
+    'As notas apagadas brigam com o acorde. Segure uma — o Jam a desliza para a nota do acorde.','As notas apagadas brigam com o acorde, então o Jam não as toca. Deslize até uma a partir de uma nota acesa — o som continua.',
+    'Cada nota soa como a nota mais próxima do acorde. Segure uma apagada e ouça.','As notas apagadas brigam com o acorde — soam como são.',
+    'O Jam ainda não ouve nenhum acorde','Aumente a música ou escolha uma canção com acordes claros.','Agora toque junto!','A ajuda, o ritmo e a música nos vídeos estão em Ouvir.'],
+  de:['Mit der Musik spielen','Jam hört zu','Gleich leuchten auf dem Feld die Töne des Akkords, der gerade klingt.','Spiel einen leuchtenden Ton','Die leuchtenden Töne sind der Akkord, den die Musik gerade spielt – sie passen immer.',
+    'Folge dem Leuchten','Wechselt der Akkord, wandert das Leuchten. Spiel einen leuchtenden Ton über zwei Akkorde.','Halte einen matten Ton',
+    'Matte Töne reiben sich am Akkord. Halte einen – Jam gleitet damit auf den Akkordton.','Matte Töne reiben sich am Akkord, darum spielt Jam sie nicht. Gleite von einem leuchtenden Ton auf einen – der Klang geht weiter.',
+    'Jeder Ton klingt als nächster Akkordton. Halte einen matten und hör hin.','Matte Töne reiben sich am Akkord – sie klingen, wie sie sind.',
+    'Jam hört noch keinen Akkord','Mach die Musik lauter oder nimm einen Song mit klaren Akkorden.','Jetzt spiel mit!','Die Hilfe, der Rhythmus und Musik in Clips – alles unter Hören.'],
+  fr:['Jouer avec la musique','Jam écoute','Dans un instant, les notes de l\'accord qui sonne s\'allument sur le champ.','Jouez une note allumée','Les notes allumées sont l\'accord que joue la musique : elles vont toujours.',
+    'Suivez la lumière','Quand l\'accord change, la lumière se déplace. Jouez une note allumée sur deux accords.','Tenez une note pâle',
+    'Les notes pâles frottent contre l\'accord. Tenez-en une : Jam la fait glisser vers la note de l\'accord.','Les notes pâles frottent contre l\'accord, donc Jam ne les joue pas. Glissez vers l\'une depuis une note allumée : le son continue.',
+    'Chaque note sonne comme la note la plus proche de l\'accord. Tenez une note pâle et écoutez.','Les notes pâles frottent contre l\'accord : elles sonnent telles quelles.',
+    'Jam n\'entend pas encore d\'accord','Montez le son, ou choisissez une chanson aux accords nets.','À vous de jouer !','L\'aide, le rythme et la musique dans les vidéos sont dans Écouter.'],
+  it:['Come suonare con la musica','Jam sta ascoltando','Tra un attimo si accendono sul campo le note dell\'accordo che suona ora.','Suona una nota accesa','Le note accese sono l\'accordo che la musica suona ora: stanno sempre bene.',
+    'Segui la luce','Quando l\'accordo cambia, la luce si sposta. Suona una nota accesa su due accordi.','Tieni una nota spenta',
+    'Le note spente stridono con l\'accordo. Tienine una: Jam la fa scivolare sulla nota dell\'accordo.','Le note spente stridono con l\'accordo, quindi Jam non le suona. Scivola su una da una nota accesa: il suono continua.',
+    'Ogni nota suona come la nota più vicina dell\'accordo. Tieni una nota spenta e ascolta.','Le note spente stridono con l\'accordo: suonano così come sono.',
+    'Jam non sente ancora un accordo','Alza la musica o scegli una canzone con accordi chiari.','Ora suona insieme!','L\'aiuto, il ritmo e la musica nei video sono in Ascolta.'],
+  ka:['როგორ დავუკრათ მუსიკასთან ერთად','Jam უსმენს','ცოტა ხანში ველზე აინთება აკორდის ნოტები, რომელიც ახლა ჟღერს.','დაუკარით მანათობელი ნოტი','მანათობელი ნოტები ის აკორდია, რომელსაც მუსიკა ახლა უკრავს — ისინი ყოველთვის ერგება.',
+    'მიჰყევით ნათებას','აკორდი შეიცვალა — ნათებაც გადავიდა. დაუკარით მანათობელი ნოტი ორ აკორდზე.','გააჩერეთ მკრთალი ნოტი',
+    'მკრთალი ნოტები აკორდს ეჯახება. გააჩერეთ ერთი — Jam მას აკორდის ნოტზე გადაასრიალებს.','მკრთალი ნოტები აკორდს ეჯახება, ამიტომ Jam მათ არ უკრავს. მანათობელიდან მკრთალზე გადაასრიალეთ — ხმა გაგრძელდება.',
+    'ყოველი ნოტი აკორდის უახლოეს ნოტად ჟღერს. გააჩერეთ მკრთალი და მოუსმინეთ.','მკრთალი ნოტები აკორდს ეჯახება — ისინი ისე ჟღერს, როგორც არის.',
+    'Jam ჯერ აკორდს ვერ ისმენს','აუწიეთ მუსიკას ან აირჩიეთ სიმღერა მკაფიო აკორდებით.','ახლა ერთად დაუკარით!','დახმარება, რიტმი და მუსიკა ვიდეოში — ყველაფერი «მოსმენაშია».'] };
+for(const [l, row] of Object.entries(ROWS8)){ if(!DICTS[l]) continue; K8.forEach((k,i)=>{ DICTS[l][k]=row[i]; }); }
+export const JAM_TEXT_KEYS=[...K, ...K3, ...K5, ...K6, ...K9, ...K8];

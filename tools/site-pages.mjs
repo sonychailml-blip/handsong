@@ -112,9 +112,9 @@ const socials=cls=>`<div class="btns${cls?' '+cls:''}">
 function home(lang){
   const t=T[lang], H=t.home, C=H.cards, p=l=>pathOf(lang,l);
   const card=(k,picHtml,go,goHref,more,moreHref)=>`<article class="app app-${k}">
-<a class="app-pic" href="${p(k)}" aria-label="${esc(C[k].aria)}">${picHtml}<span class="app-cap"><span class="badge">${esc(C[k].badge)}</span><span class="app-name">${esc(C[k].name)}</span></span></a>
+<a class="app-pic" href="${moreHref||goHref}" aria-label="${esc(C[k].aria)}">${picHtml}<span class="app-cap"><span class="badge">${esc(C[k].badge)}</span><span class="app-name">${esc(C[k].name)}</span></span></a>
 <p class="app-text">${esc(C[k].text)}</p>
-<div class="btns app-btns"><a class="btn" href="${goHref}">${esc(go)}</a><a class="btn btn-ghost" href="${moreHref}">${esc(more)}</a></div>
+<div class="btns app-btns"><a class="btn" href="${goHref}">${esc(go)}</a>${moreHref ? `<a class="btn btn-ghost" href="${moreHref}">${esc(more)}</a>` : ''}</div>
 </article>`;
   return head(lang,'home',H.title,H.desc)+`<header class="wrap top">
 <a class="brand plain" href="${p('home')}" aria-label="${esc(t.brandHome)}">${EMBLEM}<span class="wordmark">hand·song</span></a>
@@ -125,6 +125,7 @@ function home(lang){
 <div class="intro"><h1 class="h1">${h1(H.h1)}</h1><p class="sub">${esc(H.sub)}</p><div class="btns"><a class="btn btn-l" href="${LINKS.light}">${esc(H.play)}</a></div></div>
 <div class="apps">
 ${card('light', `<span class="screen">${pic('light-card',740,1151,'')}</span>`, C.light.go, LINKS.light, C.light.more, p('light'))}
+${card('jam', `<span class="screen">${pic('jam-card',740,1151,'',true)}</span>`, C.jam.go, LINKS.jam, null, null)}
 ${card('night', pic('night-card',740,1151,''), C.night.go, LINKS.night, C.night.more, p('night'))}
 ${card('demo', `<span class="screen">${pic('demo-card',740,1151,'',true)}</span>`, C.demo.go, LINKS.demo, C.demo.more, p('demo'))}
 ${card('space', wall(lang,'',true), C.space.go, p('space')+'#contact', C.space.more, p('space'))}

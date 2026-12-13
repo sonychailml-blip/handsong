@@ -336,3 +336,5 @@ body.light-learning:not(.light-learn-menu) .light-ctl.on button, body.light-lear
 .jam-ask-later{ padding:var(--light-gap-xs); border:none; background:none; color:var(--light-ink-faint); font:inherit; cursor:pointer; }
 .jam-ask-btns button[hidden]{ display:none; }
 body.light-learning .jam-top, body.light-learning .jam-toast{ visibility:hidden; }
+/* JAM-8: the Listen sheet's door to the lesson with music */
+.light-item.jam-learn-btn{ margin:6px 0 2px; text-align:center; color:var(--light-ink); background:var(--light-acc-soft); }

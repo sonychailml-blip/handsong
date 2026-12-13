@@ -43,7 +43,7 @@ LIGHT-5 — THE CLIP.
 
 ## apps/jam/controls.js
 LIGHT-3b — THE CONTROLS WHEN THE HANDS LEAVE (variant B, the founder's choice at LIGHT-1) and their menus.
-- const (14): `scaleName`, `CTL_IDLE_MS`, `keyName`, `lightTimbreOf`, `songOffer`, `octRange`, `lightSheetAdd`, `lightSheetShow`, `lightSheetKind`, `lightOnManualPick`, `lightControlsDbg`, `lightCamFlipDbg`, `lightSheetOpen`, `lightControlsOpenDbg`
+- const (15): `scaleName`, `CTL_IDLE_MS`, `keyName`, `lightTimbreOf`, `songOffer`, `octRange`, `lightSheetAdd`, `lightSheetShow`, `lightSheetKind`, `lightSheetHide`, `lightOnManualPick`, `lightControlsDbg`, `lightCamFlipDbg`, `lightSheetOpen`, `lightControlsOpenDbg`
 - fn (11): `setScale`, `setKey`, `setA4`, `setTimbre`, `setHand`, `setField`, `setOct`, `applySong`, `setSens`, `lightControlsWire`, `applyHeard`
 
 ## apps/jam/draw.js
@@ -96,7 +96,7 @@ LIGHT-9 — THE LANGUAGE BY HAND: a native picker on the start card listing Ligh
 
 ## apps/jam/learn.js
 LIGHT-30/31 — THE IN-PLAY LESSON (the founder, 2026-12-02: the cards before the first sound teach little; teach over the live screen instead).
-- const (4): `learnWant`, `learnDue`, `learnOn`, `learnDbg`
+- const (6): `learnJamSet`, `learnJamDue`, `learnWant`, `learnDue`, `learnOn`, `learnDbg`
 - fn (3): `learnBegin`, `learnEnd`, `learnWire`
 
 ## apps/jam/learnhand.js
@@ -111,8 +111,8 @@ LIGHT-30 — THE IN-PLAY LESSON'S LAW (pure, no DOM): steps the person does with
 
 ## apps/jam/listen.js
 JAM-1 — WHAT JAM HEARS: a microphone, or a browser tab's sound (Chrome and Edge on a computer: the person picks the tab and ticks «Share tab audio»).
-- const (15): `LISTEN`, `onHeard`, `listenKind`, `listenPlays`, `listenBpm`, `listenNow`, `listenBeatFeedDbg`, `listenBeatResetDbg`, `setListenOwn`, `setListenLock`, `listenTuned`, `tabAudioOffered`, `micOffered`, `listenResetDbg`, `listenPlaysDbg`
-- fn (7): `setListenAhead`, `setListenMusicVol`, `setListenRhythm`, `listenBeatAt`, `listenStart`, `listenStop`, `listenFeedDbg`
+- const (17): `LISTEN`, `onHeard`, `listenKind`, `listenPlays`, `setListenClipMusic`, `listenBpm`, `listenNow`, `listenBeatFeedDbg`, `listenBeatResetDbg`, `setListenOwn`, `setListenLock`, `listenTuned`, `tabAudioOffered`, `micOffered`, `listenResetDbg`, `listenTabDbg`, `listenPlaysDbg`
+- fn (9): `setListenAhead`, `setListenMusicVol`, `listenClipAudio`, `setListenDuck`, `setListenRhythm`, `listenBeatAt`, `listenStart`, `listenStop`, `listenFeedDbg`
 
 ## apps/jam/main.js
 LIGHT-3 — Handsong's entry (code id light).
@@ -3153,7 +3153,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_642 modules, 5177 exported names._
+_642 modules, 5184 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

@@ -141,3 +141,7 @@ Trees: apps/site fd06cd176c98b8e7 -> 22d66610454499a1. tools/site/guide.mjs (EN 
 # SITE-22 (SITE track, 2026-12-13): the guide and songs pages in /play/'s look — tree hashes: apps/site (after SITE-21) → a9053a5ba40e65ad (with SITE-21's pages); core, full, night, light, space unchanged
 - Changed: `tools/site/play-pages.mjs` (`guidePage`, `songsPage`, the shared header `top()` marks the page; `build(l, pg)`), `tools/site-pages.mjs` (the guide, songs and Light pages from `play-pages.mjs`; the old builders and an unused import removed), `apps/site/play.css` (SITE-22 block), the pages (`--write`).
 - Checks: `node tools/site-check.mjs` PASS (every page, both languages, phone and laptop, 5 controls caught; captures `tools/.out/site-22/`), static PASSED, data PASS.
+
+# SITE-23 (SITE track, 2026-12-13): Handsong Jam's card — tree hashes: apps/site (after SITE-22) → ebd5572fc2d10a64; core, full, night, light, space unchanged
+- Changed: `tools/site/texts.mjs` (`LINKS.jam`, `cards.jam` EN/RU), `tools/site-pages.mjs` (a card may have no «More»: its picture links to the app), `tools/site-images.mjs` (group `jam`), `apps/site/site.css` (`.app-jam`, teal; five cards three + two), `apps/site/img/jam-card.*`, `tools/licences.json` (pictures + the link), the pages (`--write`).
+- Checks: `node tools/site-check.mjs` PASS (captures `tools/.site-shots/`), check-licences PASS, static, data PASS. jam.handsong.app answers 200.

@@ -9,7 +9,7 @@
      icon-32.png, apple-touch-icon.png (180), ../favicon.ico (PNG inside), from apps/site/favicon.svg (the five-dot emblem)
    Headless Chrome (channel chrome), own static server over the repo. Register entries «site-pictures» and «site-icons» (tools/licences.json).
      node tools/site-images.mjs                 everything (the forest from the cache when present)
-     node tools/site-images.mjs --only demo     one group: forest | demo | light | icons | video (SITE-4: light = Handsong's start screen, light-card.*;
+     node tools/site-images.mjs --only demo     one group: forest | demo | light | jam | icons | video (SITE-4: light = Handsong's start screen, light-card.*; SITE-23: jam = Jam's, jam-card.*;
                                                 SITE-8: video = the home page's clip and its poster, apps/site/video/;
                                                 SITE-13: also the guide's chord lessons; --piece chords2 = only that clip;
                                                 share = Handsong's own link picture, apps/light/icons/og.jpg — LIGHT-25;
@@ -104,6 +104,7 @@ async function compose(){
    from this repository's apps/light/ (the same page the build ships) */
 const demo=()=>capture('demo', 'https://demo.handsong.app/');
 const light=()=>capture('light', `${base}/apps/light/`, '#startBtn');
+const jam=()=>capture('jam', `${base}/apps/jam/`, '#startBtn');   // SITE-23: Handsong Jam's start screen, jam-card.*
 /* SITE-8: the site's clips — Handsong clips made by tools/perform (docs/light/VIDEOS.md) copied to apps/site/video/<piece>.mp4, each poster
    taken from the clip itself at `at` seconds (played up to there, not sought: the recorder's MP4 does not seek reliably). SITE-13: the guide's
    chord lessons, the poster on the first held chord under the lesson's title line (the player's bar covers the lower caption) */
@@ -259,6 +260,7 @@ try{
   if(want('forest')){ if(FRESH || !(await exists(RAW))) await renderForest(); else log('forest frame from the cache (--fresh renders again)'); await compose(); }
   if(want('demo')) await demo();
   if(want('light')) await light();   // SITE-4
+  if(want('jam')) await jam();   // SITE-23
   if(want('icons')) await icons();
   if(want('space-wall')) await spaceWall();   // SITE-16
   if(ONLY==='video') await videos();

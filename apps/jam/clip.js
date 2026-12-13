@@ -11,13 +11,14 @@ import { canvas } from '../../core/vision.js';
 import { nsKey } from '../../core/storens.js';
 import { t } from '../../core/i18n.js';
 import { onLightFrame, lightStarted } from './boot.js';
+import { listenClipAudio, setListenDuck } from './listen.js';   // JAM-9: the tab's music in the clip; ducked while the card plays
 
 export const CLIP=Object.freeze({ countMs:3000, maxSec:60, endSec:10, hintAfterMs:120e3, hintShowMs:8000, tipMs:3500, ring:2*Math.PI*25, countRing:2*Math.PI*80, hintKey:'handsong.lightClipHint' });
 export const REC_FPS=30;
 export const MIME_ORDER=Object.freeze(['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']);
 export const IOS=(()=>{ try{ const u=navigator.userAgent||''; return /iP(hone|ad|od)/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints>1); }catch(e){ return false; } })();
 const $=id=>document.getElementById(id);
-let comp=null, compCtx=null, mode='idle', rec=null, chunks=[], tap=null, vTrack=null, lastCap=0, t0=0, countT0=0, blob=null, url=null, mime='', playStart=null, hinted=false, muted=false, noSave=false, tipT=0;
+let comp=null, compCtx=null, mode='idle', rec=null, chunks=[], tap=null, mixed=null, vTrack=null, lastCap=0, t0=0, countT0=0, blob=null, url=null, mime='', playStart=null, hinted=false, muted=false, noSave=false, tipT=0;
 
 /* the browser's best container (MP4 first) or '' when it can record nothing */
 export function clipType(){ if(typeof MediaRecorder==='undefined' || !canvas.captureStream) return null; for(const m of MIME_ORDER) if(MediaRecorder.isTypeSupported(m)) return m; return ''; }
@@ -32,7 +33,8 @@ function begin(){
   tap=createRecordingTap(); if(!tap){ mode='idle'; tip('light.clip.failed'); render(); return; }
   comp=document.createElement("canvas"); comp.width=canvas.width; comp.height=canvas.height; compCtx=comp.getContext("2d");   // LIGHT-5b: the clip's frame = the canvas + the bars as shown
   const vid=comp.captureStream(0); vTrack=vid.getVideoTracks()[0]; lastCap=0;
-  const stream=new MediaStream([...vid.getVideoTracks(), ...tap.stream.getAudioTracks()]), opts={ videoBitsPerSecond:bitrate(canvas.width, canvas.height) };
+  mixed=listenClipAudio(tap.stream);   // JAM-9: Jam's sound + the tab's music (null: Jam's sound alone)
+  const stream=new MediaStream([...vid.getVideoTracks(), ...(mixed||tap).stream.getAudioTracks()]), opts={ videoBitsPerSecond:bitrate(canvas.width, canvas.height) };
   if(m) opts.mimeType=m;
   try{ rec=new MediaRecorder(stream, opts); }catch(e){ cleanup(); mode='idle'; tip('light.clip.failed'); render(); return; }
   chunks=[]; mime=m;
@@ -42,7 +44,7 @@ function begin(){
   rec.start(1000); t0=performance.now(); mode='rec'; render();
 }
 function stop(){ if(mode!=='rec' || !rec) return; mode='finishing'; render(); try{ rec.stop(); }catch(e){ cleanup(); mode='idle'; render(); } }
-function cleanup(){ if(tap) tap.dispose(); tap=null; rec=null; vTrack=null; comp=null; compCtx=null; }
+function cleanup(){ if(mixed) mixed.dispose(); mixed=null; if(tap) tap.dispose(); tap=null; rec=null; vTrack=null; comp=null; compCtx=null; }
 function finish(type){
   cleanup();
   if(!chunks.length){ mode='idle'; tip('light.clip.failed'); render(); return; }
@@ -86,14 +88,14 @@ function compose(){ if(!compCtx) return; if(comp.width!==canvas.width || comp.he
 /* the card: the clip plays with its own sound while the live sound is silent */
 function openCard(){
   mode='card'; const v=$('lightClipVideo'); v.src=url; v.muted=muted; v.currentTime=0;
-  outputFade(0, 0.12);
+  outputFade(0, 0.12); setListenDuck(true);
   v.play().catch(()=>{ v.muted=true; muted=true; renderMute(); v.play().catch(()=>{}); });
   $('lightClipSaved').hidden= IOS || noSave;
   $('lightClipShare').hidden=!clipCanShare();
   $('lightClipDone').textContent=t(IOS ? 'light.clip.savePhotos' : 'light.clip.done');
   renderMute(); render();
 }
-function closeCard(){ const v=$('lightClipVideo'); v.pause(); v.removeAttribute('src'); v.load(); outputFade(1, 0.4); mode='idle'; render(); }
+function closeCard(){ const v=$('lightClipVideo'); v.pause(); v.removeAttribute('src'); v.load(); outputFade(1, 0.4); setListenDuck(false); mode='idle'; render(); }
 function renderMute(){ const b=$('lightClipMute'); b.setAttribute('data-svg', muted ? 'speaker-off' : 'speaker-on'); b.replaceChildren(); b.title=t(muted ? 'light.clip.unmute' : 'light.clip.mute'); if(fill) fill(b.parentElement); }
 
 let fill=null;

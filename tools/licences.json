@@ -731,6 +731,8 @@
       "files": [
         "apps/site/img/light-card.webp",
         "apps/site/img/light-card.jpg",
+        "apps/site/img/jam-card.webp",
+        "apps/site/img/jam-card.jpg",
         "apps/site/img/night-card.webp",
         "apps/site/img/night-card.jpg",
         "apps/site/img/space-wall-en.webp",
@@ -924,7 +926,7 @@
     },
     {
       "id": "link-site-apps",
-      "name": "The apps the brand site links to — Handsong (play), Handsong Night, the tech demo and Handsong Space (our own deployments) — links the person opens",
+      "name": "The apps the brand site links to — Handsong (play), Handsong Jam, Handsong Night, the tech demo and Handsong Space (our own deployments) — links the person opens",
       "class": "link",
       "use": "link",
       "version": "—",
@@ -932,11 +934,12 @@
       "source": "tools/site/texts.mjs LINKS",
       "urls": [
         "https://play.handsong.app",
+        "https://jam.handsong.app",
         "https://night.handsong.app",
         "https://demo.handsong.app",
         "https://space.handsong.app"
       ],
-      "notes": "SITE-1: opened only by a tap; the site sends nothing. SITE-15: + Handsong Space, the stand (its address also named in its own page's link preview, og:url / og:image — the entry link-space-own of SPACE-5 merged here)."
+      "notes": "SITE-1: opened only by a tap; the site sends nothing. SITE-15: + Handsong Space, the stand (its address also named in its own page's link preview, og:url / og:image — the entry link-space-own of SPACE-5 merged here). SITE-23: + Handsong Jam."
     },
     {
       "id": "link-site-socials",

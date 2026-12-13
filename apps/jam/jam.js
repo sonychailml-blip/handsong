@@ -12,7 +12,7 @@ import { CUR, IVX, viewKey, scaleById } from '../../core/scales.js';
 import { L, t, lang, onLangChange } from '../../core/i18n.js';
 import { nsKey } from '../../core/storens.js';
 import { onLightFrame, onLightStart, lightStarted } from './boot.js';
-import { lightSheetAdd, lightSheetShow, lightSheetKind, lightSheetOpen, lightOnManualPick, applyHeard, setA4 } from './controls.js';
+import { lightSheetAdd, lightSheetShow, lightSheetKind, lightSheetOpen, lightSheetHide, lightOnManualPick, applyHeard, setA4 } from './controls.js';
 import { setLightGlow, setLightDim, setLightPulse } from './draw.js';
 import { lightNoteHelpSet, lightNoteSnapSet } from './engine.js';
 import { helpNote, helpOff, setHelpLevel } from './help.js';
@@ -21,13 +21,13 @@ import { keyNameIn } from './names.js';
 import { modeNameOf } from './modenames.js';
 import { spellScale } from './spelling.js';
 import { CHORDS, chordPcs } from './pure/hear.js';
-import { onHeard, listenStart, listenStop, listenKind, listenState, listenLevel, setListenOwn, listenTuned, tabAudioOffered, micOffered, listenPlays, setListenAhead, setListenMusicVol, setListenRhythm, listenBeatAt, listenBpm, listenNow, listenOutLat, LISTEN } from './listen.js';
-import { learnOn } from './learn.js';
+import { onHeard, listenStart, listenStop, listenKind, listenState, listenLevel, setListenOwn, listenTuned, tabAudioOffered, micOffered, listenPlays, setListenAhead, setListenMusicVol, setListenRhythm, setListenClipMusic, listenBeatAt, listenBpm, listenNow, listenOutLat, LISTEN } from './listen.js';
+import { learnOn, learnBegin, learnJamSet, learnJamDue } from './learn.js';
 import { homeCardOpen } from './cards.js';
 import { clipBusy } from './clip.js';
 import { lightCalBusy } from './calib.js';
 
-export const JAM=Object.freeze({ fieldWaitMs:3000, toastMs:3200, askAfterMs:1500, levelLo:-75, levelHi:-25, pulseS:0.15, snapMaxS:0.12 });   // JAM-6: the pulse's length; the longest a note waits for the beat
+export const JAM=Object.freeze({ fieldWaitMs:3000, toastMs:3200, askAfterMs:1500, levelLo:-75, levelHi:-25, pulseS:0.15, snapMaxS:0.12, learnAfterMs:2500 });   // JAM-8: Part 3 of the lesson waits this after the first listening; JAM-6: the pulse's length; the longest a note waits for the beat
 export const FIELD_SCALES=Object.freeze({ penta:Object.freeze({ major:'major-penta', minor:'minor-penta' }), scale:Object.freeze({ major:'major', minor:'natural-minor' }) });
 /* JAM-2: the SAFEST notes of a heard mode (the «Pentatonic» choice): its pentatonic when all five lie inside it — none of them clashes with the
    mode's own chords; the harmonic minor too (its ♭7 against the V chord's leading tone is the idiom's own «blue» note, and a minor song with a
@@ -37,13 +37,13 @@ export const SAFE=Object.freeze({ major:'major-penta', lydian:'major-penta', mix
 const PREFS=nsKey('handsong.jamPrefs');
 export const RHYTHM=Object.freeze(['off','pulse','snap']);   // JAM-6: the beat unused / a pulse on the field / notes wait for the next half beat
 const $=id=>document.getElementById(id);
-let prefs={ field:'penta', follow:true, tune:true, glow:true, asked:false, help:'resolve', ahead:true, music:0.8, rhythm:'off' };   // JAM-3: help — the level against the chord; JAM-5: ahead, the music's volume
+let prefs={ field:'penta', follow:true, tune:true, glow:true, asked:false, help:'resolve', ahead:true, music:0.8, rhythm:'off', clipMusic:true };   // JAM-3: help — the level against the chord; JAM-5: ahead, the music's volume
 const PROBE=new URLSearchParams(location.search).has('probe');   // the runners' pages: the card only when a row asks for it
 const ownPcs=[];   // JAM-2: the pitch classes Jam's hands sound now (a microphone hears them: taken out of what is heard)
-let readT=0, pending=null, sounding=false, readout=null, toastT=0, pillText='', startedAt=0, asking=false;
+let learnAt=0, readT=0, pending=null, sounding=false, readout=null, toastT=0, pillText='', startedAt=0, asking=false;
 
 function prefsLoad(){ try{ const p=JSON.parse(localStorage.getItem(PREFS)||'null'); if(p && typeof p==='object') prefs={ ...prefs, ...p, field: p.field==='scale' ? 'scale' : 'penta', help: HELP_LEVELS.includes(p.help) ? p.help : 'resolve',
-  ahead: p.ahead!==false, rhythm: RHYTHM.includes(p.rhythm) ? p.rhythm : 'off', music: Number.isFinite(+p.music) ? Math.max(0, Math.min(1, +p.music)) : 0.8 }; }catch(e){} }
+  ahead: p.ahead!==false, clipMusic: p.clipMusic!==false, rhythm: RHYTHM.includes(p.rhythm) ? p.rhythm : 'off', music: Number.isFinite(+p.music) ? Math.max(0, Math.min(1, +p.music)) : 0.8 }; }catch(e){} }
 function prefsSave(){ try{ localStorage.setItem(PREFS, JSON.stringify(prefs)); }catch(e){} }
 
 /* ── names ── */
@@ -102,6 +102,7 @@ function buildSheet(B, { el, seg }){
   B.appendChild(seg(kinds, listenKind(), v=>{ if(v!==listenKind()) jamListen(v); }));
   const k=listenKind(); if(k!=='off') B.appendChild(el('p','light-note', t(k==='tab' ? 'jam.src.tabNote' : 'jam.src.micNote')));
   else if(tabAudioOffered()) B.appendChild(el('p','light-note', t('jam.src.tabNote')));
+  if(k!=='off'){ const b=el('button','light-item jam-learn-btn', t('jam.learn.open')); b.onclick=()=>{ lightSheetHide(); learnAt=0; learnBegin('jhear'); }; B.appendChild(b); }   // JAM-8
   /* JAM-5: a tab Jam plays itself — ahead of the music, and the music's volume (the browser keeps the tab silent) */
   if(k==='tab'){ if(listenPlays()){
       const r=el('div','jam-sw'); r.appendChild(el('span', null, t('jam.ahead')));
@@ -110,7 +111,11 @@ function buildSheet(B, { el, seg }){
       const w=el('div','light-sl'); w.appendChild(el('p','light-lbl', t('jam.music')));
       const v=el('input'); v.type='range'; v.min='0'; v.max='1'; v.step='0.01'; v.value=String(prefs.music); v.id='jamMusicVol';
       v.oninput=()=>{ prefs.music=+v.value; setListenMusicVol(prefs.music); prefsSave(); }; w.appendChild(v); B.appendChild(w); }
-    else B.appendChild(el('p','light-note', t('jam.ahead.none'))); }
+    else B.appendChild(el('p','light-note', t('jam.ahead.none')));
+    /* JAM-9: the tab's music in the clips (on by default) — and a word about someone else's song in a post */
+    const r=el('div','jam-sw'); r.appendChild(el('span', null, t('jam.clipMusic')));
+    r.appendChild(seg([[true, t('jam.on')], [false, t('jam.off')]], !!prefs.clipMusic, v=>{ prefs.clipMusic=v; prefsSave(); setListenClipMusic(v); lightSheetShow('listen'); })); B.appendChild(r);
+    B.appendChild(el('p','light-note', t(prefs.clipMusic ? 'jam.clipMusic.note' : 'jam.clipMusic.offNote'))); }
   /* the live readout: what is heard now (rewritten in place on every change; never the sheet rebuilt) */
   const box=el('div','jam-read'), lvl=el('span','jam-read-lv'), keyV=el('b'), chV=el('b');
   const row=(label, v)=>{ const r=el('div','jam-read-row'); r.append(el('span', null, label), v); return r; };
@@ -145,6 +150,10 @@ function pulseTick(){ let v=0;
   if(prefs.rhythm!=='off' && listenKind()!=='off'){ const t=listenNow()-listenOutLat(), b=listenBeatAt(t);
     if(b){ const since= t>=b.prev ? t-b.prev : t-(b.prev-b.period); if(since>=0 && since<JAM.pulseS) v=1-since/JAM.pulseS; } }
   setLightPulse(v); const on=v>0; if(on!==pulseOn){ pulseOn=on; const d=$('jamPillDot'); if(d) d.classList.toggle('jam-beat', on); } }
+/* JAM-8: what the lesson's Part 3 reads — listening, the chord heard, whether a sounding note is the chord's or a dimmed one */
+function jamLearnLook(){ const S=listenState(), on=listenKind()!=='off', ch= on && S.chord ? chordPcs(S.chord) : null, dim= ch ? dimmedPcs(prefs.help, ch) : [];
+  return { listening:on, chord:!!ch, chordKey: ch ? S.chord.root+':'+S.chord.type : '', glow: !!ch && ownPcs.some(p=>ch.includes(p)), dim: ownPcs.some(p=>dim.includes(p)),
+    nodim: prefs.help==='free', level: prefs.help }; }
 /* the card that asks once what to listen to (after the lesson, when nothing else is open) */
 function askShow(){ asking=true; $('jamAskTab').hidden=!tabAudioOffered(); $('jamAskMic').hidden=!micOffered(); $('jamAsk').hidden=false; }
 function askClose(){ asking=false; $('jamAsk').hidden=true; prefs.asked=true; prefsSave(); }
@@ -157,17 +166,22 @@ function frame(now, hands){
   if(pill.hidden===show) pill.hidden=!show;
   pulseTick(); levelPaint(); if(readout && now-readT>=200){ readT=now; if(lightSheetKind()==='listen') readout(); else readout=null; }
   if(pending && (!sounding || now-pending.since>=JAM.fieldWaitMs)) applyNow();
+  /* JAM-8: Part 3 of the lesson, once, a moment after Jam first listens — when nothing else is open */
+  if(learnAt && listenKind()==='off') learnAt=0;
+  else if(learnAt && now>=learnAt && !learnOn() && !lightSheetOpen() && !homeCardOpen() && !clipBusy() && !asking && !lightCalBusy()){ learnAt=0; if(learnJamDue()) learnBegin('jhear'); }
   if(!PROBE && !prefs.asked && !asking && lightStarted() && now-startedAt>=JAM.askAfterMs && listenKind()==='off' && !learnOn() && !lightSheetOpen() && !homeCardOpen() && !clipBusy() && !lightCalBusy()) askShow();
 }
 export function jamWire(fill){
   prefsLoad();   // a paused following still hears the key (the pill names it, «held»); only the field stays
   lightNoteHelpSet(helpNote, helpOff); setHelpLevel(prefs.help);
-  setListenAhead(prefs.ahead); setListenMusicVol(prefs.music);   // JAM-5
+  setListenAhead(prefs.ahead); setListenMusicVol(prefs.music); setListenClipMusic(prefs.clipMusic);   // JAM-5; JAM-9
   setListenRhythm(prefs.rhythm!=='off'); lightNoteSnapSet(snapAt, listenNow);   // JAM-6   // JAM-3: every sounding note passes the Help
   setListenOwn(()=>ownPcs);   // a microphone hears Jam too: its own notes are taken out of what is heard (JAM-2)
   lightSheetAdd('listen', 'jam.listen', buildSheet);
   lightOnManualPick(()=>{ if(!prefs.follow) return; prefs.follow=false; pending=null; prefsSave(); paint(); if(listenKind()!=='off') toast(t('jam.paused')); });
-  onHeard(ev=>{ if(ev.key || ev.mode) schedule(); if(ev.tune) tuneNow(); if(ev.chord || ev.start || ev.stop) glowSync(); paint(); });
+  learnJamSet(jamLearnLook);   // JAM-8
+  onHeard(ev=>{ if(ev.start && !PROBE && listenKind()!=='off' && !learnOn() && learnJamDue()) learnAt=performance.now()+JAM.learnAfterMs;
+    if(ev.key || ev.mode) schedule(); if(ev.tune) tuneNow(); if(ev.chord || ev.start || ev.stop) glowSync(); paint(); });
   $('jamPill').onclick=()=>lightSheetShow('listen'); $('jamListenBtn').onclick=()=>lightSheetShow('listen');
   $('jamAskMic').onclick=()=>{ askClose(); jamListen('mic'); }; $('jamAskTab').onclick=()=>{ askClose(); jamListen('tab'); }; $('jamAskLater').onclick=askClose;
   addEventListener('keydown', e=>{ if(asking && e.key==='Escape') askClose(); });

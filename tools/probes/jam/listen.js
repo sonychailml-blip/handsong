@@ -14,7 +14,7 @@
 import { scaleId, tonic, aRef } from '../../../core/state.js';
 import { AC } from '../../../core/audio.js';
 import { t } from '../../../core/i18n.js';
-import { listenFeedDbg, listenResetDbg, listenState, listenKind, listenPlaysDbg, listenBeatFeedDbg, listenBeatResetDbg, listenBeatAt, listenNow, LISTEN } from '../../../apps/jam/listen.js';
+import { listenFeedDbg, listenResetDbg, listenState, listenKind, listenPlaysDbg, listenBeatFeedDbg, listenBeatResetDbg, listenBeatAt, listenNow, listenClipAudio, listenTabDbg, setListenClipMusic, LISTEN } from '../../../apps/jam/listen.js';
 import { jamDbg, jamPrefsDbg, jamSnapDbg, keyLabel, scaleFor, FIELD_SCALES, modeLabel } from '../../../apps/jam/jam.js';
 import { applyHeard, setA4, lightControlsOpenDbg } from '../../../apps/jam/controls.js';
 import { lightGlowV } from '../../../apps/jam/draw.js';
@@ -107,6 +107,16 @@ export async function checkJamListen(){
       lightControlsOpenDbg('listen'); const rs=[...document.querySelectorAll('#lightSheetBody .light-seg')].find(g=>[...g.querySelectorAll('button')].some(x=>x.textContent===t('jam.rhythm.snap')));
       if(!rs || rs.querySelectorAll('button').length!==3) miss('the sheet has no Rhythm with three choices'); lightControlsOpenDbg(null);
     }finally{ jamPrefsDbg({ rhythm:'off' }); listenBeatResetDbg(false); } }
+    /* 3f — JAM-9: the tab's music in the clip (a 440 Hz tone stands for the tab): the mixed track carries it; CONTROLS: no tab, the switch off */
+    { const osc=AC.createOscillator(); osc.frequency.value=440; osc.start(); let tap=null, m=null, src=null, an=null; try{ tap=AC.createMediaStreamDestination();   // stands for the recording tap (its stream only)
+      if(listenClipAudio(tap.stream)!==null) miss('CONTROL clip music: a mix made with no tab');
+      listenTabDbg(osc); m=listenClipAudio(tap.stream);
+      if(!m || m.stream.getAudioTracks().length!==1) miss('clip music: a tab heard, the clip got no mixed sound');
+      else{ src=AC.createMediaStreamSource(m.stream); an=AC.createAnalyser(); an.fftSize=2048; src.connect(an); const d=new Float32Array(an.frequencyBinCount), k=Math.round(440/(AC.sampleRate/2048));
+        const heard=await until(()=>{ an.getFloatFrequencyData(d); return d[k]>-50; }, 2000); if(!heard) miss(`clip music: the tab's tone is not in the clip's sound (${d[k].toFixed(1)} dB at 440 Hz)`); }
+      lightControlsOpenDbg('listen'); if(![...document.querySelectorAll('#lightSheetBody .jam-sw span')].some(x=>x.textContent===t('jam.clipMusic'))) miss('the sheet has no «Music in clips» while a tab is heard'); lightControlsOpenDbg(null);
+      setListenClipMusic(false); if(listenClipAudio(tap.stream)!==null) miss('CONTROL clip music off: the tab still mixed in');
+    }finally{ setListenClipMusic(jamDbg().prefs ? jamDbg().prefs.clipMusic!==false : true); if(src) src.disconnect(); if(m) m.dispose(); listenTabDbg(null); osc.stop(); osc.disconnect(); } }
     /* 4 — a key picked by hand pauses the following; CONTROL: C major heard then does not move the field */
     lightControlsOpenDbg('key'); const kb=document.querySelectorAll('#lightSheetBody .light-keys button'); kb[2].click(); lightControlsOpenDbg(null);
     if(jamDbg().prefs.follow!==false) miss('a key picked by hand did not pause the following');

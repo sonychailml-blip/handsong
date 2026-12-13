@@ -100,3 +100,20 @@ Tree hashes before: apps/jam dc37cf7ec965648b (core 5e0a0d4c327effbe …). After
   A first attack on a muted cell stays silent (unchanged).
 - Checks: static PASSED; `probe-data` PASS; «JAM listening» + the slide (E → F over C keeps E; over an F chord, F itself; the old code gave
   F muted — the row fails on it); Jam browser suite PASS.
+
+# JAM-8 (JAM track, 2026-12-13): the lesson's Part 3 — playing with music
+Tree hashes before: apps/jam 07efcda8d7a7232e (core 5e0a0d4c327effbe …). After (with JAM-9): apps/jam 909b10931e39b462; core, full, night, light, space unchanged.
+- The founder: «yes, lessons». `learnlaw.js`: `LEARN.jam` steps jhear → jglow → jfollow → jdim (skipped when the Help is Free) → jend; `x.jam`
+  input; listening stopped ends it; no step but the first holds > 40 s. `learn.js`: `learnJamSet` (jam.js gives `jamLearnLook`; no import of
+  jam.js), `learnJamDue`, Part 3's own mark `handsong.jamLearn`, `jamText` (its line, count, dots). `jam.js`: starts it once 2.5 s after the first
+  listening (nothing else open) and from the sheet's «How to play with the music» (`controls.js lightSheetHide`). 16 keys × 8 languages (K8).
+- Checks: «LIGHT in-play lesson» + Part 3 (the actor's order, Free skips jdim, three CONTROLS hold, no chord → help, listening stopped → end;
+  the page's line is Jam's text, its mark its own, Light's untouched); a mutation (jdim always skipped) made the row fail. `jam-snap` shot 7.
+
+# JAM-9 (JAM track, 2026-12-13): the tab's music in clips
+- The founder: «the music too, not only our playing». `listen.js listenClipAudio(tapStream)`: the tap's stream + the tab's music as heard
+  (Jam's delayed copy, or the raw tab the browser plays) through two MediaStream sources into a safety limiter (−3 dB, 20:1) → one track;
+  `setListenClipMusic` (pref `clipMusic`, on), `setListenDuck` (a duck gain after the music: silent while the clip's card plays). `clip.js` uses
+  them; never a microphone. Sheet: «Music in clips» + a note on someone else's song in a post (K9, 3 keys × 8 languages).
+- Checks: «JAM listening» step 3f (a 440 Hz tone as the tab: the mixed track carries it within 2 s; CONTROLS: no tab, the switch off); a
+  mutation (the music not connected) made the row fail. A real tab and a real clip: the founder's check.

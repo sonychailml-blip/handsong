@@ -71,6 +71,9 @@ Vercel → Add New Project → this repository:
   browser's controls under reduced motion. Loops `apps/site/video/play-{hero,fx,theremin,hold}.mp4` (12 s, cut from our published clips) +
   posters, link picture `img/play-og.jpg` (= Light's og.jpg); register «site-play-loops». The guide's «first start» now describes the
   in-play lesson (LIGHT-32), not the old cards. Checks: site-check (captures `tools/.out/site-21/`), licences, static, data PASS.
+- `SITE-23` (2026-12-13, the founder: «a card on handsong.app»): Handsong Jam's card on the home page, second (badge New, «Play» → https://jam.handsong.app,
+  no page yet); picture `jam-card.*` = Jam's start screen (`node tools/site-images.mjs --only jam`); five cards → three, then two on a wide screen
+  (`site.css`); link register `link-site-apps` + Jam. site-check PASS.
 - `SITE-22` (2026-12-13, the founder: «do as you think right» — the guide and songs pages looked older than /play/): `/guide/` and `/songs/` now
   built by `tools/site/play-pages.mjs` in /play/'s look (`space.css` + `play.css`, body `sp pl`), one header for the three pages (the current one
   marked). Guide: a short hero with the contents as pills, sections with a screenshot two-column and alternating, text-only sections narrow, the

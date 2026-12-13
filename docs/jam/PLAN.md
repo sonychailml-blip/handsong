@@ -39,7 +39,7 @@ a short toast «Now in E♭ major».
   switched off at once and never read. Phones cannot share a tab (the option is not shown there). System sound / other apps: not possible from
   a web page in general (Chrome on Windows can offer «the whole screen + system audio» — the same button covers it when the browser offers it).
 - **Privacy (rule #33):** the sound goes into an analyser — never recorded, never stored, never sent. Since JAM-5 a tab's sound may also be
-  played to the speakers by Jam itself (Ahead, below); a microphone never is, and the tab's sound never enters Jam's clips.
+  played to the speakers by Jam itself (Ahead, below); a microphone never is. Since JAM-9 a clip the person records carries the tab's music (a switch, on by default); never a microphone.
   The start card says so in all eight languages.
 
 ## What the person sees
@@ -86,4 +86,6 @@ a short toast «Now in E♭ major».
   output latency). Pulse: the chord's glow swells for 0.15 s on each beat as heard, the pill's dot too. On the beat: a note started up to
   0.12 s before a half beat waits for it (a theremin never; a note released before its start sounds 50 ms). Synthetic drum songs 75–170 BPM,
   swing, a tempo change: 97–100 % of beats predicted within 40 ms (170 may read as 85: every other beat).
-- Not done: remembering the chord cycle (the founder: no). A real-music test set; its own share picture and a site card.
+- **JAM-7** Mute never breaks a sliding finger. **JAM-8** the lesson's Part 3 «playing with music». **JAM-9** the tab's music in clips.
+  **SITE-23** Jam's card on handsong.app. The whole picture: `HOW-IT-WORKS.md`.
+- Not done: remembering the chord cycle (the founder: no). A real-music test set; its own share picture and a site page.

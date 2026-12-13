@@ -3,6 +3,7 @@
 Handsong Light that **hears the music** around it (a microphone, or a browser tab's sound) and keeps its note field in that music's key, so
 whatever the hands touch fits. Begun as a copy of `apps/light/` (JAM-1); Light, Full, Night and Space do not change because of it.
 
+**A new session: read `docs/jam/HOW-IT-WORKS.md` first** (every file, the data flow, the numbers, checks, deploy, the founder's decisions).
 Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, modulation, sources, privacy), `docs/jam/WORK-LOG.md`.
 
 ## What is Jam's own (everything else is Light's code, copied)
@@ -34,8 +35,11 @@ Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, 
 - `JAM-5` (2026-12-13): Ahead — Jam plays a shared tab itself 0.4 s late and tells what it hears so it shows as heard; Music volume.
 - `JAM-6` (2026-12-13): Rhythm (off by default): the beat heard (`pure/beat.js`), a pulse on the chord's glow, notes snapped onto the beat.
 - `JAM-7` (2026-12-13): «Mute»: a finger sliding onto a muted note keeps sounding the note it came from, until that note may sound.
+- `JAM-8` (2026-12-13): the lesson's Part 3 «playing with music» (once, at the first listening; and from the Listen sheet).
+- `JAM-9` (2026-12-13): clips carry the tab's music (switch «Music in clips», on); the live music ducked while a clip's card plays.
+- `SITE-23` (2026-12-13): Jam's card on handsong.app (5 cards: three, then two).
 
 ## Open (the founder decides)
 1. The publish (above).
 2. Test with real music: a phone microphone near a speaker; a YouTube tab in Chrome on a computer; a modal song; a song that changes key.
-3. Next: the founder's real-music test of JAM-4…6 (chords, Ahead on a YouTube tab, Rhythm) (`PLAN.md` «Next»).
+3. The founder tested real music (2026-12-13): «guesses fine»; chords change often on busy music — accepted. Next ideas: `HOW-IT-WORKS.md` §14.

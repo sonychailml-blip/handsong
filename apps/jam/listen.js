@@ -5,7 +5,8 @@
    JAM-5 — AHEAD: a tab's sound is asked WITHOUT the browser playing it (suppressLocalAudioPlayback); Jam plays it to the speakers itself,
    `aheadS` late, so the hearing runs ahead of what the person hears and the chord is known as it sounds. What is heard is told `aheadS − leadS`
    late (the hearing's own typical delay is leadS). A browser that ignores the request plays the tab itself: then Jam plays nothing (no echo).
-   The tab's sound goes only to the speakers — never into Jam's clips. A microphone is never played.
+   A microphone is never played. JAM-9 (the founder): a clip carries the tab's music as heard (`listenClipAudio`; a switch, on by default) — a
+   microphone's sound never goes into a clip; while the clip's card plays, the live music is ducked (`setListenDuck`).
    JAM-6 — THE BEAT (an option, off by default): a second, small analyser read a hundred times a second gives the onset strength (pure/beat.js);
    beats are told on the SCHEDULE timeline (the audio context's clock, where a note scheduled at T is heard T + outputLatency later). */
 import { AC } from '../../core/audio.js';
@@ -15,7 +16,7 @@ import { BEAT, fluxOf, beatNew, beatStep, beatReset, nextBeat, beatBpm } from '.
 
 export const LISTEN=Object.freeze({ fft:16384, stepMs:100, levelFloorDb:-90, aheadS:0.4, leadS:0.3, fadeS:0.04, beatFft:1024, beatMs:10, micInS:0.01 });
 let stream=null, srcNode=null, an=null, sink=null, buf=null, timer=0, last=0, kind='off', S=hearNew(), level=-120, err=null;
-let ahead=true, musicVol=0.8, plays=false, dl=null, music=null;   // JAM-5: the tab played by Jam
+let ahead=true, musicVol=0.8, plays=false, dl=null, music=null, duckG=null, ducked=false, clipMusic=true;   // JAM-5: the tab played by Jam; JAM-9: its duck, clips
 const lagT=new Set();
 let rhythm=false, anB=null, bufB=null, prevB=null, timerB=0;
 const SB=beatNew(BEAT);
@@ -30,6 +31,20 @@ export function setListenAhead(on){ ahead=!!on; if(!dl) return; const t=AC.curre
   music.gain.cancelScheduledValues(t); music.gain.setValueAtTime(music.gain.value, t); music.gain.linearRampToValueAtTime(0, t+f);
   dl.delayTime.setValueAtTime(ahead ? LISTEN.aheadS : 0, t+f); music.gain.linearRampToValueAtTime(musicVol, t+2*f); if(!ahead) unlag(); }
 export function setListenMusicVol(v){ musicVol=Math.max(0, Math.min(1, +v||0)); if(music){ const t=AC.currentTime; music.gain.cancelScheduledValues(t); music.gain.setTargetAtTime(musicVol, t, 0.03); } }
+/* JAM-9: a clip's sound = Jam's own (the recording tap's stream) + the tab's music as the person hears it (Jam's delayed copy, or the tab as the
+   browser plays it), summed under a safety limiter (two full-scale sources must not clip the file); null — nothing to add (no tab, the switch off).
+   Both enter through stream sources, so they keep their alignment. Never a microphone. */
+export const setListenClipMusic=on=>{ clipMusic=!!on; };
+export function listenClipAudio(tapStream){
+  if(!clipMusic || kind!=='tab' || !srcNode || !tapStream) return null;
+  const mix=AC.createMediaStreamDestination(), lim=AC.createDynamicsCompressor(), a=AC.createMediaStreamSource(tapStream), mt=AC.createMediaStreamDestination();
+  lim.threshold.value=-3; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.002; lim.release.value=0.15;
+  const from= plays ? music : srcNode; from.connect(mt); const b=AC.createMediaStreamSource(mt.stream);
+  a.connect(lim); b.connect(lim); lim.connect(mix);
+  return { stream:mix.stream, dispose:()=>{ try{ from.disconnect(mt); }catch(e){} try{ a.disconnect(); b.disconnect(); lim.disconnect(); }catch(e){} } };
+}
+/* JAM-9: the live music silent while a clip's card plays (only a tab Jam plays itself can be ducked) */
+export function setListenDuck(on){ ducked=!!on; if(duckG){ const t=AC.currentTime; duckG.gain.cancelScheduledValues(t); duckG.gain.setTargetAtTime(ducked ? 0 : 1, t, 0.04); } }
 /* what was last told (while ahead, listenState() answers it: the hearing itself runs lag seconds ahead of it) */
 const snapOf=()=>({ key:S.key, mode:S.mode, chord:S.chord, tuneC:S.tuneC });
 let told=snapOf();
@@ -92,7 +107,7 @@ export async function listenStart(k){
   const asked= (navigator.mediaDevices.getSupportedConstraints && navigator.mediaDevices.getSupportedConstraints().suppressLocalAudioPlayback)===true;
   /* only a TAB (a whole screen's sound holds Jam's own output: playing it back would echo) whose browser keeps it silent */
   if(at && surf==='browser' && (st.suppressLocalAudioPlayback===true || (st.suppressLocalAudioPlayback===undefined && asked))){ plays=true; dl=AC.createDelay(1); dl.delayTime.value= ahead ? LISTEN.aheadS : 0; music=AC.createGain(); music.gain.value=musicVol;
-    srcNode.connect(dl); dl.connect(music); music.connect(AC.destination); }
+    duckG=AC.createGain(); duckG.gain.value= ducked ? 0 : 1; srcNode.connect(dl); dl.connect(music); music.connect(duckG); duckG.connect(AC.destination); }
   buf=new Float32Array(an.frequencyBinCount); kind=k; last=0; hearReset(S); unlag(); beatWire();
   for(const t of stream.getAudioTracks()) t.addEventListener('ended', ()=>{ if(stream) listenStop(); }, { once:true });   // the person stopped sharing in the browser's bar
   timer=setInterval(()=>{ if(!document.hidden) step(); }, LISTEN.stepMs);
@@ -100,13 +115,15 @@ export async function listenStart(k){
 }
 export function listenStop(quiet){
   clearInterval(timer); timer=0; const r=rhythm; rhythm=false; beatWire(); rhythm=r;
-  try{ if(srcNode) srcNode.disconnect(); if(an) an.disconnect(); if(sink) sink.disconnect(); if(dl) dl.disconnect(); if(music) music.disconnect(); }catch(e){}
+  try{ if(srcNode) srcNode.disconnect(); if(an) an.disconnect(); if(sink) sink.disconnect(); if(dl) dl.disconnect(); if(music) music.disconnect(); if(duckG) duckG.disconnect(); }catch(e){}
   if(stream) for(const t of stream.getTracks()) t.stop();
-  stream=null; srcNode=null; an=null; sink=null; dl=null; music=null; plays=false; unlag(); level=-120; const was=kind; kind='off';
+  stream=null; srcNode=null; an=null; sink=null; dl=null; music=null; duckG=null; plays=false; unlag(); level=-120; const was=kind; kind='off';
   if(!quiet && was!=='off') tell({ stop:true });
 }
 /* probe only: one step on a given spectrum (dB), as if the analyser had it — the rows drive the same path without a microphone (the source reads 'feed') */
 export function listenFeedDbg(db, dt=0.1, own=false){ if(kind==='off'){ kind='feed'; tell({ start:true }); } const fr=frameOf(db, AC.sampleRate, aRef, HEAR), ev=hearStep(S, fr, dt, { own, lock }, HEAR); heard(ev); return ev; }
 export const listenResetDbg=()=>{ hearReset(S); unlag(); plays=false; if(kind==='feed'){ kind='off'; tell({ stop:true }); } };
 /* probe only: as if a tab were played by Jam (no sound): the lag of what is told applies to the feed */
+/* probe only: a node standing for a shared tab the browser plays (null: back to nothing) — the clip's mix is checked without a real tab */
+export const listenTabDbg=node=>{ if(node){ srcNode=node; kind='tab'; plays=false; } else if(kind==='tab' && !stream){ srcNode=null; kind='off'; } };
 export const listenPlaysDbg=v=>{ plays=!!v; if(!plays) unlag(); return listenLagS(); };   // the probe's «source» ('feed') ends with it
