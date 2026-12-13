@@ -20,3 +20,21 @@ After: core 5e0a0d4c327effbe (CORE-38: a pinned id and checker lines) · apps/ja
   Full `--quick` PASS (the first try hit its 3-min limit while another check ran: rerun once with `--limit-min 10`, 171 s); `smoke-paths --jam` PASS
   (repo, built, offline); `jam-snap` PASS (the fake microphone opened and heard; C major fed → C major pentatonic, the pill «C major · C»).
 - Docs: the DOC2 split check read 3 lines lost from earlier runs; their old wording restored to `archive/CLAUDE-DOC2-superseded.md`.
+
+# JAM-2 (JAM track, 2026-12-13): the glow that stays visible, any mode heard, own notes known, the Vercel project
+Tree hashes before: core 5e0a0d4c327effbe · apps/jam 356218dccc0a6992 · full 0148bb454440c3e3 · night 01e48ab7b26a947a · light eb45619885105c52 · space 8761dbbf0edd8879.
+After: apps/jam ec82ed7bd695c8de; core, full, night, light, space unchanged.
+- The founder (chat): the chord's glow is too faint and hidden by the amber of a played note; Jam must hear any mode (Dorian, Hungarian…), as exactly
+  as possible; a help that mutes or resolves clashing notes (JAM-3, both offered); a YouTube delay trick (JAM-4); rhythm as an option (JAM-5); no
+  memory of the chord cycle. Chosen of three drawn variants: «A — a frame».
+- Glow (`draw.js`): fits the chord = a teal frame + light teal fill, sounding = the amber fill inside it; the 4-note bands: teal pills on the chord's
+  notes, a band whose sounding note fits gets the frame. `boot.js`: `lightHandsShownDbg` (probe pictures only).
+- Hearing (`pure/hear.js`): the MODE — the note set by likelihood (ε 0.12) over a 20 s memory, the home by bass, chord, note and key profile; 16
+  scales; the blues form told apart by name; a modulation heard on a 6 s memory (its set held 5 s, the home by vote); a key change the mode does not
+  explain softens its memory. Own notes known (`jam.js` → `listen.js`, microphone only): their notes, fifths and thirds taken out of the frame.
+- Field (`jam.js`): the mode governs once heard (before: the key's major / minor); «Pentatonic» = the mode's safest five (`SAFE`), else the mode
+  whole; the pill names it («D Dorian», «Ре дорийский»). `listen.js` tells mode changes.
+- Vercel: project `handsong-jam` (HANDSONG_APP=jam, production branch `jam-release`, builds `jam-release` and `dev` only), jam.handsong.app attached
+  and verified. Not published (the founder pushes `dev:jam-release`).
+- Checks: static PASSED; data PASS (120); `jam-hear-check` PASS (13 rows, controls; clips by mode 16/16, by key 14/16; 5 seeds × 12 songs: 59/60 —
+  Phrygian dominant once read as double harmonic, one note apart); «JAM listening» PASS (+ D Dorian); `jam-snap` and `--glow` PASS.

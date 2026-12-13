@@ -8,12 +8,14 @@
    sheet (the source, the field, three switches, a live readout), a short toast when the key moves, and once a card that asks what to listen to.
    Kept on this device (namespaced): the field, the switches and whether the card was answered — never the source (a permission is asked by a tap). */
 import { tonic, scaleId, aRef } from '../../core/state.js';
-import { t, onLangChange } from '../../core/i18n.js';
+import { CUR, IVX, viewKey, scaleById } from '../../core/scales.js';
+import { L, t, lang, onLangChange } from '../../core/i18n.js';
 import { nsKey } from '../../core/storens.js';
 import { onLightFrame, onLightStart, lightStarted } from './boot.js';
 import { lightSheetAdd, lightSheetShow, lightSheetKind, lightSheetOpen, lightOnManualPick, applyHeard, setA4 } from './controls.js';
 import { setLightGlow } from './draw.js';
 import { keyNameIn } from './names.js';
+import { modeNameOf } from './modenames.js';
 import { spellScale } from './spelling.js';
 import { CHORDS, chordPcs } from './pure/hear.js';
 import { onHeard, listenStart, listenStop, listenKind, listenState, listenLevel, setListenOwn, listenTuned, tabAudioOffered, micOffered } from './listen.js';
@@ -24,10 +26,16 @@ import { lightCalBusy } from './calib.js';
 
 export const JAM=Object.freeze({ fieldWaitMs:3000, toastMs:3200, askAfterMs:1500, levelLo:-75, levelHi:-25 });
 export const FIELD_SCALES=Object.freeze({ penta:Object.freeze({ major:'major-penta', minor:'minor-penta' }), scale:Object.freeze({ major:'major', minor:'natural-minor' }) });
+/* JAM-2: the SAFEST notes of a heard mode (the «Pentatonic» choice): its pentatonic when all five lie inside it — none of them clashes with the
+   mode's own chords; the harmonic minor too (its ♭7 against the V chord's leading tone is the idiom's own «blue» note, and a minor song with a
+   major V reads as harmonic minor); a mode with no such pentatonic among Jam's scales (Hungarian minor, Phrygian dominant…) is shown whole */
+export const SAFE=Object.freeze({ major:'major-penta', lydian:'major-penta', mixolydian:'major-penta', 'major-penta':'major-penta',
+  'natural-minor':'minor-penta', dorian:'minor-penta', phrygian:'minor-penta', blues:'minor-penta', 'minor-penta':'minor-penta', 'harmonic-minor':'minor-penta' });
 const PREFS=nsKey('handsong.jamPrefs');
 const $=id=>document.getElementById(id);
 let prefs={ field:'penta', follow:true, tune:true, glow:true, asked:false };
 const PROBE=new URLSearchParams(location.search).has('probe');   // the runners' pages: the card only when a row asks for it
+const ownPcs=[];   // JAM-2: the pitch classes Jam's hands sound now (a microphone hears them: taken out of what is heard)
 let readT=0, pending=null, sounding=false, readout=null, toastT=0, pillText='', startedAt=0, asking=false;
 
 function prefsLoad(){ try{ const p=JSON.parse(localStorage.getItem(PREFS)||'null'); if(p && typeof p==='object') prefs={ ...prefs, ...p, field: p.field==='scale' ? 'scale' : 'penta' }; }catch(e){} }
@@ -37,22 +45,32 @@ function prefsSave(){ try{ localStorage.setItem(PREFS, JSON.stringify(prefs)); }
 export const scaleFor=(key, field=prefs.field)=> FIELD_SCALES[field==='scale' ? 'scale' : 'penta'][key.minor ? 'minor' : 'major'];
 export function keyLabel(key){ if(!key) return ''; const note=keyNameIn(key.tonic, key.minor ? 'natural-minor' : 'major') || String(key.tonic);
   return t(key.minor ? 'jam.minor' : 'jam.major').replace('{note}', note); }
+/* JAM-2: what the music is in — its MODE once heard (it governs: its notes are the song's), before that the key's major / minor.
+   { tonic, id (a Jam scale id), label } or null */
+export function heardHome(S=listenState()){
+  if(S.mode) return { tonic:S.mode.tonic, id:S.mode.id, label:modeLabel(S.mode) };
+  return S.key ? { tonic:S.key.tonic, id: S.key.minor ? 'natural-minor' : 'major', label:keyLabel(S.key) } : null; }
+export function modeLabel(md){ if(md.id==='major' || md.id==='natural-minor') return keyLabel({ tonic:md.tonic, minor:md.id==='natural-minor' });
+  const note=keyNameIn(md.tonic, md.id) || String(md.tonic), sc=scaleById(md.id); let name=modeNameOf(md.id) || (sc ? L(sc.name) : md.id);
+  if(lang!=='en' && lang!=='de') name=name.charAt(0).toLowerCase()+name.slice(1);   // «D Dorian», «Ре дорийский», «Re dórico»
+  return note+' '+name; }
+export const fieldFor=(h, field=prefs.field)=> field==='scale' ? h.id : (SAFE[h.id] || h.id);
 /* a chord's name in the heard key's spelling (its harmonic chromatic names: in C, B♭ not A♯) */
 export function chordLabel(ch, key){ if(!ch) return ''; const k= key ? key.tonic : ch.root, sp=spellScale('chromatic', [], k), st=((ch.root-k)%12+12)%12;
   const root= sp ? sp.names.get(st) : String(ch.root); return root+CHORDS[ch.type].suffix; }
 
 /* ── the field follows the key ── */
-function want(){ const S=listenState(); if(!prefs.follow || !S.key) return null; return { tonic:S.key.tonic, id:scaleFor(S.key), key:S.key }; }
+function want(){ const h=heardHome(); if(!prefs.follow || !h) return null; return { tonic:h.tonic, id:fieldFor(h), label:h.label }; }
 function schedule(now=performance.now()){ const w=want(); pending= w && (w.tonic!==tonic || w.id!==scaleId) ? { ...w, since:now } : null; }
-function applyNow(){ const p=pending; pending=null; if(!p) return false; applyHeard(p.tonic, p.id); toast(t('jam.now').replace('{key}', keyLabel(p.key))); return true; }
+function applyNow(){ const p=pending; pending=null; if(!p) return false; applyHeard(p.tonic, p.id); toast(t('jam.now').replace('{key}', p.label)); return true; }
 function tuneNow(){ const S=listenState(); if(!prefs.tune || !S.tuneC) { listenTuned(); return; } const hz=setA4(aRef*Math.pow(2, S.tuneC/1200)); listenTuned(); toast(t('jam.tuned').replace('{hz}', String(hz))); }
 
 /* ── what the person sees ── */
 function toast(s){ const e=$('jamToast'); if(!e) return; e.textContent=s; e.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ e.hidden=true; }, JAM.toastMs); }
 function line(){ const kind=listenKind(), S=listenState();
   if(kind==='off') return t('jam.pill.off');
-  if(!S.key) return t('jam.pill.wait');
-  const k=keyLabel(S.key), c= prefs.glow && S.chord ? chordLabel(S.chord, S.key) : '';
+  const h=heardHome(S); if(!h) return t('jam.pill.wait');
+  const k=h.label, c= prefs.glow && S.chord ? chordLabel(S.chord, h) : '';
   return (prefs.follow ? k : t('jam.pill.held').replace('{key}', k)) + (c ? ' · '+c : ''); }
 function paint(){ const s=line(); if(s!==pillText){ pillText=s; for(const id of ['jamPillText','jamListenText']){ const e=$(id); if(e) e.textContent=s; } }
   const on=listenKind()!=='off'; for(const id of ['jamPill','jamListenBtn']){ const e=$(id); if(e) e.classList.toggle('on', on); }
@@ -83,7 +101,7 @@ function buildSheet(B, { el, seg }){
   const row=(label, v)=>{ const r=el('div','jam-read-row'); r.append(el('span', null, label), v); return r; };
   box.append(el('p','light-lbl', t('jam.hear')), row(t('jam.key'), keyV), row(t('jam.chord'), chV), lvl); B.appendChild(box);
   readout=()=>{ const S=listenState(), off=listenKind()==='off';
-    keyV.textContent= off ? '—' : S.key ? keyLabel(S.key) : t('jam.hear.none'); chV.textContent= off || !S.chord ? '—' : chordLabel(S.chord, S.key);
+    const h=heardHome(S); keyV.textContent= off ? '—' : h ? h.label : t('jam.hear.none'); chV.textContent= off || !S.chord ? '—' : chordLabel(S.chord, h);
     lvl.style.setProperty('--jam-lv', String(off ? 0 : level01())); };
   readout();
   B.appendChild(el('p','light-lbl', t('jam.notes')));
@@ -100,6 +118,8 @@ function askClose(){ asking=false; $('jamAsk').hidden=true; prefs.asked=true; pr
 
 function frame(now, hands){
   sounding=hands.some(h=>h.play && h.pinch);
+  ownPcs.length=0; if(sounding){ const s=CUR(), iv=IVX(s), k=viewKey(s), add=d=>{ if(d!=null && iv[d]!=null){ const p=((k+iv[d])%12+12)%12; if(!ownPcs.includes(p)) ownPcs.push(p); } };
+    for(const h of hands) if(h.play && h.pinch){ if(h.fn==='therm') add(h.deg); else for(const n of Object.values(h.fing||{})) add(n.deg); } }
   const pill=$('jamPill'), ctlOn=$('lightCtl').classList.contains('on'), show=lightStarted() && !ctlOn && !asking;
   if(pill.hidden===show) pill.hidden=!show;
   levelPaint(); if(readout && now-readT>=200){ readT=now; if(lightSheetKind()==='listen') readout(); else readout=null; }
@@ -108,10 +128,10 @@ function frame(now, hands){
 }
 export function jamWire(fill){
   prefsLoad();   // a paused following still hears the key (the pill names it, «held»); only the field stays
-  setListenOwn(()=>sounding);   // a microphone hears Jam too: while a hand sounds, the music counts less
+  setListenOwn(()=>ownPcs);   // a microphone hears Jam too: its own notes are taken out of what is heard (JAM-2)
   lightSheetAdd('listen', 'jam.listen', buildSheet);
   lightOnManualPick(()=>{ if(!prefs.follow) return; prefs.follow=false; pending=null; prefsSave(); paint(); if(listenKind()!=='off') toast(t('jam.paused')); });
-  onHeard(ev=>{ if(ev.key) schedule(); if(ev.tune) tuneNow(); if(ev.chord || ev.start || ev.stop) glowSync(); paint(); });
+  onHeard(ev=>{ if(ev.key || ev.mode) schedule(); if(ev.tune) tuneNow(); if(ev.chord || ev.start || ev.stop) glowSync(); paint(); });
   $('jamPill').onclick=()=>lightSheetShow('listen'); $('jamListenBtn').onclick=()=>lightSheetShow('listen');
   $('jamAskMic').onclick=()=>{ askClose(); jamListen('mic'); }; $('jamAskTab').onclick=()=>{ askClose(); jamListen('tab'); }; $('jamAskLater').onclick=askClose;
   addEventListener('keydown', e=>{ if(asking && e.key==='Escape') askClose(); });

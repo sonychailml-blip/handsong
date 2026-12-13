@@ -10,7 +10,7 @@ export const LISTEN=Object.freeze({ fft:16384, stepMs:100, levelFloorDb:-90 });
 let stream=null, srcNode=null, an=null, sink=null, buf=null, timer=0, last=0, kind='off', S=hearNew(), level=-120, err=null;
 let ownNow=()=>false, lock=false;
 const subs=[];
-export const onHeard=f=>{ subs.push(f); };   // f(ev, state) after every step that changed something (key, chord, tune), and on start / stop
+export const onHeard=f=>{ subs.push(f); };   // f(ev, state) after every step that changed something (key, chord, tune, mode — JAM-2), and on start / stop
 const tell=ev=>{ for(const f of subs){ try{ f(ev, S); }catch(e){ console.warn('[jam] a listener failed', e); } } };   // eslint-disable-line no-console
 export const listenKind=()=>kind, listenState=()=>S, listenLevel=()=>level, listenError=()=>err;
 export const setListenOwn=f=>{ ownNow= typeof f==='function' ? f : ()=>false; };   // Jam's own notes sounding now (a microphone hears them too)
@@ -25,7 +25,7 @@ function step(){
   an.getFloatFrequencyData(buf);
   const fr=frameOf(buf, AC.sampleRate, aRef, HEAR); level= fr.top>-200 ? fr.top : -120;
   const ev=hearStep(S, fr, dt, { own: kind==='mic' && ownNow(), lock }, HEAR);
-  if(ev.key || ev.chord || ev.tune) tell(ev);
+  if(ev.key || ev.chord || ev.tune || ev.mode) tell(ev);
 }
 const RAW={ echoCancellation:false, noiseSuppression:false, autoGainControl:false };
 /* start listening to 'mic' or 'tab' (call it from the person's tap: a tab's choice needs one). Resolves to null, or the reason in a word:
@@ -57,5 +57,5 @@ export function listenStop(quiet){
   if(!quiet && was!=='off') tell({ stop:true });
 }
 /* probe only: one step on a given spectrum (dB), as if the analyser had it — the rows drive the same path without a microphone (the source reads 'feed') */
-export function listenFeedDbg(db, dt=0.1, own=false){ if(kind==='off'){ kind='feed'; tell({ start:true }); } const fr=frameOf(db, AC.sampleRate, aRef, HEAR), ev=hearStep(S, fr, dt, { own, lock }, HEAR); if(ev.key || ev.chord || ev.tune) tell(ev); return ev; }
+export function listenFeedDbg(db, dt=0.1, own=false){ if(kind==='off'){ kind='feed'; tell({ start:true }); } const fr=frameOf(db, AC.sampleRate, aRef, HEAR), ev=hearStep(S, fr, dt, { own, lock }, HEAR); if(ev.key || ev.chord || ev.tune || ev.mode) tell(ev); return ev; }
 export const listenResetDbg=()=>{ hearReset(S); if(kind==='feed'){ kind='off'; tell({ stop:true }); } };   // the probe's «source» ('feed') ends with it

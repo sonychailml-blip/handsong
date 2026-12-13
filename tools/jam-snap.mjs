@@ -4,8 +4,8 @@
    level moves); then the microphone stopped and a C major progression fed through the app's own hearing step (the probe's spectra): the pill
    names the key and chord, the field follows, the chord glows; the controls with Jam's line; the listening sheet. Every wait has an upper limit.
      node tools/jam-snap.mjs            laptop 1280×800 and phone 390×844
-     node tools/jam-snap.mjs --glow     JAM-2: the chord's glow in each variant (draw.js jamGlowStyleDbg), both fields, two notes drawn as played
-                                        (E: in the C chord, D: not) → tools/.out/jam2/glow-<viewport>-<field>-<variant>.png */
+     node tools/jam-snap.mjs --glow     JAM-2: the chord's glow (a teal frame) in both fields, two notes drawn as played (E: in the C chord, D: not)
+                                        → tools/.out/jam2/glow-<viewport>-<field>.png */
 import http from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -22,14 +22,13 @@ await mkdir(OUT, { recursive:true });
 const browser=await chromium.launch({ channel:'chrome', headless:true, args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding'] });
 let bad=0; const say=(ok, s)=>{ if(!ok) bad++; console.log(`[jam-snap] ${ok ? 'ok  ' : 'FAIL'} ${s}`); };
 const until=async (p, fn, arg, ms)=>{ const t0=Date.now(); while(Date.now()-t0<ms){ if(await p.evaluate(fn, arg).catch(()=>false)) return true; await new Promise(r=>setTimeout(r,200)); } return false; };
-const NAMES={ '0':'0 - as in JAM-1', a:'A - frame', b:'B - solid', c:'C - bar at the left' };
 /* JAM-2: C major, the C chord glowing; a hand drawn on E (in the chord) and one on D (not) — nothing sounds (boot's lightHandsShownDbg) */
 async function glowShots(p, name, shot){
   await p.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).applyHeard(0, 'major'); (await import('/apps/jam/draw.js')).setLightGlow(new Set([0,4,7])); });
-  for(const field of ['rect','rows']) for(const st of ['0','a','b','c']){
-    const r=await p.evaluate(async ([field, st, label])=>{ const Cn=await import('/apps/jam/controls.js'), D=await import('/apps/jam/draw.js'), B=await import('/apps/jam/boot.js'),
+  for(const field of ['rect','rows']){
+    const r=await p.evaluate(async field=>{ const Cn=await import('/apps/jam/controls.js'), B=await import('/apps/jam/boot.js'),
         Sc=await import('/core/scales.js'), St=await import('/core/state.js');
-      Cn.setField(field); D.jamGlowStyleDbg(st); const s=Sc.CUR(), pc=deg=>((Sc.viewKey(s)+Sc.IVX(s)[deg])%12+12)%12, want=[4,2], hands=[];
+      Cn.setField(field); const s=Sc.CUR(), pc=deg=>((Sc.viewKey(s)+Sc.IVX(s)[deg])%12+12)%12, want=[4,2], hands=[];
       if(Sc.rectGrid()){ const RL=Sc.rectLayout(), base=Sc.rectBase(St.rectOctReg('ld')), mid=Math.floor(RL.bands/2)-RL.regBands;
         for(const [wi, w] of want.entries()){ let best=null; const aim=mid+2*wi; for(let r=0;r<RL.bands-RL.regBands;r++) for(let f=0;f<RL.k;f++){ const g=r*RL.k+f, n=Sc.rectNoteAt(g,base); if(pc(n.deg)===w && (!best || Math.abs(r-aim)<Math.abs(best.r-aim))) best={ r, g, deg:n.deg, f }; }
           if(best) hands.push({ key:'h'+w, play:true, pinch:true, zone:'ld', fn:'note', fing:{ [best.f]:{ slot:best.g, deg:best.deg } }, lm:null }); } }
@@ -37,12 +36,10 @@ async function glowShots(p, name, shot){
       const pic=document.createElement('canvas'); pic.width=1280; pic.height=720; const g=pic.getContext('2d'), rg=g.createRadialGradient(640,330,40,640,360,760);   // a dim room, not the fake camera's green
       rg.addColorStop(0,'#6b5a4c'); rg.addColorStop(0.45,'#3a332d'); rg.addColorStop(1,'#16130f'); g.fillStyle=rg; g.fillRect(0,0,1280,720);
       g.fillStyle='#2a2420'; g.beginPath(); g.ellipse(640,330,120,150,0,0,Math.PI*2); g.fill(); g.fillRect(470,470,340,260);
-      B.lightHandsShownDbg(hands, pic);
-      let el=document.getElementById('jamGlowLabel'); if(!el){ el=document.createElement('div'); el.id='jamGlowLabel';
-        el.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99;padding:8px 14px;border-radius:999px;background:#000c;color:#fff;font:600 20px system-ui'; document.body.appendChild(el); }
-      el.textContent=label; return { rect:Sc.rectGrid(), hands:hands.length }; }, [field, st, NAMES[st]]);
-    await p.waitForTimeout(450); await shot(`${field}-${st}`);
-    say(r.hands===2 && r.rect===(field==='rect'), `${name} ${field} ${st}: two notes drawn`); }
+      B.lightHandsShownDbg(hands, pic); return { rect:Sc.rectGrid(), hands:hands.length }; }, field);
+    await p.waitForTimeout(450); await shot(field);
+    say(r.hands===2 && r.rect===(field==='rect'), `${name} ${field}: two notes drawn`); }
+  await p.evaluate(async ()=>{ (await import('/apps/jam/boot.js')).lightHandsShownDbg(null); });
 }
 try{
   for(const [name, vp] of [['laptop', { width:1280, height:800 }], ['phone', { width:390, height:844 }]]){

@@ -49,9 +49,23 @@ a short toast «Now in E♭ major».
 - Once, after the first lesson: a card «Play along with any music» — Listen with the microphone / Listen to a browser tab / Not now.
 - A key or scale picked by hand pauses the following (toast; «Follow the key» turns it back on).
 
-## Not done / later (ideas, by value)
-1. A real-music test set (songs with drums and voice) — the synthetic set and our own clips pass (14 of 16 clips exact; Für Elise reads as
-   E major for A minor, Ode to Joy as F♯ minor for D major — both share most notes with the right key).
-2. Modes beyond major / minor (Dorian, Mixolydian — a blues or a modal song); the profile has them, the hearing does not choose them yet.
-3. A beat (tempo) for later features (an arpeggio in time).
-4. Its own share picture and site page; its own address (jam.handsong.app).
+## JAM-2 — any mode, the glow that stays visible, own notes known (the founder, 2026-12-13)
+- **The mode** (a third layer, above the key): which notes the song uses and which is home — any of 16 of Jam's 12-note scales (major, natural
+  minor, the church modes but Locrian, harmonic / melodic minor and major, Phrygian dominant, Hungarian minor, double harmonic, blues, the two
+  pentatonics). The SET by likelihood over a 20 s memory (a scale's notes share 1 − ε of the music, the rest ε: a smaller set wins only when the
+  music really leaves notes out); the HOME by the bass, the chord most heard (its third), the note most heard, the key profile; a small prior for
+  the common modes. The blues form (major chords on I and IV, a minor third in the tune) is told apart by name. Once heard, the mode governs the
+  field; before it (≈ 10 s), the key's major / minor. A modulation: a 6 s memory whose best set (2+ notes apart) holds 5 s moves the mode (≈ 9.5 s).
+- **«Pentatonic — safest»** = the mode's pentatonic when all five lie in it (major, Lydian, Mixolydian → major pentatonic; minor, Dorian, Phrygian,
+  blues, harmonic minor → minor pentatonic); a mode without one (Hungarian minor, Phrygian dominant…) is shown whole — its notes are the song's.
+- **Own notes known** (a microphone): the notes Jam's hands sound now, their fifths and thirds, are taken out of what is heard.
+- **The glow** (the founder chose «a frame» of three): fits the chord = a teal frame + light fill; sounding = the amber fill inside it — both seen.
+- Measured: synthetic songs 12/12 (59/60 over five melodies), our clips 16/16 by mode (14/16 by the key alone).
+
+## Next (the founder's order, 2026-12-13)
+- **JAM-3 Help:** each chord splits the field's notes into chord notes, colours (9ths, 13ths) and «avoid» notes (a semitone above a chord note);
+  levels Free / Resolve (default: a held avoid note slides to the chord note below) / Mute / Chord only.
+- **JAM-4 Ahead for a tab:** Jam plays the tab's sound itself ≈ 0.4 s late (the tab muted by the browser), so it knows each chord before it is
+  heard; a «Music volume» slider; a switch. Not for a microphone.
+- **JAM-5 Rhythm** (an option, off by default): the beat heard, a pulse on the field, optionally notes nudged onto the beat.
+- Not done: remembering the chord cycle (the founder: no). A real-music test set; its own share picture and a site card.

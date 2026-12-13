@@ -3,7 +3,7 @@
      node tools/jam-hear-check.mjs --clips    also our own published clips (tools/.out/videos/published/<song>/…-land.mp4, decoded by ffmpeg),
                                               each against the key its song is set in (apps/light/songs.js) — a real-world reading, reported
    The synthetic part is also the data runner's row «JAM hearing» (tools/probe-data.mjs imports jamHearRows). Ends with a verdict line. */
-import { HEAR, frameOf, hearNew, hearStep, hearTuned, keyScores, CHORDS } from '../apps/jam/pure/hear.js';
+import { HEAR, frameOf, hearNew, hearStep, hearTuned, keyScores, CHORDS, MODES } from '../apps/jam/pure/hear.js';
 import { existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -32,6 +32,36 @@ function run(frames, o={}, H=HEAR){ const S=hearNew(), log=[]; let t=0, a4=440; 
   for(const db of frames){ const fr=frameOf(db, SR, a4, H); const ev=hearStep(S, fr, DT, o, H); t+=DT;
     if(ev.key) log.push({ t:+t.toFixed(1), key:keyName(S.key) }); if(ev.tune){ log.push({ t:+t.toFixed(1), tune:Math.round(S.tuneC) }); a4*=Math.pow(2, S.tuneC/1200); hearTuned(S); } }
   return { S, log }; }
+/* JAM-2: a song in a mode — a bass on each chord's root, the chord, and a melody walking the mode's notes (a new note every 0.4 s, by step or a
+   third, deterministic), so the song shows its whole set as music does. chords: [semitones from the tonic, the chord's steps] */
+const MAJ=[0,4,7], MIN=[0,3,7], DIM=[0,3,6], DOM=[0,4,7,10];
+function modeSong(tonic, iv, chords, rounds=3, secs=2, seed=21, a4=440){ const R=rng(seed), out=[]; let d=0;
+  for(let r=0;r<rounds;r++) for(const [root, ch] of chords){ const n=Math.round(secs/DT);
+    for(let i=0;i<n;i++){ if(i%4===0){ const st=[1,-1,2,-1,1,-2,1][Math.floor(R()*7)]; d=Math.max(0, Math.min(2*iv.length-1, d+st)); }
+      const mel=12*5+tonic+iv[d%iv.length]+12*Math.floor(d/iv.length);
+      const notes=[[12*3+tonic+root, 1.0], ...ch.map(x=>[12*4+tonic+root+x, 0.6]), [mel, 0.8]]; out.push(synthFrame(notes, a4, R)); } }
+  return out; }
+const modeName=m=> m ? NAMES[m.tonic]+' '+m.id : '—';
+function runMode(frames, o={}, H=HEAR){ const S=hearNew(), log=[]; let t=0;
+  for(const db of frames){ const ev=hearStep(S, frameOf(db, SR, 440, H), DT, o, H); t+=DT; if(ev.mode) log.push({ t:+t.toFixed(1), mode:modeName(S.mode) }); if(ev.key && o.keys) log.push({ t:+t.toFixed(1), key:keyName(S.key) }); }
+  return { S, log }; }
+const IV=id=>MODES.find(m=>m.id===id).iv;
+/* the songs: the mode wanted, its tonic, its chords (typical of it) */
+export { modeSong, runMode, IV };
+export const MODE_SONGS=[
+  ['C major', 'major', 0, [[0,MAJ],[5,MAJ],[7,DOM],[0,MAJ],[9,MIN],[5,MAJ],[7,MAJ],[0,MAJ]]],
+  ['A natural minor', 'natural-minor', 9, [[0,MIN],[5,MIN],[7,MIN],[0,MIN],[8,MAJ],[10,MAJ],[0,MIN],[3,MAJ]]],
+  ['D Dorian', 'dorian', 2, [[0,MIN],[5,MAJ],[0,MIN],[5,MAJ],[0,MIN],[2,MIN],[0,MIN],[5,MAJ]]],
+  ['G Mixolydian', 'mixolydian', 7, [[0,MAJ],[10,MAJ],[5,MAJ],[0,MAJ],[0,MAJ],[10,MAJ],[0,MAJ],[5,MAJ]]],
+  ['E Phrygian', 'phrygian', 4, [[0,MIN],[1,MAJ],[0,MIN],[10,MIN],[0,MIN],[1,MAJ],[3,MAJ],[0,MIN]]],
+  ['F Lydian', 'lydian', 5, [[0,MAJ],[2,MAJ],[0,MAJ],[2,MAJ],[0,MAJ],[7,MAJ],[0,MAJ],[2,MAJ]]],
+  ['A harmonic minor', 'harmonic-minor', 9, [[0,MIN],[5,MIN],[7,MAJ],[0,MIN],[0,MIN],[8,MAJ],[7,MAJ],[0,MIN]]],
+  ['E Phrygian dominant', 'phrygian-dominant', 4, [[0,MAJ],[1,MAJ],[0,MAJ],[5,MIN],[0,MAJ],[1,MAJ],[8,MAJ],[0,MAJ]]],
+  ['A Hungarian minor', 'hungarian-minor', 9, [[0,MIN],[11,MAJ],[0,MIN],[8,MAJ],[0,MIN],[11,MAJ],[6,DIM],[0,MIN]]],
+  ['C double harmonic', 'double-harmonic', 0, [[0,MAJ],[1,MAJ],[0,MAJ],[5,MIN],[0,MAJ],[1,MAJ],[11,MIN],[0,MAJ]]],
+  ['A blues', 'blues', 9, [[0,DOM],[5,DOM],[0,DOM],[7,DOM],[0,DOM],[5,DOM],[0,DOM],[7,DOM]]],
+  ['G major pentatonic', 'major-penta', 7, [[0,MAJ],[0,MAJ],[9,MIN],[0,MAJ],[0,MAJ],[9,MIN],[0,MAJ],[0,MAJ]]],
+];
 const C_MAJ=[[0,false],[5,false],[7,false,10],[0,false]], A_MIN=[[9,true],[2,true],[4,false],[9,true]], Eb_MAJ=[[3,false],[8,false],[10,false,10],[3,false]];
 
 export function jamHearRows(){
@@ -64,6 +94,30 @@ export function jamHearRows(){
   /* 8 — borrowed chords do not move the key: C major with a ♭VII (B♭) and a iv (Fm), two seconds each */
   { const { S, log }=run(play([[0,false],[5,false],[10,false],[0,false],[5,true],[0,false],[7,false,10],[0,false],[0,false],[5,false]],2));
     row('borrowed chords keep the key', S.key && S.key.tonic===0 && !S.key.minor && log.filter(x=>x.key).length===1, `key ${keyName(S.key)}, changes ${JSON.stringify(log)}`); }
+  /* 9 — JAM-2: the MODE of each song (its notes and its home), heard within the song (24–48 s), and never a wrong mode on the way */
+  { const got=[]; let okAll=true, worst=0;
+    for(const [name, id, tonic, chords] of MODE_SONGS){ const { S, log }=runMode(modeSong(tonic, IV(id), chords));
+      const ok= S.mode && S.mode.id===id && S.mode.tonic===tonic && log.length===1; if(!ok) okAll=false; if(log[0]) worst=Math.max(worst, log[0].t);
+      got.push(ok ? `${name} ✓ ${log[0].t}s` : `${name} ✗ → ${modeName(S.mode)} ${JSON.stringify(log)} top ${JSON.stringify(S.modeTop)}`); }
+    row('the mode of 12 songs', okAll, `${got.join('; ')}; the latest first mode at ${worst} s`); }
+  /* 10 — JAM-2: Jam's own notes KNOWN (a microphone hears them): a loud F♯ of Jam's own over a C major song does not make it Lydian */
+  { const R=rng(31), fr=modeSong(0, IV('major'), MODE_SONGS[0][3]).map((db,i)=>db);   // the song
+    const own=modeSong(0, IV('major'), MODE_SONGS[0][3]).map((_,i)=>synthFrame([[66, 1.6],[78, 1.2]], 440, R));   // Jam's own F♯ (loud)
+    const mix=fr.map((db,i)=>{ const o=new Float32Array(db.length); for(let k=0;k<db.length;k++) o[k]=20*Math.log10(Math.pow(10,db[k]/20)+Math.pow(10,own[i][k]/20)); return o; });
+    const a=runMode(mix, { own:[6] }).S, b=runMode(mix, {}).S;
+    row('own notes known are not heard', a.mode && a.mode.id==='major' && a.mode.tonic===0 && !(b.mode && b.mode.id==='major' && b.mode.tonic===0),
+      `with own F♯ known: ${modeName(a.mode)} (C major wanted); not known (the control): ${modeName(b.mode)}`); }
+  /* 11 — JAM-2: a modulation moves the mode too: 24 s of C major, then 30 s of E♭ major → the mode ends E♭ major, and never names a third one */
+  { const { S, log }=runMode([...modeSong(0, IV('major'), MODE_SONGS[0][3], 2), ...modeSong(3, IV('major'), MODE_SONGS[0][3], 2, 2, 23)]);
+    const named=log.map(x=>x.mode).filter(x=>x!=='—'), sw=log.find(x=>x.mode==='E♭ major');   // the change at 32 s: followed within 12 s
+    const ok= S.mode && S.mode.id==='major' && S.mode.tonic===3 && named.every(x=>x==='C major'||x==='E♭ major') && sw && sw.t<=44;
+    row('a modulation moves the mode', ok, `modes ${JSON.stringify(log)}`); }
+  /* CONTROLS (JAM-2) — the mode checks can fail: (d) no likelihood of the set (ε = 0.5: every set alike) misses D Dorian; (e) no home evidence
+     (every weight 0) misses the tonic of A natural minor (the same notes as C major) */
+  { const dor=MODE_SONGS[2], amin=MODE_SONGS[1];
+    const d=runMode(modeSong(dor[2], IV(dor[1]), dor[3]), {}, { ...HEAR, modeEps:0.5 }).S.mode, e=runMode(modeSong(amin[2], IV(amin[1]), amin[3]), {}, { ...HEAR, tonicW:{ bass:0, chord:0, chroma:0, kk:0 } }).S.mode;
+    const okD= !(d && d.id==='dorian' && d.tonic===2), okE= !(e && e.id==='natural-minor' && e.tonic===9);
+    row('CONTROLS (mode)', okD && okE, `ε = 0.5: ${modeName(d)} (D dorian would be wrong); no home evidence: ${modeName(e)} (A natural-minor would be wrong)`); }
   /* CONTROLS — the checks above can fail: (a) a shuffled key profile misses C major; (b) no hold (switch at once) flips more than once in the
      modulation; (c) the overtone discount off: the chord row's shapes still found (not a control) — instead a major third shifted to a minor one is heard as minor */
   { const SH={ major:[2.23,6.35,3.48,2.33,4.38,2.52,4.09,5.19,2.39,2.88,3.66,2.29], minor:KEY_SHUF };
@@ -91,15 +145,17 @@ async function clips(){ const { SONGS }=await import('../apps/light/songs.js'), 
     if(!want) continue; const f=readdirSync(path.join(dir,id)).find(x=>/-land\.mp4$/.test(x)); if(!f) continue;
     const r=spawnSync('ffmpeg',['-v','error','-i',path.join(dir,id,f),'-ac','1','-ar',String(SR),'-f','f32le','-'],{ maxBuffer:1<<30 }); if(r.status) continue;
     const pcm=new Float32Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length>>2), S=hearNew(), hop=Math.round(DT*SR), seen=[];
-    for(let i=0;i+FFT<=pcm.length;i+=hop){ const x=new Float64Array(FFT); for(let j=0;j<FFT;j++) x[j]=pcm[i+j]*W[j]; const ev=hearStep(S, frameOf(fftMag(x),SR,440), DT); if(ev.key) seen.push(`${(i/SR).toFixed(0)}s ${keyName(S.key)}`); }
+    for(let i=0;i+FFT<=pcm.length;i+=hop){ const x=new Float64Array(FFT); for(let j=0;j<FFT;j++) x[j]=pcm[i+j]*W[j]; const ev=hearStep(S, frameOf(fftMag(x),SR,440), DT); if(ev.key) seen.push(`${(i/SR).toFixed(0)}s ${keyName(S.key)}`); if(ev.mode) seen.push(`${(i/SR).toFixed(0)}s mode ${modeName(S.mode)}`); }
     const same=S.key && (S.key.tonic===want.tonic && S.key.minor===want.minor), rel=S.key && !same && ((S.key.minor ? (S.key.tonic+3)%12 : (S.key.tonic+9)%12)===want.tonic) && S.key.minor!==want.minor;
-    out.push({ name:id, ok:same||rel, exact:same, msg:`${keyName(want)} wanted → ${keyName(S.key)}${rel?' (its relative: the same notes)':''} · ${seen.join(', ')}` }); }
+    const M=S.mode && MODES.find(x=>x.id===S.mode.id), modeOk= !!M && S.mode.tonic===want.tonic && M.minor===want.minor;
+    out.push({ name:id, ok:same||rel, exact:same, modeOk, msg:`${keyName(want)} wanted (song: ${set ? set.scale : '?'}) → ${keyName(S.key)}${rel?' (its relative: the same notes)':''}; mode ${modeName(S.mode)} · ${seen.join(', ')}` }); }
   return out; }
 
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
   const rows=jamHearRows(); for(const r of rows) console.log(`  ${r.ok?'✓':'✗'} ${r.name}: ${r.msg}`);
   let bad=rows.filter(r=>!r.ok).length;
   if(process.argv.includes('--clips')){ const c=await clips(); for(const r of c) console.log(`  ${r.ok?(r.exact?'✓':'≈'):'✗'} clip ${r.name}: ${r.msg}`);
-    console.log(`[jam-hear] clips: ${c.filter(r=>r.exact).length} exact, ${c.filter(r=>r.ok&&!r.exact).length} relative, ${c.filter(r=>!r.ok).length} wrong of ${c.length} (a reading, not part of the verdict)`); }
+    console.log(`[jam-hear] clips by MODE (JAM-2; what the field follows): ${c.filter(r=>r.modeOk).length} of ${c.length} the right home and third`);
+    console.log(`[jam-hear] clips by key: ${c.filter(r=>r.exact).length} exact, ${c.filter(r=>r.ok&&!r.exact).length} relative, ${c.filter(r=>!r.ok).length} wrong of ${c.length} (a reading, not part of the verdict)`); }
   console.log(bad ? `[jam-hear] NOT A PASS — ${bad} of ${rows.length} rows` : `[jam-hear] PASS — ${rows.length} rows (synthetic, exact), controls caught`); process.exit(bad?1:0);
 }

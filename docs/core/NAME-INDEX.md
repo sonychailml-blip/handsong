@@ -23,7 +23,7 @@ SPLIT-2: the Full app's entry.
 
 ## apps/jam/boot.js
 LIGHT-3 — LIGHT'S OWN START AND FRAME LOOP (option B: no shared legacy UI).
-- const (7): `PROFILE`, `onLightFrame`, `onLightStart`, `lightStarted`, `setLightFace`, `lightBootDbg`, `lightDrawAlwaysDbg`
+- const (8): `PROFILE`, `onLightFrame`, `onLightStart`, `lightStarted`, `setLightFace`, `lightBootDbg`, `lightDrawAlwaysDbg`, `lightHandsShownDbg`
 - fn (4): `lightFit`, `flare`, `lightPlay`, `lightBoot`
 
 ## apps/jam/calib.js
@@ -77,8 +77,8 @@ LIGHT-22 — INSTALL HANDSONG (the founder: «people should be able to put it on
 
 ## apps/jam/jam.js
 JAM-1 — JAM'S LISTENING, ON THE SCREEN AND IN THE FIELD.
-- const (8): `JAM`, `FIELD_SCALES`, `scaleFor`, `jamBusy`, `jamDbg`, `jamPrefsDbg`, `jamApplyDbg`, `jamAskDbg`
-- fn (4): `keyLabel`, `chordLabel`, `jamListen`, `jamWire`
+- const (10): `JAM`, `FIELD_SCALES`, `SAFE`, `scaleFor`, `fieldFor`, `jamBusy`, `jamDbg`, `jamPrefsDbg`, `jamApplyDbg`, `jamAskDbg`
+- fn (6): `keyLabel`, `heardHome`, `modeLabel`, `chordLabel`, `jamListen`, `jamWire`
 
 ## apps/jam/jamtexts.js
 JAM-1 — JAM'S OWN TEXTS (the listening: the card, the pill, the sheet, the messages), in Jam's eight languages (Light's: en, ru, es, pt, de, fr, it, ka; the Georgian awaits a native reader's check,…
@@ -124,8 +124,8 @@ LIGHT-23 — Light's note names, spelled by theory (spelling.js) for the scale a
 
 ## apps/jam/pure/hear.js
 JAM-1 — HEARING THE MUSIC (pure: no DOM, no Web Audio, no state of its own; runs in node — data row «JAM hearing»).
-- const (8): `HEAR`, `KEY_PROFILE`, `CHORDS`, `keyPcs`, `chordPcs`, `sameKey`, `keyDistance`, `relativeOf`
-- fn (7): `frameOf`, `hearNew`, `keyScores`, `chordOf`, `hearStep`, `hearTuned`, `hearReset`
+- const (10): `HEAR`, `KEY_PROFILE`, `CHORDS`, `MODES`, `keyPcs`, `chordPcs`, `sameKey`, `keyDistance`, `relativeOf`, `modePcs`
+- fn (8): `frameOf`, `hearNew`, `keyScores`, `chordOf`, `hearStep`, `modeScores`, `hearTuned`, `hearReset`
 
 ## apps/jam/scalepick.js
 LIGHT-3 — only the modes Light plays: the page profile's moods (Full's «Familiar» section) and what they name.
@@ -3138,7 +3138,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_639 modules, 5131 exported names._
+_639 modules, 5139 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

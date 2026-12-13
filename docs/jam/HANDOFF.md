@@ -6,9 +6,11 @@ whatever the hands touch fits. Begun as a copy of `apps/light/` (JAM-1); Light, 
 Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, modulation, sources, privacy), `docs/jam/WORK-LOG.md`.
 
 ## What is Jam's own (everything else is Light's code, copied)
-- `apps/jam/pure/hear.js` — the hearing (pure; runs in node): chroma, key (Krumhansl–Kessler), chord templates, tuning. Numbers in `HEAR`.
+- `apps/jam/pure/hear.js` — the hearing (pure; runs in node): chroma, key (Krumhansl–Kessler), chord templates, tuning, and since JAM-2 the
+  MODE (`MODES`, `modeScores`: the note set by likelihood, the home by bass / chord / note / key). Numbers in `HEAR`.
 - `apps/jam/listen.js` — the microphone / tab input → an analyser (silent) → `hearStep` ten times a second; tells key / chord / tune changes.
-- `apps/jam/jam.js` — the pill, the Listen sheet, the toast, the card that asks once; the field follows the key (when no hand sounds, ≤ 3 s).
+- `apps/jam/jam.js` — the pill, the Listen sheet, the toast, the card that asks once; the field follows the mode (`heardHome`; before it the key;
+  `SAFE` = the mode's pentatonic), when no hand sounds (≤ 3 s); the hands' own notes go to the hearing (`ownPcs`, microphone only).
 - `apps/jam/jamtexts.js` — the listening's texts in Light's eight languages (Georgian unchecked by a native reader, as Light's).
 - Light's files changed in the copy: `controls.js` (a sheet another module builds, `applyHeard`, a hand's pick told), `draw.js` (the chord's
   notes glow), `boot.js` (profile `profile.jam`; redraw on the glow), `icons.js` (the ear), `main.js`, `index.html`, `light.css` (JAM-1 block),
@@ -22,11 +24,12 @@ Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, 
 - `node tools/jam-snap.mjs` — screenshots (laptop EN, phone RU) and the real microphone path with Chrome's fake microphone.
 
 ## State
-- `JAM-1` (2026-12-13): the app, the hearing, the interface, the checks. **Not published.** To publish: a Vercel project with
-  `HANDSONG_APP=jam` (as Light's), a production branch (proposed `jam-release`), an address (proposed jam.handsong.app). The share picture is
-  still Light's (`icons/og.jpg`).
+- `JAM-1` (2026-12-13): the app, the hearing, the interface, the checks.
+- `JAM-2` (2026-12-13): the glow as a teal frame (seen while a note sounds), any of 16 modes heard, own notes known. Vercel project
+  `handsong-jam` (production branch `jam-release`, address jam.handsong.app, verified). **Not published yet**: the founder runs
+  `git push origin dev:jam-release`. The share picture is still Light's (`icons/og.jpg`).
 
 ## Open (the founder decides)
-1. The address and the publish (above).
-2. Test with real music: a phone microphone near a speaker; a YouTube tab in Chrome on a computer; a song that changes key.
-3. Modes beyond major / minor (blues, Dorian) — later, see `PLAN.md`.
+1. The publish (above).
+2. Test with real music: a phone microphone near a speaker; a YouTube tab in Chrome on a computer; a modal song; a song that changes key.
+3. Next: JAM-3 Help, JAM-4 Ahead for a tab, JAM-5 Rhythm (`PLAN.md` «Next»).
