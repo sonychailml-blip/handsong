@@ -9,7 +9,7 @@ import './texts.js';
 import { nsKey } from '../../core/storens.js';
 import { CTL, ctlCmd } from './pure/control.js';
 
-export const PHONE=Object.freeze({ key:'handsong.phoneStands', adminKey:'handsong.adminPass', path:'/api/control', everyMs:3000, limitMs:10000, freshS:90, connectS:45, sureMs:4000, doneMs:2500 });
+export const PHONE=Object.freeze({ key:'handsong.phoneStands', adminKey:'handsong.adminPass', path:'/api/control', everyMs:3000, limitMs:10000, freshS:90, connectS:135, sureMs:4000, doneMs:2500 });
 const load=()=>{ try{ return (JSON.parse(localStorage.getItem(nsKey(PHONE.key))||'[]')||[]).filter(s=>s && CTL.codeRe.test(s.code) && CTL.keyRe.test(s.key)); }catch(e){ return []; } };
 const save=()=>{ try{ localStorage.setItem(nsKey(PHONE.key), JSON.stringify(stands.map(({ code, key, name })=>({ code, key, name })))); }catch(e){} };
 const adminPass=()=>{ try{ return sessionStorage.getItem(nsKey(PHONE.adminKey))||''; }catch(e){ return ''; } };

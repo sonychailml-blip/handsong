@@ -135,3 +135,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   `tools/.out/space-35/soak.mjs`: kiosk ?autostart, the test key, phone control on a mocked /api/control, players + demo, 52 phone commands,
   watched spells, sleep-now/wake and hours tests, 2 restarts from the phone): 9/9 tests ok, 0 page errors, 0 crashes, every restart autostarted,
   417/417 control asks ok, heap after GC 30.0 → 35.0 MB (max 37.4, slope −1.5 MB/h), audio clock 0.992…1.000 (mean 0.99997).
+- `SPACE-36` (2026-12-13, the founder: «давай» — more stands on Upstash's free tier): the stand asks `/api/control` every 2 min (was 30 s;
+  3 s while a phone watches, unchanged), its snapshot when steady every 15 min (was 5); both copies of `CTL` (app + `api/control.mjs`); the phone
+  page waits 135 s before «no answer» (`PHONE.connectS`); texts «every 2 minutes» / «up to 2 minutes» in 8 languages, OPERATOR, the site's
+  «What goes where», the register note (≈1 000 commands a stand a day → about fifteen stands free), CLAUDE.md's line. Checks: static, data, space-control 31, site-check, `--app space` PASS.

@@ -11,7 +11,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 /* the laws, copied here so the function needs nothing outside api/ (apps/space/pure/control.js is the source; tools/space-control-check.mjs proves
    both agree on every case it tries) */
-export const CTL=Object.freeze({ idleMs:30000, watchMs:3000, watchS:120, snapEveryMs:300000, cmdMaxAgeMs:600000, keep:20, ttlS:7*86400,
+export const CTL=Object.freeze({ idleMs:120000, watchMs:3000, watchS:120, snapEveryMs:900000, cmdMaxAgeMs:600000, keep:20, ttlS:7*86400,
   keyRe:/^[a-z0-9]{24,48}$/, codeRe:/^[A-Z2-9]{4}-[A-Z2-9]{4}$/, maxBody:16000, listMax:40, idMax:64, nameMax:60 });
 export const CTL_PICKS=Object.freeze(['room', 'timbre', 'mood', 'bed', 'eq']);
 export const CTL_FLAGS=Object.freeze(['demo', 'lesson', 'short', 'rotate', 'notes']);

@@ -264,3 +264,7 @@ Track SPACE, run 34, 2026-12-11. Tree hashes: apps/space 9c02d164751fc54d → 2a
 Track SPACE, run 35, 2026-12-12. Tree hashes: apps/space 2a5a9bdf1f7e75e0 → 166d42b1cdf9c87c; apps/site 02d4e116bae48bc4 → 4a5e852255f306fe (the phone pictures); core 09a773ccf34af16e, apps/full 0148bb454440c3e3, apps/night 01e48ab7b26a947a, apps/light eb45619885105c52 unchanged.
 - Changed: `apps/space/texts.js` + `lang/{de,es,pt,fr,it,ka}.js` (`night.privacyBody`, `space.lic.privacy`), `index.html` (their fallbacks), `phone.css` (the switch knob a drawn circle); `apps/site/img/space/phone-{en,ru}.{webp,jpg}` (recaptured, `site-space-shots.mjs --only phone`).
 - Checks: the full Level 4 set (see the record); the soak scratch `tools/.out/space-35/soak.mjs` (summary `soak-night35-summary.json`).
+
+## SPACE-36 — 2026-12-13 — phone control asks every 2 minutes
+Track SPACE, run 36, 2026-12-13. Tree hashes: apps/space 166d42b1cdf9c87c → 6ca74e84e6a3a747; apps/site 4a5e852255f306fe → 98f6ef7cda9240cf; core, full, night, light unchanged.
+- `apps/space/pure/control.js` + `api/control.mjs` (`CTL.idleMs` 120000, `snapEveryMs` 900000), `phone.js` (`connectS` 135), texts in 8 languages, `index.html`, OPERATOR(.ru), `tools/site/space.mjs` + pages, `tools/licences.json` (+ THIRD-PARTY-LICENSES.md), CLAUDE.md.

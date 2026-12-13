@@ -88,7 +88,7 @@
         "api/control.mjs"
       ],
       "decision": "SPACE-30 (the founder, 2026-12-09: «делаем присмотр для стендов как ты предложил»; Vercel: «можешь сам там включить всё что нужно»). Server side only: the Space project's function writes each opted-in stand's latest numbers (no picture, sound, hand data or typed words) for 7 days; the stand and the status page talk only to our own origin.; SPACE-31 (the founder, 2026-12-11: the licence keys — «как ты считаешь верным», then the founder connected the database); SPACE-33 (the founder, 2026-12-11: «будем рассчитывать на то что мы сами всё подготовили для удаленного управления. и что есть интернет» — phone control on by default: each stand's settings snapshot and today's numbers, the last 20 commands, for 7 days)",
-      "notes": "Reached with the integration's variables KV_REST_API_URL / KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_*), never a URL in code. Free tier: about 500 000 commands a month. Per stand per day: status about 600, phone control about 3 750 (one read per 30 s poll, a snapshot every 5 min) — about four stands on the free tier, then pay-as-you-go."
+      "notes": "Reached with the integration's variables KV_REST_API_URL / KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_*), never a URL in code. Free tier: about 500 000 commands a month. Per stand per day: status about 600, phone control about 1 000 (one read per 2-minute poll, a snapshot every 15 min; SPACE-36, was 3 750 at a 30 s poll) — about fifteen stands on the free tier, then pay-as-you-go."
     },
     {
       "id": "link-feedback-form",

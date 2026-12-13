@@ -2,7 +2,7 @@
    (api/control.mjs keeps a copy of them; tools/space-control-check.mjs proves both agree). What may be asked of a stand (a COMMAND) and what a
    stand tells about itself (its SNAPSHOT: settings, their choices, today's numbers — never a picture, a sound or anything about a person).
    Pure: no DOM, no storage, no network. */
-export const CTL=Object.freeze({ idleMs:30000, watchMs:3000, watchS:120, snapEveryMs:300000, cmdMaxAgeMs:600000, keep:20, ttlS:7*86400,
+export const CTL=Object.freeze({ idleMs:120000, watchMs:3000, watchS:120, snapEveryMs:900000, cmdMaxAgeMs:600000, keep:20, ttlS:7*86400,
   keyRe:/^[a-z0-9]{24,48}$/, codeRe:/^[A-Z2-9]{4}-[A-Z2-9]{4}$/, maxBody:16000, listMax:40, idMax:64, nameMax:60 });
 export const CTL_PICKS=Object.freeze(['room', 'timbre', 'mood', 'bed', 'eq']);   // one of the stand's own lists
 export const CTL_FLAGS=Object.freeze(['demo', 'lesson', 'short', 'rotate', 'notes']);   // on / off
