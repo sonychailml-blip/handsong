@@ -82,7 +82,7 @@ const sxOf=x=>sx(x, canvas.width), syOf=y=>sy(y, canvas.height);
    two such frames every redraw was the same image), rings still melting, a resize, or a change the field shows (scale, key, field, hand
    functions, language, camera side); before the first processed frame the live video, every screen frame. A faster camera draws more often by
    itself; the screen's own rate stays the ceiling. The bars, controls and clip still run every screen frame. */
-let scene=[], ticks=0, draws=0, drawAlways=false;
+let scene=[], ticks=0, draws=0, drawAlways=false, handsShown=null, picShown=null;   // JAM-2: handsShown — the probe's drawn hands (pictures only; never heard)
 function sceneChanged(){ const v=[scaleId, tonic, tonicCents, rectPref, handFn.ld.L, handFn.ld.R, lang, camFacing, rectOctReg('ld'), canvas.width, canvas.height, lightGlowV()];   // JAM-1: + the chord's glow
   let ch=v.length!==scene.length; for(let i=0;i<v.length && !ch;i++) if(v[i]!==scene[i]) ch=true; scene=v; return ch; }
 function loop(now){
@@ -90,7 +90,7 @@ function loop(now){
   pollFrame();
   leadParkTick();   // LIGHT-20: a silent voice's continuous bank stops being computed (as Night: core's park, set in timbres.js)
   const hands=lightCalBusy() ? rawHands : lightHandsView(), sc=sceneChanged();
-  if(dirty || sc || !shown || drawAlways || lightDrawAnimating()){ dirty=false; draws++; lightDrawFrame(shown || video, hands, sxOf, syOf); }
+  if(dirty || sc || !shown || drawAlways || lightDrawAnimating()){ dirty=false; draws++; lightDrawFrame(picShown || shown || video, handsShown || hands, sxOf, syOf); }
   for(const f of listeners) f(now, hands);
 }
 
@@ -131,4 +131,5 @@ export function lightBoot(){
 }
 /* probe only */
 export const lightBootDbg=()=>({ started, stage:{ ...stage }, frames, picture:!!shown, ticks, draws });
-export const lightDrawAlwaysDbg=v=>{ drawAlways=!!v; };   // the CONTROL: the old way (every screen frame)
+export const lightDrawAlwaysDbg=v=>{ drawAlways=!!v; };
+export const lightHandsShownDbg=(h, pic)=>{ handsShown=h||null; picShown=pic||null; dirty=true; };   // JAM-2: probe only — the field drawn as if these hands played (nothing sounds), over a picture of the probe's   // the CONTROL: the old way (every screen frame)

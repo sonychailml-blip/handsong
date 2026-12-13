@@ -15,7 +15,8 @@ const LEFT=14;   // the note names' left margin (px), as Full's legend
 const colours=()=>{ if(C) return C; const s=getComputedStyle(document.documentElement), v=n=>s.getPropertyValue(n).trim();
   C={ dim:v('--light-cv-dim'), band:v('--light-cv-band'), line:v('--light-cv-line'), on:v('--light-cv-on'), onLine:v('--light-cv-online'), ink:v('--light-ink'),
     inkDim:v('--light-ink-dim'), inkFaint:v('--light-ink-faint'), acc:v('--light-acc'), dot:v('--light-cv-dot'), font:v('--light-font'),
-    chord:v('--jam-cv-chord'), chordBand:v('--jam-cv-chord-band'),
+    chord:v('--jam-cv-chord'), chordBand:v('--jam-cv-chord-band'), chordFill:v('--jam-cv-chord-fill'), chordStrong:v('--jam-cv-chord-strong'),
+    chordSolid:v('--jam-cv-chord-solid'), chordInk:v('--jam-cv-chord-ink'),
     ther:v('--light-cv-ther'), therTonic:v('--light-cv-ther-tonic'), fx:['--light-fx1','--light-fx2','--light-fx3','--light-fx4'].map(v) };   // LIGHT-27: the effects' bar colours
   return C; };
 
@@ -36,6 +37,36 @@ let glow=null, glowV=0;
 export const setLightGlow=pcs=>{ const n= pcs && pcs.size ? new Set(pcs) : null, same= !n ? !glow : !!glow && n.size===glow.size && [...n].every(p=>glow.has(p)); if(!same){ glow=n; glowV++; } };
 export const lightGlowV=()=>glowV;
 const glows=(deg,s)=> !!glow && s.edo===12 && glow.has(((viewKey(s)+IVX(s)[deg])%12+12)%12);
+/* JAM-2: the glow must stay visible while the note sounds (the founder: amber hid it). Two signals that never share a channel — sounding = the amber
+   fill, fits the chord = a teal mark drawn over it. Variants for the founder's choice: '0' JAM-1's, 'a' a frame, 'b' a solid teal, 'c' a bar at the left. */
+let glowStyle='a';
+export const jamGlowStyleDbg=v=>{ if(v && v!==glowStyle){ glowStyle=v; glowV++; } return glowStyle; };
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+/* one row of the rows field: its fill, its outline, the glow */
+function rowPaint(y, h, W, on, gl, c){
+  const st=glowStyle, line=(col,lw,d)=>{ ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.strokeRect(d,y+d,W-2*d,h-2*d); };
+  if(!gl || st==='0'){ if(gl && !on){ ctx.fillStyle=c.chordBand; ctx.fillRect(0,y,W,h); } if(on){ ctx.fillStyle=c.on; ctx.fillRect(0,y,W,h); line(c.onLine,2,1); } return; }
+  if(st==='b'){ ctx.fillStyle=c.chordStrong; ctx.fillRect(0,y,W,h);
+    if(on){ const d=7; ctx.fillStyle=c.on; ctx.fillRect(d,y+d,W-2*d,h-2*d); line(c.onLine,2,d); } return; }
+  if(on){ ctx.fillStyle=c.on; ctx.fillRect(0,y,W,h); }
+  if(st==='c'){ const gw=Math.min(W*0.45, 420), g=ctx.createLinearGradient(0,0,gw,0); g.addColorStop(0,c.chordStrong); g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,y,gw,h); ctx.fillStyle=c.chordSolid; ctx.fillRect(0,y+1,7,h-2); if(on) line(c.onLine,2,1); return; }
+  ctx.fillStyle=c.chordFill; ctx.fillRect(0,y,W,h); line(c.chord,3,1.5); if(on) line(c.onLine,2,5.5);   // 'a'
+}
+/* one note of a band's legend: the mark, the dot, the name */
+function notePaint(yy, lh, fs, label, sounding, gl, tn, c){
+  const st=glowStyle, x0=LEFT+fs;
+  if(gl && st!=='0'){ const tw=ctx.measureText(label).width, hh=Math.max(12, lh-2), y0=yy-hh/2;
+    if(st==='a'){ rr(LEFT-7, y0, fs+tw+20, hh, hh/2); ctx.fillStyle=c.chordFill; ctx.fill(); ctx.strokeStyle=c.chord; ctx.lineWidth=1.5; ctx.stroke(); }
+    else if(st==='b'){ rr(LEFT-7, y0, fs+tw+20, hh, hh/2); ctx.fillStyle=c.chordSolid; ctx.fill(); if(sounding){ ctx.strokeStyle=c.acc; ctx.lineWidth=2.5; ctx.stroke(); } }
+    else { const gw=x0+tw+48, g=ctx.createLinearGradient(0,0,gw,0); g.addColorStop(0,c.chordStrong); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.fillRect(0,y0,gw,hh); ctx.fillStyle=c.chordSolid; ctx.fillRect(0,y0,6,hh); } }
+  const solid= gl && st==='b', mark= gl && st!=='0';
+  ctx.fillStyle= sounding ? c.acc : solid ? c.chordInk : gl ? c.chord : c.inkFaint; ctx.beginPath(); ctx.arc(LEFT+3, yy, sounding || gl ? 3.5 : 2.5, 0, Math.PI*2); ctx.fill();
+  if(mark) ctx.font=`600 ${fs}px ${c.font}`;
+  ctx.fillStyle= solid ? c.chordInk : sounding ? c.ink : gl ? c.chord : tn ? c.acc : c.inkDim; ctx.fillText(label, x0, yy);
+  if(mark) ctx.font=`${fs}px ${c.font}`;
+}
 function field(hands){
   const W=canvas.width, H=canvas.height, s=CUR(), c=colours(), lit=new Set(), litDeg=new Set();
   for(const h of hands) if(h.play && h.zone==='ld'){
@@ -47,29 +78,30 @@ function field(hands){
     ctx.font=`${fs}px ${c.font}`;
     for(let b=0;b<nB;b++){
       const [y0,y1]=rectBandY(b,H,nB), r=b-RL.regBands, h=y1-y0;
-      let on=false; for(let f=0;f<RL.k;f++) if(lit.has(r*RL.k+f)) on=true;
-      if(on || r%2){ ctx.fillStyle= on ? c.on : c.band; ctx.fillRect(0,y0,W,h); }
+      let on=false, onGl=false; for(let f=0;f<RL.k;f++) if(lit.has(r*RL.k+f)){ on=true; if(glows(rectNoteAt(r*RL.k+f,base).deg,s)) onGl=true; }
+      if(onGl && glowStyle!=='0') rowPaint(y0, h, W, true, true, c);   // JAM-2: a band whose sounding note fits the chord shows it while it sounds
+      else if(on || r%2){ ctx.fillStyle= on ? c.on : c.band; ctx.fillRect(0,y0,W,h); }
       /* a frame's side on the screen's top or bottom edge goes off the canvas: drawn there it showed as a light strip against the system bar
          (the installed app, the founder 2026-11-30); the lines between bands are unchanged */
       const et= y0<=0 ? 2 : 0, eb= y1>=H ? 2 : 0;
-      ctx.strokeStyle= on ? c.onLine : c.line; ctx.lineWidth= on ? 2 : 1; ctx.strokeRect(0.5,y0+0.5-et,W-1,h-1+et+eb);
+      if(!(onGl && glowStyle!=='0')){ ctx.strokeStyle= on ? c.onLine : c.line; ctx.lineWidth= on ? 2 : 1; ctx.strokeRect(0.5,y0+0.5-et,W-1,h-1+et+eb); }
       /* the legend: one line per finger, the lowest note at the bottom, at the left edge */
       const lh=Math.min(fs+4,(h-6)/4), top=y0+(h-lh*4)/2;
       for(let f=0;f<4;f++){ const yy=top+lh*(3-f)+lh/2;
         if(f>=RL.k){ ctx.fillStyle=c.inkFaint; ctx.fillText('—', LEFT+fs, yy); continue; }
-        const g=r*RL.k+f, n=rectNoteAt(g,base), tn=isTonic(n.deg,s), sounding=lit.has(g), gl=glows(n.deg,s);
-        ctx.fillStyle= sounding ? c.acc : gl ? c.chord : c.inkFaint; ctx.beginPath(); ctx.arc(LEFT+3, yy, sounding || gl ? 3.5 : 2.5, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle= sounding ? c.ink : gl ? c.chord : tn ? c.acc : c.inkDim; ctx.fillText(degName(n.deg,s) ?? rowLabel(n.deg,s), LEFT+fs, yy); }
+        const g=r*RL.k+f, n=rectNoteAt(g,base);
+        notePaint(yy, lh, fs, degName(n.deg,s) ?? rowLabel(n.deg,s), lit.has(g), glows(n.deg,s), isTonic(n.deg,s), c); }
       const oc=rectNoteAt(r*RL.k,base).oct; ctx.fillStyle=c.inkFaint; ctx.textAlign='right'; ctx.fillText(String(oc+1), W-fs*4, y0+h/2); ctx.textAlign='left';
     }
   }else{
     const rows=IVX(s).length, seg=H/rows, fs=Math.max(10, Math.min(15, Math.round(seg*0.45)));
     ctx.font=`${fs}px ${c.font}`;
     for(let i=0;i<rows;i++){ const deg=rows-1-i, y=i*seg, on=litDeg.has(deg), gl=glows(deg,s);
-      if(gl && !on){ ctx.fillStyle=c.chordBand; ctx.fillRect(0,y,W,seg); }
-      if(on){ ctx.fillStyle=c.on; ctx.fillRect(0,y,W,seg); ctx.strokeStyle=c.onLine; ctx.lineWidth=2; ctx.strokeRect(1,y+1,W-2,seg-2); }   // LIGHT-6b: the sounding row outlined, as a band is
+      rowPaint(y, seg, W, on, gl, c);   // LIGHT-6b: the sounding row outlined, as a band is; JAM-2: the glow over it
       ctx.strokeStyle=c.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,y+0.5); ctx.lineTo(W,y+0.5); ctx.stroke();
-      ctx.fillStyle= on ? c.ink : gl ? c.chord : isTonic(deg,s) ? c.acc : c.inkDim; ctx.fillText(degName(deg,s) ?? rowLabel(deg,s), LEFT+fs, y+seg/2); }
+      const mark= gl && glowStyle!=='0'; if(mark) ctx.font=`600 ${fs}px ${c.font}`;
+      ctx.fillStyle= on ? c.ink : gl ? (glowStyle==='b' ? c.ink : c.chord) : isTonic(deg,s) ? c.acc : c.inkDim; ctx.fillText(degName(deg,s) ?? rowLabel(deg,s), LEFT+fs, y+seg/2);
+      if(mark) ctx.font=`${fs}px ${c.font}`; }
   }
 }
 /* LIGHT-6b (the founder; Full's system): when a hand plays the THEREMIN, a line through the middle of every note's place shows where the pitch is
