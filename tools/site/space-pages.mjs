@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SPACE_SITE } from './space.mjs';
+import { sampleCounts, SAMPLE_SHOWN } from './space-sample.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const SPACE_PAGES=['space','spaceHow','spaceStart','spaceGuide'];
@@ -34,7 +35,7 @@ export function spacePages(H){
 <div class="sp-band-btns">${btns}</div></div></div></section>
 `;
   const mailBtn=(l,txt)=>`<a class="btn btn-l sp-btn" href="${mailto(l)}">${esc(txt)}</a>`;
-  const mailLine=l=>`<p class="sp-fine">${esc(S(l).landing.bandSmall)} <a class="sp-mail" href="mailto:${LINKS.email}">${LINKS.email}</a></p>`;
+  const mailLine=l=>`<p class="sp-fine">${esc(S(l).landing.bandSmall)} <a class="sp-mail" href="mailto:${LINKS.email}">${LINKS.email}</a> <button class="sp-copy" type="button" hidden data-copy="${LINKS.email}" data-done="${esc(S(l).landing.copied)}">${esc(S(l).landing.copy)}</button></p>`;
 
   /* ---------- the landing ---------- */
   function landing(l){ const L=S(l).landing;
@@ -83,6 +84,12 @@ ${L.where.map(([h,s])=>`<div class="sp-tile rv"><h3 class="sp-h3">${esc(h)}</h3>
 ${L.custom.map(([h,s])=>`<div class="sp-tile rv"><h3 class="sp-h3">${esc(h)}</h3><p class="sp-soft">${esc(s)}</p></div>`).join(NL)}
 </div>
 </div></section>
+<section id="agencies" class="sp-sec"><div class="wrap">
+<div class="sp-head rv"><h2 class="sp-h2">${esc(L.agencyH)}</h2><p class="sp-body">${esc(L.agencyP)}</p></div>
+<div class="sp-tiles">
+${L.agency.map(([h,s])=>`<div class="sp-tile rv"><h3 class="sp-h3">${esc(h)}</h3><p class="sp-soft">${esc(s)}</p></div>`).join(NL)}
+</div>
+</div></section>
 <section class="sp-sec"><div class="wrap sp-ops">
 <div class="sp-ops-text rv"><h2 class="sp-h2">${esc(L.opsH)}</h2><p class="sp-body">${esc(L.opsP)}</p>
 <ul class="sp-list">
@@ -101,6 +108,9 @@ ${L.path.map(([h,s],i)=>`<li class="rv"><span class="sp-path-n">${i+1}</span><h3
 </ol>
 <div class="btns sp-center-btns rv"><a class="btn btn-l sp-btn" href="${p(l,'spaceStart')}">${esc(L.pathStart)}</a><a class="btn btn-l btn-ghost sp-ghost" href="${p(l,'spaceHow')}">${esc(L.pathHow)}</a></div>
 </div></section>
+<section id="about" class="sp-sec"><div class="wrap"><div class="sp-about rv">
+<h2 class="sp-h2">${esc(L.aboutH)}</h2><p class="sp-body">${esc(L.aboutP)}</p>
+</div></div></section>
 `+band(l, L.bandH, L.bandP, mailBtn(l, L.demo)+mailLine(l));
     return shell(l,'space',L.title,L.desc)+top(l,'space')+`<main>${NL}${body}</main>${NL}`+footer(l); }
 
@@ -118,6 +128,11 @@ ${items.map(([id,t])=>`<li><a href="#${id}">${esc(t)}</a></li>`).join(NL)}
 
   /* ---------- «How it works» ---------- */
   function how(l){ const X=S(l).how, L=S(l).landing;
+    const sample=o=>{ const D=sampleCounts().days[SAMPLE_SHOWN], top=Math.max(...D.hours), rows=D.hours.map((n,h)=>[h,n]).filter(([,n])=>n>0);
+      return `<figure class="sp-bars"><figcaption class="sp-label">${esc(o.cap)} · ${D.players} ${esc(o.total)}</figcaption><ol>
+${rows.map(([h,n])=>`<li><span>${String(h).padStart(2,'0')}:00</span><i class="sp-w-${Math.max(1, Math.round(n/top*20))}"></i><b>${n}</b></li>`).join(NL)}
+</ol></figure>
+<p class="sp-fine"><a href="/space/sample-report.csv" download>${esc(o.dl)}</a></p>`; };
     const li=x=>`<li><b>${esc(x[0])}</b> <span>${esc(x[1])}</span></li>`;
     const sec=s=>{ const shot= s.shot ? `<figure class="sp-shot ${s.shot==='phone'?'sp-shot-phone':''}">${s.shot==='phone' ? `<div class="sp-phone">${pic('phone-'+l,480,1040,L.phoneAlt,true)}</div>` : `<div class="sp-laptop">${pic('panel-'+l,1280,800,L.panelAlt,true)}</div>`}</figure>` : '';
       return `<section id="${s.id}" class="sp-hsec"><div class="wrap sp-hgrid${shot?' sp-hgrid-shot':''}">
@@ -128,7 +143,7 @@ ${s.table.rows.map(([a,b],i)=>`<tr${i===0?' class="sp-tr-key"':''}><th scope="ro
 </tbody></table></div>` : ''}${s.faq ? `
 <div class="sp-faq">
 ${s.faq.map(([q,a])=>`<details class="sp-q"><summary>${esc(q)}</summary><p class="sp-soft">${esc(a)}</p></details>`).join(NL)}
-</div>` : ''}${(s.after||[]).map(x=>`<p class="sp-fine">${esc(x)}</p>`).join(NL)}
+</div>` : ''}${s.sample ? sample(s.sample) : ''}${(s.after||[]).map(x=>`<p class="sp-fine">${esc(x)}</p>`).join(NL)}
 </div>${shot ? NL+`<div class="rv">${shot}</div>` : ''}
 </div></section>`; };
     const body=pageHero(l,X,'','rain')+`<section class="sp-sec sp-film-sec"><div class="wrap sp-film">

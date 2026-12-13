@@ -21,24 +21,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
 - `SPACE-18` steps 1–3 (2026-12-08): the ring mark, Inter, the amber brand, the looks Beam | Gallery, the backgrounds Room | Simple — full text moved to `archive/HANDOFF-history.md` («SPACE-18 steps 1–3»).
 - `SPACE-18` steps 4–5 (2026-12-08): one operator panel in five tabs; the start page in the look's own design — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-18 steps 4–5», at SPACE-31).
 - `SPACE-19` … `SPACE-22` (2026-12-08/09): the shuffled circle, offline proved + polish, drift always, autostart + nightly start + memory — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-19 … SPACE-22», at SPACE-33).
-- `SPACE-23` (2026-12-09, the founder: «yes, the equalizer and the loudness levelling»; + `CORE-37`): **the room's sound** — the panel's
-  Sound tab: «Room sound» Balanced | Echoing hall (bass −6) | Softer treble (−5) | Small speakers (−4/+2/+1) and three sliders Bass / Middle /
-  Treble ±9 dB (`apps/space/eq.js`, stored `handsong.standEq` via nsKey, applied at the face) on the core's opt-in master EQ (CORE-37
-  `setMasterEq`: low shelf 120 Hz, peak 1 kHz, high shelf 6 kHz between the master and its dynamics, live only, built on the first call —
-  never set = no nodes). **Loudness levelled**: every timbre the stand can give (the forest's four, the rain room's five), a dry 4-note
-  phrase with the stand's trims, K-like loudness: the rain room's were ~5.7 dB under the forest's → its levels in Space's copy +4.5…+6 dB
-  (`rooms/rain/pure/room.js`); now all within −0.4…+0.9 dB of the median. The beds and the ambience were levelled between rooms before
-  (RELEASE-1, RAIN-3) — unchanged. Rows (browser): «SPACE room sound (EQ)» (real click and slider; the filters linked master → EQ →
-  dynamics, CONTROL an absent link refuses; response = reference filters; clamp; the operator's bands put back) and «SPACE loudness even»
-  (±1.5 dB of the median; CONTROL the Firefly without its trim leaves it; ~90 s). Texts in 8 languages; `unit.db` en/ru.
-- `SPACE-24` (2026-12-09, the founder: the laptop's place, the laptop's own camera, specs, other layouts, the camera's height and the depth):
-  the setup film v2 (`tools/space-setup/setup.js`, 160 s, 14 scenes; `render.mjs` → `tools/.out/space-24/setup-{ru,en}.mp4`, `--stills` one
-  PNG per sub-step): the picture's bottom edge at chest height (1.33 m), the camera centred just below it at 1.3 m; the laptop at the side in
-  every scene with its USB/HDMI cables; a side-view scene «Why chest height» (the hand at the screen's bottom and top, 1 m apart: the camera
-  low 0.6 m → 44 %, at chest 1.3 m → 12 %, above the screen 2.9 m → 41 % farther, computed from the drawn geometry); three layouts — a TV
-  with the laptop's own camera (Win+P «Second screen only»), a short-throw projector, an LED wall; six rules. `OPERATOR.md`/`.ru.md`: what
-  you need, setup step 1, «Three layouts», «Why chest height», «Choosing the laptop and the camera», the Sound tab's «Room sound». Site: SITE-17.
-  Stale: the start card's tip «A big screen at eye level» (`space.stepScreen`, 8 languages) — to change with the founder's word.
+- `SPACE-23` … `SPACE-24` (2026-12-09): the room's sound (EQ, loudness levelled), the setup film — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-23 … SPACE-24», at SPACE-36).
 - `SPACE-25` (2026-12-09, the founder: «always the maximum; keep the other modes in the settings; no automatic switching» + «the film
   without slips»): **Detailed always**. `scene/host.js` `SCENE_LEVEL_DEFAULT='full'` — the start level is the stored choice or Detailed; the
   ≤2 GB step-down, the Detailed crash guard (`handsong.nightDetailedRun`) and the lost-context step-down are gone; `shell.js firstGpu` no
@@ -139,3 +122,4 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   3 s while a phone watches, unchanged), its snapshot when steady every 15 min (was 5); both copies of `CTL` (app + `api/control.mjs`); the phone
   page waits 135 s before «no answer» (`PHONE.connectS`); texts «every 2 minutes» / «up to 2 minutes» in 8 languages, OPERATOR, the site's
   «What goes where», the register note (≈1 000 commands a stand a day → about fifteen stands free), CLAUDE.md's line. Checks: static, data, space-control 31, site-check, `--app space` PASS.
+  Also (SITE-20 day): the lock card at a key's end says «we extend the demo or set up a full key; the stand keeps its settings» (8 languages).

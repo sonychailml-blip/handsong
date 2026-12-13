@@ -55,3 +55,10 @@ Vercel → Add New Project → this repository:
 - `SITE-3` (2026-11-19): the Tech demo card and page link to https://demo.handsong.app (the demo moved; handsong.vercel.app redirects); site-check row «the demo address» (CONTROL a page with the old address).
 - `SITE-2` (2026-11-14): the venue product «Install» renamed «Handsong Space» (the founder: «Install» read as installing software and clashed with «Add to Home Screen»); both languages, page `/space/`, the old address a 308 redirect; site-check row «no product named Install» (CONTROLS: a page naming it, the redirect missing). Mock-ups in `site-design/` keep the old name on purpose. Waits for the founder's look at /space/ and /install on the live site.
 - `SITE-1` (2026-11-13) built; waits for the Vercel project, DNS, and the user's checks: a link in Telegram shows the picture; the pages on a real phone; the RU redirect in a Russian browser.
+- `SITE-20` (2026-12-13, the founder: «no prices on the site; do what you think is needed» after the sales review `docs/space/SALES-REVIEW.ru.md`):
+  the Space landing gains «For event agencies» (`#agencies`) and «Who makes it» (`#about`); the address line has «Copy the address» (shown
+  by `space.js` when the clipboard works — a mailto without a mail program does nothing); «How it works» gains «What to buy» (`#kit`) and «A
+  sample report» (`#report`: a made-up museum Saturday by hour, drawn from the stand's own counter laws by `tools/site/space-sample.mjs`;
+  bars as `.sp-w-N` classes — the CSP has no inline style; the CSV `apps/site/space/sample-report.csv`, renewed by running that file);
+  «Getting started» tips a work laptop without its camera; the phone's speed told honestly (SPACE-36). `check-licences.mjs` OWN_EXT + `.csv`
+  (our own data, as `.json`). Checks: site-check (captures `tools/.out/site-20/`), licences, static, data PASS.

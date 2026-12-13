@@ -81,6 +81,9 @@
       if((b!==band || force) && now-lastNote>85){ band=b; lastNote=now; note(b, 0.35+Math.min(0.65, (speed||0)/40)); rings.push({ x:P.tx, y:P.ty, k:0 }); } }
   }
 
-  function start(){ topWire(); revealWire(); countWire(); heroWire(); }
+  /* SITE-20: «copy the address» beside the mail link (a mailto with no mail program set up does nothing) */
+  function copyWire(){ if(!(navigator.clipboard && navigator.clipboard.writeText)) return; [].forEach.call(document.querySelectorAll('.sp-copy'), function(b){ var t=b.textContent; b.hidden=false;
+    b.addEventListener('click', function(){ navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function(){ b.textContent=b.getAttribute('data-done'); setTimeout(function(){ b.textContent=t; }, 2000); }, function(){}); }); }); }
+  function start(){ topWire(); revealWire(); countWire(); heroWire(); copyWire(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
