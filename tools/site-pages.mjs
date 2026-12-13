@@ -10,7 +10,6 @@ import { T, LINKS, ORIGIN } from './site/texts.mjs';
 import { GUIDE } from './site/guide.mjs';
 import { spacePages, SPACE_PAGES, SPACE_SLUG } from './site/space-pages.mjs';   // SITE-19: the Space pages
 import { playPage } from './site/play-pages.mjs';   // SITE-21: Handsong's page /play/, every feature in detail
-import { SONGS, PUBLISHED } from '../apps/light/songs.js';   // SITE-11: the «Songs» page is made from Light's own list (one source)
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE=path.join(ROOT,'apps/site');
 export const CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
@@ -185,63 +184,7 @@ ${P.feats.map(s=>`<li>${esc(s)}</li>`).join('\n')}
   /* SITE-19: Space has its own pages (tools/site/space-pages.mjs) */
   return head(lang,page,P.title,P.desc)+appHeader(lang,page)+`<main>\n${body}</main>\n`+footer(lang);
 }
-/* SITE-10: the guide — a contents list, then a section per topic: its words on the left, a screenshot of Handsong on the right */
-const gpic=(lang,name,alt)=>`<picture><source type="image/webp" srcset="/img/guide/${lang}-${name}.webp"><img src="/img/guide/${lang}-${name}.jpg" alt="${esc(alt)}" width="960" height="540" decoding="async" loading="lazy"></picture>`;
-const NL='\n';
-const gli=x=>Array.isArray(x) ? `<li><b>${esc(x[0])}</b> <span>${esc(x[1])}</span></li>` : `<li>${esc(x)}</li>`;
-function guidePage(lang){
-  const G=GUIDE[lang];
-  /* SITE-13: a section may hold videos (the chord lessons) under its words, in a row */
-  const vids=s=> s.videos ? `
-<div class="gvids">${s.videos.map(v=>`<figure class="gvid"><video class="video" src="${v.src}" poster="${v.poster}" controls preload="none" playsinline aria-label="${esc(v.label)}" title="${esc(v.label)}"></video><figcaption class="fine">${esc(v.label)}</figcaption></figure>`).join('')}</div>` : '';
-  const sec=s=>`<section id="${s.id}" class="rule"><div class="wrap gsec${s.shot?'':' gsec-text'}${s.videos?' gsec-wide':''}">
-<div class="col gtext"><h2 class="h2">${esc(s.h)}</h2>
-${(s.p||[]).map(x=>`<p class="body">${esc(x)}</p>`).join(NL)}${s.li ? `
-<ul class="list list-diff">
-${s.li.map(gli).join(NL)}
-</ul>` : ''}${(s.after||[]).map(x=>`
-<p class="body">${esc(x)}</p>`).join('')}${vids(s)}
-</div>${s.shot ? `
-<figure class="shot">${gpic(lang,s.shot,s.cap)}<figcaption class="fine">${esc(s.cap)}</figcaption></figure>` : ''}
-</div></section>`;
-  const body=`<section class="wrap hero guide-hero">
-<div class="hero-text">
-<span class="label">${esc(G.label)}</span>
-<h1 class="h1 h1-app">${h1(G.h1)}</h1>
-<p class="lead">${esc(G.lead)}</p>
-<div class="btns"><a class="btn btn-l" href="${LINKS.light}">${esc(G.go)}</a></div>
-</div>
-<nav class="toc" aria-label="${esc(G.tocH)}"><span class="kicker">${esc(G.tocH)}</span><ol>
-${G.sections.map(s=>`<li><a href="#${s.id}">${esc(s.h)}</a></li>`).join(NL)}
-</ol></nav>
-</section>
-${G.sections.map(sec).join(NL)}
-<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(G.band)}</p><a class="btn btn-l" href="${LINKS.light}">${esc(G.go)}</a><p class="fine band-mail">${esc(G.mail)} <span class="email">${LINKS.email}</span></p></div></section>
-`;
-  return head(lang,'guide',G.title,G.desc)+appHeader(lang,'guide')+`<main>
-${body}</main>
-`+footer(lang);
-}
-/* SITE-11: the songs from the videos — each opens Handsong set up for it (play.handsong.app/?song=<id>); newest first (PUBLISHED reversed, then any
-   song not yet in a post). SITE-13: lessons are not songs — their links live in the guide only (the founder) */
-const NOT_SONGS=new Set(['chords']);
-function songsPage(lang){
-  const P=T[lang].songs, ids=[...PUBLISHED.filter(id=>SONGS[id]).reverse(), ...Object.keys(SONGS).filter(id=>!PUBLISHED.includes(id))].filter(id=>!NOT_SONGS.has(id) && !id.startsWith('mode-'));
-  const card=id=>{ const e=SONGS[id], ti=e.title[lang]||e.title.en, by=e.by ? (e.by[lang]||e.by.en) : '';
-    return `<li class="song"><span class="song-t"><b>${esc(ti)}</b>${by ? `<span class="fine">${esc(by)}</span>` : ''}</span><a class="btn" href="${LINKS.light}/?song=${id}">${esc(P.play)}</a></li>`; };
-  const body=`<section class="wrap hero guide-hero"><div class="hero-text">
-<span class="label">${esc(P.label)}</span>
-<h1 class="h1 h1-app">${h1(P.h1)}</h1>
-<p class="lead">${esc(P.lead)}</p>
-<p class="fine">${esc(P.note)}</p>
-</div></section>
-<section class="rule"><div class="wrap songs-wrap"><ul class="songs">
-${ids.map(card).join(NL)}
-</ul></div></section>
-<section class="wrap band-wrap"><div class="band"><p class="band-h">${esc(T[lang].light.band)}</p>${socials()}</div></section>
-`;
-  return head(lang,'songs',P.title,P.desc)+appHeader(lang,'songs')+`<main>${NL}${body}</main>${NL}`+footer(lang);
-}
+/* SITE-22: the guide and the songs moved to tools/site/play-pages.mjs (the look of /play/, one header for the three pages) */
 function page404(){
   const e=T.en.e404, r=T.ru.e404;
   return `<!doctype html>
@@ -277,7 +220,7 @@ export function build(){
   const out={};
   const SP=spacePages({ head, footer, esc, pathOf, LINKS, T, langSwitch, CHEVRON });   // SITE-19
   const PL=playPage({ head, footer, esc, pathOf, LINKS, T, langSwitch, CHEVRON, EMBLEM });   // SITE-21: /play/ no longer uses appPage
-  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : pg==='guide' ? guidePage(l) : pg==='songs' ? songsPage(l) : pg==='light' ? PL.build(l) : SPACE_PAGES.includes(pg) ? SP.build(l,pg) : appPage(l,pg); }
+  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : (pg==='light' || pg==='guide' || pg==='songs') ? PL.build(l,pg) : SPACE_PAGES.includes(pg) ? SP.build(l,pg) : appPage(l,pg); }
   out['apps/site/404.html']=page404();
   out['apps/site/sitemap.xml']=sitemap();
   out['apps/site/robots.txt']=`User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;

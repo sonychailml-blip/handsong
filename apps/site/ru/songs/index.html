@@ -22,54 +22,61 @@
 <meta property="og:url" content="https://handsong.app/ru/songs/">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:image" content="https://handsong.app/img/og.jpg">
+<meta property="og:image" content="https://handsong.app/img/play-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="hand·song">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Песни из наших роликов — сыграйте их в Handsong">
 <meta name="twitter:description" content="Все песни из наших роликов Handsong, готовые к игре в браузере: нажмите «Играть», и Handsong откроется уже настроенным — тональность, звуки, обе руки.">
-<meta name="twitter:image" content="https://handsong.app/img/og.jpg">
+<meta name="twitter:image" content="https://handsong.app/img/play-og.jpg">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js"></script>
 <script src="/va.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="/space.css">
+<link rel="stylesheet" href="/play.css">
+<script defer src="/space.js"></script>
 </head>
-<body>
-<header class="wrap top">
-<a class="back" href="/ru/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Все приложения</a>
-<div class="top-r"><a class="wordmark wordmark-s plain" href="/ru/" aria-label="Handsong — на главную">hand·song</a><span class="lang" role="group" aria-label="Язык"><span class="on" aria-current="page" lang="ru">RU</span><a href="/songs/" lang="en" hreflang="en" data-lang="en" title="English">EN</a></span></div>
-</header>
+<body class="sp pl">
+<header class="sp-top pl-top"><div class="wrap sp-top-in">
+<a class="back sp-back" href="/ru/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span>Все приложения</span></a>
+<a class="pl-brand plain" href="/ru/play/" aria-label="Handsong"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="pl-word">hand·song</span></a>
+<nav class="sp-nav" aria-label="Разделы"><a href="/ru/play/#features">Возможности</a><a href="/ru/guide/">Руководство</a><a href="/ru/songs/" aria-current="page">Песни</a><span class="lang" role="group" aria-label="Язык"><span class="on" aria-current="page" lang="ru">RU</span><a href="/songs/" lang="en" hreflang="en" data-lang="en" title="English">EN</a></span><a class="btn btn-s sp-cta" href="https://play.handsong.app">Играть</a></nav>
+</div></header>
 <main>
-<section class="wrap hero guide-hero"><div class="hero-text">
-<span class="label">Песни</span>
-<h1 class="h1 h1-app">Песни из <i>наших роликов</i></h1>
-<p class="lead">Все песни из наших роликов, готовые к игре. Нажмите «Играть» — Handsong откроется уже настроенным: тональность, лад, звуки обеих рук и эффекты. Остаётся поднять руки.</p>
-<p class="fine">Бесплатно, прямо в браузере. Изображение с камеры не покидает ваше устройство.</p>
+<section class="pl-phero"><div class="wrap pl-phero-in">
+<p class="sp-kicker">Песни</p>
+<h1 class="sp-h1 pl-h1">Песни из <i>наших роликов</i></h1>
+<p class="sp-lead">Все песни из наших роликов, готовые к игре. Нажмите «Играть» — Handsong откроется уже настроенным: тональность, лад, звуки обеих рук и эффекты. Остаётся поднять руки.</p>
+<p class="sp-fine pl-note">Бесплатно, прямо в браузере. Изображение с камеры не покидает ваше устройство.</p>
 </div></section>
-<section class="rule"><div class="wrap songs-wrap"><ul class="songs">
-<li class="song"><span class="song-t"><b>Вместе (Together)</b><span class="fine">Handsong</span></span><a class="btn" href="https://play.handsong.app/?song=together">Играть</a></li>
-<li class="song"><span class="song-t"><b>К Элизе</b><span class="fine">Людвиг ван Бетховен, 1810</span></span><a class="btn" href="https://play.handsong.app/?song=elise">Играть</a></li>
-<li class="song"><span class="song-t"><b>Колыбельная Брамса</b><span class="fine">Иоганнес Брамс, 1868</span></span><a class="btn" href="https://play.handsong.app/?song=lullaby">Играть</a></li>
-<li class="song"><span class="song-t"><b>Happy Birthday to You</b><span class="fine">Патти и Милдред Хилл, 1893</span></span><a class="btn" href="https://play.handsong.app/?song=birthday">Играть</a></li>
-<li class="song"><span class="song-t"><b>Hark! The Herald Angels Sing</b><span class="fine">Феликс Мендельсон, 1840</span></span><a class="btn" href="https://play.handsong.app/?song=hark">Играть</a></li>
-<li class="song"><span class="song-t"><b>О, ёлочка (O Tannenbaum)</b><span class="fine">немецкая народная</span></span><a class="btn" href="https://play.handsong.app/?song=tannenbaum">Играть</a></li>
-<li class="song"><span class="song-t"><b>Deck the Halls</b><span class="fine">валлийская народная</span></span><a class="btn" href="https://play.handsong.app/?song=deck">Играть</a></li>
-<li class="song"><span class="song-t"><b>Joy to the World</b><span class="fine">Лоуэлл Мейсон, 1839</span></span><a class="btn" href="https://play.handsong.app/?song=joy">Играть</a></li>
-<li class="song"><span class="song-t"><b>Auld Lang Syne</b><span class="fine">шотландская народная</span></span><a class="btn" href="https://play.handsong.app/?song=auld">Играть</a></li>
-<li class="song"><span class="song-t"><b>Ода к радости</b><span class="fine">Людвиг ван Бетховен, 1824</span></span><a class="btn" href="https://play.handsong.app/?song=ode">Играть</a></li>
-<li class="song"><span class="song-t"><b>We Wish You a Merry Christmas</b><span class="fine">английская народная</span></span><a class="btn" href="https://play.handsong.app/?song=wewish">Играть</a></li>
-<li class="song"><span class="song-t"><b>Тихая ночь</b><span class="fine">Франц Ксавер Грубер, 1818</span></span><a class="btn" href="https://play.handsong.app/?song=silent">Играть</a></li>
-<li class="song"><span class="song-t"><b>Jingle Bells</b><span class="fine">Джеймс Лорд Пирпонт, 1857</span></span><a class="btn" href="https://play.handsong.app/?song=jingle">Играть</a></li>
-<li class="song"><span class="song-t"><b>Щедрик</b><span class="fine">Микола Леонтович, 1916</span></span><a class="btn" href="https://play.handsong.app/?song=carol">Играть</a></li>
+<section class="sp-sec pl-songs-sec"><div class="wrap"><ul class="pl-songlist">
+<li class="pl-song rv"><span class="pl-song-t"><b>Вместе (Together)</b><span class="sp-fine">Handsong</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=together">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>К Элизе</b><span class="sp-fine">Людвиг ван Бетховен, 1810</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=elise">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Колыбельная Брамса</b><span class="sp-fine">Иоганнес Брамс, 1868</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=lullaby">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Happy Birthday to You</b><span class="sp-fine">Патти и Милдред Хилл, 1893</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=birthday">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Hark! The Herald Angels Sing</b><span class="sp-fine">Феликс Мендельсон, 1840</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=hark">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>О, ёлочка (O Tannenbaum)</b><span class="sp-fine">немецкая народная</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=tannenbaum">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Deck the Halls</b><span class="sp-fine">валлийская народная</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=deck">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Joy to the World</b><span class="sp-fine">Лоуэлл Мейсон, 1839</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=joy">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Auld Lang Syne</b><span class="sp-fine">шотландская народная</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=auld">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Ода к радости</b><span class="sp-fine">Людвиг ван Бетховен, 1824</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=ode">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>We Wish You a Merry Christmas</b><span class="sp-fine">английская народная</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=wewish">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Тихая ночь</b><span class="sp-fine">Франц Ксавер Грубер, 1818</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=silent">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Jingle Bells</b><span class="sp-fine">Джеймс Лорд Пирпонт, 1857</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=jingle">Играть</a></li>
+<li class="pl-song rv"><span class="pl-song-t"><b>Щедрик</b><span class="sp-fine">Микола Леонтович, 1916</span></span><a class="btn sp-btn" href="https://play.handsong.app/?song=carol">Играть</a></li>
 </ul></div></section>
-<section class="wrap band-wrap"><div class="band"><p class="band-h">Посмотрите, как на нём играют</p><div class="btns">
-<a class="btn btn-ghost" href="https://www.youtube.com/@handsongapp" rel="me noopener">YouTube</a>
-<a class="btn btn-ghost" href="https://www.tiktok.com/@handsongapp" rel="me noopener">TikTok</a>
-<a class="btn btn-ghost" href="https://www.instagram.com/handsongapp" rel="me noopener">Instagram</a>
-</div></div></section>
+<section class="sp-band-wrap"><div class="wrap"><div class="sp-band pl-band rv"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div class="sp-band-col"><h2 class="sp-h2">Посмотрите, как на нём играют</h2></div>
+<div class="sp-band-btns"><div class="btns">
+<a class="btn btn-ghost sp-ghost" href="https://www.youtube.com/@handsongapp" rel="me noopener">YouTube</a>
+<a class="btn btn-ghost sp-ghost" href="https://www.tiktok.com/@handsongapp" rel="me noopener">TikTok</a>
+<a class="btn btn-ghost sp-ghost" href="https://www.instagram.com/handsongapp" rel="me noopener">Instagram</a>
+</div></div></div>
+<div class="pl-after rv"><a class="btn btn-ghost sp-ghost" href="/ru/guide/">Руководство</a><a class="btn btn-ghost sp-ghost" href="/ru/play/#features">Возможности</a></div>
+</div></section>
 </main>
 <footer class="foot">
 <div class="wrap foot-in">

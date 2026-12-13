@@ -137,3 +137,7 @@ Trees: apps/site fd06cd176c98b8e7 -> 22d66610454499a1. tools/site/guide.mjs (EN 
 # SITE-21 (SITE track, 2026-12-13): Handsong's page /play/ — every feature in detail, EN + RU — tree hashes: apps/site a0651df23233cb1a → see the commit message; core, full, night, light, space unchanged
 - New: `tools/site/play.mjs` (texts), `tools/site/play-pages.mjs` (the page), `apps/site/play.css`, `apps/site/video/play-{hero,fx,theremin,hold}.mp4` + posters, `apps/site/img/play-og.jpg`.
 - Changed: `tools/site-pages.mjs` (`light` → `playPage`), `apps/site/space.js` (`loopWire`), `tools/site/guide.mjs` («The first start»: the in-play lesson), `tools/licences.json` (+ «site-play-loops»; THIRD-PARTY-LICENSES.md regenerated), the pages (`--write`).
+
+# SITE-22 (SITE track, 2026-12-13): the guide and songs pages in /play/'s look — tree hashes: apps/site (after SITE-21) → a9053a5ba40e65ad (with SITE-21's pages); core, full, night, light, space unchanged
+- Changed: `tools/site/play-pages.mjs` (`guidePage`, `songsPage`, the shared header `top()` marks the page; `build(l, pg)`), `tools/site-pages.mjs` (the guide, songs and Light pages from `play-pages.mjs`; the old builders and an unused import removed), `apps/site/play.css` (SITE-22 block), the pages (`--write`).
+- Checks: `node tools/site-check.mjs` PASS (every page, both languages, phone and laptop, 5 controls caught; captures `tools/.out/site-22/`), static PASSED, data PASS.

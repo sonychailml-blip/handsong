@@ -2,8 +2,10 @@
    It wears the Space pages' look (/space.css, /space.js: the header, sections, tiles, reveal on scroll) plus /play.css (the hero, the
    framed loops and pictures, the chips, the effect colours). Loops are muted until the visitor turns the sound on; they play only while
    seen (space.js). The pictures are the guide's real screenshots (tools/site-guide-shots.mjs); the loops are cut from our published clips.
-   The page shell comes from tools/site-pages.mjs as helpers (no import cycle). */
+   The page shell comes from tools/site-pages.mjs as helpers (no import cycle). SITE-22: the guide /guide/ (texts tools/site/guide.mjs) and the
+   songs /songs/ wear the same look and header — one section of three pages: features, guide, songs. */
 import { PLAY_SITE } from './play.mjs';
+import { GUIDE } from './guide.mjs';
 import { SONGS, PUBLISHED } from '../../apps/light/songs.js';
 
 const NL='\n';
@@ -26,11 +28,11 @@ export function playPage(H){
     open:'<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="7" y="10" width="34" height="23" rx="3"/><path d="M18 40h12M24 33v7"/><circle cx="24" cy="21.5" r="3"/></svg>' })[k];
   const li=x=>`<li><b>${esc(x[0])}</b> <span>${esc(x[1])}</span></li>`;
 
-  function top(l){ const N=S(l).nav;
+  function top(l,pg){ const N=S(l).nav, cur=k=>k===pg?' aria-current="page"':'';
     return `<header class="sp-top pl-top"><div class="wrap sp-top-in">
 <a class="back sp-back" href="${p(l,'home')}">${CHEVRON}<span>${esc(T[l].back)}</span></a>
 <a class="pl-brand plain" href="${p(l,'light')}" aria-label="Handsong">${EMBLEM}<span class="pl-word">hand·song</span></a>
-<nav class="sp-nav" aria-label="${esc(T[l].nav.label)}"><a href="#features">${esc(N.features)}</a><a href="${p(l,'guide')}">${esc(N.guide)}</a><a href="${p(l,'songs')}">${esc(N.songs)}</a>${langSwitch(l,'light',T[l])}<a class="btn btn-s sp-cta" href="${LINKS.light}">${esc(N.play)}</a></nav>
+<nav class="sp-nav" aria-label="${esc(T[l].nav.label)}"><a href="${pg==='light' ? '' : p(l,'light')}#features"${cur('light')}>${esc(N.features)}</a><a href="${p(l,'guide')}"${cur('guide')}>${esc(N.guide)}</a><a href="${p(l,'songs')}"${cur('songs')}>${esc(N.songs)}</a>${langSwitch(l,pg,T[l])}<a class="btn btn-s sp-cta" href="${LINKS.light}">${esc(N.play)}</a></nav>
 </div></header>
 `; }
 
@@ -124,7 +126,58 @@ ${X.faq.map(([q,a])=>`<details class="sp-q"><summary>${esc(q)}</summary><p class
 </div><p class="sp-fine">${esc(X.mailP)} <a class="sp-mail" href="mailto:${LINKS.email}">${LINKS.email}</a></p></div>
 </div></section>
 `;
-    return head(l,'light',X.title,X.desc,{ extra, body:'sp pl', og:'/img/play-og.jpg' })+top(l)+`<main>${NL}${body}</main>${NL}`+footer(l); }
+    return head(l,'light',X.title,X.desc,{ extra, body:'sp pl', og:'/img/play-og.jpg' })+top(l,'light')+`<main>${NL}${body}</main>${NL}`+footer(l); }
 
-  return { build:l=>page(l) };
+  /* the hero of the guide and the songs */
+  const subHero=(X,btns,more='')=>`<section class="pl-phero"><div class="wrap pl-phero-in">
+<p class="sp-kicker">${esc(X.label)}</p>
+<h1 class="sp-h1 pl-h1">${h1(X.h1)}</h1>
+<p class="sp-lead">${esc(X.lead)}</p>${btns ? `${NL}<div class="btns sp-hero-btns">${btns}</div>` : ''}${more}
+</div></section>
+`;
+  const socials=`<div class="btns">
+<a class="btn btn-ghost sp-ghost" href="${LINKS.youtube}" rel="me noopener">YouTube</a>
+<a class="btn btn-ghost sp-ghost" href="${LINKS.tiktok}" rel="me noopener">TikTok</a>
+<a class="btn btn-ghost sp-ghost" href="${LINKS.instagram}" rel="me noopener">Instagram</a>
+</div>`;
+  const band=(h,txt,btns,after='')=>`<section class="sp-band-wrap"><div class="wrap"><div class="sp-band pl-band rv">${EMBLEM}<div class="sp-band-col"><h2 class="sp-h2">${esc(h)}</h2>${txt ? `<p class="sp-soft">${esc(txt)}</p>` : ''}</div>
+<div class="sp-band-btns">${btns}</div></div>${after}
+</div></section>
+`;
+
+  /* ---------- the guide (SITE-10's texts, SITE-22's look): a section per topic, its picture beside it when it has one ---------- */
+  function guidePage(l){ const G=GUIDE[l], X=S(l); let k=0;
+    const gli=x=>Array.isArray(x) ? li(x) : `<li><span>${esc(x)}</span></li>`;
+    const vids=s=>s.videos ? `${NL}<div class="pl-vids">${s.videos.map(v=>`<figure class="pl-vid"><div class="pl-media"><video src="${v.src}" poster="${v.poster}" width="960" height="540" controls preload="none" playsinline aria-label="${esc(v.label)}" title="${esc(v.label)}"></video></div><figcaption class="sp-fine">${esc(v.label)}</figcaption></figure>`).join('')}</div>` : '';
+    const sec=s=>{ const text=`<div class="sp-htext rv"><h2 class="sp-h2">${esc(s.h)}</h2>
+${(s.p||[]).map(x=>`<p class="sp-body">${esc(x)}</p>`).join(NL)}${s.li ? `${NL}<ul class="sp-list">${NL}${s.li.map(gli).join(NL)}${NL}</ul>` : ''}${(s.after||[]).map(x=>`${NL}<p class="sp-body">${esc(x)}</p>`).join('')}${vids(s)}
+</div>`;
+      if(!s.shot) return `<section id="${s.id}" class="sp-hsec pl-ch pl-g"><div class="wrap pl-gtext${s.videos?' pl-gwide':''}">
+${text}
+</div></section>`;
+      const flip=(k++)%2;
+      return `<section id="${s.id}" class="sp-hsec pl-ch pl-g"><div class="wrap sp-hgrid sp-hgrid-shot${flip?' pl-flip':''}">
+${text}
+<div class="rv pl-side"><figure class="pl-shot"><div class="pl-media"><a class="pl-zoom plain" href="/img/guide/${l}-${s.shot}.jpg" aria-label="${esc(s.cap)}">${shot(l,s.shot,s.cap)}</a></div><figcaption class="sp-fine">${esc(s.cap)}</figcaption></figure></div>
+</div></section>`; };
+    const toc=`${NL}<nav class="pl-toc pl-toc-hero" aria-label="${esc(G.tocH)}"><span class="sp-label">${esc(G.tocH)}</span><ol>
+${G.sections.map(s=>`<li><a href="#${s.id}">${esc(s.h)}</a></li>`).join(NL)}
+</ol></nav>`;
+    const body=subHero(G, `<a class="btn btn-l sp-btn" href="${LINKS.light}">${esc(G.go)}</a><a class="btn btn-l btn-ghost sp-ghost" href="${p(l,'light')}#features">${esc(X.nav.features)}</a>`, toc)+
+      G.sections.map(sec).join(NL)+NL+
+      band(G.band, '', `<a class="btn btn-l sp-btn" href="${LINKS.light}">${esc(G.go)}</a><a class="btn btn-l btn-ghost sp-ghost" href="${p(l,'songs')}">${esc(X.bandSongs)}</a>`,
+        `${NL}<div class="pl-after rv"><p class="sp-fine">${esc(G.mail)} <a class="sp-mail" href="mailto:${LINKS.email}">${LINKS.email}</a></p></div>`);
+    return head(l,'guide',G.title,G.desc,{ extra, body:'sp pl', og:'/img/play-og.jpg' })+top(l,'guide')+`<main>${NL}${body}</main>${NL}`+footer(l); }
+
+  /* ---------- the songs (SITE-11's list, SITE-22's look): each opens Handsong set up for it ---------- */
+  function songsPage(l){ const P=T[l].songs, X=S(l);
+    const card=id=>{ const e=SONGS[id], ti=e.title[l]||e.title.en, by=e.by ? (e.by[l]||e.by.en) : '';
+      return `<li class="pl-song rv"><span class="pl-song-t"><b>${esc(ti)}</b>${by ? `<span class="sp-fine">${esc(by)}</span>` : ''}</span><a class="btn sp-btn" href="${LINKS.light}/?song=${id}">${esc(P.play)}</a></li>`; };
+    const body=subHero(P, '', `${NL}<p class="sp-fine pl-note">${esc(P.note)}</p>`)+`<section class="sp-sec pl-songs-sec"><div class="wrap"><ul class="pl-songlist">
+${playSongIds().map(card).join(NL)}
+</ul></div></section>
+`+band(T[l].light.band, '', socials, `${NL}<div class="pl-after rv"><a class="btn btn-ghost sp-ghost" href="${p(l,'guide')}">${esc(X.nav.guide)}</a><a class="btn btn-ghost sp-ghost" href="${p(l,'light')}#features">${esc(X.nav.features)}</a></div>`);
+    return head(l,'songs',P.title,P.desc,{ extra, body:'sp pl', og:'/img/play-og.jpg' })+top(l,'songs')+`<main>${NL}${body}</main>${NL}`+footer(l); }
+
+  return { build:(l,pg)=> pg==='guide' ? guidePage(l) : pg==='songs' ? songsPage(l) : page(l) };
 }
