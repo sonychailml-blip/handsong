@@ -75,6 +75,13 @@ export async function checkJamListen(){
       if(a!==null) miss('resolve: an F just touched over C was changed: '+JSON.stringify(a));
       if(!b || !near(b.live, base*Math.pow(2,-1/12))) miss('resolve: an F held 0.4 s over C did not slide to E: '+JSON.stringify(b)+' (mid-slide '+JSON.stringify(b0)+')');
       setHelpLevel('mute'); const m=helpNote('probe:F2', F, null, base, t0); helpOff('probe:F2'); if(!m || m.vol!==0) miss('mute: an F over C still sounds: '+JSON.stringify(m));
+      /* JAM-7: a finger sliding E → F keeps sounding E (the sound never breaks); once F may sound (an F chord), F itself */
+      { const E={ deg:2, oct:4 }, bE=329.63; helpNote('probe:S', E, null, bE, t0); const h=helpNote('probe:S', F, null, base, t0+50);
+        if(!h || h.vol!==null || !near(h.live, bE)) miss('mute: an F reached by sliding from E did not keep sounding E: '+JSON.stringify(h));
+        listenResetDbg(); feed([chord(5,[0,4,7])], 3); const S2=listenState();
+        if(!S2.chord || S2.chord.root!==5) miss('an F chord fed, heard '+JSON.stringify(S2.chord));
+        else{ const g=helpNote('probe:S', F, null, base, t0+100); if(g!==null) miss('mute: the slid F still sounds E over an F chord: '+JSON.stringify(g)); }
+        helpOff('probe:S'); listenResetDbg(); feed([chord(0,[0,4,7])], 3); }
       setHelpLevel('chord'); const c=helpNote('probe:D', D, null, base, t0); helpOff('probe:D'); if(!c || !near(c.live, base*Math.pow(2,-2/12))) miss('chord only: a D over C did not sound as C: '+JSON.stringify(c));
       setHelpLevel('free'); const f=helpNote('probe:F3', F, null, base, t0+5000); helpOff('probe:F3'); if(f!==null) miss('free: a held F was changed: '+JSON.stringify(f));
       lightControlsOpenDbg('listen'); const segs=document.querySelectorAll('#lightSheetBody .light-seg');

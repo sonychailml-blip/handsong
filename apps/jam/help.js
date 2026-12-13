@@ -4,11 +4,11 @@
    nothing; rule #11: a live-only pitch). Only a 12-note field (a semitone is one step of it). */
 import { listenState, listenKind } from './listen.js';
 import { chordPcs } from './pure/hear.js';
-import { HELP, HELP_LEVELS, helpTarget } from './pure/help.js';
+import { HELP, HELP_LEVELS, helpTarget, noteClass } from './pure/help.js';
 import { CUR, IVX, viewKey, periodOf } from '../../core/scales.js';
 
 let level='resolve', chordKey='', chordAt=0;
-const held=new Map();   // owner → { deg, oct, pc, t0, from, to, s0 }
+const held=new Map();   // owner → { deg, oct, pc, t0, from, to, s0, hold, out }
 export const helpLevel=()=>level;
 export const setHelpLevel=v=>{ if(HELP_LEVELS.includes(v)) level=v; };
 const mod12=n=>((n%12)+12)%12;
@@ -22,12 +22,16 @@ export function helpNote(own, p, live, baseHz, now=performance.now()){
   const s=CUR(); if(!s || s.edo!==12 || p.deg==null || IVX(s)[p.deg]==null){ held.delete(own); return null; }
   const pc=mod12(viewKey(s)+IVX(s)[p.deg]), chord=helpChord(now);
   let n=held.get(own), fresh=false;
-  if(!n || n.deg!==p.deg || n.oct!==p.oct){ n={ deg:p.deg, oct:p.oct, pc, t0:now, from:0, to:0, s0:now }; held.set(own, n); fresh=true; }
+  /* JAM-7: a finger sliding onto a muted note keeps sounding the note it came from (`hold`: its Hz and pitch class) — the sound never breaks */
+  if(!n || n.deg!==p.deg || n.oct!==p.oct){ n={ deg:p.deg, oct:p.oct, pc, t0:now, from:0, to:0, s0:now, hold: n && level==='mute' ? n.out : null, out:null }; held.set(own, n); fresh=true; }
   const tg=helpTarget(level, pc, chord, now-n.t0, now-chordAt);
   if(fresh && level==='chord'){ n.from=n.to=tg.d; }   // «chord only» sounds the chord note from the attack
   else if(tg.d!==n.to){ n.from=at(n, now); n.to=tg.d; n.s0=now; }
-  const d=at(n, now);
+  if(tg.mute && n.hold && noteClass(n.hold.pc, chord)!=='avoid'){ n.out=n.hold; return { live:n.hold.hz, vol:null }; }
+  n.hold=null;   // the cell may sound now (or the held note itself clashes): the finger's own note from here on
+  const d=at(n, now), hz=d ? baseHz*Math.pow(periodOf(s), d/s.edo) : null;
+  n.out= tg.mute ? null : { hz: hz ?? baseHz, pc: mod12(pc+Math.round(d)) };
   if(!d && !tg.mute) return null;
-  return { live: d ? baseHz*Math.pow(periodOf(s), d/s.edo) : null, vol: tg.mute ? 0 : null };
+  return { live: hz, vol: tg.mute ? 0 : null };
 }
 export function helpOff(own){ if(own==null) held.clear(); else held.delete(own); }   // null: every voice off

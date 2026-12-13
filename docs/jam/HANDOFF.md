@@ -33,6 +33,7 @@ Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, 
 - `JAM-4` (2026-12-13): 19 chord shapes; the bass line trusted only when it holds (passing notes count little); faster on a change.
 - `JAM-5` (2026-12-13): Ahead — Jam plays a shared tab itself 0.4 s late and tells what it hears so it shows as heard; Music volume.
 - `JAM-6` (2026-12-13): Rhythm (off by default): the beat heard (`pure/beat.js`), a pulse on the chord's glow, notes snapped onto the beat.
+- `JAM-7` (2026-12-13): «Mute»: a finger sliding onto a muted note keeps sounding the note it came from, until that note may sound.
 
 ## Open (the founder decides)
 1. The publish (above).

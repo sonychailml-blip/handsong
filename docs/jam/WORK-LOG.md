@@ -90,3 +90,13 @@ Tree hashes before: apps/jam bd64de1011e70f00 (core 5e0a0d4c327effbe …). After
 - Checks: static PASSED; `jam-hear-check` PASS (18 rows: + «the beat», «CONTROLS (beat)»: no phase correction 31 %, no new tempo 0 %, no sureness
   a noise told 1201 beats); «JAM listening» + the rhythm (120 BPM fed: the beat and its phase; «On the beat» waits for it; CONTROL «Pulse» never);
   Jam browser suite PASS; `jam-snap` PASS.
+
+# JAM-7 (JAM track, 2026-12-13): «Mute» never breaks a sliding finger
+Tree hashes before: apps/jam dc37cf7ec965648b (core 5e0a0d4c327effbe …). After: apps/jam 07efcda8d7a7232e; core, full, night, light, space unchanged.
+- The founder: with the Help on «Mute», a finger sliding onto a muted note cut the sound; it should keep sounding the note it came from, and
+  sound its own note once that note may sound (the chord changed).
+- `help.js` `helpNote`: each finger remembers what it sounds (`out`: Hz + pitch class); a move onto a muted cell carries it (`hold`) and sounds
+  it at its own volume; the hold ends when the cell may sound (or the held note itself clashes with the new chord) — then the cell's own note.
+  A first attack on a muted cell stays silent (unchanged).
+- Checks: static PASSED; `probe-data` PASS; «JAM listening» + the slide (E → F over C keeps E; over an F chord, F itself; the old code gave
+  F muted — the row fails on it); Jam browser suite PASS.
