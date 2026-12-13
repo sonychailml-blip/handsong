@@ -111,6 +111,46 @@ const ROWS3={
   ka:['დახმარება','თავისუფლად','გადაწყვეტა','ჩუმად','მხოლოდ აკორდი','ყველა ნოტა ჟღერს ისე, როგორც უკრავთ.','ნოტა, რომელიც აკორდს ეჯახება, თუ მას გააჩერებთ, ქვემოთ აკორდის ნოტაზე გადაცურდება.',
     'ნოტა, რომელიც აკორდს ეჯახება, არ ჟღერს.','ჟღერს მხოლოდ აკორდის ნოტები: ნებისმიერი ნოტა უახლოესზე გადადის.'] };
 for(const [l, row] of Object.entries(ROWS3)){ if(!DICTS[l]) continue; K3.forEach((k,i)=>{ DICTS[l][k]=row[i]; }); }
+/* JAM-5: ahead of a tab's music */
+const K5=['jam.ahead','jam.ahead.note','jam.ahead.offNote','jam.ahead.none','jam.music'];
+const ROWS5={
+  en:['Ahead of the music','Jam plays the tab itself, {s} s later, so it knows each chord the moment you hear it. The video runs a little ahead of the sound.',
+    'Jam plays the tab as it comes; the chord is shown a moment after you hear it.','This browser plays the tab itself, so Jam cannot play it later.','Music volume'],
+  ru:['Опережать музыку','Jam сам играет звук вкладки на {s} с позже — и знает каждый аккорд в тот момент, когда вы его слышите. Видео чуть опережает звук.',
+    'Jam играет вкладку без задержки; аккорд виден чуть позже, чем звучит.','Этот браузер сам играет вкладку — Jam не может сыграть её позже.','Громкость музыки'],
+  es:['Adelantarse a la música','Jam reproduce la pestaña él mismo, {s} s más tarde, y así conoce cada acorde justo cuando lo oyes. El vídeo va un poco por delante del sonido.',
+    'Jam reproduce la pestaña tal cual; el acorde aparece un momento después de oírlo.','Este navegador reproduce la pestaña él mismo; Jam no puede reproducirla más tarde.','Volumen de la música'],
+  pt:['À frente da música','O Jam toca a aba ele mesmo, {s} s depois, e assim conhece cada acorde no momento em que você o ouve. O vídeo fica um pouco à frente do som.',
+    'O Jam toca a aba como chega; o acorde aparece um instante depois de você ouvi-lo.','Este navegador toca a aba ele mesmo; o Jam não pode tocá-la depois.','Volume da música'],
+  de:['Der Musik voraus','Jam spielt den Tab selbst, {s} s später – so kennt es jeden Akkord in dem Moment, in dem du ihn hörst. Das Video läuft dem Ton etwas voraus.',
+    'Jam spielt den Tab ohne Verzögerung; der Akkord erscheint kurz nachdem du ihn hörst.','Dieser Browser spielt den Tab selbst; Jam kann ihn nicht später spielen.','Musiklautstärke'],
+  fr:['En avance sur la musique','Jam joue l\'onglet lui-même, {s} s plus tard : il connaît chaque accord au moment où vous l\'entendez. La vidéo est un peu en avance sur le son.',
+    'Jam joue l\'onglet tel quel ; l\'accord s\'affiche un instant après que vous l\'entendez.','Ce navigateur joue l\'onglet lui-même ; Jam ne peut pas le jouer plus tard.','Volume de la musique'],
+  it:['In anticipo sulla musica','Jam suona la scheda da sé, {s} s dopo, così conosce ogni accordo nel momento in cui lo senti. Il video è un po\' avanti rispetto al suono.',
+    'Jam suona la scheda così com\'è; l\'accordo appare un attimo dopo che lo senti.','Questo browser suona la scheda da sé; Jam non può suonarla dopo.','Volume della musica'],
+  ka:['მუსიკაზე წინ','Jam თავად უკრავს ჩანართს {s} წმ-ით გვიან, ამიტომ ყოველ აკორდს იცნობს იმ წამს, როცა გესმით. ვიდეო ხმას ცოტათი უსწრებს.',
+    'Jam ჩანართს დაყოვნების გარეშე უკრავს; აკორდი ჩანს ცოტა მოგვიანებით, ვიდრე გესმით.','ეს ბრაუზერი თავად უკრავს ჩანართს — Jam ვერ დაუკრავს მას გვიან.','მუსიკის ხმა'] };
+for(const [l, row] of Object.entries(ROWS5)){ if(!DICTS[l]) continue; K5.forEach((k,i)=>{ DICTS[l][k]=row[i]; }); }
+/* JAM-6: the rhythm (an option) */
+const K6=['jam.rhythm','jam.rhythm.off','jam.rhythm.pulse','jam.rhythm.snap','jam.rhythm.note.off','jam.rhythm.note.pulse','jam.rhythm.note.snap','jam.rhythm.bpm','jam.rhythm.none'];
+const ROWS6={
+  en:['Rhythm','Off','Pulse','On the beat','Jam does not follow the beat.','The chord\'s notes pulse on every beat Jam hears.',
+    'The notes pulse, and a note you start just before a half beat waits for it (at most a tenth of a second).','Beat: {n} per minute','No clear beat yet'],
+  ru:['Ритм','Выкл.','Пульс','В долю','Jam не следит за долями.','Ноты аккорда вспыхивают на каждую долю, которую слышит Jam.',
+    'Ноты вспыхивают, а нота, взятая чуть раньше доли или полудоли, ждёт её (не дольше десятой доли секунды).','Темп: {n} в минуту','Ясной доли пока нет'],
+  es:['Ritmo','No','Pulso','A tiempo','Jam no sigue el pulso.','Las notas del acorde laten en cada tiempo que Jam oye.',
+    'Las notas laten, y una nota que empiezas justo antes de un medio tiempo lo espera (como mucho una décima de segundo).','Pulso: {n} por minuto','Aún no hay un pulso claro'],
+  pt:['Ritmo','Não','Pulso','No tempo','O Jam não segue o pulso.','As notas do acorde pulsam em cada tempo que o Jam ouve.',
+    'As notas pulsam, e uma nota que você começa logo antes de um meio tempo espera por ele (no máximo um décimo de segundo).','Pulso: {n} por minuto','Ainda não há um pulso claro'],
+  de:['Rhythmus','Aus','Puls','Im Takt','Jam folgt dem Schlag nicht.','Die Töne des Akkords pulsieren auf jedem Schlag, den Jam hört.',
+    'Die Töne pulsieren, und ein Ton, den du kurz vor einem halben Schlag beginnst, wartet auf ihn (höchstens eine Zehntelsekunde).','Tempo: {n} pro Minute','Noch kein klarer Schlag'],
+  fr:['Rythme','Non','Pulsation','Dans le temps','Jam ne suit pas la pulsation.','Les notes de l\'accord battent à chaque temps que Jam entend.',
+    'Les notes battent, et une note commencée juste avant un demi-temps l\'attend (un dixième de seconde au plus).','Tempo : {n} par minute','Pas encore de pulsation claire'],
+  it:['Ritmo','No','Pulsazione','A tempo','Jam non segue il battito.','Le note dell\'accordo pulsano a ogni battito che Jam sente.',
+    'Le note pulsano, e una nota iniziata appena prima di un mezzo battito lo aspetta (al massimo un decimo di secondo).','Tempo: {n} al minuto','Ancora nessun battito chiaro'],
+  ka:['რიტმი','გამორთ.','პულსი','ტაქტში','Jam არ მიჰყვება დარტყმებს.','აკორდის ნოტები ციმციმებს ყოველ დარტყმაზე, რომელიც Jam-ს ესმის.',
+    'ნოტები ციმციმებს, ხოლო ნოტა, რომელსაც ნახევარ დარტყმამდე ცოტა ადრე იწყებთ, მას ელოდება (არაუმეტეს წამის მეათედისა).','ტემპი: {n} წუთში','მკაფიო დარტყმა ჯერ არ ისმის'] };
+for(const [l, row] of Object.entries(ROWS6)){ if(!DICTS[l]) continue; K6.forEach((k,i)=>{ DICTS[l][k]=row[i]; }); }
 /* Light's own lines that name the app (install, ready offline): «Handsong» → «Handsong Jam» in every language */
 for(const T of Object.values(DICTS)) for(const k of ['light.install','light.offline.ok']) if(typeof T[k]==='string' && !T[k].includes('Handsong Jam')) T[k]=T[k].replace('Handsong','Handsong Jam');
-export const JAM_TEXT_KEYS=[...K, ...K3];
+export const JAM_TEXT_KEYS=[...K, ...K3, ...K5, ...K6];

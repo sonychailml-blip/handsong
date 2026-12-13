@@ -28,6 +28,17 @@ export const HEAR=Object.freeze({
   relMargin:0.12,            // a switch to the relative major / minor (the same notes) needs more
   minCorr:0.5,               // the best key's correlation must reach this to be taken
   chordMin:0.72, chordHoldS:0.2, chordGoneS:1.2,
+  /* JAM-4: the chord memory turns faster when the harmony CHANGES (a new chord: the frame unlike the memory two frames running) — sooner, and a
+     melody note alone (a small change) never triggers it */
+  chordFastTau:0.12, chordNovelty:0.3, chordNovFrames:2,
+  /* JAM-4: THE BASS. Trusted only when it is there (its share of the sound) and STEADY (one note holds most of its short memory: a walking bass or
+     a passing note spreads it); then the bass on a chord's root favours that chord, a bass on another chord note is an inversion (C/E is still
+     C — a small favour), a bass outside the chord counts against it */
+  bassRoot:0.06, bassInv:0.04, bassOut:0.04, bassSteadyLo:0.4, bassSteadyHi:0.8, bassPresent:0.15,
+  // the harmony's own chroma leans on the middle register, where chords are played (a tune sits higher)
+  harmHiHz:700, harmTopHz:1400, harmMid:0.55, harmTop:0.3,
+  lowShare:0.25, lowTau:1.2,   // lowTau: the bass line's memory (a walking line spreads over it; a held bass fills it)   // the bass LINE: the lowest note under bassHi at least this share of the strongest one there (not an overtone)
+  sameSetMargin:0.08, sameSetTrust:0.3,   // one set of notes, two names (C6 = Am7, Dm6 = Bm7♭5, a dim7): a steady bass names the root
   tuneTau:10, tuneMinC:12, tuneHoldS:5, tuneMaxC:45,   // cents: a steady offset beyond 12 for 5 s moves A4 (never more than 45 at once)
   maxPeaks:80,               // the strongest peaks of a frame that count
   ownWeight:0.3,             // while Jam's own notes sound (a microphone hears them) the music counts this much
@@ -56,9 +67,16 @@ export const HEAR=Object.freeze({
 export const KEY_PROFILE=Object.freeze({
   major:Object.freeze([6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88]),
   minor:Object.freeze([6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17]) });
-/* chord shapes (intervals from the root), their weights (a seventh counts less) and a small cost for the four-note ones (a triad wins a tie) */
+/* chord shapes (intervals from the root). APPEND only: a chord's type is its position (the probes and the rows name them by it).
+   JAM-4: + sixths, added ninths, ninths, half-diminished, diminished seventh, augmented, seventh-suspended, suspended second. */
 export const CHORDS=Object.freeze([
-  ['', [0,4,7]], ['m', [0,3,7]], ['7', [0,4,7,10]], ['m7', [0,3,7,10]], ['maj7', [0,4,7,11]], ['dim', [0,3,6]], ['sus4', [0,5,7]] ].map(([s,iv])=>Object.freeze({ suffix:s, iv:Object.freeze(iv) })));
+  ['', [0,4,7]], ['m', [0,3,7]], ['7', [0,4,7,10]], ['m7', [0,3,7,10]], ['maj7', [0,4,7,11]], ['dim', [0,3,6]], ['sus4', [0,5,7]],
+  ['6', [0,4,7,9]], ['m6', [0,3,7,9]], ['add9', [0,4,7,2]], ['m(add9)', [0,3,7,2]], ['9', [0,4,7,10,2]], ['m9', [0,3,7,10,2]], ['maj9', [0,4,7,11,2]],
+  ['m7♭5', [0,3,6,10]], ['dim7', [0,3,6,9]], ['aug', [0,4,8]], ['7sus4', [0,5,7,10]], ['sus2', [0,2,7]]
+].map(([s,iv])=>Object.freeze({ suffix:s, iv:Object.freeze(iv), w:Object.freeze(iv.map((x,j)=> j===0 || j===1 ? 1 : j===2 ? 0.85 : 0.75)),
+  /* a cost by how rare the shape is (a triad wins a tie; a sixth or a ninth must be clearly there, not a tune passing over the chord) */
+  cost:({ '':0, m:0, '7':0.02, m7:0.02, maj7:0.025, dim:0.02, sus4:0.03, '6':0.06, m6:0.06, add9:0.06, 'm(add9)':0.06, '9':0.07, m9:0.07, maj9:0.08,
+    'm7♭5':0.035, dim7:0.045, aug:0.04, '7sus4':0.05, sus2:0.05 })[s] })));
 const MAJOR_SET=[0,2,4,5,7,9,11], MINOR_SET=[0,2,3,5,7,8,10,11];
 /* JAM-2: the modes Jam can hear — Jam's own 12-note scales by their permanent ids (core/data/modes), their steps from the tonic and a small prior
    (the common ones win a near tie). The tonic triad's third (major / minor) is read off the steps. Locrian, whole-tone and chromatic are left out:
@@ -69,7 +87,7 @@ export const MODES=Object.freeze([
   ['harmonic-major',[0,2,4,5,7,8,11],0], ['melodic-major',[0,2,4,5,7,8,10],0], ['phrygian-dominant',[0,1,4,5,7,8,10],0], ['hungarian-minor',[0,2,3,6,7,8,11],0],
   ['double-harmonic',[0,1,4,5,7,8,11],0], ['blues',[0,3,5,6,7,10],0], ['major-penta',[0,2,4,7,9],0.01], ['minor-penta',[0,3,5,7,10],0.01]
 ].map(([id,iv,prior])=>Object.freeze({ id, iv:Object.freeze(iv), prior, minor:!iv.includes(4) })));
-const CH_MINOR=new Set(['m','m7']), CH_MAJOR=new Set(['','7','maj7','sus4']);   // the harmonic minor's raised 7th counts as in the key
+const CH_MINOR=new Set(['m','m7','m6','m(add9)','m9']), CH_MAJOR=new Set(['','7','maj7','sus4','6','add9','9','maj9','7sus4','sus2']);   // the harmonic minor's raised 7th counts as in the key
 
 const mod12=n=>((n%12)+12)%12;
 /* the notes of a key (pitch classes) — a minor key: natural minor + the leading tone */
@@ -97,15 +115,19 @@ export function frameOf(db, sr, a4=440, H=HEAR){
   /* the strongest peaks only (music has a few dozen; a noisy room thousands — the cost stays flat), back in frequency order */
   if(peaks.length>H.maxPeaks){ peaks.sort((x,y)=>y.w-x.w); peaks.length=H.maxPeaks; peaks.sort((x,y)=>x.f-y.f); }
   const fs=peaks.map(x=>x.f), at=f=>{ let lo=0, hi=fs.length-1; while(lo<hi){ const m=(lo+hi)>>1; if(fs[m]<f) lo=m+1; else hi=m; } return lo; };
-  const chroma=new Float64Array(12), bass=new Float64Array(12); let re=0, im=0, wsum=0;
+  const chroma=new Float64Array(12), bass=new Float64Array(12), harm=new Float64Array(12); let re=0, im=0, wsum=0;
   for(let i=0;i<peaks.length;i++){ const P=peaks[i]; let w=P.w;
     for(let n=2;n<=4;n++){ const f0=P.f/n, j=at(f0*0.9856);   // an overtone of a lower, stronger peak? (within 25 cents of f/n)
       for(let q=j;q<i && fs[q]<=f0*1.0146;q++) if(peaks[q].w>=0.5*P.w){ w*=0.3; n=5; break; } }
     const m=69+12*Math.log2(P.f/a4), n=Math.round(m), dev=m-n, pc=mod12(n);
     const near=Math.max(0, 1-Math.abs(dev)/0.5); chroma[pc]+=w*near;   // a peak between two notes counts little
-    if(P.f<H.bassHi) bass[pc]+=w*near;
+    harm[pc]+=w*near*(P.f<H.harmHiHz ? 1 : P.f<H.harmTopHz ? H.harmMid : H.harmTop);   // JAM-4: the harmony's register
+    if(P.f<H.bassHi){ bass[pc]+=w*near; P.cw=w*near; P.pc=pc; }
     re+=P.w*Math.cos(2*Math.PI*dev); im+=P.w*Math.sin(2*Math.PI*dev); wsum+=P.w; }
-  return { chroma, bass, top, tune:{ re, im, w:wsum }, peaks:peaks.length };
+  /* JAM-4: the lowest clear note (a bass line is the lowest voice; chords played above it stay out) */
+  let lw=0; for(const P of peaks) if(P.f<H.bassHi && P.cw>lw) lw=P.cw;
+  let low=-1; if(lw>0) for(const P of peaks) if(P.f<H.bassHi && P.cw>=H.lowShare*lw){ low=P.pc; break; }
+  return { chroma, bass, harm, low, top, tune:{ re, im, w:wsum }, peaks:peaks.length };
 }
 
 /* the tracker's state (a plain object the caller keeps); key/chord null = not heard yet */
@@ -122,15 +144,26 @@ export function keyScores(v, P=KEY_PROFILE){ const out=new Float64Array(24);
   for(let t=0;t<12;t++) for(const mi of [0,1]){ const prof=mi ? P.minor : P.major, rot=new Float64Array(12); for(let i=0;i<12;i++) rot[mod12(t+i)]=prof[i]; out[t+12*mi]=corr(v, rot); }
   return out; }
 const keyAt=i=>({ tonic:i%12, minor:i>=12 }), idxOf=k=>k.tonic+(k.minor?12:0);
-/* the best chord of a short profile (and the bass), with a nudge toward the key's own chords */
-export function chordOf(c, bass, key){ const cn=norm(c), bn=norm(bass), kp=key ? new Set(keyPcs(key)) : null; let best=null;
+/* how much the bass is to be trusted now (0…1): there (its share of the sound) and steady (one note holds its short memory); and which note */
+export function bassTrust(B, share, H=HEAR){ const bn=norm(B); let bp=-1, top=0; for(let i=0;i<12;i++) if(bn[i]>top){ top=bn[i]; bp=i; }
+  const steady=Math.max(0, Math.min(1, (top-H.bassSteadyLo)/(H.bassSteadyHi-H.bassSteadyLo))), there=Math.max(0, Math.min(1, share/H.bassPresent));
+  return { pc:bp, trust:steady*there }; }
+/* the best chord of a short profile: template likeness (the root and third weigh most), the bass when trusted (JAM-4), a cost per added note,
+   a nudge toward the key's own chords. bass: { pc, trust } (bassTrust) or, as before JAM-4, a bass profile vector */
+export function chordOf(c, bass, key, H=HEAR){ const cn=norm(c), kp=key ? new Set(keyPcs(key)) : null; let best=null;
+  const bt= bass && bass.pc!=null ? bass : bassTrust(bass||new Float64Array(12), 1, H);
   let cc=0; for(const x of cn) cc+=x*x; if(!(cc>0)) return null;
-  for(let root=0;root<12;root++) for(let t=0;t<CHORDS.length;t++){ const iv=CHORDS[t].iv; let dot=0, tt=0;
-      for(let j=0;j<iv.length;j++){ const w= j===3 ? 0.7 : 1; dot+=w*cn[mod12(root+iv[j])]; tt+=w*w; }
-      let s=dot/Math.sqrt(tt*cc) + 0.12*bn[root] - (iv.length>3 ? 0.03 : 0);
+  const score=(root, t)=>{ const { iv, w }=CHORDS[t]; let dot=0, tt=0;
+      for(let j=0;j<iv.length;j++){ dot+=w[j]*cn[mod12(root+iv[j])]; tt+=w[j]*w[j]; }
+      let s=dot/Math.sqrt(tt*cc) - CHORDS[t].cost;
+      if(bt.trust>0 && bt.pc>=0){ const r=mod12(bt.pc-root); s+= bt.trust*(r===0 ? H.bassRoot : iv.includes(r) ? H.bassInv : -H.bassOut); }
       if(kp && iv.every(i=>kp.has(mod12(root+i)))) s+=0.03;
-      if(!best || s>best.score) best={ root, type:t, score:s }; }
+      return s; };
+  for(let root=0;root<12;root++) for(let t=0;t<CHORDS.length;t++){ const s=score(root, t); if(!best || s>best.score) best={ root, type:t, score:s }; }
+  if(best && bt.trust>=H.sameSetTrust && bt.pc>=0 && bt.pc!==best.root){ const m=chordMask(best.root, best.type);   // the same notes named from the bass
+    for(let t=0;t<CHORDS.length;t++) if(chordMask(bt.pc, t)===m){ const s=score(bt.pc, t); if(s>=best.score-H.sameSetMargin){ best={ root:bt.pc, type:t, score:s }; break; } } }
   return best; }
+const chordMask=(root, t)=>{ let m=0; for(const i of CHORDS[t].iv) m|=1<<mod12(root+i); return m; };
 
 /* ONE STEP: a frame (frameOf) heard over dt seconds. o.own: Jam's own notes are sounding (the microphone hears them too); o.lock: the key is held.
    Returns what changed: { key, chord, tune, mode } (true when that one moved this step). o.own may also be the pitch classes Jam sounds now (JAM-2). */
@@ -140,12 +173,20 @@ export function hearStep(S, fr, dt, o={}, H=HEAR){
   if(!loud){ S.quietS+=dt; S.chGoneS+=dt; if(S.chord && S.chGoneS>=H.chordGoneS){ S.chord=null; S.chCand=null; ev.chord=true; } return ev; }
   S.quietS=0; S.heardS+=dt;
   const ownP= Array.isArray(o.own) ? o.own : null, w= ownP ? (ownP.length ? H.ownKnownWeight : 1) : o.own ? H.ownWeight : 1;
-  let cr=fr.chroma, br=fr.bass;
-  if(ownP && ownP.length){ cr=Float64Array.from(cr); br=Float64Array.from(br);   // Jam's own notes out of the frame (a microphone hears them)
-    for(const p of ownP){ const q=mod12(p); for(const v of [cr,br]){ v[q]*=H.ownCut; v[mod12(q+7)]*=H.ownCut5; v[mod12(q+4)]*=H.ownCut3; } } }
-  const cn=norm(cr), bn=norm(br);
-  const ak=1-Math.exp(-dt*w/H.keyTau), af=1-Math.exp(-dt*w/H.keyFastTau), ac=1-Math.exp(-dt/H.chordTau), ab=1-Math.exp(-dt/H.bassTau);
-  for(let i=0;i<12;i++){ S.K[i]+= (cn[i]-S.K[i])*ak; S.Kf[i]+= (cn[i]-S.Kf[i])*af; S.C[i]+= (cn[i]-S.C[i])*ac; S.B[i]+= (bn[i]-S.B[i])*ab; }
+  let cr=fr.chroma, br=fr.bass, hr=fr.harm||fr.chroma;
+  if(ownP && ownP.length){ cr=Float64Array.from(cr); br=Float64Array.from(br); hr=Float64Array.from(hr);   // Jam's own notes out of the frame (a microphone hears them)
+    for(const p of ownP){ const q=mod12(p); for(const v of [cr,br,hr]){ v[q]*=H.ownCut; v[mod12(q+7)]*=H.ownCut5; v[mod12(q+4)]*=H.ownCut3; } } }
+  const cn=norm(cr), bn=norm(br), hn=norm(hr);
+  /* JAM-4: a harmony change (the frame unlike the chord memory, two frames running) turns the chord memory faster */
+  { let d=0, a=0, b=0; const m=norm(S.C); for(let i=0;i<12;i++){ d+=hn[i]*m[i]; a+=hn[i]*hn[i]; b+=m[i]*m[i]; }
+    const nov= a>0 && b>0 ? 1-d/Math.sqrt(a*b) : 1; S.nov= nov>=H.chordNovelty ? (S.nov||0)+1 : 0; }
+  const ctau= S.nov>=H.chordNovFrames ? H.chordFastTau : H.chordTau;
+  const ak=1-Math.exp(-dt*w/H.keyTau), af=1-Math.exp(-dt*w/H.keyFastTau), ac=1-Math.exp(-dt/ctau), ab=1-Math.exp(-dt/H.bassTau);
+  for(let i=0;i<12;i++){ S.K[i]+= (cn[i]-S.K[i])*ak; S.Kf[i]+= (cn[i]-S.Kf[i])*af; S.C[i]+= (hn[i]-S.C[i])*ac; S.B[i]+= (bn[i]-S.B[i])*ab; }
+  { let sb=0, sc=0; for(let i=0;i<12;i++){ sb+=br[i]; sc+=cr[i]; } S.Bl=(S.Bl||0)+((sc>0 ? sb/sc : 0)-(S.Bl||0))*ab; }   // the bass's share of the sound
+  /* the bass LINE: how long each lowest note has held (one note steady = the chord's bass; a walking or passing note shares the memory) */
+  if(!S.L) S.L=new Float64Array(12);
+  { const lp= fr.low>=0 && !(ownP && ownP.some(p=>mod12(p)===fr.low)) ? fr.low : -1; const al=1-Math.exp(-dt/H.lowTau); for(let i=0;i<12;i++) S.L[i]+= ((i===lp ? 1 : 0)-S.L[i])*al; }
   /* the key */
   const sc=keyScores(S.K); S.scores=sc; let bi=0; for(let i=1;i<24;i++) if(sc[i]>sc[bi]) bi=i;
   const best=keyAt(bi), bs=sc[bi], scf=keyScores(S.Kf); let fi=0; for(let i=1;i<24;i++) if(scf[i]>scf[fi]) fi=i;
@@ -161,7 +202,7 @@ export function hearStep(S, fr, dt, o={}, H=HEAR){
         if(cur && !sameKey(best, relativeOf(cur)) && !modeHolds(S.mode, best)) modeRestart(S, ev, H); } }
     else { S.cand=null; S.candS=0; } }
   /* the chord */
-  const ch=chordOf(S.C, S.B, S.key);
+  const ch=chordOf(S.C, bassTrust(fr.low!==undefined ? S.L : S.B, S.Bl||0, H), S.key, H);
   if(ch && ch.score>=H.chordMin){ S.chGoneS=0;
     const same=S.chord && S.chord.root===ch.root && S.chord.type===ch.type;
     if(same){ S.chord.score=ch.score; S.chCand=null; }

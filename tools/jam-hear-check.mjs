@@ -5,6 +5,7 @@
    The synthetic part is also the data runner's row «JAM hearing» (tools/probe-data.mjs imports jamHearRows). Ends with a verdict line. */
 import { HEAR, frameOf, hearNew, hearStep, hearTuned, keyScores, CHORDS, MODES } from '../apps/jam/pure/hear.js';
 import { noteClass, toChord, helpTarget, dimmedPcs, HELP } from '../apps/jam/pure/help.js';
+import { BEAT, fluxOf, beatNew, beatStep, nextBeat, beatBpm } from '../apps/jam/pure/beat.js';
 import { existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -48,7 +49,7 @@ function runMode(frames, o={}, H=HEAR){ const S=hearNew(), log=[]; let t=0;
   return { S, log }; }
 const IV=id=>MODES.find(m=>m.id===id).iv;
 /* the songs: the mode wanted, its tonic, its chords (typical of it) */
-export { modeSong, runMode, IV };
+export { modeSong, runMode, IV, synthFrame, rng };
 export const MODE_SONGS=[
   ['C major', 'major', 0, [[0,MAJ],[5,MAJ],[7,DOM],[0,MAJ],[9,MIN],[5,MAJ],[7,MAJ],[0,MAJ]]],
   ['A natural minor', 'natural-minor', 9, [[0,MIN],[5,MIN],[7,MIN],[0,MIN],[8,MAJ],[10,MAJ],[0,MIN],[3,MAJ]]],
@@ -124,6 +125,31 @@ export function jamHearRows(){
     const want={ C:'KacKaacc', Am:'aacc', G7:'aca', res:'0,-1,0,0', mute:'true,false', chord:'-1,-2,-2', free:0, dim:'1,5,8', dimChord:9 };
     const ok=Object.keys(want).every(k=>String(got[k])===String(want[k]));
     row('the Help\'s rule (JAM-3)', ok, `got ${JSON.stringify(got)}${ok ? '' : ' wanted '+JSON.stringify(want)}`); }
+  /* 13 — JAM-4: chords as music plays them — triads and sevenths, then the new shapes (6, m6, 9, add9, m7♭5, m9, maj9, dim7, aug, 7sus4, sus2), over a
+     bass on the root, on the third (inversions), walking (root, third, fifth, a passing step — every 0.5 s), no bass, and a loud voice on top. Counted
+     from 0.4 s into each chord: «notes» = the right set of notes (what the glow and the Help use), «exact» = the right name too */
+  { const c=chordBench(), lim={ root:95, inv:75, walk:93, none:90, voice:95, extRoot:82, extWalk:82 }, exactExtRoot=75, latMax=0.5;
+    const ok=Object.keys(lim).every(k=>c[k].notes>=lim[k]) && c.extRoot.exact>=exactExtRoot && c.root.lat<=latMax && c.none.lat<=latMax;
+    row('chords: shapes, inversions, a walking bass (JAM-4)', ok, Object.entries(c).map(([k,v])=>`${k} ${v.notes}% (exact ${v.exact}%, ${v.lat} s)`).join('; ')
+      +` — at least ${JSON.stringify(lim)}, extRoot exact ≥ ${exactExtRoot}%, root/none ≤ ${latMax} s`); }
+  /* 14 — JAM-6: the beat of drum songs (kick on every beat, snare on 2 and 4, hats on the eighths; spectra at a jittered ~60 Hz as a page reads
+     them): 75…140 BPM, a swing, a tempo change (110 → 124 at 15 s, judged from 25 s); each beat after 8 s predicted 0.15 s before it, within 40 ms.
+     Any tempo may read as its half (170 → 85: every other beat — still on the beat). A noise gives no beat. */
+  { const got=[], ok=[];
+    for(const o of BEAT_SONGS){ const sng=drumSong(o), j=beatJudge(sng, beatRun(sng), o.change ? 25 : 8), want= o.bpm2 ? [o.bpm2] : o.change ? [o.change.bpm] : [o.bpm, o.bpm/2];
+      const fine= j.hit>=90 && Math.abs(j.medErr)<=30 && want.some(b=>Math.abs(j.bpm-b)/b<=0.02); ok.push(fine);
+      got.push(`${o.bpm}${o.swing ? ' swing' : ''}${o.change ? '→'+o.change.bpm : ''}: ${j.bpm} BPM, ${j.hit}% within 40 ms (median ${j.medErr} ms)${fine ? '' : ' ✗'}`); }
+    const told=[1,2,3].map(seed=>beatRun(drumSong({ quiet:true, seed })).filter(x=>x.t>10 && x.nb!=null).length);
+    row('the beat (JAM-6)', ok.every(Boolean) && told.every(n=>n===0), `${got.join('; ')}; a noise told ${told.join('/')} beats (0 wanted)`); }
+  /* CONTROLS (JAM-6) — the beat row can fail: (h) no phase correction (the first phase kept) loses the swung song; (i) no new tempo ever taken
+     loses the tempo change; (j) no sureness asked: a noise is told beats */
+  { const sw=drumSong({ bpm:96, swing:1 }), ch=drumSong(BEAT_SONGS.at(-1)), h=beatJudge(sw, beatRun(sw, { ...BEAT, phaseGain:0 })), i=beatJudge(ch, beatRun(ch, { ...BEAT, holdS:1e9 }), 25);
+    const n=beatRun(drumSong({ quiet:true, seed:1 }), { ...BEAT, minConf:0 }).filter(x=>x.t>10 && x.nb!=null).length;
+    row('CONTROLS (beat)', h.hit<90 && i.hit<90 && n>0, `no phase correction: the swing ${h.hit}% (< 90 wanted); no new tempo: the change ${i.hit}% (< 90 wanted); no sureness: a noise told ${n} beats (> 0 wanted)`); }
+  /* CONTROLS (JAM-4) — the chord row can fail: (f) a naive bass (every lowest note trusted at once) follows a walking line's passing notes;
+     (g) no naming from the bass (C6 named Am7, Dm6 Bm7♭5) loses the exact names of the new shapes */
+  { const f=chordBench({ lowTau:0.1, bassSteadyLo:0, bassSteadyHi:0.3 }, ['walk']), g=chordBench({ sameSetTrust:9 }, ['extRoot']);
+    row('CONTROLS (chords)', f.walk.notes<93 && g.extRoot.exact<75, `naive bass: walking ${f.walk.notes}% (< 93 wanted); no naming from the bass: extended exact ${g.extRoot.exact}% (< 75 wanted)`); }
   /* CONTROLS (JAM-2) — the mode checks can fail: (d) no likelihood of the set (ε = 0.5: every set alike) misses D Dorian; (e) no home evidence
      (every weight 0) misses the tonic of A natural minor (the same notes as C major) */
   { const dor=MODE_SONGS[2], amin=MODE_SONGS[1];
@@ -140,6 +166,51 @@ export function jamHearRows(){
     row('CONTROLS', okA && okB && okC, `shuffled profile best ${keyName({ tonic:bi%12, minor:bi>=12 })} (C major would be wrong); no hold: ${sw} switches (>2 wanted); C–E♭–G heard as ${chordName(S.chord)} (Cm wanted)`); }
   return rows;
 }
+/* JAM-4: the chord bench (see row 13). Each chord 2 s; the chord in octave 3–4, the bass two octaves down, a tune on top (a new note every 0.3 s) */
+const PROG1=[[0,''],[9,'m'],[5,''],[7,'7'],[2,'m7'],[7,'7'],[0,'maj7'],[4,'m']],
+  PROG_EXT=[[0,'6'],[9,'m7'],[2,'m6'],[7,'9'],[0,'add9'],[11,'m7♭5'],[4,'7'],[9,'m9'],[5,'maj9'],[1,'dim7'],[8,'aug'],[7,'7sus4'],[2,'sus2']];
+const chMask=(root, t)=>{ let m=0; for(const i of CHORDS[t].iv) m|=1<<((root+i)%12); return m; };
+function benchSong(prog, bass, vox, seed=5){ const R=rng(seed), out=[], truth=[];
+  for(const [root, sfx] of prog){ const t=CHORDS.findIndex(c=>c.suffix===sfx), iv=CHORDS[t].iv;
+    for(let i=0;i<20;i++){ const notes=iv.map(x=>[48+root+x, 0.6]);
+      if(bass==='root') notes.push([36+root,1]); else if(bass==='inv') notes.push([36+root+iv[1],1]);
+      else if(bass==='walk') notes.push([36+root+[0, iv[1], iv[2], iv[2]+2][Math.floor(i/5)%4], 1]);
+      if(i%3===0) R.m=[0,2,4,5,7,9,11][Math.floor(R()*7)]; notes.push([72+root+R.m, vox ? 1.1 : 0.8]);
+      out.push(synthFrame(notes, 440, R, -95)); truth.push({ root, type:t }); } }
+  return { out, truth }; }
+function chordBench(hx={}, only=null){ const H={ ...HEAR, ...hx }, res={};
+  const cases={ root:[PROG1,'root'], inv:[PROG1,'inv'], walk:[PROG1,'walk'], none:[PROG1,'none'], voice:[PROG1,'root',true], extRoot:[PROG_EXT,'root'], extWalk:[PROG_EXT,'walk'] };
+  for(const [k,[prog,bass,vox]] of Object.entries(cases)){ if(only && !only.includes(k)) continue;
+    const { out, truth }=benchSong(prog, bass, vox), S=hearNew(); let n=0, ex=0, nt=0, since=0, found=null; const lat=[];
+    out.forEach((db,i)=>{ hearStep(S, frameOf(db, SR, 440, H), DT, {}, H); const tr=truth[i], ch=S.chord;
+      since=i%20;   // each chord 20 frames
+      if(since===0){ if(found!==null) lat.push(found); found=null; }
+      const right= ch && chMask(ch.root, ch.type)===chMask(tr.root, tr.type);
+      if(right && found===null) found=since*DT;
+      if(since>=4){ n++; if(right) nt++; if(right && ch.root===tr.root && ch.type===tr.type) ex++; } });
+    if(found!==null) lat.push(found); lat.sort((a,b)=>a-b);
+    res[k]={ notes:Math.round(100*nt/n), exact:Math.round(100*ex/n), lat: lat.length ? +lat[Math.floor(lat.length/2)].toFixed(1) : null }; }
+  return res; }
+/* JAM-6: drum songs as a page reads them — spectra of 512 bins (an analyser of 1024 at 48 kHz) at a jittered ~60 Hz; a hit lifts its bands and
+   decays (150 dB/s) */
+const BEAT_SONGS=[{ bpm:120 }, { bpm:100 }, { bpm:128 }, { bpm:90 }, { bpm:140 }, { bpm:75 }, { bpm:170 }, { bpm:96, swing:1 }, { bpm:110, change:{ at:15, bpm:124 }, secs:40 }];
+function drumSong({ bpm=120, secs=30, swing=0, seed=3, off=0.13, change=null, quiet=false }={}){ const R=rng(seed), hits=[]; let t=off, i=0;
+  while(t<secs){ const p=60/(change && t>=change.at ? change.bpm : bpm);
+    if(!quiet){ hits.push({ t, lo:1, hi:6, db:34 }); if(i%2===1) hits.push({ t, lo:8, hi:120, db:26 }); hits.push({ t, lo:150, hi:400, db:14 }); hits.push({ t:t+p/2+swing*p/6, lo:150, hi:400, db:12 }); }
+    t+=p; i++; }
+  const out=[]; let ts=0;
+  while(ts<secs){ ts+=0.0167+(R()-0.5)*0.008; const db=new Float32Array(512); for(let k=0;k<512;k++) db[k]=-80+6*R();
+    for(const h of hits){ const a=ts-h.t; if(a<0 || a>0.4) continue; const lv=h.db-a*150; for(let k=h.lo;k<=h.hi;k++) db[k]=Math.max(db[k], -80+lv+4*R()); }
+    out.push({ t:ts, db }); }
+  return { out, beats:hits.filter(h=>h.lo===1).map(h=>h.t) }; }
+function beatRun(sng, B=BEAT){ const S=beatNew(B); let prev=null; const log=[];
+  for(const { t, db } of sng.out){ beatStep(S, t, fluxOf(db, prev, 48000/1024, B)); prev=db; log.push({ t, nb:nextBeat(S, t), bpm:beatBpm(S) }); }
+  return log; }
+function beatJudge(sng, log, from=8){ let n=0, ok=0; const err=[];
+  /* each beat after `from`: the tracker's next beat as seen 0.15 s before it — on a true beat (any: a half tempo lands on every other) within 40 ms */
+  for(const b of sng.beats){ if(b<from) continue; const rec=log.findLast(x=>x.t<=b-0.15); if(!rec) continue; n++;
+    if(rec.nb!=null){ let d=Infinity; for(const q of sng.beats) if(Math.abs(rec.nb-q)<Math.abs(d)) d=rec.nb-q; err.push(d); if(Math.abs(d)<=0.04) ok++; } }
+  err.sort((a,b)=>a-b); return { hit:Math.round(100*ok/n), medErr: err.length ? Math.round(err[Math.floor(err.length/2)]*1000) : null, bpm:+log.at(-1).bpm.toFixed(1) }; }
 const KEY_SHUF=[3.53,6.33,2.68,2.60,3.52,5.38,2.54,3.98,4.75,3.17,2.69,3.34];
 
 /* our own clips: decode, analyse as the browser would (Blackman window, |X|/N in dB), follow the key */

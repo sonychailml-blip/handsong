@@ -6,12 +6,16 @@
    never asks for a microphone or a tab (the feed reads as the source 'feed', and 'off' after the row). Everything is put back.
    JAM-2: a D Dorian vamp (Dm7 Em7 Dm7 G) → the MODE governs: the field becomes D minor pentatonic (the Dorian's safest five), the pill «D Dorian».
    JAM-3: the Help on the app's own path (help.js with the chord heard): over C, an F touched sounds as played, held 0.4 s slides to E; muted;
-   «chord only» sounds D as C; free changes nothing; the sheet holds the Help's four levels. */
+   «chord only» sounds D as C; free changes nothing; the sheet holds the Help's four levels.
+   JAM-5: ahead — while Jam plays a tab, a heard change is told the lag later (C, then G fed: C still told at once, G after the lag); CONTROL:
+   not playing, the next change is told at once.
+   JAM-6: the rhythm — onsets of 120 BPM fed (the tracker's own path, no source): the beat found (0.5 s, its phase); «On the beat»: a note started
+   0.1 s before a beat waits for it (CONTROL: «Pulse» never waits); the sheet holds Rhythm's three choices. */
 import { scaleId, tonic, aRef } from '../../../core/state.js';
 import { AC } from '../../../core/audio.js';
 import { t } from '../../../core/i18n.js';
-import { listenFeedDbg, listenResetDbg, listenState, listenKind, LISTEN } from '../../../apps/jam/listen.js';
-import { jamDbg, jamPrefsDbg, keyLabel, scaleFor, FIELD_SCALES, modeLabel } from '../../../apps/jam/jam.js';
+import { listenFeedDbg, listenResetDbg, listenState, listenKind, listenPlaysDbg, listenBeatFeedDbg, listenBeatResetDbg, listenBeatAt, listenNow, LISTEN } from '../../../apps/jam/listen.js';
+import { jamDbg, jamPrefsDbg, jamSnapDbg, keyLabel, scaleFor, FIELD_SCALES, modeLabel } from '../../../apps/jam/jam.js';
 import { applyHeard, setA4, lightControlsOpenDbg } from '../../../apps/jam/controls.js';
 import { lightGlowV } from '../../../apps/jam/draw.js';
 import { helpNote, helpOff, helpLevel, setHelpLevel } from '../../../apps/jam/help.js';
@@ -31,6 +35,7 @@ export const D_DOR=[chord(2,[0,3,7,10]), chord(4,[0,3,7,10]), chord(2,[0,3,7,10]
 export function feed(prog, seconds){ const steps=Math.round(seconds/0.1), per=Math.round(steps/prog.length/2); let i=0;
   for(let s=0;s<steps;s++){ listenFeedDbg(spectrum(prog[Math.floor(s/per)%prog.length]), 0.1, false); i++; } return i; }
 const frames=n=>new Promise(r=>{ let k=0; const f=()=>{ if(++k>=n) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+const wait=ms=>new Promise(r=>setTimeout(r, ms));
 async function until(ok, ms=3600){ const t0=performance.now(); while(performance.now()-t0<ms){ if(ok()) return true; await frames(2); } return ok(); }
 
 export async function checkJamListen(){
@@ -76,6 +81,25 @@ export async function checkJamListen(){
       const hs=[...segs].find(g=>[...g.querySelectorAll('button')].some(x=>x.textContent===t('jam.help.mute'))); if(!hs || hs.querySelectorAll('button').length!==4) miss('the sheet has no Help with four levels');
       lightControlsOpenDbg(null);
     }finally{ setHelpLevel(lv); jamPrefsDbg({ follow:true }); } }   // step 4 needs the following on (its pause is the check)
+    /* 3d — JAM-5: ahead of a tab's music */
+    { try{ listenResetDbg(); const lag=listenPlaysDbg(true), ms=lag*1000+200; if(!(lag>0)) miss('ahead: no lag while Jam plays a tab: '+lag);
+      feed([chord(0,[0,4,7])], 3); await wait(ms); const c0=listenState().chord; if(!c0 || c0.root!==0) miss('ahead: a C chord fed, told '+JSON.stringify(c0));
+      feed([chord(7,[0,4,7])], 1.5); const now=listenState().chord; if(!now || now.root!==0) miss(`ahead: the G was told at once (it should wait ${lag} s): `+JSON.stringify(now));
+      await wait(ms); const later=listenState().chord; if(!later || later.root!==7) miss('ahead: the G was never told: '+JSON.stringify(later));
+      listenPlaysDbg(false); feed([chord(5,[0,4,7])], 1.5); const ctl=listenState().chord; if(!ctl || ctl.root!==5) miss('CONTROL (not ahead): the F was not told at once: '+JSON.stringify(ctl));
+    }finally{ listenPlaysDbg(false); listenResetDbg(); } }
+    /* 3e — JAM-6: the rhythm */
+    { try{ listenBeatResetDbg(true); const t0=listenNow(), P=0.5, beat0=t0+0.1, near=(x,y,e)=>Math.abs(x-y)<=e;
+      for(let x=t0-9;x<=t0;x+=0.01){ const ph=((beat0-x)%P+P)%P; listenBeatFeedDbg(x, ph<0.006 || ph>P-0.004 ? 1 : 0.02); }
+      const now=listenNow(), b=listenBeatAt(now), off=b ? ((b.next-beat0)%P+P)%P : null;
+      if(!b || !near(b.period, P, 0.01) || !(off<0.03 || off>P-0.03)) miss(`rhythm: 120 BPM fed (a beat at ${(beat0-now).toFixed(3)} s from now), found ${JSON.stringify(b)}`);
+      jamPrefsDbg({ rhythm:'snap' }); const g=jamSnapDbg();
+      if(now-t0>0.09) miss(`rhythm: the feed took ${(now-t0).toFixed(3)} s — the snap check needs it under 0.09 s`);
+      else if(g==null || !near(g, beat0, 0.03)) miss(`rhythm «On the beat»: a note started ${(beat0-listenNow()).toFixed(3)} s before a beat should wait for it; waits for ${g==null ? 'nothing' : (g-listenNow()).toFixed(3)+' s'}`);
+      jamPrefsDbg({ rhythm:'pulse' }); if(jamSnapDbg()!=null) miss('CONTROL «Pulse»: a note still waits for the beat');
+      lightControlsOpenDbg('listen'); const rs=[...document.querySelectorAll('#lightSheetBody .light-seg')].find(g=>[...g.querySelectorAll('button')].some(x=>x.textContent===t('jam.rhythm.snap')));
+      if(!rs || rs.querySelectorAll('button').length!==3) miss('the sheet has no Rhythm with three choices'); lightControlsOpenDbg(null);
+    }finally{ jamPrefsDbg({ rhythm:'off' }); listenBeatResetDbg(false); } }
     /* 4 — a key picked by hand pauses the following; CONTROL: C major heard then does not move the field */
     lightControlsOpenDbg('key'); const kb=document.querySelectorAll('#lightSheetBody .light-keys button'); kb[2].click(); lightControlsOpenDbg(null);
     if(jamDbg().prefs.follow!==false) miss('a key picked by hand did not pause the following');
@@ -84,5 +108,5 @@ export async function checkJamListen(){
     if(!listenState().key) miss('paused, the hearing went deaf (the key should still be heard, only not applied)');   // the lock holds the key where it was; a fresh hearing still finds one
     if(listenKind()!=='feed') miss('the probe\'s feed reads as the source «'+listenKind()+'» (a real source must never be opened here)');
   }finally{ jamPrefsDbg(keep.prefs); listenResetDbg(); if(listenKind()!=='off') miss('the source is still «'+listenKind()+'» after the row'); applyHeard(keep.tonic, keep.scaleId); setA4(keep.aRef); lightControlsOpenDbg(null); }
-  return { pass:!diffs.length, diffs, note:'C major → '+FIELD_SCALES.penta.major+' / major, A minor → '+FIELD_SCALES.penta.minor+', D Dorian → minor-penta on D; the Help resolves / mutes / snaps; paused by a hand\'s pick (CONTROL)' };
+  return { pass:!diffs.length, diffs, note:'C major → '+FIELD_SCALES.penta.major+' / major, A minor → '+FIELD_SCALES.penta.minor+', D Dorian → minor-penta on D; the Help resolves / mutes / snaps; ahead tells a change the lag later (CONTROL); the beat found and a note snapped (CONTROL); paused by a hand\'s pick (CONTROL)' };
 }

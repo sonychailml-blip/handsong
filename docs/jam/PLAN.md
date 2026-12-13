@@ -38,7 +38,8 @@ a short toast «Now in E♭ major».
 - **A browser tab** (Chrome and Edge on a computer): getDisplayMedia; the person picks the tab and ticks «Share tab audio». The tab's picture is
   switched off at once and never read. Phones cannot share a tab (the option is not shown there). System sound / other apps: not possible from
   a web page in general (Chrome on Windows can offer «the whole screen + system audio» — the same button covers it when the browser offers it).
-- **Privacy (rule #33):** the sound goes into an analyser and nowhere else — never to the speakers, never recorded, never stored, never sent.
+- **Privacy (rule #33):** the sound goes into an analyser — never recorded, never stored, never sent. Since JAM-5 a tab's sound may also be
+  played to the speakers by Jam itself (Ahead, below); a microphone never is, and the tab's sound never enters Jam's clips.
   The start card says so in all eight languages.
 
 ## What the person sees
@@ -65,7 +66,24 @@ a short toast «Now in E♭ major».
 ## Next (the founder's order, 2026-12-13)
 - **JAM-3 Help — done:** each chord splits the field's notes into chord notes, colours (9ths, 13ths) and «avoid» notes (a semitone above a chord
   note); levels Free / Resolve (default: an avoid note held > 0.3 s slides to the chord note below) / Mute / Chord only; the avoid notes dimmer.
-- **JAM-4 Ahead for a tab:** Jam plays the tab's sound itself ≈ 0.4 s late (the tab muted by the browser), so it knows each chord before it is
-  heard; a «Music volume» slider; a switch. Not for a microphone.
-- **JAM-5 Rhythm** (an option, off by default): the beat heard, a pulse on the field, optionally notes nudged onto the beat.
+- **JAM-4 Chords — done:** 19 shapes (+ 6, m6, add9, m(add9), 9, m9, maj9, m7♭5, dim7, aug, 7sus4, sus2), each with a cost by how rare it is (a
+  triad wins a tie; a sixth or a ninth must be clearly there); the harmony read from the middle register (a tune above counts less); the BASS LINE =
+  the lowest clear note, trusted by how long one note has held (`lowTau` 1.2 s, `bassTrust` = steadiness × presence): a held bass names the root
+  of an ambiguous set (C6 / Am7, Dm6 / Bm7♭5, dim7) and favours its chord a little; a walking line's passing notes spread over the memory and count
+  little; no bass = the notes alone; inversions keep their chord. A harmony change (the frame unlike the memory, two frames running) turns the
+  chord memory faster (0.12 s). Measured (synthetic, the right notes): root bass 98 %, inversions 81 %, walking 97 %, no bass 95 %, loud voice
+  97 %, the new shapes 91–93 %; first right in 0.2–0.5 s.
+- **JAM-5 Ahead for a tab — done:** a tab is asked with `suppressLocalAudioPlayback` (the browser keeps it silent); when the browser honours it
+  and the shared surface is a TAB (a whole screen's sound holds Jam's own output — playing it back would echo), Jam plays it: source → delay
+  (`aheadS` 0.4 s while Ahead is on, 0 when off; a 40 ms fade over the jump) → «Music volume» → speakers. The hearing runs on the undelayed
+  sound; what it hears is told `aheadS − leadS` (0.1 s) late, so a change shows about when it is heard (the hearing's own delay leadS ≈ 0.3 s).
+  The video runs 0.4 s ahead of its sound (said in the sheet). A browser that plays the tab itself: Jam plays nothing, the sheet says so.
+- **JAM-6 Rhythm — done** (an option, off by default; the Listen sheet's «Rhythm»: Off / Pulse / On the beat). `pure/beat.js` (pure, from
+  published methods): a second analyser of 1024 read every 10 ms → the log-spectral flux over 24 log-spaced bands (a kick weighs as a snare) →
+  an 8 s envelope at 50 Hz → the tempo by autocorrelation × a log-Gaussian preference around 120 BPM (width 0.7 octave; 60–190 BPM), a new
+  tempo taken after it leads 2 s; the phase by a comb, the predicted beat moved 35 % toward it at each look (4 a second); told only when sure
+  (≥ 0.7; drum music ≥ 0.85, a noise ≤ 0.5). Beats live on the schedule timeline (a tab Jam plays: + aheadS; a microphone: − its input and the
+  output latency). Pulse: the chord's glow swells for 0.15 s on each beat as heard, the pill's dot too. On the beat: a note started up to
+  0.12 s before a half beat waits for it (a theremin never; a note released before its start sounds 50 ms). Synthetic drum songs 75–170 BPM,
+  swing, a tempo change: 97–100 % of beats predicted within 40 ms (170 may read as 85: every other beat).
 - Not done: remembering the chord cycle (the founder: no). A real-music test set; its own share picture and a site card.

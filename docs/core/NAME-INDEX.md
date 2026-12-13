@@ -48,12 +48,12 @@ LIGHT-3b — THE CONTROLS WHEN THE HANDS LEAVE (variant B, the founder's choice 
 
 ## apps/jam/draw.js
 LIGHT-3 — LIGHT'S CANVAS: the camera picture (the cover crop: the same rectangle remaps the hands — rule #12; the front camera mirrored — rule #13, through core mirrored()), the note field and the …
-- const (6): `setLightGlow`, `lightGlowV`, `setLightDim`, `RING_FADE_MS`, `lightDrawAnimating`, `lightDrawClockDbg`
+- const (7): `setLightGlow`, `lightGlowV`, `setLightDim`, `setLightPulse`, `RING_FADE_MS`, `lightDrawAnimating`, `lightDrawClockDbg`
 - fn (3): `lightSyncViewRect`, `litFingers`, `lightDrawFrame`
 
 ## apps/jam/engine.js
 LIGHT-3 — Light's LIVE NOTE ADAPTER: the hands' solo notes straight into the engine contract (core/audio.js noteOn / noteOff), priced as the shared live path prices them (core/live/eng.js ENG.leadO…
-- const (2): `lightNoteTapSet`, `lightNoteHelpSet`
+- const (3): `lightNoteSnapSet`, `lightNoteTapSet`, `lightNoteHelpSet`
 - fn (3): `lightNoteOn`, `lightNoteOff`, `lightAllOff`
 
 ## apps/jam/fullscreen.js
@@ -82,7 +82,7 @@ LIGHT-22 — INSTALL HANDSONG (the founder: «people should be able to put it on
 
 ## apps/jam/jam.js
 JAM-1 — JAM'S LISTENING, ON THE SCREEN AND IN THE FIELD.
-- const (10): `JAM`, `FIELD_SCALES`, `SAFE`, `scaleFor`, `fieldFor`, `jamBusy`, `jamDbg`, `jamPrefsDbg`, `jamApplyDbg`, `jamAskDbg`
+- const (12): `JAM`, `FIELD_SCALES`, `SAFE`, `RHYTHM`, `scaleFor`, `fieldFor`, `jamBusy`, `jamDbg`, `jamPrefsDbg`, `jamApplyDbg`, `jamSnapDbg`, `jamAskDbg`
 - fn (6): `keyLabel`, `heardHome`, `modeLabel`, `chordLabel`, `jamListen`, `jamWire`
 
 ## apps/jam/jamtexts.js
@@ -111,8 +111,8 @@ LIGHT-30 — THE IN-PLAY LESSON'S LAW (pure, no DOM): steps the person does with
 
 ## apps/jam/listen.js
 JAM-1 — WHAT JAM HEARS: a microphone, or a browser tab's sound (Chrome and Edge on a computer: the person picks the tab and ticks «Share tab audio»).
-- const (9): `LISTEN`, `onHeard`, `listenKind`, `setListenOwn`, `setListenLock`, `listenTuned`, `tabAudioOffered`, `micOffered`, `listenResetDbg`
-- fn (3): `listenStart`, `listenStop`, `listenFeedDbg`
+- const (15): `LISTEN`, `onHeard`, `listenKind`, `listenPlays`, `listenBpm`, `listenNow`, `listenBeatFeedDbg`, `listenBeatResetDbg`, `setListenOwn`, `setListenLock`, `listenTuned`, `tabAudioOffered`, `micOffered`, `listenResetDbg`, `listenPlaysDbg`
+- fn (7): `setListenAhead`, `setListenMusicVol`, `setListenRhythm`, `listenBeatAt`, `listenStart`, `listenStop`, `listenFeedDbg`
 
 ## apps/jam/main.js
 LIGHT-3 — Handsong's entry (code id light).
@@ -127,10 +127,15 @@ LIGHT-23 — Light's note names, spelled by theory (spelling.js) for the scale a
 - const (1): `spellOf`
 - fn (4): `degName`, `keyNameIn`, `pcName`, `noteNameAt`
 
+## apps/jam/pure/beat.js
+JAM-6 — THE BEAT (pure; runs in node): where the music's beats fall, from an onset strength sampled about a hundred times a second.
+- const (3): `BEAT`, `beatReset`, `beatBpm`
+- fn (6): `fluxOf`, `beatNew`, `tempoOf`, `phaseOf`, `beatStep`, `nextBeat`
+
 ## apps/jam/pure/hear.js
 JAM-1 — HEARING THE MUSIC (pure: no DOM, no Web Audio, no state of its own; runs in node — data row «JAM hearing»).
 - const (10): `HEAR`, `KEY_PROFILE`, `CHORDS`, `MODES`, `keyPcs`, `chordPcs`, `sameKey`, `keyDistance`, `relativeOf`, `modePcs`
-- fn (8): `frameOf`, `hearNew`, `keyScores`, `chordOf`, `hearStep`, `modeScores`, `hearTuned`, `hearReset`
+- fn (9): `frameOf`, `hearNew`, `keyScores`, `bassTrust`, `chordOf`, `hearStep`, `modeScores`, `hearTuned`, `hearReset`
 
 ## apps/jam/pure/help.js
 JAM-3 — THE HELP (pure: no DOM, no Web Audio, no state of its own; runs in node — data row «JAM hearing»).
@@ -3148,7 +3153,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_641 modules, 5153 exported names._
+_642 modules, 5177 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

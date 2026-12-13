@@ -8,6 +8,7 @@ Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, 
 ## What is Jam's own (everything else is Light's code, copied)
 - `apps/jam/pure/hear.js` — the hearing (pure; runs in node): chroma, key (Krumhansl–Kessler), chord templates, tuning, and since JAM-2 the
   MODE (`MODES`, `modeScores`: the note set by likelihood, the home by bass / chord / note / key). Numbers in `HEAR`.
+- `apps/jam/pure/help.js` + `help.js` — the Help against the chord (JAM-3); `apps/jam/pure/beat.js` — the beat (JAM-6).
 - `apps/jam/listen.js` — the microphone / tab input → an analyser (silent) → `hearStep` ten times a second; tells key / chord / tune changes.
 - `apps/jam/jam.js` — the pill, the Listen sheet, the toast, the card that asks once; the field follows the mode (`heardHome`; before it the key;
   `SAFE` = the mode's pentatonic), when no hand sounds (≤ 3 s); the hands' own notes go to the hearing (`ownPcs`, microphone only).
@@ -29,8 +30,11 @@ Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, 
   `handsong-jam` (production branch `jam-release`, address jam.handsong.app, verified). Published by the founder
   (`git push origin dev:jam-release`); jam.handsong.app needs a CNAME `jam` → `6efbc27f2e4024e5.vercel-dns-017.com` in Cloudflare (DNS only).
 - `JAM-3` (2026-12-13): the Help (`pure/help.js`, `help.js`): free / resolve / mute / chord only; avoid notes dimmer.
+- `JAM-4` (2026-12-13): 19 chord shapes; the bass line trusted only when it holds (passing notes count little); faster on a change.
+- `JAM-5` (2026-12-13): Ahead — Jam plays a shared tab itself 0.4 s late and tells what it hears so it shows as heard; Music volume.
+- `JAM-6` (2026-12-13): Rhythm (off by default): the beat heard (`pure/beat.js`), a pulse on the chord's glow, notes snapped onto the beat.
 
 ## Open (the founder decides)
 1. The publish (above).
 2. Test with real music: a phone microphone near a speaker; a YouTube tab in Chrome on a computer; a modal song; a song that changes key.
-3. Next: JAM-4 Ahead for a tab, JAM-5 Rhythm (`PLAN.md` «Next»).
+3. Next: the founder's real-music test of JAM-4…6 (chords, Ahead on a YouTube tab, Rhythm) (`PLAN.md` «Next»).

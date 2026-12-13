@@ -51,3 +51,42 @@ Tree hashes before: apps/jam ec82ed7bd695c8de (core 5e0a0d4c327effbe, light eb45
   awaits a native reader, as Light's).
 - Checks: static PASSED; data PASS (120); `jam-hear-check` PASS (14 rows: + «the Help's rule»); «JAM listening» PASS (+ the Help on the app's own
   path: resolve, mute, chord only, free; the sheet's four levels); Jam browser suite PASS; `smoke-paths --jam` PASS (repo, built, offline).
+
+# JAM-4 (JAM track, 2026-12-13): more chord shapes, a bass trusted only when it holds
+Tree hashes before: apps/jam f4b29a5a8a1db31a (core 5e0a0d4c327effbe, light eb45619885105c52 …). After: apps/jam 809e438fbbafbe51; core, full, night, light, space unchanged.
+- The founder: add chord types and use the bass, but a bass has passing notes — think when to lean on it; do as much as possible in one go.
+- `pure/hear.js`: `CHORDS` appended (6, m6, add9, m(add9), 9, m9, maj9, m7♭5, dim7, aug, 7sus4, sus2; the old seven keep their places), each with
+  a cost by rarity and per-note weights (root and third most); `frameOf` gives `harm` (the middle register weighs most) and `low` (the lowest clear
+  note under 250 Hz, not an overtone); `hearStep` keeps the bass line's memory `S.L` (1.2 s) and its share `S.Bl`; `bassTrust` = how one note
+  dominates × how present the bass is; `chordOf` adds the trusted bass (root +0.06, a chord note +0.04, outside −0.04) and names an ambiguous set
+  from a steady bass (C6 / Am7; within 0.08); a novelty of two frames running turns the chord memory to 0.12 s.
+- Tried and dropped: weighting notes by how long they hold (cost inversions 13 points); the whole bass band's chroma as the bass (chords played
+  in octave 3 sit there too — a C6 named Am7 under a C bass); trusting each lowest note at once (a walking line's steps became chords: 85 %).
+- Checks: static PASSED; data PASS (120); `jam-hear-check` PASS (16 rows: + «chords: shapes, inversions, a walking bass», «CONTROLS (chords)»:
+  a naive bass 85 % < 93, no naming from the bass 67 % < 75); `--clips` unchanged (16/16 by mode, 14/16 by key).
+
+# JAM-5 (JAM track, 2026-12-13): Ahead — Jam plays a tab's music a moment late, so it knows the chord as it sounds
+Tree hashes before: apps/jam 809e438fbbafbe51 (core 5e0a0d4c327effbe …). After: apps/jam bd64de1011e70f00; core, full, night, light, space unchanged.
+- The founder (earlier): try the delay trick for a YouTube tab.
+- `listen.js`: a tab asked with `suppressLocalAudioPlayback:true`; Jam plays it (delay → music gain → speakers) only when the browser honours it
+  (the track's setting, or the constraint supported and unreported) and the surface is a browser tab; `heard()` tells a change now, or the lag
+  later while ahead (`told`: what `listenState()` answers then); `setListenAhead` (a 40 ms fade over the delay's jump), `setListenMusicVol`,
+  `listenPlays`, `listenLagS`; probe `listenPlaysDbg`. The tab's sound goes to the speakers only — never into clips (they tap Jam's own output).
+- `jam.js`: prefs `ahead` (on) and `music` (0.8); the Listen sheet, for a tab Jam plays: «Ahead of the music» On / Off with a line saying what it
+  does (the video runs a little ahead of the sound), the «Music volume» slider; a tab the browser plays itself: a line saying so. 5 keys × 8 languages.
+- Checks: static PASSED; «JAM listening» + ahead (C then G fed: C still told at once, G after the lag; CONTROL not ahead: told at once); Jam browser suite PASS.
+- Not checked here: a real tab (needs a person's pick) — the founder's ear: Chrome, a YouTube tab.
+
+# JAM-6 (JAM track, 2026-12-13): Rhythm — the beat heard, a pulse, notes on the beat (an option, off by default)
+Tree hashes before: apps/jam bd64de1011e70f00 (core 5e0a0d4c327effbe …). After: apps/jam dc37cf7ec965648b; core, full, night, light, space unchanged.
+- The founder (earlier): rhythm only as an option, not required.
+- `pure/beat.js` (new, pure): `fluxOf` (24 log bands), `beatNew` / `beatStep` / `beatReset`, `tempoOf` (autocorrelation × preference), `phaseOf`
+  (comb), `nextBeat`, `beatBpm`; numbers in `BEAT`. Tried: the flux over raw bins — a snare's many bins outweighed the kick (120 read as 60);
+  a preference of 1 octave — 128 and 140 read as their halves.
+- `listen.js`: `setListenRhythm` (a second analyser, 1024, read every 10 ms, only while on), `listenBeatAt` (schedule timeline), `listenBpm`,
+  `listenNow`, `listenOutLat`; probes `listenBeatFeedDbg`, `listenBeatResetDbg`. `engine.js`: `lightNoteSnapSet(f, now)` — a snapped attack
+  at its time; a release before it waits 50 ms after it. `draw.js`: `setLightPulse` (the glow swells). `jam.js`: prefs `rhythm`
+  (off / pulse / snap), `snapAt`, `pulseTick`, the sheet's Rhythm + a line + the tempo heard. 9 keys × 8 languages. `light.css`: the dot's beat.
+- Checks: static PASSED; `jam-hear-check` PASS (18 rows: + «the beat», «CONTROLS (beat)»: no phase correction 31 %, no new tempo 0 %, no sureness
+  a noise told 1201 beats); «JAM listening» + the rhythm (120 BPM fed: the beat and its phase; «On the beat» waits for it; CONTROL «Pulse» never);
+  Jam browser suite PASS; `jam-snap` PASS.

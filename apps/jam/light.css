@@ -315,6 +315,7 @@ body.light-learning:not(.light-learn-menu) .light-ctl.on button, body.light-lear
 .jam-ear, .jam-ear .svgi, .jam-ear svg{ display:flex; width:var(--light-ico-sm); height:var(--light-ico-sm); flex:none; }
 .jam-dot{ --jam-lv:0; flex:none; width:var(--jam-dot); height:var(--jam-dot); border-radius:var(--light-r-pill); background:var(--jam-chord); opacity:calc(.15 + .85*var(--jam-lv)); transition:opacity .12s linear; }
 .jam-pill:not(.on) .jam-dot{ display:none; }
+.jam-dot.jam-beat{ transform:scale(1.6); opacity:1; transition:none; }   /* JAM-6: the beat heard */
 .jam-toast{ position:fixed; left:50%; top:calc(max(var(--light-gap), env(safe-area-inset-top)) + var(--light-rec) + var(--light-gap-sm)); transform:translateX(-50%); z-index:var(--light-z-rec); margin:0;
   padding:var(--light-chip-pad); border-radius:var(--light-r-pill); background:var(--light-glass-hi); color:var(--light-ink); font-size:var(--light-fs-msg); max-width:var(--jam-pill-max); text-align:center; }
 .jam-toast[hidden]{ display:none; }

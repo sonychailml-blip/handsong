@@ -38,6 +38,9 @@ export const lightGlowV=()=>glowV;
 /* JAM-3: the notes the Help marks as slippery against the chord now (avoid notes; «chord only»: all but the chord's) are drawn dimmer */
 let dim=null;
 export const setLightDim=pcs=>{ const n= pcs && pcs.length ? new Set(pcs) : null, same= !n ? !dim : !!dim && n.size===dim.size && [...n].every(p=>dim.has(p)); if(!same){ dim=n; glowV++; } };
+/* JAM-6: the beat's pulse (0..1, a few steps): the chord's glow swells on each beat heard (the Rhythm option) */
+let pulse=0;
+export const setLightPulse=v=>{ const q=Math.round(Math.max(0, Math.min(1, +v||0))*4)/4; if(q!==pulse){ pulse=q; glowV++; } };
 const dims=(deg,s)=> !!dim && s.edo===12 && dim.has(((viewKey(s)+IVX(s)[deg])%12+12)%12);
 const glows=(deg,s)=> !!glow && s.edo===12 && glow.has(((viewKey(s)+IVX(s)[deg])%12+12)%12);
 /* JAM-2 (the founder chose «a frame» of three): the glow stays visible while the note sounds — two signals that never share a channel: sounding =
@@ -47,14 +50,14 @@ function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,
 function rowPaint(y, h, W, on, gl, c){
   const line=(col,lw,d)=>{ ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.strokeRect(d,y+d,W-2*d,h-2*d); };
   if(on){ ctx.fillStyle=c.on; ctx.fillRect(0,y,W,h); }
-  if(gl){ ctx.fillStyle=c.chordFill; ctx.fillRect(0,y,W,h); line(c.chord,3,1.5); }
+  if(gl){ ctx.fillStyle=c.chordFill; ctx.fillRect(0,y,W,h); if(pulse){ ctx.globalAlpha=0.6*pulse; ctx.fillRect(0,y,W,h); ctx.globalAlpha=1; } line(c.chord,3+4*pulse,1.5+2*pulse); }
   if(on) line(c.onLine,2, gl ? 5.5 : 1);   // inside the teal frame when both
 }
 /* one note of a band's legend: the mark, the dot, the name */
 function notePaint(yy, lh, fs, label, sounding, gl, tn, c, dm){
   const x0=LEFT+fs; if(dm && !sounding) ctx.globalAlpha=0.38;
   if(gl){ const tw=ctx.measureText(label).width, hh=Math.max(12, lh-2); rr(LEFT-7, yy-hh/2, fs+tw+20, hh, hh/2);
-    ctx.fillStyle=c.chordFill; ctx.fill(); ctx.strokeStyle=c.chord; ctx.lineWidth=1.5; ctx.stroke(); }
+    ctx.fillStyle=c.chordFill; ctx.fill(); if(pulse){ ctx.globalAlpha=0.6*pulse; ctx.fill(); ctx.globalAlpha= dm && !sounding ? 0.38 : 1; } ctx.strokeStyle=c.chord; ctx.lineWidth=1.5+2.5*pulse; ctx.stroke(); }
   ctx.fillStyle= sounding ? c.acc : gl ? c.chord : c.inkFaint; ctx.beginPath(); ctx.arc(LEFT+3, yy, sounding || gl ? 3.5 : 2.5, 0, Math.PI*2); ctx.fill();
   if(gl) ctx.font=`600 ${fs}px ${c.font}`;
   ctx.fillStyle= sounding ? c.ink : gl ? c.chord : tn ? c.acc : c.inkDim; ctx.fillText(label, x0, yy);
