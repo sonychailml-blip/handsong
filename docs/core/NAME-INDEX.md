@@ -48,12 +48,12 @@ LIGHT-3b — THE CONTROLS WHEN THE HANDS LEAVE (variant B, the founder's choice 
 
 ## apps/jam/draw.js
 LIGHT-3 — LIGHT'S CANVAS: the camera picture (the cover crop: the same rectangle remaps the hands — rule #12; the front camera mirrored — rule #13, through core mirrored()), the note field and the …
-- const (5): `setLightGlow`, `lightGlowV`, `RING_FADE_MS`, `lightDrawAnimating`, `lightDrawClockDbg`
+- const (6): `setLightGlow`, `lightGlowV`, `setLightDim`, `RING_FADE_MS`, `lightDrawAnimating`, `lightDrawClockDbg`
 - fn (3): `lightSyncViewRect`, `litFingers`, `lightDrawFrame`
 
 ## apps/jam/engine.js
 LIGHT-3 — Light's LIVE NOTE ADAPTER: the hands' solo notes straight into the engine contract (core/audio.js noteOn / noteOff), priced as the shared live path prices them (core/live/eng.js ENG.leadO…
-- const (1): `lightNoteTapSet`
+- const (2): `lightNoteTapSet`, `lightNoteHelpSet`
 - fn (3): `lightNoteOn`, `lightNoteOff`, `lightAllOff`
 
 ## apps/jam/fullscreen.js
@@ -65,6 +65,11 @@ LIGHT-8 — FULL SCREEN, the way Night does it (apps/night/fullscreen.js, NIGHT-
 LIGHT-3 — LIGHT'S HANDS: core/gestures/hands.js and roles.js COPIED and cut to what Light offers (option B, the founder 2026-11-27): one role, the solo; each hand's function note / hold / theremin …
 - const (12): `setLightFxSens`, `setLightDepthLaw`, `setLightTravel`, `setLightOctShift`, `lightOctShift`, `lightTrackKey`, `lightChainOfHand`, `setLightMirrorVolume`, `LIGHT_PINCH`, `setLightCoreLaws`, `setLightInstOf`, `setLightTrackFx`
 - fn (9): `setLightPerHandReverb`, `volX`, `lightMirrorFx`, `lightVoiceModeReset`, `lightHandsReset`, `lightHandsProbe`, `lightProcessHandsProbe`, `lightProcessHands`, `lightHandsView`
+
+## apps/jam/help.js
+JAM-3 — THE HELP, LIVE: engine.js asks it about every sounding note, every frame (the note's owner, its degree and octave, its Hz); it answers with a pitch to sound instead (a slide in progress, or…
+- const (2): `helpLevel`, `setHelpLevel`
+- fn (3): `helpChord`, `helpNote`, `helpOff`
 
 ## apps/jam/icons.js
 LIGHT-3b — LIGHT'S OWN DRAWN ICONS (our own work, rule #32; the shapes of the founder's approved drawing, tools/.out/light-ui/), added to the shared table through core's door (core/icons.js svgIcon…
@@ -126,6 +131,11 @@ LIGHT-23 — Light's note names, spelled by theory (spelling.js) for the scale a
 JAM-1 — HEARING THE MUSIC (pure: no DOM, no Web Audio, no state of its own; runs in node — data row «JAM hearing»).
 - const (10): `HEAR`, `KEY_PROFILE`, `CHORDS`, `MODES`, `keyPcs`, `chordPcs`, `sameKey`, `keyDistance`, `relativeOf`, `modePcs`
 - fn (8): `frameOf`, `hearNew`, `keyScores`, `chordOf`, `hearStep`, `modeScores`, `hearTuned`, `hearReset`
+
+## apps/jam/pure/help.js
+JAM-3 — THE HELP (pure: no DOM, no Web Audio, no state of its own; runs in node — data row «JAM hearing»).
+- const (2): `HELP`, `HELP_LEVELS`
+- fn (4): `noteClass`, `toChord`, `helpTarget`, `dimmedPcs`
 
 ## apps/jam/scalepick.js
 LIGHT-3 — only the modes Light plays: the page profile's moods (Full's «Familiar» section) and what they name.
@@ -2715,7 +2725,7 @@ LIGHT-30 row «LIGHT in-play lesson»: (1) the law on an acted hand with its own
 
 ## tools/probes/jam/listen.js
 JAM-1 row «JAM listening»: the app's own path from a heard spectrum to the note field, without a microphone — spectra built here (a C major progression, then A minor), fed through listen.js's step …
-- const (2): `C_MAJ`, `A_MIN`
+- const (3): `C_MAJ`, `A_MIN`, `D_DOR`
 - fn (3): `spectrum`, `feed`, `checkJamListen`
 
 ## tools/probes/jam/perhand.js
@@ -3138,7 +3148,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_639 modules, 5139 exported names._
+_641 modules, 5153 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

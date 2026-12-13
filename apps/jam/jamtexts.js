@@ -91,6 +91,26 @@ const ROWS={
     'Handsong Jam','დაუკარით ნებისმიერ მუსიკასთან ერთად — ხელებით, კამერის წინ.','კამერის გამოსახულება და ხმა, რომელსაც Jam ისმენს, ამ მოწყობილობას არასდროს ტოვებს. არაფერი იგზავნება.'],
 };
 for(const [l, row] of Object.entries(ROWS)){ if(!DICTS[l]) continue; K.forEach((k,i)=>{ DICTS[l][k]=row[i]; }); }
+/* JAM-3 — the Help: four levels and a line that says what the chosen one does (the Georgian awaits a native reader's check, as Light's) */
+const K3=['jam.help','jam.help.free','jam.help.resolve','jam.help.mute','jam.help.chord','jam.help.note.free','jam.help.note.resolve','jam.help.note.mute','jam.help.note.chord'];
+const ROWS3={
+  en:['Help','Free','Resolve','Mute','Chord only','Every note sounds as you play it.','A note that clashes with the chord slides to the chord\'s note below while you hold it.',
+    'A note that clashes with the chord stays silent.','Only the chord\'s notes sound: any note moves to the nearest of them.'],
+  ru:['Помощь','Свобода','Разрешать','Выключать','Только аккорд','Каждая нота звучит так, как вы её сыграли.','Нота, которая спорит с аккордом, если её держать, мягко съезжает на ноту аккорда ниже.',
+    'Нота, которая спорит с аккордом, не звучит.','Звучат только ноты аккорда: любая нота переходит на ближайшую из них.'],
+  es:['Ayuda','Libre','Resolver','Silenciar','Solo el acorde','Cada nota suena tal como la tocas.','Una nota que choca con el acorde, si la mantienes, se desliza a la nota del acorde de abajo.',
+    'Una nota que choca con el acorde no suena.','Solo suenan las notas del acorde: cualquier nota pasa a la más cercana.'],
+  pt:['Ajuda','Livre','Resolver','Silenciar','Só o acorde','Cada nota soa como você a toca.','Uma nota que choca com o acorde, se você a segura, desliza para a nota do acorde abaixo.',
+    'Uma nota que choca com o acorde não soa.','Só soam as notas do acorde: qualquer nota passa para a mais próxima.'],
+  de:['Hilfe','Frei','Auflösen','Stumm','Nur Akkord','Jeder Ton klingt so, wie du ihn spielst.','Ein Ton, der sich mit dem Akkord reibt, gleitet beim Halten zum Akkordton darunter.',
+    'Ein Ton, der sich mit dem Akkord reibt, bleibt stumm.','Nur die Töne des Akkords klingen: jeder Ton wandert zum nächsten von ihnen.'],
+  fr:['Aide','Libre','Résoudre','Muet','Accord seul','Chaque note sonne comme vous la jouez.','Une note qui frotte avec l\'accord glisse, si vous la tenez, vers la note de l\'accord en dessous.',
+    'Une note qui frotte avec l\'accord reste muette.','Seules les notes de l\'accord sonnent : toute note passe à la plus proche.'],
+  it:['Aiuto','Libero','Risolvi','Muto','Solo accordo','Ogni nota suona come la suoni.','Una nota che stride con l\'accordo, se la tieni, scivola sulla nota dell\'accordo sotto.',
+    'Una nota che stride con l\'accordo resta muta.','Suonano solo le note dell\'accordo: ogni nota passa alla più vicina.'],
+  ka:['დახმარება','თავისუფლად','გადაწყვეტა','ჩუმად','მხოლოდ აკორდი','ყველა ნოტა ჟღერს ისე, როგორც უკრავთ.','ნოტა, რომელიც აკორდს ეჯახება, თუ მას გააჩერებთ, ქვემოთ აკორდის ნოტაზე გადაცურდება.',
+    'ნოტა, რომელიც აკორდს ეჯახება, არ ჟღერს.','ჟღერს მხოლოდ აკორდის ნოტები: ნებისმიერი ნოტა უახლოესზე გადადის.'] };
+for(const [l, row] of Object.entries(ROWS3)){ if(!DICTS[l]) continue; K3.forEach((k,i)=>{ DICTS[l][k]=row[i]; }); }
 /* Light's own lines that name the app (install, ready offline): «Handsong» → «Handsong Jam» in every language */
 for(const T of Object.values(DICTS)) for(const k of ['light.install','light.offline.ok']) if(typeof T[k]==='string' && !T[k].includes('Handsong Jam')) T[k]=T[k].replace('Handsong','Handsong Jam');
-export const JAM_TEXT_KEYS=K;
+export const JAM_TEXT_KEYS=[...K, ...K3];

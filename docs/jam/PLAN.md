@@ -63,8 +63,8 @@ a short toast «Now in E♭ major».
 - Measured: synthetic songs 12/12 (59/60 over five melodies), our clips 16/16 by mode (14/16 by the key alone).
 
 ## Next (the founder's order, 2026-12-13)
-- **JAM-3 Help:** each chord splits the field's notes into chord notes, colours (9ths, 13ths) and «avoid» notes (a semitone above a chord note);
-  levels Free / Resolve (default: a held avoid note slides to the chord note below) / Mute / Chord only.
+- **JAM-3 Help — done:** each chord splits the field's notes into chord notes, colours (9ths, 13ths) and «avoid» notes (a semitone above a chord
+  note); levels Free / Resolve (default: an avoid note held > 0.3 s slides to the chord note below) / Mute / Chord only; the avoid notes dimmer.
 - **JAM-4 Ahead for a tab:** Jam plays the tab's sound itself ≈ 0.4 s late (the tab muted by the browser), so it knows each chord before it is
   heard; a «Music volume» slider; a switch. Not for a microphone.
 - **JAM-5 Rhythm** (an option, off by default): the beat heard, a pulse on the field, optionally notes nudged onto the beat.

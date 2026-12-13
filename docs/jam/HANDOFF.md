@@ -26,10 +26,11 @@ Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, 
 ## State
 - `JAM-1` (2026-12-13): the app, the hearing, the interface, the checks.
 - `JAM-2` (2026-12-13): the glow as a teal frame (seen while a note sounds), any of 16 modes heard, own notes known. Vercel project
-  `handsong-jam` (production branch `jam-release`, address jam.handsong.app, verified). **Not published yet**: the founder runs
-  `git push origin dev:jam-release`. The share picture is still Light's (`icons/og.jpg`).
+  `handsong-jam` (production branch `jam-release`, address jam.handsong.app, verified). Published by the founder
+  (`git push origin dev:jam-release`); jam.handsong.app needs a CNAME `jam` → `6efbc27f2e4024e5.vercel-dns-017.com` in Cloudflare (DNS only).
+- `JAM-3` (2026-12-13): the Help (`pure/help.js`, `help.js`): free / resolve / mute / chord only; avoid notes dimmer.
 
 ## Open (the founder decides)
 1. The publish (above).
 2. Test with real music: a phone microphone near a speaker; a YouTube tab in Chrome on a computer; a modal song; a song that changes key.
-3. Next: JAM-3 Help, JAM-4 Ahead for a tab, JAM-5 Rhythm (`PLAN.md` «Next»).
+3. Next: JAM-4 Ahead for a tab, JAM-5 Rhythm (`PLAN.md` «Next»).

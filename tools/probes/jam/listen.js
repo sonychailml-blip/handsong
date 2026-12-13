@@ -4,7 +4,9 @@
    pentatonic. The chord's notes glow (draw.js's glow changes). The pill names the key. A key picked by hand pauses the following (CONTROL: with it
    paused, the next heard key does not move the field). The listening sheet holds its source, readout and switches. No source is opened: the probe
    never asks for a microphone or a tab (the feed reads as the source 'feed', and 'off' after the row). Everything is put back.
-   JAM-2: a D Dorian vamp (Dm7 Em7 Dm7 G) → the MODE governs: the field becomes D minor pentatonic (the Dorian's safest five), the pill «D Dorian». */
+   JAM-2: a D Dorian vamp (Dm7 Em7 Dm7 G) → the MODE governs: the field becomes D minor pentatonic (the Dorian's safest five), the pill «D Dorian».
+   JAM-3: the Help on the app's own path (help.js with the chord heard): over C, an F touched sounds as played, held 0.4 s slides to E; muted;
+   «chord only» sounds D as C; free changes nothing; the sheet holds the Help's four levels. */
 import { scaleId, tonic, aRef } from '../../../core/state.js';
 import { AC } from '../../../core/audio.js';
 import { t } from '../../../core/i18n.js';
@@ -12,6 +14,8 @@ import { listenFeedDbg, listenResetDbg, listenState, listenKind, LISTEN } from '
 import { jamDbg, jamPrefsDbg, keyLabel, scaleFor, FIELD_SCALES, modeLabel } from '../../../apps/jam/jam.js';
 import { applyHeard, setA4, lightControlsOpenDbg } from '../../../apps/jam/controls.js';
 import { lightGlowV } from '../../../apps/jam/draw.js';
+import { helpNote, helpOff, helpLevel, setHelpLevel } from '../../../apps/jam/help.js';
+import { HELP } from '../../../apps/jam/pure/help.js';
 
 const N=LISTEN.fft/2, FLOOR=-115;
 /* one analyser spectrum (dB) holding these MIDI notes, four partials each */
@@ -57,6 +61,21 @@ export async function checkJamListen(){
     { const M=listenState().mode; if(!M || M.id!=='dorian' || M.tonic!==2) miss('a D Dorian vamp heard as the mode '+JSON.stringify(M)); }
     if(!(await until(()=>scaleId==='minor-penta' && tonic===2))) miss(`the field did not follow D Dorian (its pentatonic: D minor-penta): ${scaleId} on ${tonic}`);
     { const p=jamDbg().pill, w=modeLabel({ id:'dorian', tonic:2 }); if(!p.startsWith(w)) miss(`the pill reads «${p}», not «${w}»`); }
+    /* 3c — JAM-3: the Help */
+    { const lv=helpLevel(); try{
+      jamPrefsDbg({ follow:false }); applyHeard(0, 'major'); listenResetDbg(); feed([chord(0,[0,4,7])], 3);
+      const S=listenState(), base=349.23, t0=performance.now(), F={ deg:3, oct:4 }, D={ deg:1, oct:4 }, near=(a,b)=>a!=null && Math.abs(a/b-1)<1e-6;
+      if(!S.chord || S.chord.root!==0 || S.chord.type!==0) miss('a C chord fed, heard '+JSON.stringify(S.chord));
+      setHelpLevel('resolve'); const a=helpNote('probe:F', F, null, base, t0), b0=helpNote('probe:F', F, null, base, t0+400), b=helpNote('probe:F', F, null, base, t0+400+HELP.slideMs+10); helpOff('probe:F');
+      if(a!==null) miss('resolve: an F just touched over C was changed: '+JSON.stringify(a));
+      if(!b || !near(b.live, base*Math.pow(2,-1/12))) miss('resolve: an F held 0.4 s over C did not slide to E: '+JSON.stringify(b)+' (mid-slide '+JSON.stringify(b0)+')');
+      setHelpLevel('mute'); const m=helpNote('probe:F2', F, null, base, t0); helpOff('probe:F2'); if(!m || m.vol!==0) miss('mute: an F over C still sounds: '+JSON.stringify(m));
+      setHelpLevel('chord'); const c=helpNote('probe:D', D, null, base, t0); helpOff('probe:D'); if(!c || !near(c.live, base*Math.pow(2,-2/12))) miss('chord only: a D over C did not sound as C: '+JSON.stringify(c));
+      setHelpLevel('free'); const f=helpNote('probe:F3', F, null, base, t0+5000); helpOff('probe:F3'); if(f!==null) miss('free: a held F was changed: '+JSON.stringify(f));
+      lightControlsOpenDbg('listen'); const segs=document.querySelectorAll('#lightSheetBody .light-seg');
+      const hs=[...segs].find(g=>[...g.querySelectorAll('button')].some(x=>x.textContent===t('jam.help.mute'))); if(!hs || hs.querySelectorAll('button').length!==4) miss('the sheet has no Help with four levels');
+      lightControlsOpenDbg(null);
+    }finally{ setHelpLevel(lv); jamPrefsDbg({ follow:true }); } }   // step 4 needs the following on (its pause is the check)
     /* 4 — a key picked by hand pauses the following; CONTROL: C major heard then does not move the field */
     lightControlsOpenDbg('key'); const kb=document.querySelectorAll('#lightSheetBody .light-keys button'); kb[2].click(); lightControlsOpenDbg(null);
     if(jamDbg().prefs.follow!==false) miss('a key picked by hand did not pause the following');
@@ -65,5 +84,5 @@ export async function checkJamListen(){
     if(!listenState().key) miss('paused, the hearing went deaf (the key should still be heard, only not applied)');   // the lock holds the key where it was; a fresh hearing still finds one
     if(listenKind()!=='feed') miss('the probe\'s feed reads as the source «'+listenKind()+'» (a real source must never be opened here)');
   }finally{ jamPrefsDbg(keep.prefs); listenResetDbg(); if(listenKind()!=='off') miss('the source is still «'+listenKind()+'» after the row'); applyHeard(keep.tonic, keep.scaleId); setA4(keep.aRef); lightControlsOpenDbg(null); }
-  return { pass:!diffs.length, diffs, note:'C major → '+FIELD_SCALES.penta.major+' / major, A minor → '+FIELD_SCALES.penta.minor+', D Dorian → minor-penta on D; paused by a hand\'s pick (CONTROL)' };
+  return { pass:!diffs.length, diffs, note:'C major → '+FIELD_SCALES.penta.major+' / major, A minor → '+FIELD_SCALES.penta.minor+', D Dorian → minor-penta on D; the Help resolves / mutes / snaps; paused by a hand\'s pick (CONTROL)' };
 }

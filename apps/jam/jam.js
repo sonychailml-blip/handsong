@@ -13,7 +13,10 @@ import { L, t, lang, onLangChange } from '../../core/i18n.js';
 import { nsKey } from '../../core/storens.js';
 import { onLightFrame, onLightStart, lightStarted } from './boot.js';
 import { lightSheetAdd, lightSheetShow, lightSheetKind, lightSheetOpen, lightOnManualPick, applyHeard, setA4 } from './controls.js';
-import { setLightGlow } from './draw.js';
+import { setLightGlow, setLightDim } from './draw.js';
+import { lightNoteHelpSet } from './engine.js';
+import { helpNote, helpOff, setHelpLevel } from './help.js';
+import { HELP_LEVELS, dimmedPcs } from './pure/help.js';
 import { keyNameIn } from './names.js';
 import { modeNameOf } from './modenames.js';
 import { spellScale } from './spelling.js';
@@ -33,12 +36,12 @@ export const SAFE=Object.freeze({ major:'major-penta', lydian:'major-penta', mix
   'natural-minor':'minor-penta', dorian:'minor-penta', phrygian:'minor-penta', blues:'minor-penta', 'minor-penta':'minor-penta', 'harmonic-minor':'minor-penta' });
 const PREFS=nsKey('handsong.jamPrefs');
 const $=id=>document.getElementById(id);
-let prefs={ field:'penta', follow:true, tune:true, glow:true, asked:false };
+let prefs={ field:'penta', follow:true, tune:true, glow:true, asked:false, help:'resolve' };   // JAM-3: help — the level against the chord
 const PROBE=new URLSearchParams(location.search).has('probe');   // the runners' pages: the card only when a row asks for it
 const ownPcs=[];   // JAM-2: the pitch classes Jam's hands sound now (a microphone hears them: taken out of what is heard)
 let readT=0, pending=null, sounding=false, readout=null, toastT=0, pillText='', startedAt=0, asking=false;
 
-function prefsLoad(){ try{ const p=JSON.parse(localStorage.getItem(PREFS)||'null'); if(p && typeof p==='object') prefs={ ...prefs, ...p, field: p.field==='scale' ? 'scale' : 'penta' }; }catch(e){} }
+function prefsLoad(){ try{ const p=JSON.parse(localStorage.getItem(PREFS)||'null'); if(p && typeof p==='object') prefs={ ...prefs, ...p, field: p.field==='scale' ? 'scale' : 'penta', help: HELP_LEVELS.includes(p.help) ? p.help : 'resolve' }; }catch(e){} }
 function prefsSave(){ try{ localStorage.setItem(PREFS, JSON.stringify(prefs)); }catch(e){} }
 
 /* ── names ── */
@@ -75,7 +78,8 @@ function line(){ const kind=listenKind(), S=listenState();
 function paint(){ const s=line(); if(s!==pillText){ pillText=s; for(const id of ['jamPillText','jamListenText']){ const e=$(id); if(e) e.textContent=s; } }
   const on=listenKind()!=='off'; for(const id of ['jamPill','jamListenBtn']){ const e=$(id); if(e) e.classList.toggle('on', on); }
   if(readout && lightSheetKind()==='listen') readout(); else readout=null; }
-function glowSync(){ const S=listenState(); setLightGlow(prefs.glow && listenKind()!=='off' && S.chord ? new Set(chordPcs(S.chord)) : null); }
+function glowSync(){ const S=listenState(), ch= listenKind()!=='off' && S.chord ? chordPcs(S.chord) : null;
+  setLightGlow(prefs.glow && ch ? new Set(ch) : null); setLightDim(prefs.glow && ch ? dimmedPcs(prefs.help, ch) : null); setHelpLevel(prefs.help); }
 function level01(){ const v=listenLevel(); return Math.max(0, Math.min(1, (v-JAM.levelLo)/(JAM.levelHi-JAM.levelLo))); }
 let lastLv=-1;
 function levelPaint(){ const lv= listenKind()==='off' ? 0 : Math.round(level01()*10)/10; if(lv===lastLv) return; lastLv=lv;
@@ -108,6 +112,10 @@ function buildSheet(B, { el, seg }){
   B.appendChild(seg([['penta', t('jam.notes.penta')], ['scale', t('jam.notes.scale')]], prefs.field, v=>{ prefs.field=v; prefsSave(); schedule(); applyNow(); lightSheetShow('listen'); }));
   const sw=(label, k, after)=>{ const r=el('div','jam-sw'); r.appendChild(el('span', null, t(label)));
     r.appendChild(seg([[true, t('jam.on')], [false, t('jam.off')]], !!prefs[k], v=>{ prefs[k]=v; prefsSave(); if(after) after(v); paint(); lightSheetShow('listen'); })); B.appendChild(r); };
+  /* JAM-3: the Help — four levels and a line saying what the chosen one does */
+  B.appendChild(el('p','light-lbl', t('jam.help')));
+  { const hs=seg(HELP_LEVELS.map(k=>[k, t('jam.help.'+k)]), prefs.help, v=>{ prefs.help=v; prefsSave(); glowSync(); lightSheetShow('listen'); }); hs.classList.add('jam-seg4'); B.appendChild(hs); }
+  B.appendChild(el('p','light-note', t('jam.help.note.'+prefs.help)));
   sw('jam.follow', 'follow', v=>{ if(v){ schedule(); applyNow(); } else pending=null; });
   sw('jam.tune', 'tune');
   sw('jam.glow', 'glow', ()=>glowSync());
@@ -128,6 +136,7 @@ function frame(now, hands){
 }
 export function jamWire(fill){
   prefsLoad();   // a paused following still hears the key (the pill names it, «held»); only the field stays
+  lightNoteHelpSet(helpNote, helpOff); setHelpLevel(prefs.help);   // JAM-3: every sounding note passes the Help
   setListenOwn(()=>ownPcs);   // a microphone hears Jam too: its own notes are taken out of what is heard (JAM-2)
   lightSheetAdd('listen', 'jam.listen', buildSheet);
   lightOnManualPick(()=>{ if(!prefs.follow) return; prefs.follow=false; pending=null; prefsSave(); paint(); if(listenKind()!=='off') toast(t('jam.paused')); });

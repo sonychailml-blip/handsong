@@ -38,3 +38,16 @@ After: apps/jam ec82ed7bd695c8de; core, full, night, light, space unchanged.
   and verified. Not published (the founder pushes `dev:jam-release`).
 - Checks: static PASSED; data PASS (120); `jam-hear-check` PASS (13 rows, controls; clips by mode 16/16, by key 14/16; 5 seeds × 12 songs: 59/60 —
   Phrygian dominant once read as double harmonic, one note apart); «JAM listening» PASS (+ D Dorian); `jam-snap` and `--glow` PASS.
+
+# JAM-3 (JAM track, 2026-12-13): the Help — what to do with a note that clashes with the chord
+Tree hashes before: apps/jam ec82ed7bd695c8de (core 5e0a0d4c327effbe, light eb45619885105c52 …). After: apps/jam f4b29a5a8a1db31a; core, full, night, light, space unchanged.
+- The founder: both «resolve» and «mute» offered; the instant chord glow must stay.
+- `pure/help.js` (pure, node-tested): against the chord heard now a note is a chord note, a colour, or an AVOID note (a semitone above a chord
+  note); levels free / resolve (default: an avoid note held > 0.3 s slides down onto the chord note in 0.16 s; after a chord change a 0.25 s
+  grace) / mute / chord only (every note sounds as the nearest chord note, a tie down). `help.js`: the live side, per sounding owner; a theremin
+  untouched; only a 12-note field. `engine.js`: every note passes the Help after pricing (`lightNoteHelpSet`; a pitch through the live-only
+  channel, a volume 0 to mute). `draw.js`: the avoid notes (chord only: all but the chord's) dimmer (`setLightDim`, `--jam-cv-avoid`).
+- The Listen sheet: «Help» with four levels (two by two on a phone) and a line saying what the chosen one does; 9 keys × 8 languages (Georgian
+  awaits a native reader, as Light's).
+- Checks: static PASSED; data PASS (120); `jam-hear-check` PASS (14 rows: + «the Help's rule»); «JAM listening» PASS (+ the Help on the app's own
+  path: resolve, mute, chord only, free; the sheet's four levels); Jam browser suite PASS; `smoke-paths --jam` PASS (repo, built, offline).

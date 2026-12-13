@@ -4,6 +4,7 @@
                                               each against the key its song is set in (apps/light/songs.js) — a real-world reading, reported
    The synthetic part is also the data runner's row «JAM hearing» (tools/probe-data.mjs imports jamHearRows). Ends with a verdict line. */
 import { HEAR, frameOf, hearNew, hearStep, hearTuned, keyScores, CHORDS, MODES } from '../apps/jam/pure/hear.js';
+import { noteClass, toChord, helpTarget, dimmedPcs, HELP } from '../apps/jam/pure/help.js';
 import { existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -112,6 +113,17 @@ export function jamHearRows(){
     const named=log.map(x=>x.mode).filter(x=>x!=='—'), sw=log.find(x=>x.mode==='E♭ major');   // the change at 32 s: followed within 12 s
     const ok= S.mode && S.mode.id==='major' && S.mode.tonic===3 && named.every(x=>x==='C major'||x==='E♭ major') && sw && sw.t<=44;
     row('a modulation moves the mode', ok, `modes ${JSON.stringify(log)}`); }
+  /* 12 — JAM-3: the Help's rule. Over C (C E G): F, C♯, A♭ avoid; D, A, B colours. Over Am: F, B♭ avoid. Over G7: C avoid, E a colour (13th).
+     Resolve: F over C touched 0.1 s sounds as played, held 0.4 s slides down to E; a chord just changed waits its grace; mute: silent; chord only:
+     F → E, D → C (a tie goes down), A → G */
+  { const C=[0,4,7], Am=[9,0,4], G7=[7,11,2,5], cls=(pc,ch)=>({ chord:'K', colour:'c', avoid:'a' })[noteClass(pc,ch)];
+    const got={ C:[0,1,2,4,5,8,9,11].map(p=>cls(p,C)).join(''), Am:[5,10,11,2].map(p=>cls(p,Am)).join(''), G7:[0,4,8].map(p=>cls(p,G7)).join(''),
+      res:[helpTarget('resolve',5,C,100,1000).d, helpTarget('resolve',5,C,400,1000).d, helpTarget('resolve',5,C,1000,100).d, helpTarget('resolve',2,C,1000,1000).d].join(','),
+      mute:[helpTarget('mute',5,C,0,1000).mute, helpTarget('mute',2,C,0,1000).mute].join(','), chord:[5,2,9].map(p=>helpTarget('chord',p,C,0,0).d).join(','),
+      free:helpTarget('free',5,C,1000,1000).d, dim:dimmedPcs('resolve',C).join(','), dimChord:dimmedPcs('chord',C).length };
+    const want={ C:'KacKaacc', Am:'aacc', G7:'aca', res:'0,-1,0,0', mute:'true,false', chord:'-1,-2,-2', free:0, dim:'1,5,8', dimChord:9 };
+    const ok=Object.keys(want).every(k=>String(got[k])===String(want[k]));
+    row('the Help\'s rule (JAM-3)', ok, `got ${JSON.stringify(got)}${ok ? '' : ' wanted '+JSON.stringify(want)}`); }
   /* CONTROLS (JAM-2) — the mode checks can fail: (d) no likelihood of the set (ε = 0.5: every set alike) misses D Dorian; (e) no home evidence
      (every weight 0) misses the tonic of A natural minor (the same notes as C major) */
   { const dor=MODE_SONGS[2], amin=MODE_SONGS[1];

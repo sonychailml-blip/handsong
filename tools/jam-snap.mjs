@@ -24,7 +24,7 @@ let bad=0; const say=(ok, s)=>{ if(!ok) bad++; console.log(`[jam-snap] ${ok ? 'o
 const until=async (p, fn, arg, ms)=>{ const t0=Date.now(); while(Date.now()-t0<ms){ if(await p.evaluate(fn, arg).catch(()=>false)) return true; await new Promise(r=>setTimeout(r,200)); } return false; };
 /* JAM-2: C major, the C chord glowing; a hand drawn on E (in the chord) and one on D (not) — nothing sounds (boot's lightHandsShownDbg) */
 async function glowShots(p, name, shot){
-  await p.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).applyHeard(0, 'major'); (await import('/apps/jam/draw.js')).setLightGlow(new Set([0,4,7])); });
+  await p.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).applyHeard(0, 'major'); const D=await import('/apps/jam/draw.js'); D.setLightGlow(new Set([0,4,7])); D.setLightDim([1,5,8]); });   // JAM-3: the Help's avoid notes over C dimmed
   for(const field of ['rect','rows']){
     const r=await p.evaluate(async field=>{ const Cn=await import('/apps/jam/controls.js'), B=await import('/apps/jam/boot.js'),
         Sc=await import('/core/scales.js'), St=await import('/core/state.js');

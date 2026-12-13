@@ -301,6 +301,7 @@ body.light-learning:not(.light-learn-menu) .light-ctl.on button, body.light-lear
    the card that asks once. The chord's notes glow on the canvas in --jam-cv-chord (draw.js reads it once). */
 :root{
   --jam-chord:#8fe3d0; --jam-cv-chord:#8fe3d0; --jam-cv-chord-fill:rgba(143,227,208,.16);   /* JAM-2: the glow = a teal frame + this fill */
+  --jam-cv-avoid:rgba(8,7,6,.28);   /* JAM-3: a row the Help marks as slippery against the chord, darker */
   --jam-toast-ctl:156px;   /* the toast under the key, the scale and Jam's line while the controls show */
   --jam-dot:7px; --jam-fs-badge:13px; --jam-track-badge:.32em; --jam-pill-max:min(86vw, 440px); --jam-lv-h:4px; --jam-ask-ico:40px;
 }
@@ -325,6 +326,7 @@ body.light-learning:not(.light-learn-menu) .light-ctl.on button, body.light-lear
 .jam-read-lv{ --jam-lv:0; display:block; height:var(--jam-lv-h); margin:var(--light-gap-sm) 0 0; border-radius:var(--light-r-pill); background:linear-gradient(90deg, var(--jam-chord) calc(var(--jam-lv)*100%), var(--light-chip) 0); }
 .jam-sw{ display:flex; align-items:center; justify-content:space-between; gap:var(--light-gap); margin:var(--light-gap) 0 0; font-size:var(--light-fs-chip); color:var(--light-ink-dim); }
 .jam-sw .light-seg{ flex:none; min-width:120px; }
+@media (max-width:520px){ .jam-seg4{ display:grid; grid-template-columns:1fr 1fr; } }   /* JAM-3: the Help's four levels, two by two on a phone */
 .jam-ask{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:var(--light-gap-sm); }
 .jam-ask-ico, .jam-ask-ico .svgi, .jam-ask-ico svg{ display:flex; width:var(--jam-ask-ico); height:var(--jam-ask-ico); color:var(--light-ink); }
 .jam-ask-btns{ display:flex; flex-direction:column; align-items:stretch; gap:var(--light-gap-sm); width:100%; margin:var(--light-gap) 0 0; }
