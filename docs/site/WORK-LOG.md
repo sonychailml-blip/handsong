@@ -133,3 +133,7 @@ Trees: apps/site fd06cd176c98b8e7 -> 22d66610454499a1. tools/site/guide.mjs (EN 
 # SITE-20 (SITE track, 2026-12-13): agencies, who makes it, what to buy, a sample report, copy the address — tree hashes: apps/site 02d4e116bae48bc4 (SITE-19) → a0651df23233cb1a; core, full, night, light unchanged; apps/space → 8761dbbf0edd8879 (SPACE-36).
 - New: `tools/site/space-sample.mjs`, `apps/site/space/sample-report.csv`. Changed: `tools/site/space.mjs`, `tools/site/space-pages.mjs`, `apps/site/space.css`, `apps/site/space.js`, the pages; `tools/check-licences.mjs` (OWN_EXT `.csv`).
 - Docs: `docs/space/SALES-REVIEW.ru.md` (the buyer's path, the market, decisions), `docs/space/PILOT.ru.md` (pilot terms draft), `docs/space/OUTREACH.ru.md` (camera tip, the agency letter).
+
+# SITE-21 (SITE track, 2026-12-13): Handsong's page /play/ — every feature in detail, EN + RU — tree hashes: apps/site a0651df23233cb1a → see the commit message; core, full, night, light, space unchanged
+- New: `tools/site/play.mjs` (texts), `tools/site/play-pages.mjs` (the page), `apps/site/play.css`, `apps/site/video/play-{hero,fx,theremin,hold}.mp4` + posters, `apps/site/img/play-og.jpg`.
+- Changed: `tools/site-pages.mjs` (`light` → `playPage`), `apps/site/space.js` (`loopWire`), `tools/site/guide.mjs` («The first start»: the in-play lesson), `tools/licences.json` (+ «site-play-loops»; THIRD-PARTY-LICENSES.md regenerated), the pages (`--write`).

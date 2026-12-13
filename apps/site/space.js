@@ -84,6 +84,20 @@
   /* SITE-20: «copy the address» beside the mail link (a mailto with no mail program set up does nothing) */
   function copyWire(){ if(!(navigator.clipboard && navigator.clipboard.writeText)) return; [].forEach.call(document.querySelectorAll('.sp-copy'), function(b){ var t=b.textContent; b.hidden=false;
     b.addEventListener('click', function(){ navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function(){ b.textContent=b.getAttribute('data-done'); setTimeout(function(){ b.textContent=t; }, 2000); }, function(){}); }); }); }
-  function start(){ topWire(); revealWire(); countWire(); heroWire(); copyWire(); }
+  /* SITE-21: the loops of /play/ — muted, playing only while seen (a robot's capture keeps the poster); «Sound on» unmutes one and mutes the
+     others. With less motion asked, the browser's own controls stay and nothing plays by itself. */
+  function loopWire(){ var vs=[].slice.call(document.querySelectorAll('video[data-loop]')); if(!vs.length || reduce) return;
+    var btnOf=function(v){ var b=v.nextElementSibling; return b && b.classList.contains('pl-snd') ? b : null; };
+    var mark=function(v){ var b=btnOf(v); if(!b) return; b.setAttribute('aria-pressed', v.muted ? 'false' : 'true'); b.textContent=b.getAttribute(v.muted ? 'data-off' : 'data-on'); };
+    vs.forEach(function(v){ v.removeAttribute('controls'); v.muted=true; var b=btnOf(v); if(!b) return; b.hidden=false;
+      b.addEventListener('click', function(){ var un=v.muted; vs.forEach(function(o){ if(o!==v && !o.muted){ o.muted=true; mark(o); } }); v.muted=!un; mark(v);
+        if(un){ var q=v.play(); if(q && q.catch) q.catch(function(){}); } }); });
+    if(robot || !('IntersectionObserver' in window)) return;
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ var v=e.target;
+      v.seen=e.isIntersecting; drive(v); }); }, { threshold:0.35 });
+    var drive=function(v){ if(v.seen && !document.hidden){ if(v.preload==='none') v.preload='auto'; var q=v.play(); if(q && q.catch) q.catch(function(){}); } else v.pause(); };
+    vs.forEach(function(v){ io.observe(v); });
+    document.addEventListener('visibilitychange', function(){ vs.forEach(drive); }); }
+  function start(){ topWire(); revealWire(); countWire(); heroWire(); copyWire(); loopWire(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

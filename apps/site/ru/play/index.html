@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Handsong — просто играйте музыку руками</title>
-<meta name="description" content="Самый простой Handsong: играйте мелодии руками перед камерой — 17 звуков, 19 ладов, эффекты в другой руке, ролик одним касанием. Бесплатно, в браузере, после первого открытия работает без интернета.">
+<title>Handsong — музыка руками в воздухе · все возможности</title>
+<meta name="description" content="Handsong превращает камеру в музыкальный инструмент: мелодии, аккорды и скольжение терменвокса руками в воздухе, рука эффектов, 17 звуков, 19 ладов в любой тональности, ролик одним касанием. Бесплатно, в браузере, работает без интернета.">
 <link rel="canonical" href="https://handsong.app/ru/play/">
 <link rel="alternate" hreflang="en" href="https://handsong.app/play/">
 <link rel="alternate" hreflang="ru" href="https://handsong.app/ru/play/">
@@ -17,64 +17,284 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Handsong">
-<meta property="og:title" content="Handsong — просто играйте музыку руками">
-<meta property="og:description" content="Самый простой Handsong: играйте мелодии руками перед камерой — 17 звуков, 19 ладов, эффекты в другой руке, ролик одним касанием. Бесплатно, в браузере, после первого открытия работает без интернета.">
+<meta property="og:title" content="Handsong — музыка руками в воздухе · все возможности">
+<meta property="og:description" content="Handsong превращает камеру в музыкальный инструмент: мелодии, аккорды и скольжение терменвокса руками в воздухе, рука эффектов, 17 звуков, 19 ладов в любой тональности, ролик одним касанием. Бесплатно, в браузере, работает без интернета.">
 <meta property="og:url" content="https://handsong.app/ru/play/">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:image" content="https://handsong.app/img/og.jpg">
+<meta property="og:image" content="https://handsong.app/img/play-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="hand·song">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Handsong — просто играйте музыку руками">
-<meta name="twitter:description" content="Самый простой Handsong: играйте мелодии руками перед камерой — 17 звуков, 19 ладов, эффекты в другой руке, ролик одним касанием. Бесплатно, в браузере, после первого открытия работает без интернета.">
-<meta name="twitter:image" content="https://handsong.app/img/og.jpg">
+<meta name="twitter:title" content="Handsong — музыка руками в воздухе · все возможности">
+<meta name="twitter:description" content="Handsong превращает камеру в музыкальный инструмент: мелодии, аккорды и скольжение терменвокса руками в воздухе, рука эффектов, 17 звуков, 19 ладов в любой тональности, ролик одним касанием. Бесплатно, в браузере, работает без интернета.">
+<meta name="twitter:image" content="https://handsong.app/img/play-og.jpg">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js"></script>
 <script src="/va.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="/space.css">
+<link rel="stylesheet" href="/play.css">
+<script defer src="/space.js"></script>
 </head>
-<body>
-<header class="wrap top">
-<a class="back" href="/ru/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Все приложения</a>
-<div class="top-r"><a class="wordmark wordmark-s plain" href="/ru/" aria-label="Handsong — на главную">hand·song</a><span class="lang" role="group" aria-label="Язык"><span class="on" aria-current="page" lang="ru">RU</span><a href="/play/" lang="en" hreflang="en" data-lang="en" title="English">EN</a></span></div>
-</header>
+<body class="sp pl">
+<header class="sp-top pl-top"><div class="wrap sp-top-in">
+<a class="back sp-back" href="/ru/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span>Все приложения</span></a>
+<a class="pl-brand plain" href="/ru/play/" aria-label="Handsong"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="pl-word">hand·song</span></a>
+<nav class="sp-nav" aria-label="Разделы"><a href="#features">Возможности</a><a href="/ru/guide/">Руководство</a><a href="/ru/songs/">Песни</a><span class="lang" role="group" aria-label="Язык"><span class="on" aria-current="page" lang="ru">RU</span><a href="/play/" lang="en" hreflang="en" data-lang="en" title="English">EN</a></span><a class="btn btn-s sp-cta" href="https://play.handsong.app">Играть</a></nav>
+</div></header>
 <main>
-<section class="wrap hero">
-<div class="hero-pic hero-light"><span class="screen"><picture><source type="image/webp" srcset="/img/light-card.webp"><img src="/img/light-card.jpg" alt="Стартовый экран Handsong" width="740" height="1151" decoding="async"></picture></span></div>
-<div class="hero-text">
-<span class="label">Новое · бесплатно</span>
-<h1 class="h1 h1-app">Handsong — <i>просто играйте</i></h1>
-<p class="lead">Поднимите руку и играйте: каждый палец, коснувшийся большого, — нота, а другая рука меняет звук. Ничего не нужно устанавливать — а после первого открытия всё работает без интернета.</p>
-<div class="btns"><a class="btn btn-l" href="https://play.handsong.app">Играть</a><a class="btn btn-l btn-ghost" href="/ru/guide/">Руководство</a></div>
-<p class="fine">Chrome или Safari, на ноутбуке или телефоне · изображение с камеры не покидает ваше устройство</p>
+<section class="pl-hero"><div class="wrap pl-hero-in">
+<div class="pl-hero-t">
+<p class="sp-kicker">Бесплатно · в браузере · ничего не нужно устанавливать</p>
+<h1 class="sp-h1 pl-h1">Играйте музыку <i>руками в воздухе</i></h1>
+<p class="sp-lead">Handsong превращает камеру ноутбука или телефона в музыкальный инструмент. Коснитесь пальцем большого — звучит нота; поднимите руку — ноты идут выше. Играйте мелодии и аккорды, скользите как на терменвоксе, меняйте звук второй рукой — и делитесь роликом одним касанием.</p>
+<div class="btns sp-hero-btns"><a class="btn btn-l sp-btn" href="https://play.handsong.app">Играть</a><a class="btn btn-l btn-ghost sp-ghost" href="/ru/guide/">Руководство</a></div>
+<ul class="pl-facts"><li>Бесплатно, без регистрации</li><li>Chrome или Safari</li><li>Ноутбук, телефон, планшет</li><li>Без интернета</li><li>8 языков</li></ul>
 </div>
-</section>
-<section class="rule"><div class="wrap cols">
-<div class="col"><h2 class="h3">Играйте</h2><p class="soft">Поднимайте и опускайте руку, чтобы выбрать ноты; коснитесь большого пальца любым другим — прозвучит нота, можно несколько сразу.</p></div>
-<div class="col"><h2 class="h3">Меняйте звук</h2><p class="soft">Пальцы другой руки — дилей, вибрато, тремоло и яркость. Ближе или дальше от камеры — меньше или больше реверберации.</p></div>
-<div class="col"><h2 class="h3">Выбирайте</h2><p class="soft">17 звуков — лиды, клавишные, духовые, струнные, пэды, три баса, — в каждой руке свой; 19 ладов в любой тональности.</p></div>
-<div class="col"><h2 class="h3">Делитесь</h2><p class="soft">Запишите ролик до минуты — с картинкой и звуком — и отправьте прямо с телефона.</p></div>
+<figure class="pl-media pl-hero-v"><video src="/video/play-hero.mp4" poster="/video/play-hero-poster.jpg" width="1280" height="720" muted loop playsinline controls preload="metadata" data-loop aria-label="Handsong, игра двумя руками: Канон ре мажор" title="Handsong, игра двумя руками: Канон ре мажор"></video>
+<button class="sp-sound pl-snd" type="button" hidden data-on="Выключить звук" data-off="Включить звук" aria-pressed="false">Включить звук</button></figure>
 </div></section>
-<section class="rule"><div class="wrap split">
-<div class="col"><h2 class="h2">Ещё способы играть</h2></div><div class="col col-feats"><ul class="list">
-<li>Играть могут обе руки, у каждой свой звук</li>
-<li>Ноты с удержанием: сведённый палец держит ноту, пока рука движется, — так строятся аккорды</li>
-<li>Терменвокс: высота руки — высота звука, он плавно скользит между нотами</li>
-<li>Два поля нот: четыре ноты в полосе или одна нота в ряд, где палец выбирает октаву</li>
-<li>Рука эффектов: эхо, вибрато, тремоло, яркость; ревер следует за расстоянием до камеры</li>
-<li>Любая тональность, строй A4 от 380 до 480 Гц, октавы для каждой руки, быстрая настройка руки</li>
-<li>После первого открытия работает без интернета · установка на экран «Домой» · 8 языков</li>
-</ul></div>
+<section class="sp-sec pl-steps-sec"><div class="wrap">
+<h2 class="sp-h2 sp-center rv">Три шага до первой ноты</h2>
+<ol class="sp-steps">
+<li class="sp-step rv"><span class="sp-step-n">1</span><span class="sp-step-ic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="7" y="10" width="34" height="23" rx="3"/><path d="M18 40h12M24 33v7"/><circle cx="24" cy="21.5" r="3"/></svg></span><h3 class="sp-h3">Откройте play.handsong.app</h3><p class="sp-soft">Нажмите «Играть» и разрешите камеру. Ничего не нужно скачивать, без регистрации.</p></li>
+<li class="sp-step rv"><span class="sp-step-n">2</span><span class="sp-step-ic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M17 26V12a2.5 2.5 0 0 1 5 0v11M22 23V9a2.5 2.5 0 0 1 5 0v14M27 23V11a2.5 2.5 0 0 1 5 0v14M32 25v-8a2.5 2.5 0 0 1 5 0v13c0 8-5 13-12 13-5 0-8-2-11-6l-5-7a2.5 2.5 0 0 1 4-3l3 3"/></svg></span><h3 class="sp-h3">Поднимите руку</h3><p class="sp-soft">Экран — это лестница из нот. Высота руки выбирает, где вы на ней.</p></li>
+<li class="sp-step rv"><span class="sp-step-n">3</span><span class="sp-step-ic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M14 30c-2-6 0-14 7-17 4-2 9-1 11 2M21 13v13M28 14l-2 12M13 31c3 6 8 9 14 9 7 0 11-5 11-12v-4"/><circle cx="26.5" cy="27" r="3.4"/><path d="M33 9l2-3M37 13l3-1M36 5.5l1.5 1.5"/></svg></span><h3 class="sp-h3">Коснитесь пальцем большого</h3><p class="sp-soft">Звучит нота. Каждый палец — своя нота; несколько пальцев сразу — аккорд.</p></li>
+</ol>
 </div></section>
-<section class="wrap band-wrap"><div class="band"><p class="band-h">Посмотрите, как на нём играют</p><div class="btns">
-<a class="btn btn-ghost" href="https://www.youtube.com/@handsongapp" rel="me noopener">YouTube</a>
-<a class="btn btn-ghost" href="https://www.tiktok.com/@handsongapp" rel="me noopener">TikTok</a>
-<a class="btn btn-ghost" href="https://www.instagram.com/handsongapp" rel="me noopener">Instagram</a>
-</div><div class="btns"><a class="btn" href="/ru/songs/">Песни из наших роликов</a></div><p class="fine band-mail">Хотите что-то сказать? Напишите нам: <span class="email">hello@handsong.app</span></p></div></section>
+<section class="sp-nums-sec" aria-label="Handsong"><div class="wrap"><ul class="sp-nums pl-nums">
+<li class="rv"><b data-count="17">17</b><span>звуков</span></li>
+<li class="rv"><b data-count="19">19</b><span>ладов</span></li>
+<li class="rv"><b data-count="12">12</b><span>тональностей, A4 от 380 до 480 Гц</span></li>
+<li class="rv"><b data-count="4">4</b><span>способа играть каждой рукой</span></li>
+<li class="rv"><b data-count="14">14</b><span>песен, готовых к игре</span></li>
+<li class="rv"><b data-count="8">8</b><span>языков</span></li>
+</ul></div></section>
+<section id="features" class="sp-sec pl-toc-sec"><div class="wrap">
+<h2 class="sp-h2 rv">Всё, что умеет Handsong</h2>
+<nav class="pl-toc rv" aria-label="Всё, что умеет Handsong"><ol>
+<li><a href="#notes">Ноты в воздухе</a></li>
+<li><a href="#fields">Два поля нот</a></li>
+<li><a href="#hands">Две руки, у каждой четыре роли</a></li>
+<li><a href="#hold">Удержание нот и аккорды</a></li>
+<li><a href="#theremin">Терменвокс в руке</a></li>
+<li><a href="#fx">Рука эффектов</a></li>
+<li><a href="#space">Громче, тише, ближе, дальше</a></li>
+<li><a href="#scales">19 ладов в любой тональности</a></li>
+<li><a href="#sounds">17 звуков</a></li>
+<li><a href="#more">И мелочи, которые делают его инструментом</a></li>
+<li><a href="#songs">Песни, уроки и ссылки</a></li>
+<li><a href="#clip">Запишите ролик и поделитесь</a></li>
+<li><a href="#anywhere">Играет где угодно</a></li>
+<li><a href="#glance">Всё одним списком</a></li>
+</ol></nav>
+</div></section>
+<section id="notes" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">Основа</span><h2 class="sp-h2">Ноты в воздухе</h2>
+<p class="sp-body">Экран разделён на горизонтальные полосы нот, внизу самые низкие. Поднимите или опустите руку, чтобы выбрать полосу, и коснитесь пальцем большого: указательный играет самую низкую ноту полосы, дальше средний, безымянный и мизинец.</p>
+<ul class="sp-list">
+<li><b>Аккорды сразу.</b> <span>Коснитесь двумя, тремя или четырьмя пальцами — прозвучат все.</span></li>
+<li><b>Видно, что вы играете.</b> <span>Каждый звучащий палец загорается световым кольцом, а основная нота тональности отмечена в каждой полосе.</span></li>
+<li><b>Настоящие названия нот.</b> <span>Каждая полоса подписана; цифра у её правого края — октава (C4 — до первой октавы). Диезы и бемоли написаны так, как их пишет теория музыки в каждой тональности.</span></li>
+<li><b>Нет фальшивых нот.</b> <span>Все ноты на экране принадлежат выбранному ладу, поэтому всё, чего вы касаетесь, звучит к месту.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/ru-play.jpg" aria-label="Полосы нот Handsong и играющая рука"><picture><source type="image/webp" srcset="/img/guide/ru-play.webp"><img src="/img/guide/ru-play.jpg" alt="Полосы нот Handsong и играющая рука" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="fields" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot pl-flip">
+<div class="sp-htext rv"><span class="sp-kicker">Две раскладки</span><h2 class="sp-h2">Два поля нот</h2>
+<p class="sp-body">Выберите, как разложены ноты: каждая раскладка удобна для своего.</p>
+<ul class="sp-list">
+<li><b>4 ноты в полосе.</b> <span>В каждой полосе четыре соседние ноты лада, по одной на палец. Мелодии, которые идут по ступеням, сами ложатся под пальцы.</span></li>
+<li><b>1 нота в полосе.</b> <span>Каждая полоса — одна нота, а палец выбирает октаву: указательный самую низкую, каждый следующий на октаву выше. Два пальца вместе — нота со своей октавой.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/ru-rows.jpg" aria-label="Поле, где в каждой полосе одна нота"><picture><source type="image/webp" srcset="/img/guide/ru-rows.webp"><img src="/img/guide/ru-rows.jpg" alt="Поле, где в каждой полосе одна нота" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="hands" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">Обе руки</span><h2 class="sp-h2">Две руки, у каждой четыре роли</h2>
+<p class="sp-body">Каждая рука — левая и правая — делает одно из четырёх, и их можно сочетать как угодно: мелодия в одной руке и аккорды в другой, терменвокс над басом или ноты в одной руке и эффекты в другой.</p>
+<ul class="sp-list">
+<li><b>Ноты.</b> <span>Нота звучит, пока палец касается большого.</span></li>
+<li><b>Ноты с удержанием.</b> <span>Сведённый палец держит свою ноту, пока рука движется дальше, — так аккорд строится нота за нотой.</span></li>
+<li><b>Терменвокс.</b> <span>Высота кончика пальца — высота звука, без ступенек.</span></li>
+<li><b>Эффекты.</b> <span>Рука не играет, а меняет звук другой руки.</span></li>
+<li><b>У каждой руки свой звук.</b> <span>Когда играют обе руки, каждая выбирает свой звук — бас под лидом, струнные под флейтой.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/ru-hands.jpg" aria-label="Меню «Руки»: четыре варианта для каждой руки"><picture><source type="image/webp" srcset="/img/guide/ru-hands.webp"><img src="/img/guide/ru-hands.jpg" alt="Меню «Руки»: четыре варианта для каждой руки" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="hold" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot pl-flip">
+<div class="sp-htext rv"><span class="sp-kicker">Аккорды</span><h2 class="sp-h2">Удержание нот и аккорды</h2>
+<p class="sp-body">В режиме «Ноты с удержанием» сведите пальцы на первой ноте аккорда и держите, переведите руку к полосе следующей ноты и возьмите её другим пальцем, потом третью. Ноты звучат вместе, пока вы их не отпустите, — а общие ноты двух аккордов можно держать, пока меняются остальные.</p>
+<p class="sp-body">Три коротких видеоурока в руководстве показывают аккорды от C с названиями, нотами и формулами: трезвучия, септаккорды, секст- и нонаккорды. Одна ссылка открывает Handsong уже настроенным для них.</p>
+<div class="btns"><a class="btn btn-ghost sp-ghost" href="/ru/guide/#chords">Уроки аккордов</a></div>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><video src="/video/play-hold.mp4" poster="/video/play-hold-poster.jpg" width="960" height="540" muted loop playsinline controls preload="none" data-loop aria-label="Удержанные ноты звучат вместе" title="Удержанные ноты звучат вместе"></video>
+<button class="sp-sound pl-snd" type="button" hidden data-on="Выключить звук" data-off="Включить звук" aria-pressed="false">Включить звук</button></figure></div>
+</div></section>
+<section id="theremin" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">Скольжение</span><h2 class="sp-h2">Терменвокс в руке</h2>
+<p class="sp-body">Выберите для руки «Терменвокс», и высота звука будет плавно следовать за её высотой — как у электронного инструмента, на котором играют в воздухе с 1920-х. Тонкие линии отмечают ноты лада, чтобы на них можно было попасть.</p>
+<ul class="sp-list">
+<li><b>Скольжение.</b> <span>Держите пальцы сведёнными и ведите звук от ноты к ноте.</span></li>
+<li><b>Фраза.</b> <span>Отпустите и сведите снова — новая фраза или повтор ноты.</span></li>
+<li><b>Вибрато.</b> <span>Лёгкое покачивание руки заставляет долгие ноты петь.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><video src="/video/play-theremin.mp4" poster="/video/play-theremin-poster.jpg" width="960" height="540" muted loop playsinline controls preload="none" data-loop aria-label="Терменвокс: скольжение между нотами" title="Терменвокс: скольжение между нотами"></video>
+<button class="sp-sound pl-snd" type="button" hidden data-on="Выключить звук" data-off="Включить звук" aria-pressed="false">Включить звук</button></figure></div>
+</div></section>
+<section id="fx" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot pl-flip">
+<div class="sp-htext rv"><span class="sp-kicker">Меняйте звук</span><h2 class="sp-h2">Рука эффектов</h2>
+<p class="sp-body">В руке эффектов каждый палец — свой эффект. Коснитесь им большого и ведите руку вверх, чтобы усилить эффект, вниз — чтобы ослабить; значение остаётся, когда вы отпускаете. Коснитесь несколькими пальцами — и их эффекты меняются вместе.</p>
+<ul class="pl-fx">
+<li class="pl-fx1"><i aria-hidden="true"></i><b>Дилей</b><span>Указательный · эхо каждой ноты</span></li>
+<li class="pl-fx2"><i aria-hidden="true"></i><b>Вибрато</b><span>Средний · высота мягко колеблется</span></li>
+<li class="pl-fx3"><i aria-hidden="true"></i><b>Тремоло</b><span>Безымянный · колеблется громкость</span></li>
+<li class="pl-fx4"><i aria-hidden="true"></i><b>Яркость</b><span>Мизинец · от мягкого и тёмного к яркому и открытому</span></li>
+</ul>
+<p class="sp-soft">Пока вы меняете эффект, полоска показывает его значение — DLY, VIB, TRM, BRT, — а каждый касающийся палец светится кольцами цвета своего эффекта: чем сильнее эффект, тем шире кольцо.</p>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><video src="/video/play-fx.mp4" poster="/video/play-fx-poster.jpg" width="960" height="540" muted loop playsinline controls preload="none" data-loop aria-label="Рука эффектов меняет несколько эффектов сразу" title="Рука эффектов меняет несколько эффектов сразу"></video>
+<button class="sp-sound pl-snd" type="button" hidden data-on="Выключить звук" data-off="Включить звук" aria-pressed="false">Включить звук</button></figure></div>
+</div></section>
+<section id="space" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">Громкость и пространство</span><h2 class="sp-h2">Громче, тише, ближе, дальше</h2>
+<p class="sp-body">Ваша рука — ещё и ручка громкости, и целый зал.</p>
+<ul class="sp-list">
+<li><b>Громкость — в стороны.</b> <span>Ведите играющую руку влево или вправо — звук становится тише или громче. Когда играют две руки, каждая громче всего у своего края.</span></li>
+<li><b>Реверберация — расстоянием.</b> <span>У камеры звук близкий и сухой; дальше он раскрывается в большой зал. Это показывает полоска REV.</span></li>
+<li><b>Настройка руки за десять секунд.</b> <span>Задержите руку в самой близкой к камере точке и не двигайте её: реверберация будет следовать за вашим настоящим размахом. Каждая камера помнит свою настройку.</span></li>
+<li><b>Чувствительность.</b> <span>«Ход руки (ревер)» — на сколько двигать руку для всей реверберации; «Эффекты» — насколько движение руки эффектов меняет эффект.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/ru-setup.jpg" aria-label="Настройка руки"><picture><source type="image/webp" srcset="/img/guide/ru-setup.webp"><img src="/img/guide/ru-setup.jpg" alt="Настройка руки" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="scales" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot pl-flip">
+<div class="sp-htext rv"><span class="sp-kicker">Гармония</span><h2 class="sp-h2">19 ладов в любой тональности</h2>
+<p class="sp-body">Выберите любую из двенадцати тональностей и один из 19 ладов — всё поле меняется сразу. Строй A4 настраивается от 380 до 480 Гц: 432, 440 и 442 — одним касанием, «−» / «+» — по 1 Гц, чтобы играть вместе с пианино или записью.</p>
+<div class="pl-groups">
+<div class="pl-group"><span class="sp-label">Диатонические</span><ul class="pl-chips"><li>Мажор</li><li>Натуральный минор</li><li>Гармонический минор</li><li>Мелодический минор</li><li>Гармонический мажор</li><li>Мелодический мажор</li></ul></div>
+<div class="pl-group"><span class="sp-label">Модусы</span><ul class="pl-chips"><li>Дорийский</li><li>Фригийский</li><li>Лидийский</li><li>Миксолидийский</li><li>Локрийский</li></ul></div>
+<div class="pl-group"><span class="sp-label">Пентатоники и блюз</span><ul class="pl-chips"><li>Минорная пентатоника</li><li>Мажорная пентатоника</li><li>Блюз</li></ul></div>
+<div class="pl-group"><span class="sp-label">Краски</span><ul class="pl-chips"><li>Венгерский минор</li><li>Фригийский доминантный</li><li>Двойной гармонический</li><li>Целотоновая</li><li>Хроматика — все двенадцать нот</li></ul></div>
+</div>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/ru-key.jpg" aria-label="Тональность и строй A4"><picture><source type="image/webp" srcset="/img/guide/ru-key.webp"><img src="/img/guide/ru-key.jpg" alt="Тональность и строй A4" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="sounds" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">Тембр</span><h2 class="sp-h2">17 звуков</h2>
+<p class="sp-body">От широкого синтезаторного лида до щипковой калимбы. Когда играют обе руки, список делится на два столбца, по одному на руку; бас сам переводит свою руку на октаву ниже.</p>
+<div class="pl-groups">
+<div class="pl-group"><span class="sp-label">Лид</span><ul class="pl-chips"><li>Суперсо</li><li>Мягкий лид</li></ul></div>
+<div class="pl-group"><span class="sp-label">Клавишные</span><ul class="pl-chips"><li>Электропиано</li><li>Орган</li></ul></div>
+<div class="pl-group"><span class="sp-label">Духовые</span><ul class="pl-chips"><li>Флейта</li><li>Язычковый</li><li>Медные</li></ul></div>
+<div class="pl-group"><span class="sp-label">Струнные</span><ul class="pl-chips"><li>Струнные</li><li>Гитара</li></ul></div>
+<div class="pl-group"><span class="sp-label">Пэды</span><ul class="pl-chips"><li>Тёплый пэд</li><li>Стеклянный пэд</li><li>Дышащий пэд</li><li>Пэд</li></ul></div>
+<div class="pl-group"><span class="sp-label">Бас</span><ul class="pl-chips"><li>Круглый бас</li><li>Синт-бас</li><li>Щипковый бас</li></ul></div>
+<div class="pl-group"><span class="sp-label">Ещё</span><ul class="pl-chips"><li>Калимба</li></ul></div>
+</div>
+<p class="sp-soft">Короткие звуки — калимба, орган, язычковый — хороши для быстрых мелодий; струнные и пэды звучат долго и подходят для медленных нот и аккордов.</p>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/ru-sound.jpg" aria-label="Меню звуков, по столбцу на каждую руку"><picture><source type="image/webp" srcset="/img/guide/ru-sound.webp"><img src="/img/guide/ru-sound.jpg" alt="Меню звуков, по столбцу на каждую руку" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="more" class="sp-sec"><div class="wrap">
+<h2 class="sp-h2 rv">И мелочи, которые делают его инструментом</h2>
+<div class="sp-tiles pl-tiles-3">
+<div class="sp-tile rv"><h3 class="sp-h3">Октавы</h3><p class="sp-soft">Сдвигайте ноты каждой руки на октаву вверх или вниз, до трёх в каждую сторону; диапазон виден, например «A2 – A5».</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Кнопки уходят с дороги</h3><p class="sp-soft">Уберите руки из кадра — появятся кнопки; верните руку — они спрячутся, и весь экран ваш.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Урок прямо в игре</h3><p class="sp-soft">При первом запуске мягкая светлая рука один раз показывает каждое движение поверх вашей картинки и ждёт ваши пальцы, пока не получится, — потом громкость, реверберация, эффекты и все кнопки. «Как играть» запускает урок снова.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Передняя или задняя камера</h3><p class="sp-soft">На телефоне и планшете — одно касание.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Полный экран</h3><p class="sp-soft">Одна кнопка в углу. На iPhone добавьте Handsong на экран «Домой» — он откроется без панелей браузера.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Всё запоминается</h3><p class="sp-soft">Тональность, лад, звуки, руки и настройка остаются на этом устройстве до следующего раза.</p></div>
+</div>
+</div></section>
+<section id="songs" class="sp-sec"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><h2 class="sp-h2">Песни, уроки и ссылки</h2><p class="sp-body">Каждая песня из наших роликов открывает Handsong уже настроенным для неё — тональность, лад, звуки и что делает каждая рука. Нажмите «Играть» на странице песен и начинайте.</p>
+<ul class="sp-list">
+<li><b>Песни из роликов.</b> <span>«Ода к радости», «К Элизе», Auld Lang Syne, «Тихая ночь», Jingle Bells и другие.</span></li>
+<li><b>Уроки ладов.</b> <span>Дорийский, фригийский, лидийский, миксолидийский и гармонический минор — по минуте каждый — открываются так же.</span></li>
+<li><b>Уроки аккордов.</b> <span>Трезвучия, септаккорды, секст- и нонаккорды от C, с названиями и формулами.</span></li>
+<li><b>Своя ссылка.</b> <span>Ссылка вида play.handsong.app/?song=… открывает Handsong настроенным для этой песни — на любом устройстве.</span></li>
+</ul>
+<div class="btns"><a class="btn sp-btn" href="/ru/songs/">Открыть песни</a><a class="btn btn-ghost sp-ghost" href="/ru/guide/#chords">Уроки аккордов</a></div>
+</div>
+<div class="rv"><ul class="pl-songs"><li><a href="https://play.handsong.app/?song=together">Вместе (Together)</a></li><li><a href="https://play.handsong.app/?song=elise">К Элизе</a></li><li><a href="https://play.handsong.app/?song=lullaby">Колыбельная Брамса</a></li><li><a href="https://play.handsong.app/?song=birthday">Happy Birthday to You</a></li><li><a href="https://play.handsong.app/?song=hark">Hark! The Herald Angels Sing</a></li><li><a href="https://play.handsong.app/?song=tannenbaum">О, ёлочка (O Tannenbaum)</a></li><li><a href="https://play.handsong.app/?song=deck">Deck the Halls</a></li><li><a href="https://play.handsong.app/?song=joy">Joy to the World</a></li><li><a href="https://play.handsong.app/?song=auld">Auld Lang Syne</a></li><li><a href="https://play.handsong.app/?song=ode">Ода к радости</a></li><li><a href="https://play.handsong.app/?song=wewish">We Wish You a Merry Christmas</a></li><li><a href="https://play.handsong.app/?song=silent">Тихая ночь</a></li><li><a href="https://play.handsong.app/?song=jingle">Jingle Bells</a></li><li><a href="https://play.handsong.app/?song=carol">Щедрик</a></li></ul></div>
+</div></section>
+<section id="clip" class="sp-sec"><div class="wrap"><div class="pl-clip rv">
+<span class="pl-rec" aria-hidden="true"><i></i></span>
+<div><h2 class="sp-h2">Запишите ролик и поделитесь</h2><p class="sp-body">Круглая кнопка записывает до минуты: картинку, ваши руки, полоски эффектов и звук — ровно так, как вы его слышите. После 3-2-1 идёт запись; коснитесь ещё раз, чтобы остановить. На телефоне «Поделиться» отправит ролик другу или в соцсеть; iPhone сохранит его в «Фото»; компьютер — в «Загрузки».</p></div>
+</div></div></section>
+<section id="anywhere" class="sp-sec"><div class="wrap">
+<h2 class="sp-h2 rv">Играет где угодно</h2>
+<div class="sp-tiles">
+<div class="sp-tile rv"><h3 class="sp-h3">Ноутбук, телефон, планшет</h3><p class="sp-soft">В Chrome или Safari, с той камерой, что уже есть в устройстве.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Установка с сайта</h3><p class="sp-soft">«Установить Handsong» даёт свой значок и своё окно — на Android, iPhone, iPad, Windows и Mac, — без магазина приложений.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Без интернета</h3><p class="sp-soft">После первого запуска Handsong сохраняет себя на устройстве и играет без сети. Обновляется сам: когда готова новая версия, появляется строчка.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">8 языков</h3><p class="sp-soft">Английский, русский, испанский, португальский, немецкий, французский, итальянский и грузинский.</p></div>
+</div>
+</div></section>
+<section id="privacy" class="sp-sec"><div class="wrap"><div class="sp-priv rv">
+<span class="sp-priv-ic" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 5l15 6v11c0 10-6 17-15 21C15 39 9 32 9 22V11z"/><path d="M17 24l5 5 9-10"/></svg></span>
+<div><h2 class="sp-h3 sp-priv-h">Ваша камера остаётся вашей</h2><p class="sp-soft">Картинку с камеры обрабатывает модель рук внутри браузера, на вашем устройстве. Никакие изображения, видео, движения рук и звук никуда не отправляются, и регистрации нет. Считается только анонимный просмотр страницы, без cookies.</p></div>
+</div></div></section>
+<section id="glance" class="sp-sec"><div class="wrap">
+<h2 class="sp-h2 rv">Всё одним списком</h2>
+<ul class="pl-glance rv">
+<li>Ноты — касанием пальца к большому</li>
+<li>Аккорды несколькими пальцами</li>
+<li>Удержание нот — аккорды нота за нотой</li>
+<li>Терменвокс с плавным скольжением</li>
+<li>Рука эффектов: дилей, вибрато, тремоло, яркость</li>
+<li>Несколько эффектов сразу</li>
+<li>Громкость — движением влево и вправо</li>
+<li>Реверберация — расстоянием до камеры</li>
+<li>Играют обе руки, у каждой свой звук</li>
+<li>Два поля нот</li>
+<li>17 звуков в 7 группах</li>
+<li>19 ладов</li>
+<li>12 тональностей</li>
+<li>Строй A4 от 380 до 480 Гц</li>
+<li>Октавы до ±3 для каждой руки</li>
+<li>Названия нот по тональности</li>
+<li>Настройка руки за десять секунд</li>
+<li>Ползунки чувствительности</li>
+<li>Урок поверх живой картинки</li>
+<li>Песни, которые открываются готовыми к игре</li>
+<li>Уроки аккордов и ладов</li>
+<li>Ролики со звуком, отправка одним касанием</li>
+<li>Передняя или задняя камера</li>
+<li>Полный экран</li>
+<li>Установка с сайта</li>
+<li>Работает без интернета</li>
+<li>8 языков</li>
+<li>Ничего не покидает устройство</li>
+</ul>
+</div></section>
+<section id="faq" class="sp-sec"><div class="wrap pl-faq-wrap">
+<h2 class="sp-h2 rv">Вопросы</h2>
+<div class="sp-faq rv">
+<details class="sp-q"><summary>Это правда бесплатно?</summary><p class="sp-soft">Да. Без регистрации, без рекламы, без оплаты. Просто откройте play.handsong.app.</p></details>
+<details class="sp-q"><summary>Нужно ли знать музыку?</summary><p class="sp-soft">Нет. Все ноты на экране принадлежат ладу, поэтому всё звучит к месту; урок в начале показывает движения. Музыкантам — тональности, лады, настоящие названия нот и строй A4.</p></details>
+<details class="sp-q"><summary>Что нужно?</summary><p class="sp-soft">Ноутбук, телефон или планшет с камерой и Chrome или Safari. Больше всего помогает хороший свет на руках: лампа или окно спереди или сбоку, а не за спиной.</p></details>
+<details class="sp-q"><summary>Нужен ли интернет?</summary><p class="sp-soft">Только в первый раз. Потом Handsong хранится на устройстве и работает без сети — установленный или в браузере.</p></details>
+<details class="sp-q"><summary>Куда-нибудь уходит картинка с камеры?</summary><p class="sp-soft">Нет. Она обрабатывается на вашем устройстве и не покидает его.</p></details>
+<details class="sp-q"><summary>Почему на телефоне тихо?</summary><p class="sp-soft">У динамиков телефона мало баса. Играйте выше, выберите более яркий звук или наденьте наушники.</p></details>
+</div>
+</div></section>
+<section id="play" class="sp-band-wrap"><div class="wrap"><div class="sp-band pl-band rv"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div class="sp-band-col"><h2 class="sp-h2">Поднимите руку и играйте</h2><p class="sp-soft">Бесплатно, в браузере, на устройстве, которое у вас уже есть.</p></div>
+<div class="sp-band-btns"><a class="btn btn-l sp-btn" href="https://play.handsong.app">Играть</a><a class="btn btn-l btn-ghost sp-ghost" href="/ru/songs/">Песни</a></div></div>
+<div class="pl-after rv"><span class="sp-label">Посмотреть, как играют</span><div class="btns">
+<a class="btn btn-ghost sp-ghost" href="https://www.youtube.com/@handsongapp" rel="me noopener">YouTube</a>
+<a class="btn btn-ghost sp-ghost" href="https://www.tiktok.com/@handsongapp" rel="me noopener">TikTok</a>
+<a class="btn btn-ghost sp-ghost" href="https://www.instagram.com/handsongapp" rel="me noopener">Instagram</a>
+</div><p class="sp-fine">Хотите что-то сказать? Напишите нам: <a class="sp-mail" href="mailto:hello@handsong.app">hello@handsong.app</a></p></div>
+</div></section>
 </main>
 <footer class="foot">
 <div class="wrap foot-in">

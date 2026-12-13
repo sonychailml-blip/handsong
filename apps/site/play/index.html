@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Handsong — just play music with your hands</title>
-<meta name="description" content="The simplest Handsong: play melodies with your hands in front of a camera — 17 sounds, 19 scales, effects in the other hand, a clip in one tap. Free, in your browser, works offline once opened.">
+<title>Handsong — play music with your hands in the air · every feature</title>
+<meta name="description" content="Handsong turns your camera into an instrument: melodies, chords and theremin glides played with your hands in the air, an effects hand, 17 sounds, 19 scales in any key, clips in one tap. Free, in your browser, works offline.">
 <link rel="canonical" href="https://handsong.app/play/">
 <link rel="alternate" hreflang="en" href="https://handsong.app/play/">
 <link rel="alternate" hreflang="ru" href="https://handsong.app/ru/play/">
@@ -17,64 +17,284 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Handsong">
-<meta property="og:title" content="Handsong — just play music with your hands">
-<meta property="og:description" content="The simplest Handsong: play melodies with your hands in front of a camera — 17 sounds, 19 scales, effects in the other hand, a clip in one tap. Free, in your browser, works offline once opened.">
+<meta property="og:title" content="Handsong — play music with your hands in the air · every feature">
+<meta property="og:description" content="Handsong turns your camera into an instrument: melodies, chords and theremin glides played with your hands in the air, an effects hand, 17 sounds, 19 scales in any key, clips in one tap. Free, in your browser, works offline.">
 <meta property="og:url" content="https://handsong.app/play/">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ru_RU">
-<meta property="og:image" content="https://handsong.app/img/og.jpg">
+<meta property="og:image" content="https://handsong.app/img/play-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="hand·song">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Handsong — just play music with your hands">
-<meta name="twitter:description" content="The simplest Handsong: play melodies with your hands in front of a camera — 17 sounds, 19 scales, effects in the other hand, a clip in one tap. Free, in your browser, works offline once opened.">
-<meta name="twitter:image" content="https://handsong.app/img/og.jpg">
+<meta name="twitter:title" content="Handsong — play music with your hands in the air · every feature">
+<meta name="twitter:description" content="Handsong turns your camera into an instrument: melodies, chords and theremin glides played with your hands in the air, an effects hand, 17 sounds, 19 scales in any key, clips in one tap. Free, in your browser, works offline.">
+<meta name="twitter:image" content="https://handsong.app/img/play-og.jpg">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js"></script>
 <script src="/va.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="/space.css">
+<link rel="stylesheet" href="/play.css">
+<script defer src="/space.js"></script>
 </head>
-<body>
-<header class="wrap top">
-<a class="back" href="/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>All apps</a>
-<div class="top-r"><a class="wordmark wordmark-s plain" href="/" aria-label="Handsong — home">hand·song</a><span class="lang" role="group" aria-label="Language"><a href="/ru/play/" lang="ru" hreflang="ru" data-lang="ru" title="Русский">RU</a><span class="on" aria-current="page" lang="en">EN</span></span></div>
-</header>
+<body class="sp pl">
+<header class="sp-top pl-top"><div class="wrap sp-top-in">
+<a class="back sp-back" href="/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span>All apps</span></a>
+<a class="pl-brand plain" href="/play/" aria-label="Handsong"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="pl-word">hand·song</span></a>
+<nav class="sp-nav" aria-label="Sections"><a href="#features">Features</a><a href="/guide/">Guide</a><a href="/songs/">Songs</a><span class="lang" role="group" aria-label="Language"><a href="/ru/play/" lang="ru" hreflang="ru" data-lang="ru" title="Русский">RU</a><span class="on" aria-current="page" lang="en">EN</span></span><a class="btn btn-s sp-cta" href="https://play.handsong.app">Play</a></nav>
+</div></header>
 <main>
-<section class="wrap hero">
-<div class="hero-pic hero-light"><span class="screen"><picture><source type="image/webp" srcset="/img/light-card.webp"><img src="/img/light-card.jpg" alt="Handsong's start screen" width="740" height="1151" decoding="async"></picture></span></div>
-<div class="hero-text">
-<span class="label">New · free</span>
-<h1 class="h1 h1-app">Handsong — <i>just play</i></h1>
-<p class="lead">Raise your hand and play: every finger that touches your thumb is a note, and the other hand shapes the sound. Nothing to install — and once opened it works without the internet.</p>
-<div class="btns"><a class="btn btn-l" href="https://play.handsong.app">Play</a><a class="btn btn-l btn-ghost" href="/guide/">Guide</a></div>
-<p class="fine">Chrome or Safari, on a laptop or a phone · the camera image never leaves your device</p>
+<section class="pl-hero"><div class="wrap pl-hero-in">
+<div class="pl-hero-t">
+<p class="sp-kicker">Free · in your browser · nothing to install</p>
+<h1 class="sp-h1 pl-h1">Play music <i>with your hands in the air</i></h1>
+<p class="sp-lead">Handsong turns the camera of your laptop or phone into an instrument. Touch a finger to your thumb and a note sounds; raise your hand and the notes go up. Play melodies and chords, glide like a theremin, shape the sound with your other hand — and share a clip in one tap.</p>
+<div class="btns sp-hero-btns"><a class="btn btn-l sp-btn" href="https://play.handsong.app">Play now</a><a class="btn btn-l btn-ghost sp-ghost" href="/guide/">Read the guide</a></div>
+<ul class="pl-facts"><li>Free, no account</li><li>Chrome or Safari</li><li>Laptop, phone, tablet</li><li>Works offline</li><li>8 languages</li></ul>
 </div>
-</section>
-<section class="rule"><div class="wrap cols">
-<div class="col"><h2 class="h3">Play</h2><p class="soft">Raise or lower your hand to choose the notes; touch your thumb with any finger and a note sounds — several at once if you like.</p></div>
-<div class="col"><h2 class="h3">Shape the sound</h2><p class="soft">The other hand's fingers are delay, vibrato, tremolo and brightness. Move your hand nearer or farther for more or less reverb.</p></div>
-<div class="col"><h2 class="h3">Choose</h2><p class="soft">17 sounds — leads, keys, winds, strings, pads, three basses — and a different one in each hand; 19 scales in any key.</p></div>
-<div class="col"><h2 class="h3">Share</h2><p class="soft">Record a clip of up to a minute, with the picture and the sound, and send it straight from your phone.</p></div>
+<figure class="pl-media pl-hero-v"><video src="/video/play-hero.mp4" poster="/video/play-hero-poster.jpg" width="1280" height="720" muted loop playsinline controls preload="metadata" data-loop aria-label="Handsong played with two hands: Canon in D" title="Handsong played with two hands: Canon in D"></video>
+<button class="sp-sound pl-snd" type="button" hidden data-on="Sound off" data-off="Sound on" aria-pressed="false">Sound on</button></figure>
 </div></section>
-<section class="rule"><div class="wrap split">
-<div class="col"><h2 class="h2">More ways to play</h2></div><div class="col col-feats"><ul class="list">
-<li>Both hands can play, each with its own sound</li>
-<li>Notes held: a pinched finger keeps its note while the hand moves — build chords</li>
-<li>Theremin: the height of your hand is the pitch, gliding between the notes</li>
-<li>Two note fields: four notes in a band, or one note a row with the finger choosing the octave</li>
-<li>An effects hand: echo, vibrato, tremolo, brightness; the reverb follows your distance</li>
-<li>Any key, A4 tuning from 380 to 480 Hz, octaves per hand, a quick hand setup</li>
-<li>Works offline once opened · Add to Home Screen · 8 languages</li>
-</ul></div>
+<section class="sp-sec pl-steps-sec"><div class="wrap">
+<h2 class="sp-h2 sp-center rv">Three steps to your first note</h2>
+<ol class="sp-steps">
+<li class="sp-step rv"><span class="sp-step-n">1</span><span class="sp-step-ic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="7" y="10" width="34" height="23" rx="3"/><path d="M18 40h12M24 33v7"/><circle cx="24" cy="21.5" r="3"/></svg></span><h3 class="sp-h3">Open play.handsong.app</h3><p class="sp-soft">Press «Play» and allow the camera. Nothing to download, no sign-up.</p></li>
+<li class="sp-step rv"><span class="sp-step-n">2</span><span class="sp-step-ic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M17 26V12a2.5 2.5 0 0 1 5 0v11M22 23V9a2.5 2.5 0 0 1 5 0v14M27 23V11a2.5 2.5 0 0 1 5 0v14M32 25v-8a2.5 2.5 0 0 1 5 0v13c0 8-5 13-12 13-5 0-8-2-11-6l-5-7a2.5 2.5 0 0 1 4-3l3 3"/></svg></span><h3 class="sp-h3">Raise your hand</h3><p class="sp-soft">The screen is a ladder of notes. The height of your hand chooses where you are on it.</p></li>
+<li class="sp-step rv"><span class="sp-step-n">3</span><span class="sp-step-ic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M14 30c-2-6 0-14 7-17 4-2 9-1 11 2M21 13v13M28 14l-2 12M13 31c3 6 8 9 14 9 7 0 11-5 11-12v-4"/><circle cx="26.5" cy="27" r="3.4"/><path d="M33 9l2-3M37 13l3-1M36 5.5l1.5 1.5"/></svg></span><h3 class="sp-h3">Touch a finger to your thumb</h3><p class="sp-soft">A note sounds. Each finger is a different note; several fingers together make a chord.</p></li>
+</ol>
 </div></section>
-<section class="wrap band-wrap"><div class="band"><p class="band-h">Watch how it's played</p><div class="btns">
-<a class="btn btn-ghost" href="https://www.youtube.com/@handsongapp" rel="me noopener">YouTube</a>
-<a class="btn btn-ghost" href="https://www.tiktok.com/@handsongapp" rel="me noopener">TikTok</a>
-<a class="btn btn-ghost" href="https://www.instagram.com/handsongapp" rel="me noopener">Instagram</a>
-</div><div class="btns"><a class="btn" href="/songs/">Songs from our videos</a></div><p class="fine band-mail">Something to tell us? Write to us: <span class="email">hello@handsong.app</span></p></div></section>
+<section class="sp-nums-sec" aria-label="Handsong"><div class="wrap"><ul class="sp-nums pl-nums">
+<li class="rv"><b data-count="17">17</b><span>sounds</span></li>
+<li class="rv"><b data-count="19">19</b><span>scales</span></li>
+<li class="rv"><b data-count="12">12</b><span>keys, A4 from 380 to 480 Hz</span></li>
+<li class="rv"><b data-count="4">4</b><span>ways to use each hand</span></li>
+<li class="rv"><b data-count="14">14</b><span>songs ready to play</span></li>
+<li class="rv"><b data-count="8">8</b><span>languages</span></li>
+</ul></div></section>
+<section id="features" class="sp-sec pl-toc-sec"><div class="wrap">
+<h2 class="sp-h2 rv">Everything Handsong can do</h2>
+<nav class="pl-toc rv" aria-label="Everything Handsong can do"><ol>
+<li><a href="#notes">Notes in the air</a></li>
+<li><a href="#fields">Two note fields</a></li>
+<li><a href="#hands">Two hands, four ways each</a></li>
+<li><a href="#hold">Held notes and chords</a></li>
+<li><a href="#theremin">A theremin in your hand</a></li>
+<li><a href="#fx">An effects hand</a></li>
+<li><a href="#space">Louder, softer, nearer, farther</a></li>
+<li><a href="#scales">19 scales in any key</a></li>
+<li><a href="#sounds">17 sounds</a></li>
+<li><a href="#more">And the small things that make it an instrument</a></li>
+<li><a href="#songs">Songs, lessons and links</a></li>
+<li><a href="#clip">Record and share a clip</a></li>
+<li><a href="#anywhere">Plays anywhere</a></li>
+<li><a href="#glance">Everything at a glance</a></li>
+</ol></nav>
+</div></section>
+<section id="notes" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">The basics</span><h2 class="sp-h2">Notes in the air</h2>
+<p class="sp-body">The screen is divided into horizontal bands of notes, lowest at the bottom. Raise or lower your hand to choose a band, then touch a finger to your thumb: the index finger plays the band's lowest note, then the middle, the ring and the little finger.</p>
+<ul class="sp-list">
+<li><b>Chords at once.</b> <span>Touch two, three or four fingers together and they all sound.</span></li>
+<li><b>You see what you play.</b> <span>Every finger that sounds lights up with a ring of light, and the home note of the key is marked in every band.</span></li>
+<li><b>Real note names.</b> <span>Every band is labelled; the number at its right edge is the octave (C4 is middle C). Sharps and flats are spelled the way music theory spells them in each key.</span></li>
+<li><b>No wrong notes.</b> <span>Every note on the screen belongs to the scale you chose, so whatever you touch fits.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/en-play.jpg" aria-label="Handsong's note bands with a hand playing"><picture><source type="image/webp" srcset="/img/guide/en-play.webp"><img src="/img/guide/en-play.jpg" alt="Handsong's note bands with a hand playing" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="fields" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot pl-flip">
+<div class="sp-htext rv"><span class="sp-kicker">Two layouts</span><h2 class="sp-h2">Two note fields</h2>
+<p class="sp-body">Choose how the notes are laid out — each suits a different kind of playing.</p>
+<ul class="sp-list">
+<li><b>4 notes in a band.</b> <span>Each band holds four neighbouring notes of the scale, one per finger. Melodies that move step by step fall right under your fingers.</span></li>
+<li><b>1 note in a band.</b> <span>Each band is one note, and your finger picks the octave: the index finger the lowest, each next finger an octave higher. Two fingers together play a note with its octave.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/en-rows.jpg" aria-label="The field with one note in each band"><picture><source type="image/webp" srcset="/img/guide/en-rows.webp"><img src="/img/guide/en-rows.jpg" alt="The field with one note in each band" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="hands" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">Both hands</span><h2 class="sp-h2">Two hands, four ways each</h2>
+<p class="sp-body">Each hand — left and right — does one of four things, and you can mix them as you like: a melody in one hand and chords in the other, a theremin over a bass, or notes in one hand and effects in the other.</p>
+<ul class="sp-list">
+<li><b>Notes.</b> <span>A note sounds while a finger touches the thumb.</span></li>
+<li><b>Notes held.</b> <span>A pinched finger keeps its note while the hand moves on — build chords note by note.</span></li>
+<li><b>Theremin.</b> <span>The height of your fingertip is the pitch, gliding without steps.</span></li>
+<li><b>Effects.</b> <span>The hand doesn't play; it shapes the sound of the other hand.</span></li>
+<li><b>Its own sound for each hand.</b> <span>When both hands play, each picks its own sound — a bass under a lead, strings under a flute.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/en-hands.jpg" aria-label="The «Hands» menu: four choices for each hand"><picture><source type="image/webp" srcset="/img/guide/en-hands.webp"><img src="/img/guide/en-hands.jpg" alt="The «Hands» menu: four choices for each hand" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="hold" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot pl-flip">
+<div class="sp-htext rv"><span class="sp-kicker">Chords</span><h2 class="sp-h2">Held notes and chords</h2>
+<p class="sp-body">With «Notes held», pinch the first note of a chord and keep it pinched, move to the next band and pinch the next note with another finger, then the third. The notes ring together until you let go — and notes shared by two chords can stay while the others change.</p>
+<p class="sp-body">Three short video lessons in the guide show the chords on C with their names, notes and formulas: triads, seventh chords, sixths and ninths. One link opens Handsong set up for them.</p>
+<div class="btns"><a class="btn btn-ghost sp-ghost" href="/guide/#chords">The chord lessons</a></div>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><video src="/video/play-hold.mp4" poster="/video/play-hold-poster.jpg" width="960" height="540" muted loop playsinline controls preload="none" data-loop aria-label="Held notes ringing together" title="Held notes ringing together"></video>
+<button class="sp-sound pl-snd" type="button" hidden data-on="Sound off" data-off="Sound on" aria-pressed="false">Sound on</button></figure></div>
+</div></section>
+<section id="theremin" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">Glide</span><h2 class="sp-h2">A theremin in your hand</h2>
+<p class="sp-body">Choose «Theremin» for a hand and the pitch follows its height without steps, like the electronic instrument played in the air since the 1920s. Thin lines mark the notes of the scale so you can land on them.</p>
+<ul class="sp-list">
+<li><b>Glide.</b> <span>Keep the finger pinched and slide from one note to another.</span></li>
+<li><b>Phrase.</b> <span>Let go and pinch again for a new phrase or a repeated note.</span></li>
+<li><b>Vibrato.</b> <span>A small wobble of the hand makes long notes sing.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><video src="/video/play-theremin.mp4" poster="/video/play-theremin-poster.jpg" width="960" height="540" muted loop playsinline controls preload="none" data-loop aria-label="The theremin: a glide between notes" title="The theremin: a glide between notes"></video>
+<button class="sp-sound pl-snd" type="button" hidden data-on="Sound off" data-off="Sound on" aria-pressed="false">Sound on</button></figure></div>
+</div></section>
+<section id="fx" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot pl-flip">
+<div class="sp-htext rv"><span class="sp-kicker">Shape the sound</span><h2 class="sp-h2">An effects hand</h2>
+<p class="sp-body">In the effects hand each finger is an effect. Touch it to your thumb and move the hand up to raise the effect, down to lower it; the value stays when you let go. Touch several fingers at once and all their effects change together.</p>
+<ul class="pl-fx">
+<li class="pl-fx1"><i aria-hidden="true"></i><b>Delay</b><span>Index · an echo of every note</span></li>
+<li class="pl-fx2"><i aria-hidden="true"></i><b>Vibrato</b><span>Middle · the pitch waves gently</span></li>
+<li class="pl-fx3"><i aria-hidden="true"></i><b>Tremolo</b><span>Ring · the volume waves</span></li>
+<li class="pl-fx4"><i aria-hidden="true"></i><b>Brightness</b><span>Little · from soft and dark to bright and open</span></li>
+</ul>
+<p class="sp-soft">While you change an effect a bar shows its value — DLY, VIB, TRM, BRT — and every touching finger shows rings in its effect's colour: the stronger the effect, the wider the ring.</p>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><video src="/video/play-fx.mp4" poster="/video/play-fx-poster.jpg" width="960" height="540" muted loop playsinline controls preload="none" data-loop aria-label="The effects hand turning several effects at once" title="The effects hand turning several effects at once"></video>
+<button class="sp-sound pl-snd" type="button" hidden data-on="Sound off" data-off="Sound on" aria-pressed="false">Sound on</button></figure></div>
+</div></section>
+<section id="space" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">Volume and space</span><h2 class="sp-h2">Louder, softer, nearer, farther</h2>
+<p class="sp-body">Your hand is also a volume knob and a room.</p>
+<ul class="sp-list">
+<li><b>Volume by side.</b> <span>Move the playing hand left or right and the sound gets quieter or louder. With two playing hands, each is loudest at its own edge.</span></li>
+<li><b>Reverb by distance.</b> <span>Near the camera the sound is close and dry; farther away it opens into a big hall. The bar REV shows it.</span></li>
+<li><b>A ten-second hand setup.</b> <span>Hold your hand at the closest point it reaches and keep it still: the reverb then follows your real reach. Each camera keeps its own setup.</span></li>
+<li><b>Sensitivity.</b> <span>«Hand travel (reverb)» — how far the hand moves for the whole reverb; «Effects» — how much a movement of the effects hand changes its effect.</span></li>
+</ul>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/en-setup.jpg" aria-label="The hand setup"><picture><source type="image/webp" srcset="/img/guide/en-setup.webp"><img src="/img/guide/en-setup.jpg" alt="The hand setup" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="scales" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot pl-flip">
+<div class="sp-htext rv"><span class="sp-kicker">Harmony</span><h2 class="sp-h2">19 scales in any key</h2>
+<p class="sp-body">Choose any of the twelve keys and one of 19 scales; the whole field changes at once. Tune A4 from 380 to 480 Hz — 432, 440 and 442 are one tap, and «−» / «+» move 1 Hz — to play along with a piano or a recording.</p>
+<div class="pl-groups">
+<div class="pl-group"><span class="sp-label">Diatonic</span><ul class="pl-chips"><li>Major</li><li>Natural minor</li><li>Harmonic minor</li><li>Melodic minor</li><li>Harmonic major</li><li>Melodic major</li></ul></div>
+<div class="pl-group"><span class="sp-label">Modes</span><ul class="pl-chips"><li>Dorian</li><li>Phrygian</li><li>Lydian</li><li>Mixolydian</li><li>Locrian</li></ul></div>
+<div class="pl-group"><span class="sp-label">Pentatonics and blues</span><ul class="pl-chips"><li>Minor pentatonic</li><li>Major pentatonic</li><li>Blues</li></ul></div>
+<div class="pl-group"><span class="sp-label">Colours</span><ul class="pl-chips"><li>Hungarian minor</li><li>Phrygian dominant</li><li>Double harmonic</li><li>Whole-tone</li><li>Chromatic — all twelve notes</li></ul></div>
+</div>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/en-key.jpg" aria-label="The key and the A4 tuning"><picture><source type="image/webp" srcset="/img/guide/en-key.webp"><img src="/img/guide/en-key.jpg" alt="The key and the A4 tuning" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="sounds" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><span class="sp-kicker">Timbre</span><h2 class="sp-h2">17 sounds</h2>
+<p class="sp-body">From a wide synth lead to a plucked kalimba. When both hands play, the list shows two columns, one per hand; a bass moves its hand an octave down by itself.</p>
+<div class="pl-groups">
+<div class="pl-group"><span class="sp-label">Lead</span><ul class="pl-chips"><li>SuperSaw</li><li>Soft lead</li></ul></div>
+<div class="pl-group"><span class="sp-label">Keys</span><ul class="pl-chips"><li>Electric piano</li><li>Organ</li></ul></div>
+<div class="pl-group"><span class="sp-label">Winds</span><ul class="pl-chips"><li>Flute</li><li>Reed</li><li>Brass</li></ul></div>
+<div class="pl-group"><span class="sp-label">Strings</span><ul class="pl-chips"><li>Strings</li><li>Guitar</li></ul></div>
+<div class="pl-group"><span class="sp-label">Pads</span><ul class="pl-chips"><li>Warm pad</li><li>Glass pad</li><li>Breathing pad</li><li>Pad</li></ul></div>
+<div class="pl-group"><span class="sp-label">Bass</span><ul class="pl-chips"><li>Round bass</li><li>Synth bass</li><li>Plucked bass</li></ul></div>
+<div class="pl-group"><span class="sp-label">More</span><ul class="pl-chips"><li>Kalimba</li></ul></div>
+</div>
+<p class="sp-soft">Short sounds — kalimba, organ, reed — suit quick melodies; strings and pads ring long and suit slow notes and chords.</p>
+</div>
+<div class="rv pl-side"><figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/en-sound.jpg" aria-label="The sound menu with a column for each hand"><picture><source type="image/webp" srcset="/img/guide/en-sound.webp"><img src="/img/guide/en-sound.jpg" alt="The sound menu with a column for each hand" width="960" height="540" decoding="async" loading="lazy"></picture></a></figure></div>
+</div></section>
+<section id="more" class="sp-sec"><div class="wrap">
+<h2 class="sp-h2 rv">And the small things that make it an instrument</h2>
+<div class="sp-tiles pl-tiles-3">
+<div class="sp-tile rv"><h3 class="sp-h3">Octaves</h3><p class="sp-soft">Move each hand's notes up or down an octave at a time, up to three each way; the range is shown, for example «A2 – A5».</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Controls that step aside</h3><p class="sp-soft">Take your hands out of the picture and the buttons appear; bring a hand back and they hide, so the whole screen is yours.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">A lesson inside the game</h3><p class="sp-soft">At the first start a soft light hand shows each movement once over your own picture, then waits on your fingers until you've done it — then the volume, the reverb, the effects and every button. «How to play» runs it again.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Front or back camera</h3><p class="sp-soft">On a phone or tablet one tap switches cameras.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Full screen</h3><p class="sp-soft">One corner button. On an iPhone, add Handsong to the Home Screen and it opens without the browser's bars.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Remembers you</h3><p class="sp-soft">Your key, scale, sounds, hands and setup stay on this device for the next time.</p></div>
+</div>
+</div></section>
+<section id="songs" class="sp-sec"><div class="wrap sp-hgrid sp-hgrid-shot">
+<div class="sp-htext rv"><h2 class="sp-h2">Songs, lessons and links</h2><p class="sp-body">Every song from our videos opens Handsong already set up for it — the key, the scale, the sounds and what each hand does. Press «Play» on the Songs page and start.</p>
+<ul class="sp-list">
+<li><b>Songs from the videos.</b> <span>Ode to Joy, Für Elise, Auld Lang Syne, Silent Night, Jingle Bells and more.</span></li>
+<li><b>Lessons on the modes.</b> <span>Dorian, Phrygian, Lydian, Mixolydian and harmonic minor, each a minute long, open the same way.</span></li>
+<li><b>Chord lessons.</b> <span>Triads, sevenths, sixths and ninths on C, with names and formulas.</span></li>
+<li><b>Your own link.</b> <span>A link like play.handsong.app/?song=… opens Handsong tuned for that song — on any device.</span></li>
+</ul>
+<div class="btns"><a class="btn sp-btn" href="/songs/">Open the songs</a><a class="btn btn-ghost sp-ghost" href="/guide/#chords">The chord lessons</a></div>
+</div>
+<div class="rv"><ul class="pl-songs"><li><a href="https://play.handsong.app/?song=together">Together</a></li><li><a href="https://play.handsong.app/?song=elise">Für Elise</a></li><li><a href="https://play.handsong.app/?song=lullaby">Brahms' Lullaby</a></li><li><a href="https://play.handsong.app/?song=birthday">Happy Birthday to You</a></li><li><a href="https://play.handsong.app/?song=hark">Hark! The Herald Angels Sing</a></li><li><a href="https://play.handsong.app/?song=tannenbaum">O Christmas Tree</a></li><li><a href="https://play.handsong.app/?song=deck">Deck the Halls</a></li><li><a href="https://play.handsong.app/?song=joy">Joy to the World</a></li><li><a href="https://play.handsong.app/?song=auld">Auld Lang Syne</a></li><li><a href="https://play.handsong.app/?song=ode">Ode to Joy</a></li><li><a href="https://play.handsong.app/?song=wewish">We Wish You a Merry Christmas</a></li><li><a href="https://play.handsong.app/?song=silent">Silent Night</a></li><li><a href="https://play.handsong.app/?song=jingle">Jingle Bells</a></li><li><a href="https://play.handsong.app/?song=carol">Carol of the Bells</a></li></ul></div>
+</div></section>
+<section id="clip" class="sp-sec"><div class="wrap"><div class="pl-clip rv">
+<span class="pl-rec" aria-hidden="true"><i></i></span>
+<div><h2 class="sp-h2">Record and share a clip</h2><p class="sp-body">The round button records up to a minute: the picture, your hands, the effect bars and the sound exactly as you hear it. After a 3-2-1 it records; tap again to stop. On a phone «Share» sends the clip straight to a friend or a social network; an iPhone can save it to Photos; a computer saves it to Downloads.</p></div>
+</div></div></section>
+<section id="anywhere" class="sp-sec"><div class="wrap">
+<h2 class="sp-h2 rv">Plays anywhere</h2>
+<div class="sp-tiles">
+<div class="sp-tile rv"><h3 class="sp-h3">Laptop, phone, tablet</h3><p class="sp-soft">In Chrome or Safari, with the camera the device already has.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Install from the site</h3><p class="sp-soft">«Install Handsong» gives it its own icon and window — on Android, iPhone, iPad, Windows and Mac — no app store.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">Works offline</h3><p class="sp-soft">After the first start Handsong keeps itself on the device and plays without the internet. It updates itself: when a new version is ready, a line says so.</p></div>
+<div class="sp-tile rv"><h3 class="sp-h3">8 languages</h3><p class="sp-soft">English, Russian, Spanish, Portuguese, German, French, Italian and Georgian.</p></div>
+</div>
+</div></section>
+<section id="privacy" class="sp-sec"><div class="wrap"><div class="sp-priv rv">
+<span class="sp-priv-ic" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 5l15 6v11c0 10-6 17-15 21C15 39 9 32 9 22V11z"/><path d="M17 24l5 5 9-10"/></svg></span>
+<div><h2 class="sp-h3 sp-priv-h">Your camera stays yours</h2><p class="sp-soft">The picture from the camera is processed by the hand model inside your browser, on your device. No image, video, hand movement or sound is sent anywhere, and there is no account. The only thing counted is an anonymous page view, without cookies.</p></div>
+</div></div></section>
+<section id="glance" class="sp-sec"><div class="wrap">
+<h2 class="sp-h2 rv">Everything at a glance</h2>
+<ul class="pl-glance rv">
+<li>Notes played by touching a finger to the thumb</li>
+<li>Chords with several fingers</li>
+<li>Notes held — chords built note by note</li>
+<li>Theremin with smooth glides</li>
+<li>An effects hand: delay, vibrato, tremolo, brightness</li>
+<li>Several effects at once</li>
+<li>Volume by moving left or right</li>
+<li>Reverb by distance from the camera</li>
+<li>Both hands play, each with its own sound</li>
+<li>Two note fields</li>
+<li>17 sounds in 7 groups</li>
+<li>19 scales</li>
+<li>12 keys</li>
+<li>A4 tuning from 380 to 480 Hz</li>
+<li>Octaves up to ±3 for each hand</li>
+<li>Note names spelled for each key</li>
+<li>A ten-second hand setup</li>
+<li>Sensitivity sliders</li>
+<li>A lesson over the live picture</li>
+<li>Songs that open ready to play</li>
+<li>Chord and mode lessons</li>
+<li>Clips with sound, shared in one tap</li>
+<li>Front or back camera</li>
+<li>Full screen</li>
+<li>Installs from the site</li>
+<li>Works offline</li>
+<li>8 languages</li>
+<li>Nothing leaves your device</li>
+</ul>
+</div></section>
+<section id="faq" class="sp-sec"><div class="wrap pl-faq-wrap">
+<h2 class="sp-h2 rv">Questions</h2>
+<div class="sp-faq rv">
+<details class="sp-q"><summary>Is it really free?</summary><p class="sp-soft">Yes. No account, no ads, no payment. Just open play.handsong.app.</p></details>
+<details class="sp-q"><summary>Do I need to know music?</summary><p class="sp-soft">No. Every note on the screen belongs to the scale, so whatever you touch sounds right; the lesson at the start shows the movements. Musicians get keys, scales, real note names and A4 tuning.</p></details>
+<details class="sp-q"><summary>What do I need?</summary><p class="sp-soft">A laptop, phone or tablet with a camera, and Chrome or Safari. Good light on your hands helps most: a lamp or a window in front or at the side, not behind you.</p></details>
+<details class="sp-q"><summary>Does it need the internet?</summary><p class="sp-soft">Only the first time. Then it keeps itself on the device and works offline — installed or in the browser.</p></details>
+<details class="sp-q"><summary>Does my camera picture go anywhere?</summary><p class="sp-soft">No. It is processed on your device and never leaves it.</p></details>
+<details class="sp-q"><summary>Why is the sound quiet on my phone?</summary><p class="sp-soft">Phone speakers have little bass. Play higher, choose a brighter sound, or use headphones.</p></details>
+</div>
+</div></section>
+<section id="play" class="sp-band-wrap"><div class="wrap"><div class="sp-band pl-band rv"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div class="sp-band-col"><h2 class="sp-h2">Raise your hand and play</h2><p class="sp-soft">Free, in your browser, on the device you already have.</p></div>
+<div class="sp-band-btns"><a class="btn btn-l sp-btn" href="https://play.handsong.app">Play now</a><a class="btn btn-l btn-ghost sp-ghost" href="/songs/">Songs</a></div></div>
+<div class="pl-after rv"><span class="sp-label">Watch it played</span><div class="btns">
+<a class="btn btn-ghost sp-ghost" href="https://www.youtube.com/@handsongapp" rel="me noopener">YouTube</a>
+<a class="btn btn-ghost sp-ghost" href="https://www.tiktok.com/@handsongapp" rel="me noopener">TikTok</a>
+<a class="btn btn-ghost sp-ghost" href="https://www.instagram.com/handsongapp" rel="me noopener">Instagram</a>
+</div><p class="sp-fine">Something to tell us? Write to us: <a class="sp-mail" href="mailto:hello@handsong.app">hello@handsong.app</a></p></div>
+</div></section>
 </main>
 <footer class="foot">
 <div class="wrap foot-in">

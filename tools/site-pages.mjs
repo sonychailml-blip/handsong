@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { T, LINKS, ORIGIN } from './site/texts.mjs';
 import { GUIDE } from './site/guide.mjs';
 import { spacePages, SPACE_PAGES, SPACE_SLUG } from './site/space-pages.mjs';   // SITE-19: the Space pages
+import { playPage } from './site/play-pages.mjs';   // SITE-21: Handsong's page /play/, every feature in detail
 import { SONGS, PUBLISHED } from '../apps/light/songs.js';   // SITE-11: the «Songs» page is made from Light's own list (one source)
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE=path.join(ROOT,'apps/site');
@@ -29,7 +30,7 @@ function langSwitch(lang,page,t){
   const a=l=>l===lang ? `<span class="on" aria-current="page" lang="${l}">${l.toUpperCase()}</span>` : `<a href="${pathOf(l,page)}" lang="${l}" hreflang="${l}" data-lang="${l}" title="${esc(T[l].name)}">${l.toUpperCase()}</a>`;
   return `<span class="lang" role="group" aria-label="${esc(t.nav.lang)}">${a('ru')}${a('en')}</span>`;
 }
-/* SITE-19: o = { extra: more tags at the end of <head>, body: the body's class, og: the link picture's path } — Space's pages only */
+/* SITE-19: o = { extra: more tags at the end of <head>, body: the body's class, og: the link picture's path } — Space's pages and /play/ (SITE-21) */
 function head(lang,page,title,desc,o={}){
   const t=T[lang], url=ORIGIN+pathOf(lang,page), og=ORIGIN+(o.og||'/img/og.jpg');
   return `<!doctype html>
@@ -275,7 +276,8 @@ function sitemap(){
 export function build(){
   const out={};
   const SP=spacePages({ head, footer, esc, pathOf, LINKS, T, langSwitch, CHEVRON });   // SITE-19
-  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : pg==='guide' ? guidePage(l) : pg==='songs' ? songsPage(l) : SPACE_PAGES.includes(pg) ? SP.build(l,pg) : appPage(l,pg); }
+  const PL=playPage({ head, footer, esc, pathOf, LINKS, T, langSwitch, CHEVRON, EMBLEM });   // SITE-21: /play/ no longer uses appPage
+  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : pg==='guide' ? guidePage(l) : pg==='songs' ? songsPage(l) : pg==='light' ? PL.build(l) : SPACE_PAGES.includes(pg) ? SP.build(l,pg) : appPage(l,pg); }
   out['apps/site/404.html']=page404();
   out['apps/site/sitemap.xml']=sitemap();
   out['apps/site/robots.txt']=`User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;

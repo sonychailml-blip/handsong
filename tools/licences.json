@@ -808,6 +808,27 @@
       "replace": "kept — our own recording (renew: tools/perform, then node tools/site-images.mjs --only video --piece chordsN)"
     },
     {
+      "id": "site-play-loops",
+      "name": "Handsong's page handsong.app/play/: four 12-second loops of Handsong (Light) played with two hands (Canon in D, several effects at once, a theremin glide, held notes), their posters, and the page's link picture",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "our own recordings: Light's page played by planned hands (tools/perform pieces canon, together, grace, nocturne; docs/light/VIDEOS.md), recorded by its clip button and published by us; the loops cut from those clips with ffmpeg (12 s, fades, the poster a frame at 3 s); the link picture is a copy of Light's own apps/light/icons/og.jpg (tools/site-images.mjs --only share)",
+      "files": [
+        "apps/site/video/play-hero.mp4",
+        "apps/site/video/play-hero-poster.jpg",
+        "apps/site/video/play-fx.mp4",
+        "apps/site/video/play-fx-poster.jpg",
+        "apps/site/video/play-theremin.mp4",
+        "apps/site/video/play-theremin-poster.jpg",
+        "apps/site/video/play-hold.mp4",
+        "apps/site/video/play-hold-poster.jpg",
+        "apps/site/img/play-og.jpg"
+      ],
+      "replace": "kept — our own recording (renew: tools/perform, then cut again)"
+    },
+    {
       "id": "site-guide-pictures",
       "name": "The guide's pictures on handsong.app/guide/: screenshots of Handsong (Light) in English and Russian — the start card, the note fields, held notes, the theremin, the effects hand and the menus",
       "class": "image",

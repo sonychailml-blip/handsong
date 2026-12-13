@@ -62,3 +62,12 @@ Vercel → Add New Project → this repository:
   bars as `.sp-w-N` classes — the CSP has no inline style; the CSV `apps/site/space/sample-report.csv`, renewed by running that file);
   «Getting started» tips a work laptop without its camera; the phone's speed told honestly (SPACE-36). `check-licences.mjs` OWN_EXT + `.csv`
   (our own data, as `.json`). Checks: site-check (captures `tools/.out/site-20/`), licences, static, data PASS.
+- `SITE-21` (2026-12-13, the founder: «a beautiful, detailed page about Handsong (Light), every feature, EN first and RU; for an announcement»):
+  `/play/` rebuilt by `tools/site/play-pages.mjs` from `tools/site/play.mjs` (no longer `appPage`): a hero with a muted loop and «Sound on»,
+  three steps, numbers (the songs count follows the Songs page), contents as pills, nine chapters (notes, fields, hands, held notes, theremin,
+  effects hand in Light's four colours, volume/reverb/setup, 19 scales, 17 sounds — pictures are the guide's screenshots, they open full
+  size; three chapters are loops), the small things, songs (every song a link), clip, anywhere, privacy, «at a glance» (28 items), FAQ.
+  Look: `space.css` + `play.css` (body `sp pl`); `space.js` `loopWire()` plays a loop only while seen, one unmuted at a time, keeps the
+  browser's controls under reduced motion. Loops `apps/site/video/play-{hero,fx,theremin,hold}.mp4` (12 s, cut from our published clips) +
+  posters, link picture `img/play-og.jpg` (= Light's og.jpg); register «site-play-loops». The guide's «first start» now describes the
+  in-play lesson (LIGHT-32), not the old cards. Checks: site-check (captures `tools/.out/site-21/`), licences, static, data PASS.

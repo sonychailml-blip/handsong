@@ -6,6 +6,15 @@ Night (SPACE-1a) turned into its own app; Night stays. ⛳ Full, Night and Light
 Read: `docs/space/PLAN.md` (the goal now, decisions, steps), `docs/space/WORK-LOG.md`. For clients: `docs/space/OPERATOR.md` (+ `.ru.md`), `docs/space/MARKET.md`.
 Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `node tools/probe-browser.mjs --app space`.
 
+## ⏸ Where we stopped (2026-12-13, the founder: «зафиксируй этап»; the work moves to Light's page)
+- **Ready to send to venues:** the stand (SPACE-1 … SPACE-36: keys, phone control, sleep and hours, offline, the panel, 8 languages, the soak),
+  the site (`/space/`, `/space/how/`, `/space/start/`, `/space/guide/`, SITE-19/20), the letters (`OUTREACH.ru.md`), pilot terms (`PILOT.ru.md`).
+- **The founder next:** the home stand test (TV / projector, friends, 30–60 min) — and FILM it (20–40 s of real people playing, with consent):
+  the biggest gap of the sales path (`SALES-REVIEW.ru.md` §4); then the client path from zero (clean Chrome, demo link, offline, phone).
+- **Decided:** no prices on the site; payments and contracts after the first demos (send demos first). Phone control asks every 2 min.
+- **Open, Claude:** the people video on the landing and in the letters (after the filming); an instant demo key by form (later); a
+  notice to the founder when a demo key is opened (needs a decision); Night's long-suite row order (NIGHT track); a 10-hour soak again (optional).
+
 ## State
 - `SPACE-1a` … `SPACE-4` (2026-12-07): the copy, its own name and storage, the stand loop, one player, the demo play — moved word for word to `archive/HANDOFF-history.md` («SPACE track, SPACE-1a … SPACE-4», at SPACE-23).
 - `SPACE-5` (2026-12-07): the client link, ready to deploy — `HANDSONG_APP=space` builds Space as Night (release edition on Vercel

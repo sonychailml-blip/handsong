@@ -1,0 +1,103 @@
+/* SITE-21 — Handsong's page /play/ on top of site.css and space.css: Light's own warm look (its amber, its four effect colours), the hero with a
+   framed loop, the screenshots and loops in the same frame, chips for the scales, sounds and songs, the «at a glance» list. Plain CSS, our own work. */
+body.pl{ --sp-bg:#0b0a09; --sp-panel:#141210; --sp-panel2:#1a1714; --sp-line:#2a2520; --sp-line2:#3a332b;
+  --pl-fx1:#7cc7ff; --pl-fx2:#c9a2ff; --pl-fx3:#7fe0b0; --pl-fx4:#ffd36e; }
+
+/* header */
+.pl-brand{display:inline-flex;align-items:center;gap:12px;margin-right:auto;color:var(--sp-ink)}
+.pl-word{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:.01em}
+
+/* hero */
+.pl-hero{position:relative;padding:clamp(28px,5vw,64px) 0 0;overflow:hidden}
+.pl-hero::before{content:"";position:absolute;left:30%;right:-20%;top:-30%;height:130%;background:radial-gradient(50% 50% at 60% 45%,rgba(255,180,74,.17),rgba(255,180,74,0) 70%);pointer-events:none}
+.pl-hero-in{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,60px);align-items:center}
+.pl-h1{font-size:clamp(42px,5.6vw,80px)}
+.pl-facts{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pl-facts li{font-size:13px;color:var(--sp-soft);border:1px solid var(--sp-line2);border-radius:999px;padding:6px 12px;background:rgba(20,18,16,.6)}
+
+/* a framed picture or loop */
+.pl-media{position:relative;margin:0;border-radius:var(--sp-r);overflow:hidden;border:1px solid var(--sp-line2);background:#0f0d0b;aspect-ratio:16/9;
+  box-shadow:0 40px 90px -40px rgba(255,180,74,.28),0 24px 60px rgba(0,0,0,.55)}
+.pl-media picture,.pl-media img,.pl-media video{display:block;width:100%;height:100%;object-fit:cover}
+.pl-snd{position:absolute;right:14px;bottom:14px;background:rgba(15,13,11,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* chapters: picture and words change sides */
+.pl-ch{scroll-margin-top:84px}
+.pl-ch>.sp-hgrid-shot{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:clamp(32px,4.5vw,64px)}
+.pl-ch>.pl-flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.pl-side{position:sticky;top:96px;padding-top:40px}
+.pl-zoom{display:block;height:100%;cursor:zoom-in}
+.pl .sp-htext>.btns{margin-top:24px}
+.pl-flip>.sp-htext{order:2}
+.pl-ch .sp-kicker{margin-bottom:14px;font-size:13px}
+.pl-ch .btns{margin-top:22px}
+.pl-ch .sp-soft{margin-top:18px}
+
+/* the contents as pills */
+.pl-toc ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.pl-toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--sp-line2);background:var(--sp-panel);color:var(--sp-ink);text-decoration:none;font-size:15px;transition:border-color .25s,background .25s}
+.pl-toc a:hover{border-color:var(--sp-amber2);background:#221b13}
+
+/* chips: scales, sounds */
+.pl-groups{display:grid;gap:18px;margin-top:26px}
+.pl-group .sp-label{margin-bottom:8px}
+.pl-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pl-chips li{font-size:14px;color:var(--sp-ink);padding:6px 13px;border-radius:999px;background:var(--sp-panel2);border:1px solid var(--sp-line2)}
+
+/* the four effects, in Light's own colours */
+.pl-fx{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pl-fx li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:14px 16px;border-radius:var(--sp-r-s);background:var(--sp-panel);border:1px solid var(--sp-line)}
+.pl-fx i{grid-row:1/3;width:22px;height:22px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 0 5px rgba(0,0,0,0),0 0 16px var(--c)}
+.pl-fx b{color:#fff;font-weight:600}
+.pl-fx span{color:var(--sp-soft);font-size:14px;line-height:1.45}
+.pl-fx1{--c:var(--pl-fx1)} .pl-fx2{--c:var(--pl-fx2)} .pl-fx3{--c:var(--pl-fx3)} .pl-fx4{--c:var(--pl-fx4)}
+
+.sp-nums.pl-nums{grid-template-columns:repeat(6,1fr)}
+
+/* tiles in three columns */
+.pl-tiles-3{grid-template-columns:repeat(3,1fr)}
+
+/* the songs as links */
+.pl-songs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.pl-songs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--sp-line2);background:var(--sp-panel);text-decoration:none;font-size:15px}
+.pl-songs a::before{content:"";width:0;height:0;margin-right:10px;border-left:8px solid var(--sp-amber2);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.pl-songs a:hover{border-color:var(--sp-amber2);background:#221b13}
+
+/* the clip */
+.pl-clip{display:flex;gap:30px;align-items:flex-start;padding:38px 40px;border-radius:var(--sp-r);border:1px solid var(--sp-line);
+  background:radial-gradient(120% 140% at 0% 0%,rgba(255,90,70,.09),rgba(255,90,70,0) 60%),var(--sp-panel)}
+.pl-clip .sp-h2{font-size:clamp(26px,3vw,38px)}
+.pl-rec{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid #f3efe8;display:grid;place-items:center}
+.pl-rec i{width:30px;height:30px;border-radius:50%;background:#ff5a46;box-shadow:0 0 22px rgba(255,90,70,.7)}
+
+/* everything at a glance */
+.pl-glance{list-style:none;margin:10px 0 0;padding:0;columns:3;column-gap:34px}
+.pl-glance li{break-inside:avoid;position:relative;padding:9px 0 9px 30px;border-bottom:1px solid var(--sp-line);color:var(--sp-ink);line-height:1.45}
+.pl-glance li::before{content:"";position:absolute;left:4px;top:15px;width:11px;height:6px;border-left:2px solid var(--sp-amber2);border-bottom:2px solid var(--sp-amber2);transform:rotate(-45deg)}
+
+.pl-faq-wrap{max-width:900px}
+.pl-band .emblem{transform:scale(1.3)}
+.pl-after{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:26px;padding:0 6px}
+.pl-after .sp-label{margin:0}
+.pl-after .sp-fine{margin:0}
+.pl .sp-band-wrap{padding-bottom:70px}
+
+@media (max-width:1100px){
+  .pl-tiles-3{grid-template-columns:1fr 1fr}
+  .pl-glance{columns:2}
+  .sp-nums.pl-nums{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:900px){
+  .pl-hero-in{grid-template-columns:1fr}
+  .pl-ch>.sp-hgrid-shot,.pl-ch>.pl-flip{grid-template-columns:1fr}
+  .pl-side{position:static;padding-top:0}
+  .pl-flip>.sp-htext{order:0}
+}
+@media (max-width:640px){
+  .pl-tiles-3,.pl-fx{grid-template-columns:1fr}
+  .pl-glance{columns:1}
+  .sp-nums.pl-nums{grid-template-columns:1fr 1fr}
+  .sp-nums.pl-nums li:last-child{grid-column:auto}
+  .pl-clip{flex-direction:column;padding:28px 24px}
+  .pl-word{font-size:20px}
+}
