@@ -3903,51 +3903,48 @@ async function spaceDemoApp(){
   ok('the lean sways and the hand rises in leaning more', Math.abs(demoHand(0).roll-MOTION.lean-MOTION.enterLean)<1e-9 && new Set([1500,2150,2800].map(t=>demoHand(t).roll.toFixed(3))).size===3);
   return { cases:n, total:d.length, differences:d };
 }
-/* SPACE-15: which hand plays (apps/space/pure/handorder.js) — the first hand in view plays, the second shapes; jobs follow each hand's place
-   (MediaPipe's order and labels may flip); a hand lost briefly keeps its job; a lone effects hand takes the notes after promoteMs at rest,
-   never while it pinches. Each player's near point: the play hand's largest smoothed size, the same object until it grows; through the core's
-   calibrated law the depth spans 0…1 within a stand's arm travel. CONTROLS: a jump beyond `match` is a new hand; the old fixed law at a stand's
-   distance is all but full already. */
+/* SPACE-15 / SPACE-37: which hand plays (apps/space/pure/handorder.js) — the first hand's side (the camera's own, by its votes over decideMs)
+   plays for everyone, the other side shapes; a hand's job is fixed after decideMs; the side changes only on a reset (the player gone), never
+   because a hand is lost or rests; without the camera's sides the first plays, the next shapes. Each player's near point: the play hand's
+   largest smoothed size, the same object until it grows; through the core's calibrated law the depth spans 0…1 within a stand's arm travel.
+   CONTROLS: SPACE-17's guess by distance and size would have made the far and the big other-side hands play; a jump beyond `match` is a new
+   hand; the old fixed law at a stand's distance is all but full already. */
 async function spaceOrderApp(){
   const d=[]; let n=0; const ok=(what,c)=>{ n++; if(!c) d.push(what); };
   const K=await import(new URL('../apps/space/pure/handorder.js', import.meta.url).href), Hc=await import(new URL('../core/pure/handcal.js', import.meta.url).href);
-  const hand=(x,y)=>{ const a=new Array(21).fill(null).map(()=>({ x, y, z:0 })); a[0]={ x, y:y+0.05, z:0 }; a[9]={ x, y:y-0.05, z:0 }; return a; };
-  const A=hand(0.3,0.5), B=hand(0.7,0.5), O=K.orderNew(); let t=0; const step=(L, busy=false, rank)=>K.orderStep(O, L, t+=50, ()=>busy, rank).join();
-  ok('one hand plays', step([A])==='play');
-  ok('a second hand shapes', step([A,B])==='play,fx');
-  ok('jobs follow the place, not the order found', step([B,A])==='fx,play');
-  ok('a small move keeps the job', step([hand(0.72,0.52), hand(0.31,0.49)])==='fx,play');
-  { let r=''; for(let i=0;i<8;i++) r=step([hand(0.72,0.52)]); ok('the play hand lost 400 ms: the other stays fx', r==='fx');
-    ok('it comes back playing', step([hand(0.72,0.52), hand(0.31,0.49)])==='fx,play'); }
-  { for(let i=0;i<(K.ORDER.keepMs/50|0)+2;i++) step([hand(0.72,0.52)], true);
-    ok('a lone effects hand that pinches stays fx', step([hand(0.72,0.52)], true)==='fx');
-    let r='', k=0; while(r!=='play' && k<40){ r=step([hand(0.72,0.52)]); k++; }
-    ok('at rest it takes the notes after '+(k*50)+' ms', r==='play' && k*50>=K.ORDER.promoteMs && k*50<=K.ORDER.promoteMs+100); }
-  ok('a new hand then shapes', step([hand(0.72,0.52), hand(0.2,0.5)])==='play,fx');
-  ok('CONTROL: a jump beyond match is a new hand (the effects hand still kept: it plays)', step([hand(0.72,0.52), hand(0.2+K.ORDER.match+0.05,0.5)])==='play,play' && O.tracks.length===3);
-  K.orderReset(O); ok('reset: the tracks gone', O.tracks.length===0);
-  ok('two new hands at once: the camera’s play side first', K.orderStep(O, [A,B], t+=50, ()=>false, [1,0]).join()==='fx,play');
-  { const S=K.orderNew(); let u=0; const go=(L, sd)=>K.orderStep(S, L, u+=50, ()=>false, null, sd);
-    for(let i=0;i<3;i++) go([A], ['L']); go([A], ['R']);
-    ok('the play hand’s side by its votes (a one-frame flip changes nothing): '+K.orderSides(S).play, K.orderSides(S).play==='L' && K.orderSides(S).fx===null);
-    for(let i=0;i<3;i++) go([A,B], ['L','R']); ok('the effects hand’s side: '+K.orderSides(S).fx, K.orderSides(S).fx==='R' && K.orderSides(S).play==='L');
-    const Z=K.orderNew(); K.orderStep(Z, [A], 50); ok('CONTROL: without the camera’s sides, none', K.orderSides(Z).play===null); }
-  /* SPACE-17: more hands — a new hand shapes only when it looks like the lead's other hand; every other one plays */
-  { const M=K.orderNew(); let u=0; const go=(L, sd)=>K.orderStep(M, L, u+=50, ()=>false, null, sd).join();
-    for(let i=0;i<3;i++) go([A], ['R']);
-    ok('another person’s hand on the lead’s side plays: '+go([A,B], ['R','R']), go([A,B], ['R','R'])==='play,play');
-    const M2=K.orderNew(); let v=0; const go2=(L, sd)=>K.orderStep(M2, L, v+=50, ()=>false, null, sd).join();
-    for(let i=0;i<3;i++) go2([A], ['R']);
-    ok('CONTROL: the other side, near and alike, shapes: '+go2([A,B], ['R','L']), go2([A,B], ['R','L'])==='play,fx');
-    ok('a third and a fourth hand play: '+go2([A,B,hand(0.5,0.2),hand(0.5,0.8)], ['R','L','L','R']), go2([A,B,hand(0.5,0.2),hand(0.5,0.8)], ['R','L','L','R'])==='play,fx,play,play');
-    ok('each hand its own track: '+M2.hands.map(k=>k.id).join(), new Set(M2.hands.map(k=>k.id)).size===4 && K.orderLead(M2)===M2.hands[0]);
-    const far=K.orderNew(); let w=0; for(let i=0;i<3;i++) K.orderStep(far, [hand(0.1,0.5)], w+=50, ()=>false, null, ['R']);
-    ok('the other side but far (beyond pair hand sizes) plays', K.orderStep(far, [hand(0.1,0.5), hand(0.1+K.ORDER.pair*0.1+0.05,0.5)], w+=50, ()=>false, null, ['R','L']).join()==='play,play');
-    const big=K.orderNew(); let x=0; const huge=(cx,cy)=>{ const a=hand(cx,cy); a[0]={ x:cx, y:cy+0.1, z:0 }; a[9]={ x:cx, y:cy-0.1, z:0 }; return a; };
-    for(let i=0;i<3;i++) K.orderStep(big, [A], x+=50, ()=>false, null, ['R']);
-    ok('the other side, near, twice the size (someone nearer) plays', K.orderStep(big, [A, huge(0.5,0.5)], x+=50, ()=>false, null, ['R','L']).join()==='play,play');
-    for(let i=0;i<(K.ORDER.keepMs/50|0)+2;i++) go2([hand(0.5,0.2),hand(0.5,0.8)], ['L','R']);
-    ok('the lead gone: the oldest other play hand leads, its side the play side: '+K.orderSides(M2).play, K.orderLead(M2)===M2.hands[0] && M2.hands[0].id===3 && K.orderSides(M2).play==='L'); }
+  const hand=(x,y,s=0.05)=>{ const a=new Array(21).fill(null).map(()=>({ x, y, z:0 })); a[0]={ x, y:y+s, z:0 }; a[9]={ x, y:y-s, z:0 }; return a; };
+  const A=hand(0.3,0.5), B=hand(0.7,0.5), D=K.ORDER.decideMs, fr=Math.ceil(D/50)+1;
+  const mk=()=>{ const O=K.orderNew(); let t=0; return { O, go:(L, sd)=>K.orderStep(O, L, t+=50, null, null, sd).join(), wait:(L, sd, k=fr)=>{ let r=''; for(let i=0;i<k;i++) r=K.orderStep(O, L, t+=50, null, null, sd).join(); return r; } }; };
+  /* the right hand first: right plays, left shapes */
+  { const M=mk(); ok('the first hand plays', M.wait([A], ['R'])==='play' && M.O.side==='R');
+    ok('the other side shapes', M.wait([A,B], ['R','L'])==='play,fx');
+    ok('jobs follow the place, not the order found', M.go([B,A], ['L','R'])==='fx,play');
+    ok('another person on the play side plays', M.wait([A,B,hand(0.5,0.2)], ['R','L','R'])==='play,fx,play');
+    ok('another person on the other side shapes', M.wait([A,B,hand(0.5,0.2),hand(0.5,0.8)], ['R','L','R','L'])==='play,fx,play,fx');
+    ok('sides: play R, fx L', K.orderSides(M.O).play==='R' && K.orderSides(M.O).fx==='L');
+    ok('the lead is the oldest play hand', K.orderLead(M.O)===M.O.hands[0]); }
+  /* the left hand first: left plays */
+  { const M=mk(); M.wait([A], ['L']); ok('the left hand first: the left plays, the right shapes', M.wait([A,B], ['L','R'])==='play,fx' && M.O.side==='L'); }
+  /* SPACE-17's guess is gone: the other side shapes however far or big (CONTROL: the old law made these play) */
+  { const M=mk(); M.wait([hand(0.1,0.5)], ['R']); ok('the other side, far away, shapes', M.wait([hand(0.1,0.5), hand(0.9,0.5)], ['R','L'])==='play,fx');
+    const W=mk(); W.wait([A], ['R']); ok('the other side, twice the size, shapes', W.wait([A, hand(0.6,0.5,0.1)], ['R','L'])==='play,fx');
+    const far=Math.hypot(0.8,0)/0.1, big=2; ok(`CONTROL: SPACE-17 would have called them another person's (distance ${far.toFixed(0)} hand sizes > 7; size ×${big} > 1.5)`, far>7 && big>1.5); }
+  /* the camera's label: a wrong first frame is outvoted; once fixed, a flip changes nothing */
+  { const M=mk(); M.wait([A], ['R']); M.go([A,B], ['R','R']); const r=M.wait([A,B], ['R','L'], fr);
+    ok('a wrong first label outvoted within decideMs: '+r, r==='play,fx');
+    ok('a later flip changes nothing', M.wait([A,B], ['L','R'], 6)==='play,fx' && M.O.side==='R'); }
+  /* a hand lost or resting never moves the play side: only the player leaving does */
+  { const M=mk(); M.wait([A], ['R']); M.wait([A,B], ['R','L']);
+    const r=M.wait([B], ['L'], (3000/50)|0); ok('the play hand gone 3 s: the effects hand stays effects (never takes the notes): '+r, r==='fx' && M.O.side==='R');
+    ok('a hand back on the play side plays', M.wait([hand(0.2,0.5),B], ['R','L'])==='play,fx');
+    M.wait([], null, (K.ORDER.keepMs/50|0)+2); ok('both hands gone (not yet a new player): the side kept', M.O.side==='R' && M.wait([B], ['L'])==='fx');
+    K.orderReset(M.O); ok('reset (the player left): the tracks and the side gone', M.O.tracks.length===0 && M.O.side===null);
+    ok('the next player starts with the left: the left plays', M.wait([B], ['L'])==='play' && M.O.side==='L'); }
+  /* without the camera's sides: the first plays, the next shapes */
+  { const M=mk(); M.wait([A], null); ok('no sides: the first plays, the next shapes', M.wait([A,B], null)==='play,fx' && M.O.side===null);
+    ok('no sides: none told', K.orderSides(M.O).play===null); }
+  { const M=mk(); M.wait([A], ['R']); M.wait([A,B], ['R','L']);
+    ok('CONTROL: a jump beyond match is a new hand', M.go([A, hand(0.7+K.ORDER.match+0.05,0.5)], ['R','L'])==='play,fx' && M.O.tracks.length===3); }
   const N=K.nearNew(), c1=K.nearStep(N, 0.1), c2=K.nearStep(N, 0.099), c3=K.nearStep(N, 0.1005);
   ok('the first size is the near point', c1 && c1.near===0.1 && c1.noise===K.NEAR.noise);
   ok('the same object while it holds', c2===c1 && c3===c1);

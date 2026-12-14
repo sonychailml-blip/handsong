@@ -131,7 +131,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 - Nobody there: the waiting screen — «Play music with your hands», three steps, a showing hand. Once a minute the demo plays.
 - A hand comes: the screen clears and the person plays. Up to four hands play at once — two people side by side can play together; people
   far behind do not.
-- The first hand in view plays the notes (left or right, either one); the same person's second hand shapes the sound, another person's hand plays notes too. The depth (moving the hand away from
+- The first hand in view plays the notes (left or right, either one) and fixes the side for everyone: every hand on that side of the picture plays, every hand on the other side shapes the sound — another person's hands too (SPACE-37). The side changes only when both hands have left and the stand starts a new player. With two effect hands pinching, the one that began first leads. The depth (moving the hand away from
   the screen) starts from each player's own nearest reach, so it works wherever they stand.
 - The stand opens the room chosen last (in the panel, from the phone or with the Room button), also after a restart.
 - No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new mood, sound and music, new lesson).

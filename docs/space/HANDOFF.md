@@ -132,3 +132,9 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   page waits 135 s before «no answer» (`PHONE.connectS`); texts «every 2 minutes» / «up to 2 minutes» in 8 languages, OPERATOR, the site's
   «What goes where», the register note (≈1 000 commands a stand a day → about fifteen stands free), CLAUDE.md's line. Checks: static, data, space-control 31, site-check, `--app space` PASS.
   Also (SITE-20 day): the lock card at a key's end says «we extend the demo or set up a full key; the stand keeps its settings» (8 languages).
+- `SPACE-37` (2026-12-15, the founder: «the second hand is sometimes effects, sometimes play»): **the side decides** — the first hand's side
+  (voted over its first 250 ms, `ORDER.decideMs`) plays for everyone at the stand, the other side shapes; a hand's job is then fixed. No
+  partner-by-distance guess (SPACE-15/17) and no lone-effects promotion: the side changes only on `handOrderReset` (both hands gone, a new
+  player). Several effects hands get `Left#n` keys; the one that began pinching first is handed to the core last (its value stays). Data row
+  «SPACE hand order (app)» 28 cases (CONTROLS: the old partner rule would call the far/big hand another person's; a jump is a new hand);
+  mutations (other side plays; job never fixed) fail with 13 and 8 differences. OPERATOR(.ru) line updated.

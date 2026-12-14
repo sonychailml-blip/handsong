@@ -269,3 +269,8 @@ Track SPACE, run 35, 2026-12-12. Tree hashes: apps/space 2a5a9bdf1f7e75e0 → 16
 Track SPACE, run 36, 2026-12-13. Tree hashes: apps/space 166d42b1cdf9c87c → 6ca74e84e6a3a747; apps/site 4a5e852255f306fe → 98f6ef7cda9240cf; core, full, night, light unchanged.
 - `apps/space/pure/control.js` + `api/control.mjs` (`CTL.idleMs` 120000, `snapEveryMs` 900000), `phone.js` (`connectS` 135), texts in 8 languages, `index.html`, OPERATOR(.ru), `tools/site/space.mjs` + pages, `tools/licences.json` (+ THIRD-PARTY-LICENSES.md), CLAUDE.md.
 - SPACE-36 later the same day: the key's end text (8 languages); records SPACE-23 … SPACE-24 moved to the archive. apps/space → 8761dbbf0edd8879.
+
+## SPACE-37 — 2026-12-15 — the play side is the first hand's side
+Track SPACE, run 37, 2026-12-15. Tree hashes: apps/space 8761dbbf0edd8879 → ad5380edd0355f63; core, full, night, light, jam, site unchanged.
+- `apps/space/pure/handorder.js` (the side law, `decideMs` 250, no promotion), `apps/space/handorder.js` (fx keys with numbers, the first pincher last), `tools/probe-data.mjs` (`spaceOrderApp` rewritten), OPERATOR(.ru), NAME-INDEX regenerated.
+- Checks: static PASS; data PASS (120 checks); «SPACE stand page» via `--eval` PASS (four hands: 3 owners). Full Space suite not run (iteration mode).
