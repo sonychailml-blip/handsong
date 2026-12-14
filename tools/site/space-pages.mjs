@@ -64,6 +64,10 @@ ${L.steps.map(([h,s],i)=>`<li class="sp-step rv"><span class="sp-step-n">${i+1}<
 </div></section>
 <section class="sp-sec sp-worlds-sec"><div class="wrap">
 <div class="sp-head rv"><h2 class="sp-h2">${esc(L.worldsH)}</h2><p class="sp-body">${esc(L.worldsP)}</p></div>
+<div class="sp-tiles sp-tiles-glow">
+${L.custom.map(([h,s])=>`<div class="sp-tile rv"><h3 class="sp-h3">${esc(h)}</h3><p class="sp-soft">${esc(s)}</p></div>`).join(NL)}
+</div>
+<p class="sp-label sp-ex rv">${esc(L.worldsEx)}</p>
 <div class="sp-worlds">
 ${L.worlds.map(([k,h,s])=>`<figure class="sp-world rv">${pic(k,1600,900,h,true)}<figcaption><b>${esc(h)}</b><span>${esc(s)}</span></figcaption></figure>`).join(NL)}
 </div>
@@ -72,16 +76,11 @@ ${L.worlds.map(([k,h,s])=>`<figure class="sp-world rv">${pic(k,1600,900,h,true)}
 <section class="sp-nums-sec" aria-label="Handsong Space"><div class="wrap"><ul class="sp-nums">
 ${L.nums.map(([n,s])=>`<li class="rv"><b data-count="${n}">${n}</b><span>${esc(s)}</span></li>`).join(NL)}
 </ul></div></section>
+<section class="sp-sec"><div class="wrap"><div class="sp-head rv"><h2 class="sp-h2">${esc(L.diffH)}</h2><p class="sp-body">${esc(L.diffP)}</p></div></div></section>
 <section class="sp-sec"><div class="wrap">
 <h2 class="sp-h2 rv">${esc(L.whereH)}</h2>
 <div class="sp-tiles">
 ${L.where.map(([h,s])=>`<div class="sp-tile rv"><h3 class="sp-h3">${esc(h)}</h3><p class="sp-soft">${esc(s)}</p></div>`).join(NL)}
-</div>
-</div></section>
-<section class="sp-sec sp-custom-sec"><div class="wrap">
-<div class="sp-head rv"><h2 class="sp-h2">${esc(L.customH)}</h2><p class="sp-body">${esc(L.customP)}</p></div>
-<div class="sp-tiles sp-tiles-glow">
-${L.custom.map(([h,s])=>`<div class="sp-tile rv"><h3 class="sp-h3">${esc(h)}</h3><p class="sp-soft">${esc(s)}</p></div>`).join(NL)}
 </div>
 </div></section>
 <section id="agencies" class="sp-sec"><div class="wrap">

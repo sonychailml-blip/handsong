@@ -87,6 +87,7 @@ body.sp a:hover{color:#fff}
 .sp-step-ic svg{width:34px;height:34px;fill:none;stroke:var(--sp-amber);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 .sp-worlds{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sp-ex{margin:clamp(40px,5vw,64px) 0 16px}
 .sp-world{position:relative;margin:0;border-radius:var(--sp-r);overflow:hidden;border:1px solid var(--sp-line);aspect-ratio:16/10;background:#000}
 .sp-world picture,.sp-world img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.4s var(--sp-ease)}
 .sp-world:hover img{transform:scale(1.05)}
@@ -95,7 +96,7 @@ body.sp a:hover{color:#fff}
 .sp-world figcaption span{color:#dcd8d0;max-width:440px;line-height:1.5}
 
 .sp-nums-sec{padding:clamp(72px,9vw,110px) 0 0}
-.sp-nums{list-style:none;margin:0;padding:34px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;border-top:1px solid var(--sp-line);border-bottom:1px solid var(--sp-line)}
+.sp-nums{list-style:none;margin:0;padding:34px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;border-top:1px solid var(--sp-line);border-bottom:1px solid var(--sp-line)}
 .sp-nums li{display:flex;flex-direction:column;gap:6px;text-align:center}
 .sp-nums b{font-size:clamp(44px,5.4vw,72px);font-weight:700;line-height:1;letter-spacing:-.04em;color:#fff;background:linear-gradient(180deg,#fff,#ffd38e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-variant-numeric:tabular-nums}
 .sp-nums span{color:var(--sp-soft);font-size:15px}
