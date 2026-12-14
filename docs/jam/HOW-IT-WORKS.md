@@ -119,7 +119,7 @@ starts once, 2.5 s after Jam first listens (when nothing else is open), and from
 - Tree hashes: `node tools/tree-hash.mjs core apps/full apps/night apps/light apps/space apps/jam` (only `apps/jam` may move in a Jam run).
 - `node tools/jam-load.mjs [--sec 8] [--slow 4] [--worker 0] [--rhythm 0] [--glow 0]` (JAM-10, a measurement, not a check): the main thread's
   listening cost, the hands' detections per second and frame gaps, not listening vs listening (fake microphone; CPU throttled with `--slow`).
-- `node tools/jam-icons.mjs` (Jam's app icons), `node tools/site-images.mjs --only jam-share` (Jam's link picture `icons/og.jpg`).
+- `node tools/jam-icons.mjs` (Jam's app icons; `--sheet` all variants for a choice, `--variant <name>` writes one), `node tools/site-images.mjs --only jam-share` (Jam's link picture `icons/og.jpg`).
 - Scratch benches (not checks): `tools/.out/jam2/chord-bench.mjs` (env HX, SEED), `tools/.out/jam6/bt*.mjs`.
 - Iteration mode (the founder): static + data + the touched rows only; the founder checks by eye. Max five manual checks per report.
 
@@ -138,8 +138,9 @@ starts once, 2.5 s after Jam first listens (when nothing else is open), and from
 
 ## 12. Deploy
 Vercel project `handsong-jam` (`HANDSONG_APP=jam`), production branch `jam-release`, domain jam.handsong.app (Cloudflare CNAME `jam`, DNS only).
-The founder publishes: `git push origin dev:jam-release`. The brand site handsong.app shows Jam's card (SITE-23; `apps/site/`, its own project,
-deploys from `dev` when `apps/site/` changes).
+The founder publishes: `git push origin dev:jam-release`. The brand site handsong.app shows Jam's card (SITE-23) and its page `/jam/` (SITE-24:
+texts `tools/site/jam.mjs`, pictures `tools/site-jam-shots.mjs`; a fact changed in Jam is changed there too). The site is its own project and
+deploys from `dev` when `apps/site/` changes.
 
 ## 13. Founder's decisions (2026-12-13)
 - Two layers: the key/mode moves the field slowly; the chord only glows (instantly). The pentatonic of the mode is the default field.
@@ -153,7 +154,6 @@ deploys from `dev` when `apps/site/` changes).
 ## 14. Ideas not done (offer them; the founder decides)
 - Microphone + speakers: Jam hears itself; a one-time «headphones are better» hint; check the phone (Poco) with a live band, and its CPU load.
 - Live musicians: no Ahead possible; with Rhythm on, change the glow only on a beat (cleaner, closer to how players change chords).
-- A Jam page on handsong.app (today: a card only).
 - Non-12-note music (maqam, raga) — a large separate work.
 - A real-music test set with the founder's marks («right / wrong» per song) to tune the numbers.
 

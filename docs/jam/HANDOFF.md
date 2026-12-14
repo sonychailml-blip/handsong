@@ -41,6 +41,7 @@ Read: `docs/jam/PLAN.md` (the design: key + chord + tuning, why the pentatonic, 
 - `SITE-23` (2026-12-13): Jam's card on handsong.app (5 cards: three, then two).
 - `JAM-10` (2026-12-14): the hearing in a worker (the hands and a note's start untouched — measured, `HOW-IT-WORKS.md` §17); a sounding note
   muted by a chord change fades (250 ms); Jam's own icons and link picture; texts say «key and chords»; awkward cases (§16); Jam vs Light (§15).
+- `JAM-11` (2026-12-15): six icon variants for the founder's choice (`tools/jam-icons.mjs --sheet`); Jam's page on handsong.app (SITE-24).
 
 ## Open (the founder decides)
 1. The publish (above).

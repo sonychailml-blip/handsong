@@ -16,7 +16,7 @@
                                                 night-share = Handsong Night's link picture, apps/night/icons/og.jpg — NIGHT-17;
                                                 space-share = Handsong Space's, apps/space/icons/og.jpg — SPACE-5;
                                                 space-wall = the Space picture, the stand's own screen per language — SITE-16;
-                                                jam-share = Handsong Jam's link picture, apps/jam/icons/og.jpg — JAM-10) */
+                                                jam-share = Handsong Jam's link picture, apps/jam/icons/og.jpg — JAM-10; also apps/site/img/jam-og.jpg — SITE-24) */
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat, copyFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -176,7 +176,8 @@ async function jamShare(){
     const size=u=>Math.floor((u.length-u.indexOf(',')-1)*3/4);
     for(let q=0.9;q>0.3;q-=0.04){ const u=c.toDataURL('image/jpeg', q); if(size(u)<=BUDGET) return { u, q:+q.toFixed(2), n:size(u) }; } return null; }, 150*1024);
   if(!r) throw new Error('jam-share: no encoding under 150 KB');
-  await writeFile(path.join(ROOT,'apps/jam/icons/og.jpg'), dataBuf(r.u)); log(`jam-share: apps/jam/icons/og.jpg quality ${r.q}, ${r.n} bytes`); await ctx.close();
+  await writeFile(path.join(ROOT,'apps/jam/icons/og.jpg'), dataBuf(r.u)); await writeFile(path.join(ROOT,'apps/site/img/jam-og.jpg'), dataBuf(r.u));   // SITE-24: also the site's /jam/ page
+  log(`jam-share: apps/jam/icons/og.jpg + apps/site/img/jam-og.jpg quality ${r.q}, ${r.n} bytes`); await ctx.close();
 }
 /* NIGHT-17: Handsong Night's link picture (under a night.handsong.app link): 1200 × 630, the forest frame (the cached render, as the site's og.jpg)
    under Night's emblem (the green-lit centre, as its app icon), the wordmark, «night» and two lines; ≤ 150 KB */

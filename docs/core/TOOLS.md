@@ -105,6 +105,9 @@ word for word (`tools/doc-split-check.mjs` proves it); keep them current when a 
 - **JAM-10 additions.** «JAM listening» 3c the fade, 3f the tab ending mid-clip, 3g the hearing worker on a live source (= the analyser; its
   beat), 3h hidden / shown, 3i a source switch (≈ 17 s in all). `node tools/jam-load.mjs` (a measurement: main-thread cost, detections, frame
   gaps; `--slow 4`, `--worker 0`). `node tools/jam-icons.mjs`; `site-images --only jam-share` (Jam's `og.jpg`).
+- **JAM-11 / SITE-24 additions.** `node tools/jam-icons.mjs --sheet` (every icon variant into `tools/.out/jam-icons/` + `sheet.png`; `--variant
+  <name>` writes the chosen one into `apps/jam/icons/`). `node tools/site-jam-shots.mjs [--only en|ru] [--shot field|rect|sheet|ask]` (Jam's page
+  pictures → `apps/site/img/jam/`; the sheet's shot also makes `help`).
 - **JAM-6 additions.** `jam-hear-check` rows «the beat (JAM-6)» (synthetic drum songs 75–170 BPM, swing, a tempo change, a noise) and «CONTROLS (beat)»; «JAM listening» adds the rhythm (onsets fed through `listenBeatFeedDbg`; `jamSnapDbg`).
 - **JAM-5 additions.** «JAM listening» adds Ahead: with `listenPlaysDbg(true)` a fed change is told the lag later (CONTROL: not playing, at once).
 - **JAM-4 additions.** `jam-hear-check` row «chords: shapes, inversions, a walking bass» (the chord bench: seven cases, the right notes and the right name, the first-right time) and «CONTROLS (chords)» (a naive bass, no naming from the bass).

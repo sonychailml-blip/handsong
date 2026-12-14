@@ -252,7 +252,8 @@
       "licence": "own-work",
       "source": "drawn by tools/site-images.mjs --only jam-share (JAM-10); no photo; the text set in Literata and Inter (register: the site's fonts, OFL)",
       "files": [
-        "apps/jam/icons/og.jpg"
+        "apps/jam/icons/og.jpg",
+        "apps/site/img/jam-og.jpg"
       ],
       "replace": "kept — our own composition (renew: node tools/site-images.mjs --only jam-share)"
     },
@@ -863,6 +864,38 @@
         "apps/site/img/play-og.jpg"
       ],
       "replace": "kept — our own recording (renew: tools/perform, then cut again)"
+    },
+    {
+      "id": "site-jam-pictures",
+      "name": "Jam's page pictures on handsong.app/jam/: screenshots of Handsong Jam in English and Russian — the card that asks what to listen to, the note fields with a heard chord lit up, the Listen sheet",
+      "class": "image",
+      "use": "shipped",
+      "version": "—",
+      "licence": "own-work",
+      "source": "our own captures: Jam's page (apps/jam/) in headless Chrome with a still fake camera picture, the heard music fed as spectra through the probe's feed, the played notes drawn by Jam's own drawing; made by tools/site-jam-shots.mjs (SITE-24)",
+      "files": [
+        "apps/site/img/jam/en-ask.webp",
+        "apps/site/img/jam/en-ask.jpg",
+        "apps/site/img/jam/en-field.webp",
+        "apps/site/img/jam/en-field.jpg",
+        "apps/site/img/jam/en-rect.webp",
+        "apps/site/img/jam/en-rect.jpg",
+        "apps/site/img/jam/en-sheet.webp",
+        "apps/site/img/jam/en-sheet.jpg",
+        "apps/site/img/jam/en-help.webp",
+        "apps/site/img/jam/en-help.jpg",
+        "apps/site/img/jam/ru-ask.webp",
+        "apps/site/img/jam/ru-ask.jpg",
+        "apps/site/img/jam/ru-field.webp",
+        "apps/site/img/jam/ru-field.jpg",
+        "apps/site/img/jam/ru-rect.webp",
+        "apps/site/img/jam/ru-rect.jpg",
+        "apps/site/img/jam/ru-sheet.webp",
+        "apps/site/img/jam/ru-sheet.jpg",
+        "apps/site/img/jam/ru-help.webp",
+        "apps/site/img/jam/ru-help.jpg"
+      ],
+      "replace": "kept — our own captures (renew: node tools/site-jam-shots.mjs)"
     },
     {
       "id": "site-guide-pictures",

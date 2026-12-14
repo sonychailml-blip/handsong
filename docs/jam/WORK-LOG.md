@@ -136,3 +136,11 @@ Tree hashes before: apps/jam 909b10931e39b462 (core 5e0a0d4c327effbe …). After
   tick — replaced by a look at the moment of showing), 3i the switch (mutation → fails). Two probe fixes: the Help's level set through the
   prefs (each heard chord re-reads them), the spectra compared once the worker's ring is full. Static PASSED; probe-data PASS; Jam suite PASS;
   smoke-paths --jam PASS (worker + worklet built and precached); jam-snap PASS.
+
+# JAM-11 (JAM track, 2026-12-15): icon variants for the founder's choice
+Tree hashes before and after: apps/jam 110fbb7af2db4b50 (unchanged: the default run of the reworked generator rewrites today's icons byte for byte).
+- The founder: «more icon variants». `tools/jam-icons.mjs` draws from one set of shapes (dots, ring, arcs, a rounded frame, a sine wave) in the
+  emblem's units; six variants (`VARIANTS`: ring — today's, waves, frame, ripples, wave, warm); `--sheet` → `tools/.out/jam-icons/` (each
+  variant 512 rounded + maskable, `sheet.png` at 256 and home-screen 96 px); `--variant <name>` writes the chosen one into `apps/jam/icons/`.
+- With SITE-24 (Jam's page on handsong.app; `docs/site/WORK-LOG.md`).
+

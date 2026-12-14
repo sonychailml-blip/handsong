@@ -71,6 +71,11 @@ Vercel → Add New Project → this repository:
   browser's controls under reduced motion. Loops `apps/site/video/play-{hero,fx,theremin,hold}.mp4` (12 s, cut from our published clips) +
   posters, link picture `img/play-og.jpg` (= Light's og.jpg); register «site-play-loops». The guide's «first start» now describes the
   in-play lesson (LIGHT-32), not the old cards. Checks: site-check (captures `tools/.out/site-21/`), licences, static, data PASS.
+- `SITE-24` (2026-12-15, the founder: «a page on the site too»): Jam's page `/jam/` and `/ru/jam/` in /play/'s look with Jam's teal (`.jm` in
+  `play.css`): hero, three steps, numbers, five chapters with Jam's real screens (what it hears, the chord glow, the Help, a tab or a microphone,
+  the lesson), «And all of Handsong», privacy, questions, a closing band. Texts `tools/site/jam.mjs`, renderer `tools/site/jam-pages.mjs`;
+  pictures `node tools/site-jam-shots.mjs` → `img/jam/<lang>-<shot>.*` (register `site-jam-pictures`); link picture `img/jam-og.jpg`
+  (`site-images --only jam-share`). The home's Jam card gains «More». site-check PASS.
 - `SITE-23` (2026-12-13, the founder: «a card on handsong.app»): Handsong Jam's card on the home page, second (badge New, «Play» → https://jam.handsong.app,
   no page yet); picture `jam-card.*` = Jam's start screen (`node tools/site-images.mjs --only jam`); five cards → three, then two on a wide screen
   (`site.css`); link register `link-site-apps` + Jam. site-check PASS.
@@ -79,3 +84,11 @@ Vercel → Add New Project → this repository:
   marked). Guide: a short hero with the contents as pills, sections with a screenshot two-column and alternating, text-only sections narrow, the
   videos in a grid; pictures open full size. Songs: a grid of cards (each opens Handsong with the song). Texts unchanged (`tools/site/guide.mjs`,
   `songs.mjs`); the old builders removed from `tools/site-pages.mjs`. Checks: site-check PASS (captures `tools/.out/site-22/`), static, data.
+
+# SITE-24 (SITE track, 2026-12-15): Handsong Jam's page — tree hashes: apps/site (after SITE-23) → 45640faf2f6bad29; core, full, night, light, space, jam unchanged
+- The founder: «yes, the page on the site too». `/jam/` (EN) and `/ru/jam/` (RU), in the look of /play/ with Jam's teal.
+- New: `tools/site/jam.mjs` (texts), `tools/site/jam-pages.mjs` (renderer), `tools/site-jam-shots.mjs` (Jam's screens: the heard music fed as
+  spectra, the played notes drawn by Jam's own drawing, a still warm camera picture; 5 shots × 2 languages, 960 × 540), `apps/site/img/jam/*`,
+  `apps/site/img/jam-og.jpg`. Changed: `tools/site-pages.mjs` (page `jam`, slug `/jam/`, the card's «More»), `tools/site/texts.mjs`
+  (`cards.jam.more`), `apps/site/play.css` (`.jm`), `tools/site-images.mjs` (jam-share also writes the site copy), `tools/licences.json`.
+- Checks: `node tools/site-check.mjs` PASS (twice; captures looked at: laptop EN, phone RU), check-licences PASS — 968 cases, static PASSED.
