@@ -276,7 +276,8 @@ Track SPACE, run 37, 2026-12-15. Tree hashes: apps/space 8761dbbf0edd8879 → ad
 - Checks: static PASS; data PASS (120 checks); «SPACE stand page» via `--eval` PASS (four hands: 3 owners). Full Space suite not run (iteration mode).
 
 ## SPACE-38 — 2026-12-15 — ?hands=2 (a speed test) and the speed study
-Track SPACE, run 38, 2026-12-15. Tree hashes: apps/space ad5380edd0355f63 → ce052e372c833c8d; core, full, night, light, jam, site unchanged.
+Track SPACE, run 38, 2026-12-15. Tree hashes: apps/space ad5380edd0355f63 → a4acc2189263d6c5; core, full, night, light, jam, site unchanged.
 - `apps/space/main.js`: `?hands=2` → `maxHands` 2. Checked in a browser (scratch `tools/.out/space-speed/hands2-check.mjs`): default handsMax 4, `?hands=2` 2. Static PASS.
 - The study's numbers: `tools/.out/space-speed/result-*.json`, logs `log-*.txt`.
 - Study (scratch `tools/.out/space-speed/compare.mjs`; HD 4000, 1920×1080, Light, fake camera, two rounds): rain — Night ≈ 45 fps p95 50–66 ms; Space 43 / 66 with the drift, 49 / 50 with the canvases still (A-B-A; the movement costs, the 3 % scale alone does not); waiting screen 28 fps p95 150 ms (its full-screen canvas cleared and drawn every frame), 22 with the demo. Forest the same pattern. Main thread in both: `readPixels` of the hand model ≈ 300 ms/s. With two real hands Space searches LN (4 hands) every 5th frame (60–120 ms here) — not measurable with the fake camera.
+- Later the same day (the founder: Space still slower with `?hands=2`): `?still` (main.js adds `html.space-still`; night.css stops every drift and the 3 % scale) to test the drift on the real screen, where Chrome may show an untouched full-screen canvas directly but must recompose a moved one every frame (headless cannot show this). Checked in a browser: default 6 drift animations and scale 1.03; `?still` 0 and none.

@@ -138,6 +138,6 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   player). Several effects hands get `Left#n` keys; the one that began pinching first is handed to the core last (its value stays). Data row
   «SPACE hand order (app)» 28 cases (CONTROLS: the old partner rule would call the far/big hand another person's; a jump is a new hand);
   mutations (other side plays; job never fixed) fail with 13 and 8 differences. OPERATOR(.ru) line updated.
-- `SPACE-38` (2026-12-15): `?hands=2` boots the stand with `maxHands` 2 (a speed test; default 4). Study (HD 4000, Light, no hands): Night ≈
+- `SPACE-38` (2026-12-15): speed tests in the address — `?hands=2` (`maxHands` 2; default 4), `?still` (nothing drifts or scales). Study (HD 4000, Light, no hands): Night ≈
   Space in play; the canvases' drift costs ≈ 6 fps (p95 50 → 66 ms), the waiting screen ≈ 28 fps. Proposed, not done: drift in steps, the waiting
   canvas around the hand only, the 4-hand search ≈ once a second (opt-in CORE). Details: WORK-LOG.

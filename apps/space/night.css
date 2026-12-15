@@ -728,6 +728,8 @@ body.night-boot #start #loadmsg:empty{ display:none; }
 :root{ --space-drift-scale:1.03; }
 #scene, #canvas, #nightShell .space-logo, #nightShell .night-bars, #start.on .startCard, .space-start-bg{ animation:space-drift var(--space-drift-t) ease-in-out infinite; }
 #scene, #canvas, .space-start-bg{ scale:var(--space-drift-scale); }
+/* SPACE-38: ?still (main.js) — no drift and no scale anywhere: a speed test on the real screen */
+html.space-still #scene, html.space-still #canvas, html.space-still .space-start-bg, html.space-still #nightShell .space-logo, html.space-still #nightShell .night-bars, html.space-still #nightShell .space-lic-mark, html.space-still #start .startCard, html.space-still .space-wait-mark, html.space-still .space-wait-text{ animation:none !important; scale:none !important; translate:none !important; }
 /* SPACE-28 — the client's colour and words, the opening hours, the check before opening, the PIN pad, the stand asleep */
 :root{ --space-sw:34px; --space-sleep-bg:#000; --space-pin-key:clamp(64px, 11vh, 96px); --space-pin-fs:clamp(26px, 4.4vh, 40px); --space-pin-dot:18px; --space-pin-shake:6px;
   --space-ops-sw:transparent; --space-bad:#ff8a7a; --space-check-bar:6px; --space-pin-shake-t:.4s; --space-bad-glow:0 0 var(--space-ops-dot) var(--space-bad); }
