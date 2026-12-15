@@ -130,4 +130,6 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   **Random room at every opening**: the kept room (SPACE-33) removed, its key dropped. Details: WORK-LOG.
 - `SPACE-40` (2026-12-16, the founder: «do as you propose»): **the room and the 2D canvas hold still** (no drift, no 3 % scale; the start light too) —
   a moved full-screen canvas costs frames on the real screen; logo, bars, card, words keep drifting. **Players at once** (Players page: One person / Two
-  people, default two; `ops.js OPS_PLAYERS_KEY`, read by `main.js` before boot → `maxHands` 2 or 4; a change restarts the stand when the panel closes). Not on the phone. Details: WORK-LOG.
+  people, default two; `ops.js OPS_PLAYERS_KEY`, read by `main.js` before boot → `maxHands` 2 or 4; a change restarts the stand when the panel closes). Details: WORK-LOG.
+- `SPACE-41` (2026-12-16): «players at once» on the phone too — command `atOnce` 1|2 and snapshot field `atOnce` (`pure/control.js` + the server's copy
+  `api/control.mjs`, proved equal); the stand stores it and restarts at once. Details: WORK-LOG.

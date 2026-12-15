@@ -103,6 +103,8 @@ function render(){ const a=document.activeElement; if(a && a!==document.body && 
     B.append(c); }
   /* the players */
   { const c=card(t('space.ph.h.guests')); if(off) c.className+=off;
+    { const n=val('atOnce', s.atOnce), box=el('div', 'ph-seg'); for(const k of [1, 2]){ const b=el('button', 'ph-opt'+(k===n ? ' on' : ''), t('space.ops.players'+k)); b.type='button'; b.onclick=()=>send('atOnce', k); box.append(b); }   // SPACE-41
+      c.append(el('span', 'ph-label', t('space.ops.players')), box, el('p', 'ph-state', t('space.ph.atOnceNote'))); }
     for(const [k, key] of [['demo', 'space.ops.demo'], ['lesson', 'space.ops.lesson'], ['short', 'space.ops.short'], ['rotate', 'space.ops.rotate'], ['notes', 'space.ops.notesStay']]) c.append(tg(t(key), val(k, s[k]), k));
     B.append(c); }
   /* looking after it: the check, a waiting version, a restart (a second tap) */

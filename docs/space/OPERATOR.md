@@ -107,7 +107,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 ## Running the stand from your phone (Report page, on by default)
 - Box **Run it from a phone**: scan its QR code with your phone (or open its link). A page opens with the stand's state (start screen,
   waiting, someone playing, asleep), today's players and minutes, and the main settings: sleep now / wake up, opening hours, room,
-  instrument, mood, music and its level, the sound's tone, the players' switches, a 5-second check, the new version, a restart (tap twice).
+  instrument, mood, music and its level, the sound's tone, players at once (the stand restarts), the players' switches, a 5-second check, the new version, a restart (tap twice).
   A change reaches the stand in a few seconds while the page is open on the phone (the very first one up to two minutes: the stand notices the phone at its next ask); «Sent…» turns into «Done» when the stand has done it.
 - **Keep the link to yourself**: whoever has it can run the stand. Given it to the wrong person: press **New link** in the box (twice) —
   the old link stops working at once. The phone keeps the stands it opened (a list on its page), so you scan once.

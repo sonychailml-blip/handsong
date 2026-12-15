@@ -19,6 +19,7 @@ export function ctlCmd(k, v){
   if(k==='music') return typeof v==='number' && Number.isFinite(v) ? { k, v:Math.round(Math.max(0, Math.min(1, v))*100)/100 } : null;
   if(k==='hours') return v && typeof v==='object' && typeof v.on==='boolean' && HM.test(v.from) && HM.test(v.to) ? { k, v:{ on:v.on, from:v.from, to:v.to } } : null;
   if(k==='act') return CTL_ACTS.includes(v) ? { k, v } : null;
+  if(k==='atOnce') return v===1 || v===2 ? { k, v } : null;   // SPACE-41: players at once (the stand restarts)
   return null; }
 /* a list of choices [[id, name], …] */
 const listOf=a=>Array.isArray(a) ? a.slice(0, CTL.listMax).map(p=>Array.isArray(p) ? [idOf(p[0]), str(p[1], CTL.nameMax)] : null).filter(p=>p && p[0]) : [];
@@ -33,7 +34,7 @@ export function ctlSnap(s, now){ s=s && typeof s==='object' ? s : {}; const H=s.
     hours:{ on:!!H.on, from:HM.test(H.from) ? H.from : '', to:HM.test(H.to) ? H.to : '' }, woken:num(s.woken, 0, 1e14)||0, forced:!!s.forced, open:s.open!==false,
     room:idOf(s.room), rooms:listOf(s.rooms), timbre:idOf(s.timbre), timbres:listOf(s.timbres), mood:idOf(s.mood), moods:listOf(s.moods),
     bed:idOf(s.bed), beds:listOf(s.beds), eq:idOf(s.eq), eqs:listOf(s.eqs), music:num(s.music, 0, 1),
-    demo:!!s.demo, lesson:!!s.lesson, short:!!s.short, rotate:!!s.rotate, notes:!!s.notes,
+    demo:!!s.demo, lesson:!!s.lesson, short:!!s.short, rotate:!!s.rotate, notes:!!s.notes, atOnce:s.atOnce===1 ? 1 : 2,
     players:num(s.players, 0, 1e5)||0, playedMin:num(s.playedMin, 0, 1e6)||0, cam:num(s.cam, 0, 240)||0, sound:!!s.sound, update:!!s.update,
     offline:['ready', 'loading', 'missing'].includes(s.offline) ? s.offline : '', offP:num(s.offP, 0, 100)||0, licEnd:num(s.licEnd, 0, 1e14)||0,
     check:checkOf(s.check), checking:!!s.checking, ctl:/^[0-9a-f]{64}$/.test(s.ctl) ? s.ctl : '', lic:LIC_KEY.test(s.lic) ? s.lic : '' }; }

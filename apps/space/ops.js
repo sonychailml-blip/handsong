@@ -38,6 +38,7 @@ export const opsFlagSet=(name, v)=>save(OPS.keys[name], v ? '1' : '0');
 /* SPACE-40: players at once — 1 (two hands) or 2 (four hands, the default); read by main.js before boot, so a change restarts the page when the panel closes */
 export const OPS_PLAYERS_KEY='handsong.standPlayers';
 export const opsPlayers=()=>load(OPS_PLAYERS_KEY)==='1' ? 1 : 2;
+export const opsPlayersSet=n=>save(OPS_PLAYERS_KEY, n===1 ? '1' : '2');   // SPACE-41: the phone's command
 const PLAYERS_RUN=opsPlayers();
 let A=null, idleT=0, tickT=0, open=false, opened=0, bad=false, sure=0, tab='now', pinMsg='', ping=null;
 export const opsOpen=()=>open;
@@ -73,7 +74,7 @@ function render(){ if(!open || !A) return;
   seg($('spaceOpsBed'), A.beds(), A.bed(), A.setBed); tg('spaceOpsNotes', A.notesStay());
   seg($('spaceOpsEq'), eqPresets(), eqPresetOf(eqNow()), id=>eqSet(EQ.presets[id])); eqRender();   // SPACE-23: the room's sound
   { const b=$('spaceOpsFs'), f=A.fs(); b.hidden=!f.can; b.textContent=t(f.on ? 'night.fs.exit' : 'night.fs.enter'); }
-  seg($('spaceOpsPlayers'), [1, 2].map(n=>({ id:String(n), name:t('space.ops.players'+n) })), String(opsPlayers()), id=>save(OPS_PLAYERS_KEY, id)); $('spaceOpsPlayersNote').hidden=opsPlayers()===PLAYERS_RUN;   // SPACE-40
+  seg($('spaceOpsPlayers'), [1, 2].map(n=>({ id:String(n), name:t('space.ops.players'+n) })), String(opsPlayers()), id=>opsPlayersSet(+id)); $('spaceOpsPlayersNote').hidden=opsPlayers()===PLAYERS_RUN;   // SPACE-40
   tg('spaceOpsRotate', A.rotate()); tg('spaceOpsDemo', A.demo()); tg('spaceOpsLesson', A.lesson()); tg('spaceOpsShort', A.short()); $('spaceOpsShort').hidden=!A.lesson();
   $('spaceOpsMusic').value=$('spaceOpsQMusic').value=String(A.music()); $('spaceOpsLang').value=lang;
   { const u=logoOf(), pic=$('spaceOpsLogoPic'); pic.hidden=!u; if(u){ if(pic.getAttribute('src')!==u) pic.setAttribute('src', u); } else pic.removeAttribute('src');

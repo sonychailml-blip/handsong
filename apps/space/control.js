@@ -20,7 +20,7 @@ import { standMode } from './stand.js';
 import { licOk, licInfo } from './licence.js';
 import { prepOffline } from './prep.js';
 import { updateTake } from './update.js';
-import { opsRefresh } from './ops.js';
+import { opsRefresh, opsPlayers, opsPlayersSet } from './ops.js';
 
 export const CONTROL=Object.freeze({ key:'handsong.standControl', path:'/api/control', limitMs:10000 });
 const load=()=>{ try{ return JSON.parse(localStorage.getItem(nsKey(CONTROL.key))||'null'); }catch(e){ return null; } };
@@ -43,7 +43,7 @@ export function controlSnapshot(){ const H=sleepHours(), D=sleepDbg(), c=countTo
   return ctlSnap({ name:remoteSettings().name, done:C.done, mode, lang, hours:H, woken:sleepWokenUntil(), forced:D.forced, open:sleepOpenNow(),
     room:A && A.room(), rooms:A ? pairs(A.rooms()) : [], timbre:A && A.timbre(), timbres:A ? pairs(A.timbres()) : [], mood:A && A.mood(), moods:A ? pairs(A.moods()) : [],
     bed:A && A.bed(), beds:A ? pairs(A.beds()) : [], eq:eqPresetOf(eqNow())||'', eqs:pairs(eqPresets()), music:A ? A.music() : null,
-    demo:A && A.demo(), lesson:A && A.lesson(), short:A && A.short(), rotate:A && A.rotate(), notes:A && A.notesStay(),
+    demo:A && A.demo(), lesson:A && A.lesson(), short:A && A.short(), rotate:A && A.rotate(), notes:A && A.notesStay(), atOnce:opsPlayers(),
     players:c.players, playedMin:Math.round(c.ms/6000)/10, cam:fps, sound:lifeSoundOn(), update:noticeList().some(n=>n.id==='update'),
     offline:O.state, offP:O.p, licEnd:I.end, check: L ? { at:+L.at, items:L.items } : null, checking:checkBusy(), ctl:keyHash, lic:I.key }, Date.now()); }
 /* one command, checked against the stand's own lists, done through the panel's doors → true when done */
@@ -61,6 +61,7 @@ function apply(c){ if(!A) return false; const has=(list, id)=>list.some(x=>x.id=
     case 'rotate': A.setRotate(c.v); return true;
     case 'notes': A.setNotesStay(c.v); return true;
     case 'hours': sleepSet(c.v); return true;
+    case 'atOnce': if(c.v!==opsPlayers()){ opsPlayersSet(c.v); setTimeout(()=>{ if(!updateTake()) location.reload(); }, 300); } return true;   // SPACE-41: stored, then the stand restarts (the done mark first)
     case 'act':
       if(c.v==='sleep'){ sleepNow(); return true; } if(c.v==='wake'){ sleepWake(); return true; } if(c.v==='cancel'){ sleepCancel(); return true; }
       if(c.v==='check'){ if(!checkBusy()) checkRun().then(()=>{ lastSteady=''; schedule(0); }, ()=>{}); return true; }

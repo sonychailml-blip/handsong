@@ -40,7 +40,7 @@ const SNAP={ name:'Pixel <b>hall</b> with a very long name that goes on and on',
 try{
   /* the laws: the server's copy = the stand's */
   { const cmds=[['room','room.rain'], ['room','<x>'], ['room',''], ['demo',true], ['demo','yes'], ['music',0.333], ['music',7], ['music','1'], ['hours',{ on:true, from:'08:00', to:'22:30' }], ['hours',{ on:true, from:'8:00', to:'22:00' }],
-      ['act','reload'], ['act','rm -rf'], ['eval','x'], ['eq','warm'], ['timbre','a'.repeat(65)]];
+      ['act','reload'], ['act','rm -rf'], ['eval','x'], ['eq','warm'], ['timbre','a'.repeat(65)], ['atOnce',1], ['atOnce',3], ['atOnce','2']];
     const snaps=[SNAP, {}, null, { mode:'hacked', hours:'x', rooms:'x', music:'loud', check:{ items:[{ key:'space.check.cam', ok:'meh' }] } }];
     const same=JSON.stringify({ ...M.CTL, keyRe:String(M.CTL.keyRe), codeRe:String(M.CTL.codeRe) })===JSON.stringify({ ...P.CTL, keyRe:String(P.CTL.keyRe), codeRe:String(P.CTL.codeRe) })
       && ['CTL_PICKS','CTL_FLAGS','CTL_ACTS','CTL_MODES'].every(x=>JSON.stringify(M[x])===JSON.stringify(P[x]))
@@ -49,7 +49,7 @@ try{
       && JSON.stringify(M.ctlPush({ seq:3, cmds:[] }, { k:'demo', v:true }, 5, now))===JSON.stringify(P.ctlPush({ seq:3, cmds:[] }, { k:'demo', v:true }, 5, now));
     ok('the server\'s copy of the laws = the stand\'s (constants, lists, '+cmds.length+' commands, '+snaps.length+' snapshots, numbering)', same);
     const good=cmds.filter(([k, v])=>P.ctlCmd(k, v)).map(([k])=>k).join(',');
-    ok('the command law: only clean commands pass ('+good+')', good==='room,demo,music,music,hours,act,eq' && P.ctlCmd('music', 7).v===1 && P.ctlCmd('music', 0.333).v===0.33); }
+    ok('the command law: only clean commands pass ('+good+')', good==='room,demo,music,music,hours,act,eq,atOnce' && P.ctlCmd('music', 7).v===1 && P.ctlCmd('music', 0.333).v===0.33); }
   process.env.HANDSONG_APP='night'; let r=await call({ op:'pull' }); ok('another app: 404 '+r.code, r.code===404);
   process.env.HANDSONG_APP='space'; r=await call({ op:'pull' }); ok('not set up: 503 '+r.code, r.code===503);
   process.env.KV_REST_API_URL='https://db.invalid'; process.env.KV_REST_API_TOKEN='t';

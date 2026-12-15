@@ -1227,7 +1227,7 @@ NIGHT-11 — ONE NOTICE LINE for what needs a tap now: the sound stopped by the 
 
 ## apps/space/ops.js
 SPACE-9 — THE OPERATOR'S PANEL.
-- const (10): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `OPS_PLAYERS_KEY`, `opsPlayers`, `opsOpen`, `opsRefresh`, `opsOnClose`, `opsDbg`
+- const (11): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `OPS_PLAYERS_KEY`, `opsPlayers`, `opsPlayersSet`, `opsOpen`, `opsRefresh`, `opsOnClose`, `opsDbg`
 - fn (5): `opsShow`, `opsTab`, `opsSpan`, `opsState`, `opsWire`
 
 ## apps/space/persist.js
@@ -3165,7 +3165,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_645 modules, 5195 exported names._
+_645 modules, 5196 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 
