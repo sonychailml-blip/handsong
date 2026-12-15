@@ -60,7 +60,8 @@ stillWire(()=>{ if(backgroundOf()!=='forest') return 'other'; const I=sceneInfo(
 /* afterDraw: the calibration's picture is drawn in the loop, while the camera snapshot is still open (NIGHT-2 stage 3) */
 const Q=new URLSearchParams(location.search), probeQ=Q.has('probe');
 setOwnPerHand(true);   // SPACE-17: each hand its own voices (CORE-36)
-boot({ profile:'profile.space', maxHands:4, afterDraw:()=>calTick(),   // SPACE-17: up to four hands play (CORE-36)
+const HANDS_MAX=new URLSearchParams(location.search).get('hands')==='2' ? 2 : 4;   // SPACE-38: ?hands=2 — one player only, no search for a 3rd and 4th hand (a speed test)
+boot({ profile:'profile.space', maxHands:HANDS_MAX, afterDraw:()=>calTick(),   // SPACE-17: up to four hands play (CORE-36)
   frameFilter:(res, tA)=>handOrder(demoFilter(playerFilter(res, video.videoWidth && video.videoHeight ? video.videoWidth/video.videoHeight : 16/9), tA), tA),   // SPACE-3: only the player in front plays; SPACE-4: the demo play while nobody is there; SPACE-15: the first hand plays
   detectPause:()=>scenePausing() || sleepOn(),   // SPACE-28: nothing detected while the stand sleeps; CORE-12: no camera frame is taken while a room builds (NIGHT-3 stage 5 part 2)
   failText:startFailText, startSay, modelStallMs:probeQ && +Q.get('modelstall') || 0,
