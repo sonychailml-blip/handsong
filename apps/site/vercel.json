@@ -12,7 +12,9 @@
     { "source": "/jam", "destination": "/play/#along", "permanent": true },
     { "source": "/jam/", "destination": "/play/#along", "permanent": true },
     { "source": "/ru/jam", "destination": "/ru/play/#along", "permanent": true },
-    { "source": "/ru/jam/", "destination": "/ru/play/#along", "permanent": true }
+    { "source": "/ru/jam/", "destination": "/ru/play/#along", "permanent": true },
+    { "source": "/k/:key", "destination": "https://space.handsong.app/?k=:key", "permanent": false },
+    { "source": "/k/:key/", "destination": "https://space.handsong.app/?k=:key", "permanent": false }
   ],
   "ignoreCommand":"if git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . ; then echo 'apps/site unchanged - skip'; exit 0; else echo 'apps/site changed - build'; exit 1; fi",
   "headers": [
