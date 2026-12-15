@@ -1765,7 +1765,7 @@ RAIN-0: the rain room's 2D STAND-IN — the «low» level and the fallback witho
 ## apps/space/roomswitch.js
 NIGHT-3 stage 5 part 2: THE ROOM SWITCH — one door for everything a room change touches, in this order: the music bed fades out and holds (it takes the new room's recipes while silent); the picture…
 - const (11): `ROOM_KEY`, `ROOM_NAME_MS`, `roomCurrent`, `roomNature`, `natureModule`, `natureLayersDbg`, `ROOM_STAND_KEY`, `glowFollowDbg`, `roomNext`, `roomSwitchDbg`, `natureAmbDbg`
-- fn (12): `natureLoad`, `natureRecOf`, `natureRecPcm`, `natureRecStereo`, `natureDensity`, `natureFocus`, `natureSkip`, `natureRain`, `natureLight`, `roomKeep`, `roomRestore`, `roomSwitch`
+- fn (11): `natureLoad`, `natureRecOf`, `natureRecPcm`, `natureRecStereo`, `natureDensity`, `natureFocus`, `natureSkip`, `natureRain`, `natureLight`, `roomRestore`, `roomSwitch`
 
 ## apps/space/scalepick.js
 CORE-20: Night fetches only the modes it plays — every room's moods and the page profile's moods (core/scalepick.js reads the profile) — and what they need.
@@ -3165,7 +3165,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_645 modules, 5194 exported names._
+_645 modules, 5193 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

@@ -85,9 +85,9 @@ export function natureLight(v){ brookLight=!!v; if(liveAmb && liveAmb.brook) amb
 /* at the start, before the first picture: the visit's start room (guard.js: html[data-room] — random, or the address's), if it is a real one this app has.
    RAIN-R1: no room is remembered any more (a random room every visit): the old key is dropped */
 try{ localStorage.removeItem(ROOM_KEY); }catch(e){}
-/* SPACE-33: a stand opens the room its operator chose last (the panel, the Room button, the phone); guard.js reads it before the first paint */
+/* SPACE-39: the room the stand kept at SPACE-33 is dropped — a random room at every opening (the founder) */
 export const ROOM_STAND_KEY='handsong.space.standRoom';
-export function roomKeep(id){ try{ localStorage.setItem(ROOM_STAND_KEY, id); }catch(e){} }
+try{ localStorage.removeItem(ROOM_STAND_KEY); }catch(e){}
 /* CORE-25: the canvas glow follows the interface's tint — at once, or through its ease (the registered --night-tint is read each frame until it
    reaches the target; at most 6 s) */
 let glowSeq=0, glowOff=false;

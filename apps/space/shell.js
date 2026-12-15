@@ -38,7 +38,7 @@ import { fsBegin, fsStarted, fsToggle, fsOn, fsOnChange, fsCanToggle } from './f
 import { devItems } from './edition.js';   // NIGHT-7b: the release edition (a players' build, or ?release) hides the development items
 import { calWire, calOfferIfNew, calActive, calSideApply, calSideSet, calSettingsRender, calAbort, calDueNow, calOffered, calStep } from './calib.js';   // NIGHT-2: the hand's calibration (its picture is drawn by the loop: main.js afterDraw)
 import { setSceneLevel, setSceneLight, sceneLightInPlace, sceneFadeOut, sceneLevel, setBackground, backgroundOf, sceneInfo, sceneRoom, sceneRooms, sceneOptDbg } from './scene/host.js';   // RUN 8 (slice 4): the scene's quality (development switch); C8 the measurement
-import { roomSwitch, roomNext, natureLight, roomKeep } from './roomswitch.js';
+import { roomSwitch, roomNext, natureLight } from './roomswitch.js';
 import { setTabsWire } from './settabs.js';   // DESIGN-1 part C: the settings in three tabs (revert: docs/night/design/DESIGN-1-settings-before.html)   // NIGHT-3 stage 5 part 2: the Room button
 import { persistInfo } from './persist.js';   // NIGHT-15: whether the browser keeps Night's files
 import { latReport } from '../../core/legacy-ui/latmeter.js';   // C8: the device measurement reads the latency meter
@@ -164,7 +164,7 @@ function sleepSet(mins){
 function infoShow(v){ info=v; $('nightInfo').hidden=!v; if(v){ render(); camRender(); } }   // NIGHT-10: the cameras listed when the card opens
 function wire(){
   const tap=(id,f)=>{ $(id).onclick=()=>{ if(!D) return; f(); glint($(id)); render(); }; };
-  tap('nightRoom', ()=>{ if(filmBusy()){ filmTip('night.clip.noRoom'); return; } const id=roomNext(); if(id){ roomKeep(id); roomSwitch(id).then(()=>render()); render(); } });   // NIGHT-8: the slider's icon follows at once   // NIGHT-3 stage 5 part 2: the next room
+  tap('nightRoom', ()=>{ if(filmBusy()){ filmTip('night.clip.noRoom'); return; } const id=roomNext(); if(id){ roomSwitch(id).then(()=>render()); render(); } });   // NIGHT-8: the slider's icon follows at once   // NIGHT-3 stage 5 part 2: the next room
   tap('nightMusic', ()=>{ const m=bedNext(bedModeOf()); bedSetMode(m, room().bed, room().bed2); save(MUSIC_KEYS.mode, m); if(amb) ambienceOn(true, roomSound()); });   // NIGHT-3 stage 4: off → still → drift → glimmer → off; the drone hands over
   tap('nightSound', ()=>{ D.setTimbre(nextOf(D.timbres(), D.timbre())); roomMusicNote(); });
   tap('nightMood', ()=>{ D.setMood(nextOf(D.moods(), D.mood())); roomMusicNote(); });   // RAIN-4: remembered per room
@@ -272,7 +272,7 @@ function opsWireShell(){
   demoEnable(opsFlag('demo', true)); logoApply(); countWire();   // SPACE-10: the client's logo, if this device has one
   const musicNowLevel=()=>{ const v=parseFloat(load(MUSIC_KEYS.vol)); return Number.isFinite(v) ? v : musicBase!=null ? musicBase : bedVolumeOf(); };
   const doors={ rooms:()=>sceneRooms().map(id=>({ id, name:L((roomById(id)||ROOMS[0]).record.name) })), room:sceneRoom,
-    setRoom:id=>{ if(id!==sceneRoom() && !filmBusy()){ roomKeep(id); roomSwitch(id).then(()=>render()); } },   // SPACE-33: the operator's room opens next time
+    setRoom:id=>{ if(id!==sceneRoom() && !filmBusy()){ roomSwitch(id).then(()=>render()); } },   // SPACE-39: for now only (the next opening draws a room)
     timbres:()=> D ? D.timbres().map(id=>({ id, name:D.timbreName(id) })) : [], timbre:()=> D ? D.timbre() : null,
     setTimbre:id=>{ if(!D) return; D.setTimbre(id); roomMusicNote(); render(); },
     short:()=>standShort, setShort:v=>{ standShort=!!v; opsFlagSet('short', standShort); },
@@ -290,6 +290,7 @@ function opsWireShell(){
     fs:()=>({ can:fsCanToggle(), on:fsOn() }), fsToggle:()=>fsToggle().then(()=>render()) };
   opsWire(doors); controlWire(doors);   // SPACE-33: the phone uses the panel's own doors
   standOnOps(()=>pinAsk(()=>opsShow(true)));   // SPACE-28: through the PIN pad when a PIN is set
+  { const b=$('spaceOpsBtn'); if(b) b.onclick=e=>{ e.stopPropagation(); pinAsk(()=>opsShow(true)); }; }   // SPACE-39: the visible button (a demo key only, licence.js)
   brandWire(); pinWire(); sleepStart({ panelOpen:opsOpen, onPanelClose:opsOnClose });
   clipsWire({ bg:backgroundOf }); standOnMode(m=>{ clipsMode(m); licMode(m); });   // SPACE-29: one clip per stretch of play
   remoteStart();

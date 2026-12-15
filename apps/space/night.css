@@ -828,3 +828,12 @@ body.space-locked #start .startCard{ visibility:hidden; }
 #nightShell .space-lic-mark{ position:absolute; left:var(--space-pad); bottom:calc(var(--space-pad) * .6); margin:0; font-size:var(--night-fs-small); letter-spacing:.06em;
   color:var(--night-ink); opacity:var(--space-lic-mark-a); pointer-events:none; animation:space-drift var(--space-drift-t) ease-in-out infinite; }
 #nightShell .space-lic-mark[hidden]{ display:none; }
+/* SPACE-39: the visible settings button (a demo key): top-left, inside the held corner; under the panel, the PIN pad and the lock */
+#nightShell .space-ops-btn{ position:fixed; left:calc(var(--night-edge) / 2); top:calc(var(--night-edge) / 2); z-index:calc(var(--z-menu) - 1); display:flex; align-items:center; gap:var(--night-gap-sm); padding:calc(var(--night-gap-sm) / 2) var(--night-pad) calc(var(--night-gap-sm) / 2) var(--night-gap);
+  border-radius:var(--night-r-pill); border:1px solid var(--night-hairline); background:var(--night-raised); color:var(--night-ink); font:inherit; text-align:left; cursor:pointer; pointer-events:auto; }
+#nightShell .space-ops-btn[hidden]{ display:none; }
+#nightShell .space-ops-btn-ico svg{ display:block; width:1.6em; height:1.6em; }
+#nightShell .space-ops-btn-tx{ display:flex; flex-direction:column; line-height:var(--night-lh-tight); }
+#nightShell .space-ops-btn-tx b{ font-size:var(--night-fs-label); font-weight:var(--night-fw-bold); }
+#nightShell .space-ops-btn-tx small{ font-size:var(--night-fs-small); color:var(--night-ink-dim); }
+#spaceOps:not([hidden]) ~ .space-ops-btn, #nightShell .space-ops-btn:has(~ #spaceOps:not([hidden])){ display:none; }

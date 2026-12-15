@@ -48,6 +48,7 @@ hand's distance change by about 40 % from bottom to top, and the depth drifts by
 
 ## The stand settings (the operator's panel)
 **Press and hold the top-left corner of the screen for 2 seconds** (a mouse button or a finger). Players never see this panel.
+With a demo (test) key there is also a **Settings** button in that corner: one tap opens the panel; a bought key does not show it.
 It covers the whole screen: a menu on the left, the chosen page on the right. Six pages:
 - **Now** (it opens here whenever something needs you; a number on the menu says how many) — at the top, only when something needs
   you, **Needs attention**: too little light, Bluetooth sound, a stopped sound or camera, a new version — each with its time and a
@@ -133,7 +134,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   far behind do not.
 - The first hand in view plays the notes (left or right, either one) and fixes the side for everyone: every hand on that side of the picture plays, every hand on the other side shapes the sound — another person's hands too (SPACE-37). The side changes only when both hands have left and the stand starts a new player. With two effect hands pinching, the one that began first leads. The depth (moving the hand away from
   the screen) starts from each player's own nearest reach, so it works wherever they stand.
-- The stand opens the room chosen last (in the panel, from the phone or with the Room button), also after a restart.
+- The stand opens a random room (Forest or Rain) each time it opens; a room chosen in the panel or from the phone stays until the next opening.
 - No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new mood, sound and music, new lesson).
 - Every 10 minutes with nobody there the words fade away for 20 seconds, and they drift a little all the time. This protects
   the screen from burn-in.

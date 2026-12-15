@@ -47,9 +47,9 @@ async function stand(ctx, room, lang){
   await ctx.route('**/api/**', r=>r.fulfill({ status:404, body:'' }));   // no server functions here: the stand plays as offline
   const [fn, arg]=spaceTicketInit({ t:'demo' }); await ctx.addInitScript(fn, arg);
   await ctx.addInitScript(([L, R])=>{ try{ localStorage.setItem('handsong.space.standTheme','beam'); localStorage.setItem('handsong.space.standBackdrop','room'); localStorage.setItem('handsong.space.lang', L);
-    localStorage.setItem('handsong.space.standRoom', R); }catch(e){} }, [lang, room]);
+    }catch(e){} }, [lang]);
   await ctx.grantPermissions(['camera'], { origin:base });
-  const p=await ctx.newPage(); await p.goto(`${base}/apps/space/?room=kept`, { waitUntil:'load', timeout:120e3 });
+  const p=await ctx.newPage(); await p.goto(`${base}/apps/space/?room=${room.replace('room.', '')}`, { waitUntil:'load', timeout:120e3 });
   await p.waitForFunction(()=>window.__nightBoot && window.__nightBoot.state().done, null, { timeout:300e3 });
   await p.waitForFunction(()=>!document.body.classList.contains('space-preparing') && !document.body.classList.contains('space-locked'), null, { timeout:240e3 }).catch(()=>{});
   let began=false;   // a busy machine may time the fake camera out: Begin again, at most 4 tries

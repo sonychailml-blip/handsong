@@ -74,12 +74,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   `tools/space-clips/server.mjs` (zero dependencies; clips deleted after DAYS, default 14; page ru/en; `README.ru.md`/`README.md`, check
   `node tools/space-clips/check.mjs`). ⛳ Space's CSP `connect-src 'self' https:` (the founder's decision; static check 16 holds Space to
   its own line, Full/Night/Light unchanged; the runner's CSP control uses an http host for Space).
-- `SPACE-30` (2026-12-09): **looked after from afar** (`remote.js`, Report page; off by default). Switched on: a code `ABCD-EFGH` + a secret,
-  every 5 min a post of numbers only (frames, light, sound, players, minutes, clips, version, asleep) to OUR `/api/status` (root `api/status.mjs`,
-  answers only in the Space project; the first post claims the code with the secret's hash; kept 7 days); the panel shows the code, a QR and
-  the link to `status.html#c=CODE` (green / amber / grey dots, several codes). Storage: Upstash Redis via the Vercel marketplace (env
-  `KV_REST_API_URL`/`KV_REST_API_TOKEN`) — ⚠️ the founder must add it once (terms need a person). Register «upstash-redis-status».
-  Check `node tools/space-status-check.mjs`. Open: a real phone scanning a real clip; the storage on a real server; Upstash connected.
+- `SPACE-30` (2026-12-09): looked after from afar (`remote.js`, `/api/status`, Upstash) — moved word for word to `archive/HANDOFF-history.md` («SPACE-30 record, moved at SPACE-39»).
 - `SPACE-31` (2026-12-11, the founder: «hide the open version; personal links to see who really looked; one stand, one computer, one key»):
   **licence keys**. The stand opens only with a key (`ABCD-EFGH-JKMN`): a personal link `?k=` (taken and wiped from the address) or typed on
   the LOCK CARD (`#spaceLock`, over the start card; «Start the stand» and `?autostart` wait for it). The first start asks `/api/licence` (root
@@ -100,7 +95,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   every 10 s; never forever — offline or after 180 s it opens as before (Detailed held at Standard, NIGHT-14c). (3) The panel's selects draw
   their open list dark (`color-scheme`, opaque options). Checks: `tools/probes/space/prep.js` in row «SPACE stand page» (CONTROL: files
   forced missing → Start waits, bar shown; progress moves it; in → ends); smoke's Space `play` waits for `space-preparing` to go.
-  The start room is the operator's since SPACE-33.
+  The start room is random again since SPACE-39.
 - `SPACE-33` (2026-12-11, the founder: «we prepare the remote control ourselves and count on the internet» + the offline line, the Mac
   key, the stand's room; NOT code mixing): **phone control** — `control.js` (on by default, the founder's decision; panel switch; off under
   `?probe`): every 30 s (3 s while a phone watches) the stand POSTs `/api/control` (root `api/control.mjs`, Space project only, Upstash): its
@@ -110,7 +105,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   rides in the snapshot; the hash wiped, stands kept on the phone): state, sleep/hours, room, instrument, mood, music, tone, players' switches,
   check, update, restart; «Sent…» → «Done». Panel → Report «Run it from a phone» (QR, link, «New link» twice). The keys page: a «Stand»
   line + «Run the stand» (`phone.html#c=CODE&a=1`, the tab's admin password). **Offline line** on Now (`prep.js prepOffline`): ready /
-  downloading N% / missing. **Room kept** (`roomswitch.js roomKeep`, `handsong.space.standRoom`; `guard.js startRoom`). Mac launcher with
+  downloading N% / missing. **Room kept** (undone at SPACE-39). Mac launcher with
   `k=` (OPERATOR). Fixed `status.js` (SPACE-30: its start line was inside a comment — the status page was blank). Checks: `node
   tools/space-control-check.mjs`, data row «SPACE phone control laws (app)», `tools/probes/space/ctl.js`, probe-browser «SPACE side pages».
   Cost: ~3 750 Upstash commands and ~2 900 function calls per stand a day (free tier ≈ 4 stands).
@@ -141,3 +136,6 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
 - `SPACE-38` (2026-12-15): speed tests in the address — `?hands=2` (`maxHands` 2; default 4), `?still` (nothing drifts or scales). Study (HD 4000, Light, no hands): Night ≈
   Space in play; the canvases' drift costs ≈ 6 fps (p95 50 → 66 ms), the waiting screen ≈ 28 fps. Proposed, not done: drift in steps, the waiting
   canvas around the hand only, the 4-hand search ≈ once a second (opt-in CORE). Details: WORK-LOG.
+- `SPACE-39` (2026-12-16, the founder: «a visible settings button in the test version»; «Space always opens the rain»): `?still` proved the drift
+  costs on the real screen. **Settings button** top-left (`#spaceOpsBtn`, «Only in the test version»; a demo key only — `licence.js`; one tap → PIN → panel).
+  **Random room at every opening**: the kept room (SPACE-33) removed, its key dropped. Details: WORK-LOG.

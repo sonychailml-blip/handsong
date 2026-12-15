@@ -54,7 +54,8 @@ function render(){ const box=$('spaceLock'); if(!box) return; const lock=L.check
   box.hidden=!lock; document.body.classList.toggle('space-locked', lock);
   const w=$('spaceLockWhy'); if(w){ const k=L.busy ? 'checking' : L.why==='none' || L.why==='nokey' ? '' : L.why; w.hidden=!k; w.textContent=k ? t('space.lic.why.'+(['offline','unknown','revoked','ended','busy','clock','hours','renew','server','checking','soon','released','form'].includes(k) ? k : 'server')) : ''; }
   const go=$('spaceLockGo'); if(go) go.disabled=L.busy;
-  const m=$('spaceLicMark'); if(m){ const p=L.ok && L.p, K=p && kindOf(p.t), txt=!p ? '' : K && K.demo ? t('space.lic.demoMark') : p.n; m.hidden=!txt; m.textContent=txt||''; } }
+  const m=$('spaceLicMark'); if(m){ const p=L.ok && L.p, K=p && kindOf(p.t), txt=!p ? '' : K && K.demo ? t('space.lic.demoMark') : p.n; m.hidden=!txt; m.textContent=txt||''; }
+  { const b=$('spaceOpsBtn'); if(b) b.hidden=!(L.ok && L.p && kindOf(L.p.t) && kindOf(L.p.t).demo); } }   // SPACE-39: the visible settings button on a demo (test) key only
 async function tryKey(){ const inp=$('spaceLockKey'), k=keyNorm(inp && inp.value); if(!k){ L.why='form'; render(); return; }
   if(k!==S.key){ S.key=k; S.ticket=''; S.runMin=0; save(); }
   const why=await activate(true); setOk(!why, why); }

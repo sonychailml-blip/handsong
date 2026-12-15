@@ -39,7 +39,7 @@ export async function checkCtl(ok){ const $=id=>document.getElementById(id), D0=
     await until(()=>sceneRoom()===other, 15000);
     ok('good commands done through the panel\'s doors: '+JSON.stringify({ room:sceneRoom(), demo:demoEnabled(), applied:after.applied-before.applied }), sceneRoom()===other && demoEnabled()===!demo0 && after.applied-before.applied===2);
     ok('CONTROL: a timbre the stand has not and a command outside the law refused, the stale one never done: '+JSON.stringify({ refused:after.refused-before.refused, done:after.done }), after.refused-before.refused===2 && after.done===4);
-    ok('the room is remembered for the next opening: '+localStorage.getItem(ROOM_STAND_KEY), localStorage.getItem(ROOM_STAND_KEY)===other);
+    ok('the room is NOT kept for the next opening (SPACE-39: a random room each time): '+localStorage.getItem(ROOM_STAND_KEY), localStorage.getItem(ROOM_STAND_KEY)==null);
     ok('a phone watching: the stand asks every few seconds', after.watch===true && CTL.watchMs<=3000);
     answer=()=>({ ok:true, now:Date.now(), watch:false, cmds:[] }); for(let i=0, r=null;i<50 && !r;i++){ r=await controlPull(); if(!r) await wait(100); }
     const last=sent[sent.length-1]; ok('its next ask hands in the snapshot with the done mark', last && last.snap && last.snap.done===4 && last.done===4);
