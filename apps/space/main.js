@@ -8,6 +8,7 @@ import './startbg.js';   // SPACE-18 step 5: the look's light behind the start c
 import './drift.js';   // SPACE-21: every burn-in drift on one clock
 import './autostart.js';   // SPACE-22: ?autostart + a browser that allows sound → Begin by itself
 import { boot } from '../../core/legacy-ui/boot.js';
+import { nsKey } from '../../core/storens.js';   // SPACE-40: the panel's «players at once» (ops.js OPS_PLAYERS_KEY), read before boot
 import { shellDoors, setFaceHook } from '../../core/legacy-ui/ui.js';
 import { sceneRoomAdd, setBackground, backgroundOf, sceneInfo, scenePausing, sceneRoom, sceneLevel, sceneRest, sceneFlyPick, sceneFlyAt, sceneFlyLand } from './scene/host.js';
 import { hooks } from '../../core/hooks.js';
@@ -61,7 +62,7 @@ stillWire(()=>{ if(backgroundOf()!=='forest') return 'other'; const I=sceneInfo(
 const Q=new URLSearchParams(location.search), probeQ=Q.has('probe');
 setOwnPerHand(true);   // SPACE-17: each hand its own voices (CORE-36)
 if(new URLSearchParams(location.search).has('still')) document.documentElement.classList.add('space-still');   // SPACE-38: ?still — nothing drifts (a speed test on the real screen)
-const HANDS_MAX=new URLSearchParams(location.search).get('hands')==='2' ? 2 : 4;   // SPACE-38: ?hands=2 — one player only, no search for a 3rd and 4th hand (a speed test)
+const HANDS_MAX=new URLSearchParams(location.search).get('hands')==='2' || (()=>{ try{ return localStorage.getItem(nsKey('handsong.standPlayers'))==='1'; }catch(e){ return false; } })() ? 2 : 4;   // SPACE-38: ?hands=2 (a speed test); SPACE-40: the panel's «one person» — no search for a 3rd and 4th hand
 boot({ profile:'profile.space', maxHands:HANDS_MAX, afterDraw:()=>calTick(),   // SPACE-17: up to four hands play (CORE-36)
   frameFilter:(res, tA)=>handOrder(demoFilter(playerFilter(res, video.videoWidth && video.videoHeight ? video.videoWidth/video.videoHeight : 16/9), tA), tA),   // SPACE-3: only the player in front plays; SPACE-4: the demo play while nobody is there; SPACE-15: the first hand plays
   detectPause:()=>scenePausing() || sleepOn(),   // SPACE-28: nothing detected while the stand sleeps; CORE-12: no camera frame is taken while a room builds (NIGHT-3 stage 5 part 2)

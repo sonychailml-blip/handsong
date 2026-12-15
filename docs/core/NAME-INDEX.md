@@ -1227,7 +1227,7 @@ NIGHT-11 — ONE NOTICE LINE for what needs a tap now: the sound stopped by the 
 
 ## apps/space/ops.js
 SPACE-9 — THE OPERATOR'S PANEL.
-- const (8): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `opsOpen`, `opsRefresh`, `opsOnClose`, `opsDbg`
+- const (10): `OPS_TABS`, `OPS`, `opsFlag`, `opsFlagSet`, `OPS_PLAYERS_KEY`, `opsPlayers`, `opsOpen`, `opsRefresh`, `opsOnClose`, `opsDbg`
 - fn (5): `opsShow`, `opsTab`, `opsSpan`, `opsState`, `opsWire`
 
 ## apps/space/persist.js
@@ -3165,7 +3165,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_645 modules, 5193 exported names._
+_645 modules, 5195 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 
@@ -3198,3 +3198,5 @@ NIGHT-16 (2026-11-17): the Lightweight switch `#nightLightTg` deleted (Light is 
 
 
 RAIN-9 (2026-11-19): `apps/night/rooms/rain/pure/carsprites.js` moved to `archive/rain-cars-baked-RAIN8/` (not loaded) with its exports `CARS`, `BAKED_OF`, `cellOf`, `cellRC`, `CELLS`, `viewDir`, `viewAxes`, `boxOf`, `frameOf`, `binsOf`, `seenOf` (RAIN-8's baked car trial; the founder chose the cinematic cars); the rain room's probe hook `carsDbg` and uniforms `uCars`, `uCarMode`, `uCrown` deleted (one sway map `uTree`); `tools/rain-cars-bake.mjs` and `tools/design/rain/cars/` moved to the same archive folder; the data row «RAIN-8 cars (app)» and `tools/rain-snap.mjs --rain8` deleted; the musician's `BUSKER` and LIFE_F kind 29 moved to `archive/rain-busker-RAIN7-9.js`.
+
+SPACE-39 (2026-12-16): `roomKeep` (`apps/space/roomswitch.js`) deleted — the stand no longer keeps the room; the key `handsong.space.standRoom` is dropped at start.

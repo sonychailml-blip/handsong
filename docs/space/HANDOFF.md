@@ -75,18 +75,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   `node tools/space-clips/check.mjs`). ⛳ Space's CSP `connect-src 'self' https:` (the founder's decision; static check 16 holds Space to
   its own line, Full/Night/Light unchanged; the runner's CSP control uses an http host for Space).
 - `SPACE-30` (2026-12-09): looked after from afar (`remote.js`, `/api/status`, Upstash) — moved word for word to `archive/HANDOFF-history.md` («SPACE-30 record, moved at SPACE-39»).
-- `SPACE-31` (2026-12-11, the founder: «hide the open version; personal links to see who really looked; one stand, one computer, one key»):
-  **licence keys**. The stand opens only with a key (`ABCD-EFGH-JKMN`): a personal link `?k=` (taken and wiped from the address) or typed on
-  the LOCK CARD (`#spaceLock`, over the start card; «Start the stand» and `?autostart` wait for it). The first start asks `/api/licence` (root
-  `api/licence.mjs`, Space project only, Upstash) and keeps a signed TICKET (ECDSA P-256; private key only in Vercel env `SPACE_TICKET_KEY`,
-  public half `apps/space/pure/lickey.js`): ≤ 30 days offline, renewed quietly online once a day, a clock put back or > 720 h offline locks at
-  the next waiting moment. Kinds: demo 14 days / 3 computers / «Demo» mark; pilot 30, year 365, event 3 — one computer, the firm's name small
-  bottom-left (`#spaceLicMark`, drifting). Panel → Report → Licence: the key, «Free this computer» (once a month), «Enter another key». The
-  founder's page `apps/space/admin.html` (password env `SPACE_ADMIN_PASSWORD` — the founder sets it): make a key + its link, see opens,
-  computers, plays with a hand and minutes; +30 days, unbind, switch off/on (`docs/space/KEYS.ru.md`). Sent: key, a random device number, a
-  system word, play minutes (rule #33 exception, the founder's decision). Laws `apps/space/pure/licence.js` (data row «SPACE licence laws
-  (app)»); the server keeps its own copy, proved equal by `node tools/space-licence-check.mjs`. The checks open the stand with a TEST key
-  (`tools/space-licence/`: the runners serve its public half as lickey.js and seed a test ticket). Site: SITE-18.
+- `SPACE-31` (2026-12-11): licence keys (lock card, `/api/licence`, signed tickets, kinds demo/pilot/year/event, the keys page; checks use the TEST key `tools/space-licence/`) — moved word for word to `archive/HANDOFF-history.md` («SPACE-31 record, moved at SPACE-40»).
 - `SPACE-32` (2026-12-11, the founder: «it must open at high at once; a loading bar if needed»; the panel's language list unreadable):
   **the stand opens at its quality**. (1) `guard.js` drops ONCE (mark `handsong.space.qualityReset`) a Light stored before SPACE-25 — a weak
   GPU's first visit (PERF-4) had stored it by itself, so the founder's HD 4000 stand opened at «Low»; a choice made after it stays.
@@ -139,3 +128,6 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
 - `SPACE-39` (2026-12-16, the founder: «a visible settings button in the test version»; «Space always opens the rain»): `?still` proved the drift
   costs on the real screen. **Settings button** top-left (`#spaceOpsBtn`, «Only in the test version»; a demo key only — `licence.js`; one tap → PIN → panel).
   **Random room at every opening**: the kept room (SPACE-33) removed, its key dropped. Details: WORK-LOG.
+- `SPACE-40` (2026-12-16, the founder: «do as you propose»): **the room and the 2D canvas hold still** (no drift, no 3 % scale; the start light too) —
+  a moved full-screen canvas costs frames on the real screen; logo, bars, card, words keep drifting. **Players at once** (Players page: One person / Two
+  people, default two; `ops.js OPS_PLAYERS_KEY`, read by `main.js` before boot → `maxHands` 2 or 4; a change restarts the stand when the panel closes). Not on the phone. Details: WORK-LOG.

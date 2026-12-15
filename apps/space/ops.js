@@ -25,6 +25,7 @@ import { remoteSettings, remoteSet, remoteCounts, remotePage, remoteOnChange } f
 import { licInfo, licRelease, licForget } from './licence.js';   // SPACE-31: the stand's licence
 import { controlSettings, controlSet, controlNewKey, controlCounts, controlOnChange } from './control.js';   // SPACE-33: run from a phone
 import { prepOffline } from './prep.js';   // SPACE-33: ready without the internet
+import { updateTake } from './update.js';   // SPACE-40: the restart after «players at once» changed
 
 export const OPS_TABS=Object.freeze(['now', 'stand', 'sound', 'guests', 'hands', 'report']);
 export const OPS=Object.freeze({ idleMs:60000, sureMs:4000, tickMs:2000, keys:Object.freeze({ demo:'handsong.standDemo', lesson:'handsong.standLesson', short:'handsong.standShort', rotate:'handsong.standRotate' }) });
@@ -34,6 +35,10 @@ const save=(k,v)=>{ try{ localStorage.setItem(nsKey(k), v); }catch(e){} };
 /* a stored switch ('1' / '0'), else its default */
 export const opsFlag=(name, def)=>{ const v=load(OPS.keys[name]); return v==='1' ? true : v==='0' ? false : !!def; };
 export const opsFlagSet=(name, v)=>save(OPS.keys[name], v ? '1' : '0');
+/* SPACE-40: players at once — 1 (two hands) or 2 (four hands, the default); read by main.js before boot, so a change restarts the page when the panel closes */
+export const OPS_PLAYERS_KEY='handsong.standPlayers';
+export const opsPlayers=()=>load(OPS_PLAYERS_KEY)==='1' ? 1 : 2;
+const PLAYERS_RUN=opsPlayers();
 let A=null, idleT=0, tickT=0, open=false, opened=0, bad=false, sure=0, tab='now', pinMsg='', ping=null;
 export const opsOpen=()=>open;
 /* SPACE-33: a command from the phone changed something: the open panel shows it */
@@ -68,6 +73,7 @@ function render(){ if(!open || !A) return;
   seg($('spaceOpsBed'), A.beds(), A.bed(), A.setBed); tg('spaceOpsNotes', A.notesStay());
   seg($('spaceOpsEq'), eqPresets(), eqPresetOf(eqNow()), id=>eqSet(EQ.presets[id])); eqRender();   // SPACE-23: the room's sound
   { const b=$('spaceOpsFs'), f=A.fs(); b.hidden=!f.can; b.textContent=t(f.on ? 'night.fs.exit' : 'night.fs.enter'); }
+  seg($('spaceOpsPlayers'), [1, 2].map(n=>({ id:String(n), name:t('space.ops.players'+n) })), String(opsPlayers()), id=>save(OPS_PLAYERS_KEY, id)); $('spaceOpsPlayersNote').hidden=opsPlayers()===PLAYERS_RUN;   // SPACE-40
   tg('spaceOpsRotate', A.rotate()); tg('spaceOpsDemo', A.demo()); tg('spaceOpsLesson', A.lesson()); tg('spaceOpsShort', A.short()); $('spaceOpsShort').hidden=!A.lesson();
   $('spaceOpsMusic').value=$('spaceOpsQMusic').value=String(A.music()); $('spaceOpsLang').value=lang;
   { const u=logoOf(), pic=$('spaceOpsLogoPic'); pic.hidden=!u; if(u){ if(pic.getAttribute('src')!==u) pic.setAttribute('src', u); } else pic.removeAttribute('src');
@@ -170,6 +176,7 @@ export function opsWire(api){ A=api; const el=$('spaceOps'); if(!el) return;
   const L=$('langSel'), S=$('spaceOpsLang'); if(L && !S.options.length) for(const o of L.options){ const n=document.createElement('option'); n.value=o.value; n.textContent=o.textContent; S.append(n); }   // the start card's list: one place for the languages
   S.onchange=e=>setLang(e.target.value);
   const flip=(id, get, set)=>{ $(id).onclick=()=>{ set(!get()); render(); }; };
+  CLOSE.push(()=>{ if(opsPlayers()!==PLAYERS_RUN) setTimeout(()=>{ if(!updateTake()) location.reload(); }, 300); });   // SPACE-40: a new number of players restarts the stand
   flip('spaceOpsRotate', A.rotate, A.setRotate); flip('spaceOpsDemo', A.demo, A.setDemo); flip('spaceOpsLesson', A.lesson, A.setLesson); flip('spaceOpsShort', A.short, A.setShort); flip('spaceOpsNotes', A.notesStay, A.setNotesStay);
   $('spaceOpsFs').onclick=()=>{ A.fsToggle().then(render, render); };
   { const tabs=[...document.querySelectorAll('#spaceOpsTabs [role=tab]')];

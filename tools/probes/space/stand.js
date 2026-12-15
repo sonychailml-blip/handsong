@@ -339,21 +339,19 @@ async function checkRest(ok, notes, $){
     ok('the words did not come back after restMs', !standDbg().resting && await until(()=>+getComputedStyle(T).opacity>0.95, 7000));
     standHandsDbg(1); await until(()=>!standWaiting(), 2000); await frames(2);
     ok('the words drift in play: '+anim(), anim()==='none');
-    /* SPACE-21: in play the picture itself drifts — the room and the 2D canvas together (one animation), a touch larger than the screen, the
-       margin above the drift on both axes; the bars and the logo drift too. CONTROL: at scale 1 the drift would show an edge */
-    { const css=e=>e ? getComputedStyle(e) : null, R=css(document.getElementById('scene')), C=css(document.getElementById('canvas')), L=css(document.querySelector('#nightShell .space-logo')), B=css(document.querySelector('#nightShell .night-bars'));
-      const root=getComputedStyle(document.documentElement), sc=parseFloat(root.getPropertyValue('--space-drift-scale')), dx=parseFloat(root.getPropertyValue('--space-drift-x'))/100, dy=parseFloat(root.getPropertyValue('--space-drift-y'))/100;
-      const moving=[['canvas', C], ['scene', R], ['logo', L], ['bars', B]].filter(([, s])=>s).map(([n, s])=>n+':'+s.animationName);
-      ok('in play something holds still: '+moving.join(' '), moving.length>=3 && moving.every(x=>x.endsWith(':space-drift')) && (!R || R.scale===C.scale) && parseFloat(C.scale)===sc);
-      const margin=k=>(k-1)/2;
-      ok('the drift shows an edge: margin '+margin(sc)+' vs '+dx+' × '+dy, margin(sc)>dx && margin(sc)>dy);
-      ok('CONTROL: at scale 1 the edge would be hidden', !(margin(1)>dx));
-      /* one clock: the room and the 2D canvas stand at the same place of the drift; CONTROL: the 2D canvas's drift restarted (as a new canvas
-         would be) is seen apart, and pinned again it rejoins */
-      const at=id=>{ const e=document.getElementById(id), a=e && e.getAnimations().find(x=>x.animationName==='space-drift'); return a ? a.currentTime : null; }, a2=document.getElementById('canvas').getAnimations().find(x=>x.animationName==='space-drift');
-      if(document.getElementById('scene')) ok('the room and the 2D canvas drift apart: '+Math.round(at('scene'))+' / '+Math.round(at('canvas'))+' ms', Math.abs(at('scene')-at('canvas'))<50);
-      a2.startTime=document.timeline.currentTime; const apart=Math.abs(at('canvas')-a2.timeline.currentTime)>1000 || at('canvas')<1000; driftPin();
-      ok('CONTROL: a restarted drift not seen, or not pinned back: '+JSON.stringify({ apart, now:Math.round(at('canvas')) }), apart && Math.abs(at('canvas')-document.timeline.currentTime)<50); }
+    /* SPACE-40: in play the room and the 2D canvas HOLD STILL (no drift, no scale: a moved full-screen canvas costs frames on the real
+       screen); the bars and the logo drift. CONTROL: a drift put back on the 2D canvas is seen. One clock for the small parts: CONTROL: the
+       logo's drift restarted (as a new element would be) is seen apart, and pinned again it rejoins */
+    { const el=id=>document.getElementById(id), still=e=>{ if(!e) return true; const s=getComputedStyle(e); return s.animationName==='none' && (s.scale==='none' || s.scale==='1') && (s.translate==='none' || s.translate==='0px'); };
+      const L=document.querySelector('#nightShell .space-logo'), B=document.querySelector('#nightShell .night-bars'), drifts=e=>!!e && getComputedStyle(e).animationName==='space-drift';
+      ok('the canvases move or the small parts stand: '+JSON.stringify({ canvas:still(el('canvas')), scene:still(el('scene')), logo:drifts(L), bars:drifts(B) }), still(el('canvas')) && still(el('scene')) && drifts(L) && drifts(B));
+      el('canvas').style.animation='space-drift 900s ease-in-out infinite'; const seen=!still(el('canvas')); el('canvas').style.animation='';
+      ok('CONTROL: a drift put back on the 2D canvas not seen', seen && still(el('canvas')));
+      const A=[...document.querySelectorAll('#nightShell .space-logo, #nightShell .night-bars, #nightShell .space-lic-mark')].map(e=>e.getAnimations().find(x=>x.animationName==='space-drift')).filter(Boolean), aL=A[0], aB=A[1];
+      ok('two small parts drifting on one clock: '+A.length+' found, '+(aB ? Math.round(aL.currentTime)+' / '+Math.round(aB.currentTime)+' ms' : ''), A.length>=2 && Math.abs(aL.currentTime-aB.currentTime)<50);
+      if(A.length>=2){
+      aL.startTime=document.timeline.currentTime; const apart=Math.abs(aL.currentTime-aB.currentTime)>1000 || aL.currentTime<1000; driftPin();
+      ok('CONTROL: a restarted drift not seen, or not pinned back: '+JSON.stringify({ apart, now:Math.round(aL.currentTime) }), apart && Math.abs(aL.currentTime-aB.currentTime)<50); } }
     /* SPACE-22: the launcher's start and the once-a-day fresh start — only with ?autostart (this probe page has none: nothing ran); the law:
        after 20 h, 03:00–06:00, 10 quiet minutes, or after 48 h at any hour. CONTROL: a law without the hour would reload at noon */
     { const A=autostartDbg(), Nd=nightlyDbg(), H=3600e3, M=60e3, cases=[[21*H,4,11*M,true],[21*H,4,9*M,false],[21*H,12,30*M,false],[19*H,4,30*M,false],[49*H,14,11*M,true],[49*H,14,5*M,false],[20*H,6,30*M,false]];

@@ -64,7 +64,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   is there it plays at about a third of it); **Room sounds**; **Music answers my notes**; **Notes stay in place**; **Room sound** — As is, Echoing hall (less bass), Harsh sound (softer treble), Small speakers, and three
   sliders Bass / Middle / Treble (it stays on this computer). Every sound of the stand plays at about the same loudness, so a new player's sound
   never jumps.
-- **Players** — **Demo play when nobody is there** (once a minute a drawn hand plays a short tune); **A short lesson for each player** (six
+- **Players** — **Players at once**: One person or Two people (the default; up to four hands); a change restarts the stand when you close the settings; **Demo play when nobody is there** (once a minute a drawn hand plays a short tune); **A short lesson for each player** (six
   steps over the first minute) and **Busy hours** (three steps); **Hands on screen** (fingertips or all points); **Show the full note field**.
 - **Hands** — **Set up** the hand (once per camera), **Camera** (when there are two or more), **Hand travel**, **Effects sensitivity**,
   **Reset hand settings**.
@@ -136,7 +136,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   the screen) starts from each player's own nearest reach, so it works wherever they stand.
 - The stand opens a random room (Forest or Rain) each time it opens; a room chosen in the panel or from the phone stays until the next opening.
 - No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new mood, sound and music, new lesson).
-- Every 10 minutes with nobody there the words fade away for 20 seconds, and they drift a little all the time. This protects
+- Every 10 minutes with nobody there the words fade away for 20 seconds, and they, the logo and the bars drift a little all the time (the room itself stands still — it is always moving anyway). This protects
   the screen from burn-in.
 - Nothing leaves the computer: no picture, no sound, no data about people. The counts are numbers only. Only if you switch them on: a clip
   (no camera image) goes to YOUR storage, and a few numbers about the stand go to Handsong (the two optional sections above). Always: the key check (see «The licence key»).
