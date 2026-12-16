@@ -1,5 +1,5 @@
 /* SPLIT-2 (plan §6): assembles a deployable tree for ONE app. Node builtins only; no bundling: the tree mirrors the repo, so no import is rewritten and only the page moves up to the root.
-     HANDSONG_APP=full|night|light|space|jam node tools/build.mjs [--out DIR] [--probes]
+     HANDSONG_APP=full|night|light|space node tools/build.mjs [--out DIR] [--probes]
    No HANDSONG_APP = failure, never a silent Full (a Vercel project without the variable keeps its old deployment).
    A PREVIEW (VERCEL_ENV=preview, or --probes) keeps `?probe`: the page's probes tag, this app's probe suites, the prints. Production has none of it.
    HANDSONG_EDITION=release writes EDITION='release' into the built copy, which hides the development items of Night's ⓘ card (plan Q3).
@@ -13,8 +13,8 @@ import { renderNightLicences } from './check-licences.mjs';   // NIGHT-15: Night
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), argv=process.argv.slice(2), posix=path.posix;
 const die=s=>{ console.error('[build] FAILED — '+s); process.exit(1); };
-const APPS=['full','night','light','space','jam'], app=process.env.HANDSONG_APP; if(!APPS.includes(app)) die('HANDSONG_APP must be full, night, light, space or jam (Vercel: Settings → Environment Variables)');   // LIGHT-7: + light   // SPACE-5: + space   // JAM-1: + jam (Light's copy: built as Light)
-const LIGHTLIKE=app==='light' || app==='jam';
+const APPS=['full','night','light','space'], app=process.env.HANDSONG_APP; if(!APPS.includes(app)) die('HANDSONG_APP must be full, night, light or space (Vercel: Settings → Environment Variables; LIGHT-33: Jam is part of Light — its project builds light)');   // LIGHT-7: + light   // SPACE-5: + space   // JAM-1: + jam (Light's copy: built as Light)
+const LIGHTLIKE=app==='light';   // LIGHT-33: Jam merged into Light
 /* SPACE-5: Space is built as Night is (its byte copy): the release edition, the «Licences» page, the precache — the same rules on its own folder */
 const NIGHTLIKE=app==='night' || app==='space', inApp=L=>L.map(r=>new RegExp(r.source.split('apps\\/night').join('apps\\/'+app), r.flags));
 const others=APPS.filter(a=>a!==app), other=app==='full' ? 'night' : 'full', i=argv.indexOf('--out'), OUT=path.resolve(ROOT, i>=0 ? argv[i+1] : 'dist');

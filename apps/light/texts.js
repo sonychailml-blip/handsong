@@ -5,21 +5,21 @@ import { DICTS, langsAdd } from '../../core/i18n.js';
 
 const K=['light.title','light.tag','light.play','light.privacy','light.how','light.ok'];   // LIGHT-14: the four old «How to play» lines (before the cards) removed
 const ROWS={
-  en:['Handsong','Play music with your hands, in front of the camera.','Play','Your camera picture never leaves this device. Nothing is sent anywhere.',
+  en:['Handsong','Play music with your hands, in front of the camera.','Play','Your camera picture and the sound Handsong hears never leave this device. Nothing is sent anywhere.',
     'How to play','Got it'],
-  ru:['Handsong','Играйте музыку руками — перед камерой.','Играть','Картинка с камеры не покидает ваше устройство. Ничего не отправляется.',
+  ru:['Handsong','Играйте музыку руками — перед камерой.','Играть','Картинка с камеры и звук, который слышит Handsong, не покидают это устройство. Ничего не отправляется.',
     'Как играть','Понятно'],
-  es:['Handsong','Toca música con las manos, delante de la cámara.','Tocar','La imagen de tu cámara nunca sale de este dispositivo. No se envía nada.',
+  es:['Handsong','Toca música con las manos, delante de la cámara.','Tocar','La imagen de tu cámara y el sonido que oye Handsong nunca salen de este dispositivo. No se envía nada.',
     'Cómo tocar','Entendido'],
-  pt:['Handsong','Toque música com as mãos, diante da câmera.','Tocar','A imagem da sua câmera nunca sai deste dispositivo. Nada é enviado.',
+  pt:['Handsong','Toque música com as mãos, diante da câmera.','Tocar','A imagem da câmera e o som que o Handsong ouve nunca saem deste dispositivo. Nada é enviado.',
     'Como tocar','Entendi'],
-  de:['Handsong','Spiele Musik mit deinen Händen vor der Kamera.','Spielen','Dein Kamerabild verlässt dieses Gerät nie. Es wird nichts gesendet.',
+  de:['Handsong','Spiele Musik mit deinen Händen vor der Kamera.','Spielen','Dein Kamerabild und der Ton, den Handsong hört, verlassen dieses Gerät nie. Es wird nichts gesendet.',
     'So spielst du','Verstanden'],
-  fr:['Handsong','Jouez de la musique avec vos mains, devant la caméra.','Jouer','L’image de votre caméra ne quitte jamais cet appareil. Rien n’est envoyé.',
+  fr:['Handsong','Jouez de la musique avec vos mains, devant la caméra.','Jouer','L’image de votre caméra et le son qu’entend Handsong ne quittent jamais cet appareil. Rien n’est envoyé.',
     'Comment jouer','Compris'],
-  it:['Handsong','Suona musica con le mani, davanti alla fotocamera.','Suona','L’immagine della fotocamera non lascia mai questo dispositivo. Non viene inviato nulla.',
+  it:['Handsong','Suona musica con le mani, davanti alla fotocamera.','Suona','L’immagine della fotocamera e il suono che Handsong sente non lasciano mai questo dispositivo. Non viene inviato nulla.',
     'Come suonare','Capito'],
-  ka:['Handsong','დაუკარით მუსიკა ხელებით, კამერის წინ.','დაკვრა','კამერის გამოსახულება ამ მოწყობილობას არასდროს ტოვებს. არაფერი იგზავნება.',
+  ka:['Handsong','დაუკარით მუსიკა ხელებით, კამერის წინ.','დაკვრა','კამერის გამოსახულება და ხმა, რომელსაც Handsong ისმენს, ამ მოწყობილობას არასდროს ტოვებს. არაფერი იგზავნება.',
     'როგორ დავუკრათ','გასაგებია'],
 };
 /* LIGHT-3b: the controls and their menus */
@@ -181,7 +181,19 @@ const ROWS12={
   it:['A destra più forte, a sinistra più piano','A sinistra più forte, a destra più piano','Tieni una nota e muovi la mano di lato','Più lontano, più eco','Tieni una nota, avvicina e allontana la mano','Mano sinistra: gli effetti','Mano destra: gli effetti','Pollice e indice insieme, poi in su: il delay','Prova le altre dita','Vibrato, tremolo, brillantezza: su o giù','Togli le mani dall’inquadratura','Appariranno le impostazioni','Le impostazioni','Tocca lo schermo per finire','Avanti','Tonalità e intonazione','Scala','Il suono','Cosa fa ogni mano','Cambia fotocamera','Sensibilità','Registra un video'],
   ka:['მარჯვნივ — ხმამაღლა, მარცხნივ — ჩუმად','მარცხნივ — ხმამაღლა, მარჯვნივ — ჩუმად','შეაჩერეთ ნოტა და ამოძრავეთ ხელი გვერდებზე','კამერისგან შორს — მეტი ექო','შეაჩერეთ ნოტა, მიაახლოეთ და დააშორეთ ხელი','მარცხენა ხელი — ეფექტები','მარჯვენა ხელი — ეფექტები','ცერი და საჩვენებელი ერთად, მერე ზევით: დილეი','სცადეთ სხვა თითებიც','ვიბრატო, ტრემოლო, სიკაშკაშე: ზევით ან ქვევით','გაიყვანეთ ხელები კადრიდან','გამოჩნდება პარამეტრები','ეს პარამეტრებია','შეეხეთ ეკრანს დასასრულებლად','შემდეგ','ტონალობა და წყობა','კილო','ხმა','რას აკეთებს თითო ხელი','კამერის შეცვლა','მგრძნობელობა','ვიდეოს ჩაწერა'],
 };
-const PARTS=[[K,ROWS],[K2,ROWS2],[K3,ROWS3],[K4,ROWS4],[K5,ROWS5],[K6,ROWS6],[K7,ROWS7],[K8,ROWS8],[K9,ROWS9],[K10,ROWS10],[K11,ROWS11],[K12,ROWS12]];
+/* LIGHT-33: the door to playing along with music (Jam's listening, merged into Light): the controls' button and the start card's */
+const K13=['light.jam'];
+const ROWS13={
+  en:['Play along with music'],
+  ru:['Играть под музыку'],
+  es:['Tocar con música'],
+  pt:['Tocar com música'],
+  de:['Zur Musik spielen'],
+  fr:['Jouer sur de la musique'],
+  it:['Suonare con la musica'],
+  ka:['მუსიკასთან ერთად დაკვრა']
+};
+const PARTS=[[K,ROWS],[K2,ROWS2],[K3,ROWS3],[K4,ROWS4],[K5,ROWS5],[K6,ROWS6],[K7,ROWS7],[K8,ROWS8],[K9,ROWS9],[K10,ROWS10],[K11,ROWS11],[K12,ROWS12],[K13,ROWS13]];
 export const LIGHT_TEXTS=Object.freeze(Object.fromEntries(Object.keys(ROWS).map(lang=>{
   for(const [keys,rows] of PARTS) if(!rows[lang] || rows[lang].length!==keys.length) throw new Error('[light] texts: '+lang+' is incomplete');
   return [lang, Object.freeze(Object.assign({}, ...PARTS.map(([keys,rows])=>Object.fromEntries(keys.map((k,i)=>[k, rows[lang][i]])))))]; })));

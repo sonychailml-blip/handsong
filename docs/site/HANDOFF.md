@@ -71,6 +71,11 @@ Vercel → Add New Project → this repository:
   browser's controls under reduced motion. Loops `apps/site/video/play-{hero,fx,theremin,hold}.mp4` (12 s, cut from our published clips) +
   posters, link picture `img/play-og.jpg` (= Light's og.jpg); register «site-play-loops». The guide's «first start» now describes the
   in-play lesson (LIGHT-32), not the old cards. Checks: site-check (captures `tools/.out/site-21/`), licences, static, data PASS.
+- `SITE-25` (2026-12-16, LIGHT-33; the founder: «remove the Jam card, describe all of Jam in Light's card and page»): the home has four cards;
+  Handsong's card names playing along; /play/ gains «Play along with any song» (`#along`, Jam's teal, three steps, Jam's five chapters with Jam's
+  screens re-taken from Light `?jam`, three tiles), and its title, lead, privacy, «at a glance» and six questions (one: «Where did Handsong Jam go?»).
+  `/jam/`, `/ru/jam/` → `/play/#along` (`apps/site/vercel.json`); the old page, `jam-card.*`, `jam-og.jpg` and `tools/site/jam*.mjs` archived. The
+  card picture `light-card.*` re-taken (the start shows the teal button). site-check PASS.
 - `SITE-24` (2026-12-15, the founder: «a page on the site too»): Jam's page `/jam/` and `/ru/jam/` in /play/'s look with Jam's teal (`.jm` in
   `play.css`): hero, three steps, numbers, five chapters with Jam's real screens (what it hears, the chord glow, the Help, a tab or a microphone,
   the lesson), «And all of Handsong», privacy, questions, a closing band. Texts `tools/site/jam.mjs`, renderer `tools/site/jam-pages.mjs`;

@@ -144,3 +144,5 @@ Tree hashes before and after: apps/jam 110fbb7af2db4b50 (unchanged: the default 
   variant 512 rounded + maskable, `sheet.png` at 256 and home-screen 96 px); `--variant <name>` writes the chosen one into `apps/jam/icons/`.
 - With SITE-24 (Jam's page on handsong.app; `docs/site/WORK-LOG.md`).
 
+# CLOSED at LIGHT-33 (2026-12-16): Jam merged into Light — the record is in `docs/light/WORK-LOG.md`.
+Tree hashes: core 5e0a0d4c327effbe → b2239dbb153fad5a (CORE-39: `core/engine/surface.js` only) · apps/light eb45619885105c52 → 0e63f269b74589a1 · apps/site 45640faf2f6bad29 → 53bf17104a332d00 · apps/jam 110fbb7af2db4b50 → archived · full 0148bb454440c3e3, night 01e48ab7b26a947a, space 2d3b7c3edba502a4 unchanged.

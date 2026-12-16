@@ -17,7 +17,7 @@ export function playPage(H){
   const S=l=>PLAY_SITE[l], p=(l,pg)=>pathOf(l,pg);
   const h1=a=>`${esc(a[0])}<i>${esc(a[1])}</i>`;
   const extra='<link rel="stylesheet" href="/space.css">\n<link rel="stylesheet" href="/play.css">\n<script defer src="/space.js"></script>';
-  const shot=(l,name,alt,lazy=true)=>`<picture><source type="image/webp" srcset="/img/guide/${l}-${name}.webp"><img src="/img/guide/${l}-${name}.jpg" alt="${esc(alt)}" width="960" height="540" decoding="async"${lazy?' loading="lazy"':''}></picture>`;
+  const shot=(l,name,alt,lazy=true,dir='guide')=>`<picture><source type="image/webp" srcset="/img/${dir}/${l}-${name}.webp"><img src="/img/${dir}/${l}-${name}.jpg" alt="${esc(alt)}" width="960" height="540" decoding="async"${lazy?' loading="lazy"':''}></picture>`;
   /* a muted loop: controls stay for a page without the script (space.js takes them away and plays it while seen) */
   const loop=(l,name,alt,w=960,h=540,eager=false)=>{ const X=S(l).hero;
     return `<video src="/video/play-${name}.mp4" poster="/video/play-${name}-poster.jpg" width="${w}" height="${h}" muted loop playsinline controls preload="${eager?'metadata':'none'}" data-loop aria-label="${esc(alt)}" title="${esc(alt)}"></video>
@@ -25,7 +25,8 @@ export function playPage(H){
   const icon=k=>({
     hand:'<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M17 26V12a2.5 2.5 0 0 1 5 0v11M22 23V9a2.5 2.5 0 0 1 5 0v14M27 23V11a2.5 2.5 0 0 1 5 0v14M32 25v-8a2.5 2.5 0 0 1 5 0v13c0 8-5 13-12 13-5 0-8-2-11-6l-5-7a2.5 2.5 0 0 1 4-3l3 3"/></svg>',
     pinch:'<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M14 30c-2-6 0-14 7-17 4-2 9-1 11 2M21 13v13M28 14l-2 12M13 31c3 6 8 9 14 9 7 0 11-5 11-12v-4"/><circle cx="26.5" cy="27" r="3.4"/><path d="M33 9l2-3M37 13l3-1M36 5.5l1.5 1.5"/></svg>',
-    open:'<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="7" y="10" width="34" height="23" rx="3"/><path d="M18 40h12M24 33v7"/><circle cx="24" cy="21.5" r="3"/></svg>' })[k];
+    open:'<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="7" y="10" width="34" height="23" rx="3"/><path d="M18 40h12M24 33v7"/><circle cx="24" cy="21.5" r="3"/></svg>',
+    ear:'<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M17 19a9 9 0 0 1 18 0c0 4.4-2.7 6.2-4.7 8-1.6 1.4-2.2 2.9-2.2 4.7a4.9 4.9 0 0 1-8.8 2.9M22.5 19.5a3.5 3.5 0 0 1 7 0c0 1.8-1.2 2.7-2.5 3.4"/><path d="M11 12.5a14 14 0 0 0 0 14M6.6 9.2a20 20 0 0 0 0 20.6"/></svg>' })[k];   // LIGHT-33: the ear, from Jam's page
   const li=x=>`<li><b>${esc(x[0])}</b> <span>${esc(x[1])}</span></li>`;
 
   function top(l,pg){ const N=S(l).nav, cur=k=>k===pg?' aria-current="page"':'';
@@ -36,15 +37,34 @@ export function playPage(H){
 </div></header>
 `; }
 
-  function chapter(l,c,i){
-    const media= c.video ? `<figure class="pl-media">${loop(l,c.video,c.alt)}</figure>` : `<figure class="pl-media"><a class="pl-zoom plain" href="/img/guide/${l}-${c.shot}.jpg" aria-label="${esc(c.alt)}">${shot(l,c.shot,c.alt)}</a></figure>`;
+  /* LIGHT-33: a chapter of «Play along» (jam) wears Jam's teal and shows Jam's own screens (/img/jam/) */
+  function chapter(l,c,i,jam=false){ const dir= jam ? 'jam' : 'guide';
+    const media= c.video ? `<figure class="pl-media">${loop(l,c.video,c.alt)}</figure>` : `<figure class="pl-media"><a class="pl-zoom plain" href="/img/${dir}/${l}-${c.shot}.jpg" aria-label="${esc(c.alt)}">${shot(l,c.shot,c.alt,true,dir)}</a></figure>`;
     const groups= c.groups ? `<div class="pl-groups">${NL}${c.groups.map(([g,xs])=>`<div class="pl-group"><span class="sp-label">${esc(g)}</span><ul class="pl-chips">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(NL)}${NL}</div>` : '';
     const fxs= c.fxs ? `<ul class="pl-fx">${NL}${c.fxs.map(([k,f,n,s])=>`<li class="pl-${k}"><i aria-hidden="true"></i><b>${esc(n)}</b><span>${esc(f)} · ${esc(s)}</span></li>`).join(NL)}${NL}</ul>` : '';
-    return `<section id="${c.id}" class="sp-hsec pl-ch"><div class="wrap sp-hgrid sp-hgrid-shot${i%2?' pl-flip':''}">
+    return `<section id="${c.id}" class="sp-hsec pl-ch${jam?' jm':''}"><div class="wrap sp-hgrid sp-hgrid-shot${i%2?' pl-flip':''}">
 <div class="sp-htext rv"><span class="sp-kicker">${esc(c.kicker)}</span><h2 class="sp-h2">${esc(c.h)}</h2>
 ${(c.p||[]).map(x=>`<p class="sp-body">${esc(x)}</p>`).join(NL)}${c.li ? `${NL}<ul class="sp-list">${NL}${c.li.map(li).join(NL)}${NL}</ul>` : ''}${fxs ? NL+fxs : ''}${groups ? NL+groups : ''}${(c.after||[]).map(x=>`${NL}<p class="sp-soft">${esc(x)}</p>`).join('')}${c.more ? `${NL}<div class="btns"><a class="btn btn-ghost sp-ghost" href="${p(l,'guide')}#${c.more[1].split('#')[1]}">${esc(c.more[0])}</a></div>` : ''}
 </div>
 <div class="rv pl-side">${media}</div>
+</div></section>`; }
+
+  /* LIGHT-33 (Jam merged into Light): «Play along with any song» — its intro, three steps, Jam's chapters and three tiles, in Jam's teal */
+  function along(l){ const A=S(l).along;
+    return `<section id="along" class="sp-sec pl-steps-sec jm"><div class="wrap">
+<p class="sp-kicker sp-center rv">${esc(A.kicker)}</p>
+<h2 class="sp-h2 sp-center rv">${esc(A.h)}</h2>
+<p class="sp-lead sp-center rv">${esc(A.lead)}</p>
+<ol class="sp-steps">
+${A.steps.map(([h,s],i)=>`<li class="sp-step rv"><span class="sp-step-n">${i+1}</span><span class="sp-step-ic">${icon(['open','ear','pinch'][i])}</span><h3 class="sp-h3">${esc(h)}</h3><p class="sp-soft">${esc(s)}</p></li>`).join(NL)}
+</ol>
+<div class="btns sp-hero-btns pl-along-go rv"><a class="btn btn-l sp-btn" href="${LINKS.jam}">${esc(A.go)}</a></div>
+</div></section>
+${A.ch.map((c,i)=>chapter(l,c,i,true)).join(NL)}
+<section class="sp-sec jm"><div class="wrap">
+<div class="sp-tiles pl-tiles-3">
+${A.more.map(([h,s])=>`<div class="sp-tile rv"><h3 class="sp-h3">${esc(h)}</h3><p class="sp-soft">${esc(s)}</p></div>`).join(NL)}
+</div>
 </div></section>`; }
 
   function page(l){ const X=S(l), Hh=X.hero, ids=playSongIds();
@@ -72,7 +92,7 @@ ${nums.map(([n,s])=>`<li class="rv"><b data-count="${n}">${n}</b><span>${esc(s)}
 <section id="features" class="sp-sec pl-toc-sec"><div class="wrap">
 <h2 class="sp-h2 rv">${esc(X.tocH)}</h2>
 <nav class="pl-toc rv" aria-label="${esc(X.tocH)}"><ol>
-${[...X.ch.map(c=>[c.id,c.h]), ['more',X.moreH], ['songs',X.songsH], ['clip',X.clipH], ['anywhere',X.anyH], ['glance',X.glanceH]].map(([id,t])=>`<li><a href="#${id}">${esc(t)}</a></li>`).join(NL)}
+${[...X.ch.map(c=>[c.id,c.h]), ['more',X.moreH], ['along',X.along.h], ['songs',X.songsH], ['clip',X.clipH], ['anywhere',X.anyH], ['glance',X.glanceH]].map(([id,t])=>`<li><a href="#${id}">${esc(t)}</a></li>`).join(NL)}
 </ol></nav>
 </div></section>
 ${X.ch.map((c,i)=>chapter(l,c,i)).join(NL)}
@@ -82,6 +102,7 @@ ${X.ch.map((c,i)=>chapter(l,c,i)).join(NL)}
 ${X.more.map(([h,s])=>`<div class="sp-tile rv"><h3 class="sp-h3">${esc(h)}</h3><p class="sp-soft">${esc(s)}</p></div>`).join(NL)}
 </div>
 </div></section>
+${along(l)}
 <section id="songs" class="sp-sec"><div class="wrap sp-hgrid sp-hgrid-shot">
 <div class="sp-htext rv"><h2 class="sp-h2">${esc(X.songsH)}</h2><p class="sp-body">${esc(X.songsP)}</p>
 <ul class="sp-list">

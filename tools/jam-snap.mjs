@@ -25,9 +25,9 @@ let bad=0; const say=(ok, s)=>{ if(!ok) bad++; console.log(`[jam-snap] ${ok ? 'o
 const until=async (p, fn, arg, ms)=>{ const t0=Date.now(); while(Date.now()-t0<ms){ if(await p.evaluate(fn, arg).catch(()=>false)) return true; await new Promise(r=>setTimeout(r,200)); } return false; };
 /* JAM-2: C major, the C chord glowing; a hand drawn on E (in the chord) and one on D (not) — nothing sounds (boot's lightHandsShownDbg) */
 async function glowShots(p, name, shot){
-  await p.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).applyHeard(0, 'major'); const D=await import('/apps/jam/draw.js'); D.setLightGlow(new Set([0,4,7])); D.setLightDim([1,5,8]); });   // JAM-3: the Help's avoid notes over C dimmed
+  await p.evaluate(async ()=>{ (await import('/apps/light/controls.js')).applyHeard(0, 'major'); const D=await import('/apps/light/draw.js'); D.setLightGlow(new Set([0,4,7])); D.setLightDim([1,5,8]); });   // JAM-3: the Help's avoid notes over C dimmed
   for(const field of ['rect','rows']){
-    const r=await p.evaluate(async field=>{ const Cn=await import('/apps/jam/controls.js'), B=await import('/apps/jam/boot.js'),
+    const r=await p.evaluate(async field=>{ const Cn=await import('/apps/light/controls.js'), B=await import('/apps/light/boot.js'),
         Sc=await import('/core/scales.js'), St=await import('/core/state.js');
       Cn.setField(field); const s=Sc.CUR(), pc=deg=>((Sc.viewKey(s)+Sc.IVX(s)[deg])%12+12)%12, want=[4,2], hands=[];
       if(Sc.rectGrid()){ const RL=Sc.rectLayout(), base=Sc.rectBase(St.rectOctReg('ld')), mid=Math.floor(RL.bands/2)-RL.regBands;
@@ -40,32 +40,32 @@ async function glowShots(p, name, shot){
       B.lightHandsShownDbg(hands, pic); return { rect:Sc.rectGrid(), hands:hands.length }; }, field);
     await p.waitForTimeout(450); await shot(field);
     say(r.hands===2 && r.rect===(field==='rect'), `${name} ${field}: two notes drawn`); }
-  await p.evaluate(async ()=>{ (await import('/apps/jam/boot.js')).lightHandsShownDbg(null); });
+  await p.evaluate(async ()=>{ (await import('/apps/light/boot.js')).lightHandsShownDbg(null); });
 }
 try{
   for(const [name, vp] of [['laptop', { width:1280, height:800 }], ['phone', { width:390, height:844 }]]){
     const ctx=await browser.newContext({ viewport:vp, deviceScaleFactor: name==='phone' ? 2 : 1, locale: name==='phone' ? 'ru-RU' : 'en-US' });   // both languages seen await ctx.grantPermissions(['camera','microphone'], { origin });
     const p=await ctx.newPage(); const shot=async s=>{ await p.screenshot({ path:path.join(OUT, `${GLOW ? 'glow' : 'snap'}-${name}-${s}.png`) }); };
-    await p.goto(origin+'/apps/jam/index.html'); await p.waitForSelector('#startBtn', { state:'visible', timeout:60e3 }); await p.waitForTimeout(800); await shot('1-start');
+    await p.goto(origin+'/apps/light/index.html?jam'); await p.waitForSelector('#startBtn', { state:'visible', timeout:60e3 }); await p.waitForTimeout(800); await shot('1-start');
     await p.click('#startBtn');
-    say(await until(p, async ()=>{ const B=await import('/apps/jam/boot.js'); return B.lightStarted(); }, null, 120e3), `${name}: started`);
-    await p.evaluate(async ()=>{ (await import('/apps/jam/learn.js')).learnEnd(); localStorage.setItem('handsong.jam.jamLearn','1'); });   // the first start's lesson (the card waits for its end); JAM-8: Part 3 shown at the end only
+    say(await until(p, async ()=>{ const B=await import('/apps/light/boot.js'); return B.lightStarted(); }, null, 120e3), `${name}: started`);
+    await p.evaluate(async ()=>{ (await import('/apps/light/learn.js')).learnEnd(); localStorage.setItem('handsong.light.jamLearn','1'); });   // the first start's lesson (the card waits for its end); JAM-8: Part 3 shown at the end only
     say(await until(p, ()=>!document.getElementById('jamAsk').hidden, null, 15e3), `${name}: the card asks what to listen to`); await p.waitForTimeout(300); await shot('2-ask');
     if(GLOW){ await p.click('#jamAskLater'); await glowShots(p, name, shot); await ctx.close(); continue; }
     await p.click('#jamAskMic');
-    const mic=await until(p, async ()=>{ const L=await import('/apps/jam/listen.js'); return L.listenKind()==='mic' && L.listenLevel()>-100; }, null, 15e3);
-    const lv=await p.evaluate(async ()=>{ const L=await import('/apps/jam/listen.js'); return { kind:L.listenKind(), level:Math.round(L.listenLevel()), err:L.listenError() }; });
+    const mic=await until(p, async ()=>{ const L=await import('/apps/light/listen.js'); return L.listenKind()==='mic' && L.listenLevel()>-100; }, null, 15e3);
+    const lv=await p.evaluate(async ()=>{ const L=await import('/apps/light/listen.js'); return { kind:L.listenKind(), level:Math.round(L.listenLevel()), err:L.listenError() }; });
     say(mic, `${name}: the fake microphone opened and heard (${JSON.stringify(lv)})`); await p.waitForTimeout(1200); await shot('3-mic');
-    const r=await p.evaluate(async ()=>{ const L=await import('/apps/jam/listen.js'), F=await import('/tools/probes/jam/listen.js'); L.listenStop(); L.listenResetDbg(); F.feed(F.C_MAJ, 10); F.feed(F.C_MAJ, 0.6);
-      await new Promise(r=>setTimeout(r, 600)); const S=await import('/core/state.js'), J=await import('/apps/jam/jam.js'); return { key:L.listenState().key, scale:S.scaleId, tonic:S.tonic, pill:J.jamDbg().pill }; });
+    const r=await p.evaluate(async ()=>{ const L=await import('/apps/light/listen.js'), F=await import('/tools/probes/light/listen.js'); L.listenStop(); L.listenResetDbg(); F.feed(F.C_MAJ, 10); F.feed(F.C_MAJ, 0.6);
+      await new Promise(r=>setTimeout(r, 600)); const S=await import('/core/state.js'), J=await import('/apps/light/jam.js'); return { key:L.listenState().key, scale:S.scaleId, tonic:S.tonic, pill:J.jamDbg().pill }; });
     say(r.key && r.key.tonic===0 && !r.key.minor && r.scale==='major-penta' && r.tonic===0, `${name}: C major fed → ${JSON.stringify(r)}`);
     await p.waitForTimeout(300); await shot('4-heard');
-    await p.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).lightControlsOpenDbg('listen'); }); await p.waitForTimeout(500); await shot('5-sheet');
-    await p.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).lightControlsOpenDbg(null); }); await p.waitForTimeout(900); await shot('6-controls');
+    await p.evaluate(async ()=>{ (await import('/apps/light/controls.js')).lightControlsOpenDbg('listen'); }); await p.waitForTimeout(500); await shot('5-sheet');
+    await p.evaluate(async ()=>{ (await import('/apps/light/controls.js')).lightControlsOpenDbg(null); }); await p.waitForTimeout(900); await shot('6-controls');
     /* JAM-8: the lesson's Part 3 over the heard C chord — it passes «Jam is listening» by itself and asks for a glowing note */
-    await p.evaluate(async ()=>{ localStorage.removeItem('handsong.jam.jamLearn'); (await import('/apps/jam/learn.js')).learnBegin('jhear'); });
-    const lz=await until(p, async ()=>{ const D=(await import('/apps/jam/learn.js')).learnDbg(); return D.st && D.st.step==='jglow' && !D.st.ok; }, null, 8e3);
-    const la=await p.evaluate(async ()=>(await import('/apps/jam/learn.js')).learnDbg().a); say(lz && la && !/jam\.learn/.test(la), `${name}: the lesson with music — heard, then «${la}»`); await p.waitForTimeout(400); await shot('7-lesson');
+    await p.evaluate(async ()=>{ localStorage.removeItem('handsong.light.jamLearn'); (await import('/apps/light/learn.js')).learnBegin('jhear'); });
+    const lz=await until(p, async ()=>{ const D=(await import('/apps/light/learn.js')).learnDbg(); return D.st && D.st.step==='jglow' && !D.st.ok; }, null, 8e3);
+    const la=await p.evaluate(async ()=>(await import('/apps/light/learn.js')).learnDbg().a); say(lz && la && !/jam\.learn/.test(la), `${name}: the lesson with music — heard, then «${la}»`); await p.waitForTimeout(400); await shot('7-lesson');
     await ctx.close(); }
 }finally{ await browser.close(); srv.close(); }
 console.log(`[jam-snap] ${bad ? 'NOT A PASS — '+bad+' step(s) failed' : 'PASS'} — captures in tools/.out/${GLOW ? 'jam2' : 'jam1'}/`);

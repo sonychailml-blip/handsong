@@ -22,16 +22,16 @@ const browser=await chromium.launch({ channel:'chrome', headless:true, args:['--
 let bad=0;
 try{
   const ctx=await browser.newContext({ viewport:{ width:1280, height:800 } }), p=await ctx.newPage(), cdp=await ctx.newCDPSession(p);
-  await p.goto(origin+'/apps/jam/index.html'); await p.waitForSelector('#startBtn', { state:'visible', timeout:60e3 });
-  await p.evaluate(()=>{ localStorage.setItem('handsong.jam.jamLearn','1'); }); await p.click('#startBtn');
-  const t0=Date.now(); while(!(await p.evaluate(async ()=>(await import('/apps/jam/boot.js')).lightStarted()).catch(()=>false))){ if(Date.now()-t0>120e3) throw new Error('Jam did not start in 120 s'); await new Promise(r=>setTimeout(r,300)); }
-  await p.evaluate(async ()=>{ (await import('/apps/jam/learn.js')).learnEnd(); const J=await import('/apps/jam/jam.js'); J.jamAskDbg(false); });
+  await p.goto(origin+'/apps/light/index.html?jam'); await p.waitForSelector('#startBtn', { state:'visible', timeout:60e3 });
+  await p.evaluate(()=>{ localStorage.setItem('handsong.light.jamLearn','1'); }); await p.click('#startBtn');
+  const t0=Date.now(); while(!(await p.evaluate(async ()=>(await import('/apps/light/boot.js')).lightStarted()).catch(()=>false))){ if(Date.now()-t0>120e3) throw new Error('Jam did not start in 120 s'); await new Promise(r=>setTimeout(r,300)); }
+  await p.evaluate(async ()=>{ (await import('/apps/light/learn.js')).learnEnd(); const J=await import('/apps/light/jam.js'); J.jamAskDbg(false); });
   /* one phase: frame gaps over SEC seconds, the listening's cost over the same seconds */
   const phase=async listen=>{
-    await p.evaluate(async ([on, glow, worker, rhy])=>{ const L=await import('/apps/jam/listen.js'), J=await import('/apps/jam/jam.js');
+    await p.evaluate(async ([on, glow, worker, rhy])=>{ const L=await import('/apps/light/listen.js'), J=await import('/apps/light/jam.js');
       if(on){ J.jamPrefsDbg({ rhythm: rhy ? 'snap' : 'off', glow:!!glow }); L.listenWorkerSet(!!worker); L.setListenRhythm(!!rhy); if(L.listenKind()!=='mic') await L.listenStart('mic'); } else { L.listenStop(true); L.setListenRhythm(false); } }, [listen, GLOW, WORKER, RHY]);
     await new Promise(r=>setTimeout(r, 2500));
-    return p.evaluate(async ([sec, on])=>{ const L=await import('/apps/jam/listen.js'), V=await import('/core/vision.js'), d0=V.pumpStats().detected; L.listenCostDbg(true); const gaps=[]; let last=performance.now(), end=last+sec*1000;
+    return p.evaluate(async ([sec, on])=>{ const L=await import('/apps/light/listen.js'), V=await import('/core/vision.js'), d0=V.pumpStats().detected; L.listenCostDbg(true); const gaps=[]; let last=performance.now(), end=last+sec*1000;
       await new Promise(res=>{ const f=t=>{ gaps.push(t-last); last=t; if(t<end) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
       const c=L.listenCostDbg(true), q=a=>{ const s=[...a].sort((x,y)=>x-y); return s[Math.min(s.length-1, Math.floor(s.length*0.95))]; };
       return { kind:L.listenKind(), det:+((V.pumpStats().detected-d0)/sec).toFixed(1), path:V.pathInfo().runs, frames:gaps.length, p95:+q(gaps).toFixed(1), max:+Math.max(...gaps).toFixed(1),

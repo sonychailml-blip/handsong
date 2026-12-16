@@ -296,3 +296,49 @@ body.light-learning:not(.light-learn-menu) .light-ctl.on button, body.light-lear
 .light-start{ margin:auto 0; }
 #start.on{ align-items:flex-start; }
 @media (max-height:420px){ .light-start{ max-width:none; } .light-start .light-go, .light-foot{ margin-top:var(--light-gap); } .light-start .light-priv{ max-width:none; margin-top:var(--light-gap-sm); } #start{ padding:var(--light-gap); } }
+
+/* JAM-1 — what Jam hears: the pill at the top in play, the same line under the scale with the controls, the toast, the listening sheet's readout,
+   the card that asks once. The chord's notes glow on the canvas in --jam-cv-chord (draw.js reads it once). */
+:root{
+  --jam-chord:#8fe3d0; --jam-cv-chord:#8fe3d0; --jam-cv-chord-fill:rgba(143,227,208,.16);   /* JAM-2: the glow = a teal frame + this fill */
+  --jam-cv-avoid:rgba(8,7,6,.28);   /* JAM-3: a row the Help marks as slippery against the chord, darker */
+  --jam-toast-ctl:156px;   /* the toast under the key, the scale and Jam's line while the controls show */
+  --jam-dot:7px; --jam-fs-badge:13px; --jam-track-badge:.32em; --jam-pill-max:min(86vw, 440px); --jam-lv-h:4px; --jam-ask-ico:40px;
+}
+.jam-badge{ margin:var(--light-gap-xs) 0 0; font-size:var(--jam-fs-badge); font-weight:var(--light-fw-semi); letter-spacing:var(--jam-track-badge); text-transform:uppercase; color:var(--jam-chord); }
+.jam-pill{ display:flex; align-items:center; gap:var(--light-gap-sm); max-width:var(--jam-pill-max); padding:var(--light-chip-pad); border:none; border-radius:var(--light-r-pill);
+  background:var(--light-glass); box-shadow:var(--light-bars-ring); color:var(--light-ink-dim); font:inherit; font-size:var(--light-fs-msg); cursor:pointer; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.jam-pill > span:nth-child(2){ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.jam-pill.on{ color:var(--light-ink); }
+.jam-pill[hidden]{ display:none; }
+.jam-top{ position:fixed; left:50%; top:max(var(--light-gap), env(safe-area-inset-top)); transform:translateX(-50%); z-index:var(--light-z-ctl); }
+.jam-ear, .jam-ear .svgi, .jam-ear svg{ display:flex; width:var(--light-ico-sm); height:var(--light-ico-sm); flex:none; }
+.jam-dot{ --jam-lv:0; flex:none; width:var(--jam-dot); height:var(--jam-dot); border-radius:var(--light-r-pill); background:var(--jam-chord); opacity:calc(.15 + .85*var(--jam-lv)); }   /* JAM-10: no transition (a fade on every level step kept the glass pill repainting) */
+.jam-pill:not(.on) .jam-dot{ display:none; }
+.jam-dot.jam-beat{ transform:scale(1.6); opacity:1; transition:none; }   /* JAM-6: the beat heard */
+.jam-toast{ position:fixed; left:50%; top:calc(max(var(--light-gap), env(safe-area-inset-top)) + var(--light-rec) + var(--light-gap-sm)); transform:translateX(-50%); z-index:var(--light-z-rec); margin:0;
+  padding:var(--light-chip-pad); border-radius:var(--light-r-pill); background:var(--light-glass-hi); color:var(--light-ink); font-size:var(--light-fs-msg); max-width:var(--jam-pill-max); text-align:center; }
+.jam-toast[hidden]{ display:none; }
+.light-ctl.on ~ .jam-toast{ top:calc(max(var(--light-title-top), env(safe-area-inset-top)) + var(--jam-toast-ctl)); }
+.jam-read{ position:relative; margin:var(--light-gap) 0 0; padding:0 0 var(--light-gap-sm); }
+.jam-read .light-lbl{ margin-top:0; }
+.jam-read-row{ display:flex; justify-content:space-between; gap:var(--light-gap); padding:var(--light-gap-xs) 0; font-size:var(--light-fs-chip); color:var(--light-ink-dim); }
+.jam-read-row b{ color:var(--light-ink); font-weight:var(--light-fw-semi); }
+.jam-read-lv{ --jam-lv:0; display:block; height:var(--jam-lv-h); margin:var(--light-gap-sm) 0 0; border-radius:var(--light-r-pill); background:linear-gradient(90deg, var(--jam-chord) calc(var(--jam-lv)*100%), var(--light-chip) 0); }
+.jam-sw{ display:flex; align-items:center; justify-content:space-between; gap:var(--light-gap); margin:var(--light-gap) 0 0; font-size:var(--light-fs-chip); color:var(--light-ink-dim); }
+.jam-sw .light-seg{ flex:none; min-width:120px; }
+@media (max-width:520px){ .jam-seg4{ display:grid; grid-template-columns:1fr 1fr; } }   /* JAM-3: the Help's four levels, two by two on a phone */
+.jam-ask{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:var(--light-gap-sm); }
+.jam-ask-ico, .jam-ask-ico .svgi, .jam-ask-ico svg{ display:flex; width:var(--jam-ask-ico); height:var(--jam-ask-ico); color:var(--light-ink); }
+.jam-ask-btns{ display:flex; flex-direction:column; align-items:stretch; gap:var(--light-gap-sm); width:100%; margin:var(--light-gap) 0 0; }
+.jam-ask-btns .light-go{ margin:0; padding:var(--light-retry-pad); border:none; border-radius:var(--light-r-pill); background:var(--light-acc); color:var(--light-on-acc); font:inherit; font-weight:var(--light-fw-bold); cursor:pointer; }
+.jam-ask-alt{ padding:var(--light-retry-pad); border:1px solid var(--light-hair); border-radius:var(--light-r-pill); background:none; color:var(--light-ink); font:inherit; cursor:pointer; }
+.jam-ask-later{ padding:var(--light-gap-xs); border:none; background:none; color:var(--light-ink-faint); font:inherit; cursor:pointer; }
+.jam-ask-btns button[hidden]{ display:none; }
+body.light-learning .jam-top, body.light-learning .jam-toast{ visibility:hidden; }
+/* JAM-8: the Listen sheet's door to the lesson with music */
+.light-item.jam-learn-btn{ margin:var(--light-gap-sm) 0 var(--light-gap-xs); text-align:center; color:var(--light-ink); background:var(--light-acc-soft); }
+/* LIGHT-33 — Jam merged into Light: «Play along with music» on the start card and in the controls; while Handsong listens its marks are teal */
+.light-start .light-how-btn.light-jam-btn{ display:inline-flex; align-items:center; justify-content:center; gap:var(--light-gap-sm); color:var(--jam-chord); }
+.jam-pill.on .jam-ear{ color:var(--jam-chord); }
+.jam-pill.on{ outline:1px solid var(--jam-chord); outline-offset:-1px; }

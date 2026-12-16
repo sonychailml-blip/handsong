@@ -3,7 +3,7 @@
 The simplest Handsong: camera picture + note field, solo only, 12-note equal temperament, fixed effect fingers, controls that appear when
 the hands leave, clips with the camera picture in MP4. Code id `light`; address later https://play.handsong.app. Separate from Night (no
 shared UI); built on `core/` like Full and Night. ⛳ Full and Night must not change (the founder): every core need is an opt-in CORE run
-with both apps' full checks.
+with both apps' full checks. Since LIGHT-33 Light holds Jam's listening (loaded when asked).
 
 Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes, steps, open questions), `docs/light/WORK-LOG.md`.
 
@@ -132,6 +132,17 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   whoever saw them is not taught again; leaving half-way — it comes again), and from «How to play» on the start page (it starts playing with the lesson,
   `boot.js lightPlay`). No line in the «Hands» menu (the founder). `cards.js` = only the iPhone's home-screen card. The privacy line (rule #33) moved
   from the last card to the start page's foot. The start scrolls from its top on a low screen. `?learn` / `?learn=2` force it. A probe ends it first.
+
+- `LIGHT-33` (2026-12-16; the founder: «Jam is Light with listening — merge them, nothing of either may disappear»; teal for the mode; old Jam
+  settings not carried; song links must not suffer): Jam's listening is part of Light. «Play along with music» (`light.jam`, 8 languages) on the
+  start card (teal) and under the scale while playing; `?jam` and an address `jam.…` open it after Play. `jamdoor.js` loads `jam.js` (the hearing,
+  worker, Help, rhythm, ahead, clips with the tab's music, the lesson's Part 3, `jamtexts.js`) only when asked — Light's start loads none of it
+  (static check LIGHT-33 + row «LIGHT door to the listening»). The card shows only when asked; the pill only while listening. «Jam» in the texts →
+  «Handsong»; the privacy line names the sound too. `clip.js` takes the tab's music from jam.js (`clipListenSet`). The old app, its probes, icons
+  and site page: `archive/jam-app-before-LIGHT-33/`; `--app jam`, `smoke --jam`, the jam build retired; `profile.jam` pinned, retired. Song
+  links: a `?song=` page loads no listening and opens the song's scale, key and sound (row + a page check). Site: SITE-25. ⚠️ jam.handsong.app:
+  its Vercel project still builds `HANDSONG_APP=jam` — the founder sets `HANDSONG_APP=light` and production branch `light-release` (the token
+  renewal was not allowed to me). Checks: static, data, Light suite 18 rows, Full `--quick`, smoke --build (Light), site-check PASS; Night 68/84 rows by the limit.
 
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared

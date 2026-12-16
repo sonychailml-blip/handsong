@@ -17,21 +17,8 @@ const SURFACE={
   'tools/probes/light/lab.js':['AC'],   // LIGHT-12i: the latency lab in Light (?probe&lab) starts its click in Light's own context
   'tools/probes/light/clip.js':['outputFadeLevel'],
   'tools/probes/light/perhand.js':['routeOfOwner', 'leadAllOff'],   // LIGHT-6b: the per-hand reverb row reads the router   // LIGHT-5: the clip row reads the card's silence   // LIGHT-4: the hand setup row silences its notes   // LIGHT-3: the hands row silences what each run left sounding
-  'tools/probes/jam/hands.js':['leadAllOff'],   // CORE-38 (JAM-1): Jam's rows = Light's rows on Jam's files
-  'tools/probes/jam/calib.js':['leadAllOff'],
-  'tools/probes/jam/timbres.js':['timbreIdx', 'leadAllOff', 'leadHold', 'setFreshLevel', 'setStrikeRamp', 'AC', 'leanInfo'],
-  'tools/probes/jam/feel.js':['leadAllOff'],
-  'tools/probes/jam/lab.js':['AC'],
-  'tools/probes/jam/clip.js':['outputFadeLevel'],
-  'tools/probes/jam/perhand.js':['routeOfOwner', 'leadAllOff'],
   'apps/light/gestures.js':['fxSnapshot', 'FX_GLIDE_KEY', 'fxInstance', 'fxHandRange', 'setTrackRouteOf'],   // LIGHT-3: Light's hands (a cut copy of core's)
-  'apps/jam/boot.js':['initAudio', 'AC', 'setLeadInstr', 'fxSetActive', 'fxChainResplice', 'timbreIdOf', 'timbreIdx', 'FX_FACTORY', 'leadParkTick'],   // CORE-38 (JAM-1): Jam began as a byte copy of Light — the same calls, listed for its own files
-  'apps/jam/clip.js':['createRecordingTap', 'outputFade', 'outputFadeLevel'],
-  'apps/jam/controls.js':['setLeadInstr', 'timbreIdx'],
-  'apps/jam/timbres.js':['timbreInstall', 'setTimbreTrim', 'timbreIdx', 'setFreshLevel', 'setStrikeRamp', 'setLeanPath'],
-  'apps/jam/engine.js':['noteOn', 'noteOff', 'leadAllOff'],
-  'apps/jam/gestures.js':['fxSnapshot', 'FX_GLIDE_KEY', 'fxInstance', 'fxHandRange', 'setTrackRouteOf'],
-  'apps/jam/listen.js':['AC'], 'tools/probes/jam/listen.js':['AC'],   // JAM-1: the music it hears goes into an analyser on the same context (never to the speakers)
+  'apps/light/listen.js':['AC'], 'tools/probes/light/listen.js':['AC'],   // CORE-39 (LIGHT-33): Jam's listening merged into Light — the music it hears goes into an analyser on the same context
   'apps/night/bed.js':['AC', 'engineCtx'],   // CORE-9: the music bed's driver (NIGHT-3 stage 4)
   'apps/night/roomswitch.js':['ambienceOn', 'ambienceInfo'],
   'apps/night/lifecycle.js':['AC'],   // NIGHT-11 part 1: the context resumed after the phone looked away   // CORE-12: the room switch's nature crossfade (NIGHT-3 stage 5 part 2)

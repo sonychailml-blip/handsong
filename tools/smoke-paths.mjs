@@ -21,8 +21,8 @@ import { LICKEY_PATH, testKeyJs, spaceTicketInit } from './space-licence/test-ti
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), CDN_DIR=path.join(ROOT,'tools','.cdn-cache');
 const argv=process.argv.slice(2), out=s=>console.log(s), NO_CONTROL=argv.includes('--no-control');
 /* the tree's entry pages: moved with the layout */
-const PAGES={ full:'apps/full/', night:'apps/night/', light:'apps/light/', space:'apps/space/', jam:'apps/jam/' };   // JAM-1: + Jam (Light's copy: Light's checks)   // LIGHT-2: + the third app   // SPACE-5: + Space (Night's copy: Night's checks)
-const BEGIN={ full:'#startBtn', night:'#nightBegin', light:'#startBtn', space:'#nightBegin', jam:'#startBtn' };
+const PAGES={ full:'apps/full/', night:'apps/night/', light:'apps/light/', space:'apps/space/' };   // JAM-1: + Jam (Light's copy: Light's checks)   // LIGHT-2: + the third app   // SPACE-5: + Space (Night's copy: Night's checks)
+const BEGIN={ full:'#startBtn', night:'#nightBegin', light:'#startBtn', space:'#nightBegin' };
 const nightLike=app=>app==='night' || app==='space';
 const BUILD=argv.includes('--build'), BUILD_DIR=path.join(ROOT,'tools','.build');
 /* NIGHT-7: kind 'deploy' = built exactly as Vercel's production build (VERCEL_ENV=production) */
@@ -79,7 +79,7 @@ async function run(app, dir, prefix, breakWorklet=false, measureOn=true, query='
     if(!seen.some(([u,st])=>/hand_landmarker\.task/.test(u)&&st===200)) miss('the hand model was not loaded');
     if(!seen.some(([u,st])=>/vision_wasm.*\.wasm/.test(u)&&st===200)) miss('the hand model WASM was not loaded');
     const busUrl=urlOf('bus.js'), audioUrl=urlOf('audio.js'), lightBoot=urlOf(app+'/boot.js');
-    if(app==='light' || app==='jam'){   // LIGHT-3: Light's own loop (no shared bus): a detected frame shown as the picture, the canvas drawn, the audio running
+    if(app==='light'){   // LIGHT-3: Light's own loop (no shared bus): a detected frame shown as the picture, the canvas drawn, the audio running
       if(!lightBoot||!audioUrl) miss(app+'/boot.js or audio.js not seen');
       else{ const fr=await page.evaluate(async ([b,a])=>{ const B=await import(b), A=await import(a), t0=performance.now();
           while(performance.now()-t0<60e3){ const d=B.lightBootDbg(); if(d.frames>0 && d.picture) break; await new Promise(r=>setTimeout(r,100)); }
@@ -630,15 +630,11 @@ async function spaceBuilt(){ let f=0; const prev=build('space','preview'), dep=b
   if(!/const PRECACHE=\{"version"/.test(readFileSync(path.join(dep,'sw.js'),'utf8'))){ out('[smoke] space deploy: NOT A PASS — its sw.js carries no precache list'); f++; }
   f+=await spacePrecacheRow(dep);   // SPACE-20
   return f; }
-/* --jam (JAM-1): only Jam — its repo page (root and a sub-folder) and its built trees, offline included; a diagnosis, never a verdict of the whole test */
-if(argv.includes('--jam')){ let f=0; for(const prefix of ['/','/some/sub/']) if((await run('jam',ROOT,prefix)).length) f++;
-  const prod=build('jam','production'), prev=build('jam','preview'); for(const prefix of ['/','/some/sub/']) if((await run('jam',prod,prefix)).length) f++;
-  if((await run('jam',prev,'/')).length) f++; f+=await probeGate('jam',prod,false); f+=await probeGate('jam',prev,true); f+=await lightPrecacheRow(prod, 'jam');
-  out(`[smoke] --jam: ${f ? 'NOT A PASS — '+f+' target(s) failed' : 'PASS — Jam from the repo and built, offline'} (Jam only, not a verdict of the whole test)`); process.exit(f ? 1 : 0); }
+/* --jam (JAM-1) retired at LIGHT-33: Jam is part of Light (Light's targets cover it) */
 /* --space (SPACE-5): only Space — its repo page (root and a sub-folder) and its built trees; a diagnosis before a Space publish, never a verdict of the whole test */
 if(argv.includes('--space')){ let f=0; for(const prefix of ['/','/some/sub/']) if((await run('space',ROOT,prefix)).length) f++; f+=await spaceBuilt();
   out(`[smoke] --space: ${f ? 'NOT A PASS — '+f+' target(s) failed' : 'PASS — Space from the repo and built'} (Space only, not a verdict of the whole test)`); process.exit(f ? 1 : 0); }
-for(const app of ['full','night','light','space','jam']) for(const prefix of ['/','/some/sub/']) if((await run(app,ROOT,prefix)).length) fails++;   // JAM-1: + Jam   // LIGHT-2: + Light   // SPACE-5: + Space
+for(const app of ['full','night','light','space']) for(const prefix of ['/','/some/sub/']) if((await run(app,ROOT,prefix)).length) fails++;   // JAM-1: + Jam   // LIGHT-2: + Light   // SPACE-5: + Space
 if((await run('night',ROOT,'/',false,false,'?release')).length) fails++;   // NIGHT-7b: ?release on Live Server = the players' settings
 if((await statsPage('repo tree',ROOT)).length) fails++;
 if((await roomPage('repo tree',ROOT,'/apps/night/')).length) fails++;
@@ -657,7 +653,7 @@ if(BUILD){ fails+=await redirectCheck();
     if((await statsPage(`${app} preview`,prev)).length) fails++; fails+=await statsAbsent(prod);
     if(app==='night'){ if((await roomPage('night preview',prev,'/')).length) fails++; if((await tailPill('night preview',prev,'/')).length) fails++; if((await bedPill('night preview',prev,'/')).length) fails++; fails+=await roomAbsent(prod); }
     if((await panelGate(`${app} preview`,prev,'/',true)).length) fails++; if((await panelGate(`${app} production`,prod,'/',false)).length) fails++; }
-  for(const app of ['light','jam']){ const prod=build(app,'production'), prev=build(app,'preview');   // LIGHT-7: Light's trees (production pruned to what it loads); JAM-1: Jam's the same way
+  for(const app of ['light']){ const prod=build(app,'production'), prev=build(app,'preview');   // LIGHT-7: Light's trees (production pruned to what it loads); JAM-1: Jam's the same way
     for(const prefix of ['/','/some/sub/']) if((await run(app,prod,prefix)).length) fails++;
     if((await run(app,prev,'/')).length) fails++;
     fails+=await probeGate(app,prod,false); fails+=await probeGate(app,prev,true); fails+=await lightPrecacheRow(prod, app); }   // LIGHT-10: offline

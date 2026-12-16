@@ -17,11 +17,14 @@ import { checkLightInstall } from './light/install.js';   // LIGHT-22
 import { checkLightNames } from './light/spelling.js';   // LIGHT-23
 import { checkLightLearn } from './light/learn.js';   // LIGHT-30
 import { learnEnd } from '../../apps/light/learn.js';   // LIGHT-32: a fresh profile starts with the lesson; a probe ends it first
+import { checkLightDoor } from './light/door.js';   // LIGHT-33
+/* LIGHT-33: the listening loads on its first use, so its row loads it (and its probe module) only when it runs */
+async function checkJamListen(){ await (await import('../../apps/light/jamdoor.js')).jamLoad(); return (await import('./light/listen.js')).checkJamListen(); }
 
-export { checkLightAlone, checkLightStart, checkLightBars, checkLightHands, checkLightControls, checkLightCalib, checkLightClip, checkLightCards, checkLightTexts, checkLightPerHand, checkLightTimbres, checkLightFeel, checkLightSongs, checkLightInstall, checkLightNames, checkLightLearn };
+export { checkLightAlone, checkLightStart, checkLightBars, checkLightHands, checkLightControls, checkLightCalib, checkLightClip, checkLightCards, checkLightTexts, checkLightPerHand, checkLightTimbres, checkLightFeel, checkLightSongs, checkLightInstall, checkLightNames, checkLightLearn, checkLightDoor, checkJamListen };
 /* every Light row, one verdict line (the runner reads «[probe] …» lines); «on its own» runs first (the hands row imports core's gestures) */
 export async function light(){
-  const rows=[['LIGHT on its own', checkLightAlone], ['LIGHT start and profile', checkLightStart], ['LIGHT bars and one axis', checkLightBars], ['LIGHT hands = core hands', checkLightHands], ['LIGHT controls and menus', checkLightControls], ['LIGHT hand setup', checkLightCalib], ['LIGHT clip', checkLightClip], ['LIGHT cards, flare, bars in the clip', checkLightCards], ['LIGHT eight languages', checkLightTexts], ['LIGHT each hand its own reverb and volume', checkLightPerHand], ['LIGHT timbres', checkLightTimbres], ['LIGHT rings, pinch, pads, scales', checkLightFeel], ['LIGHT song links', checkLightSongs], ['LIGHT install', checkLightInstall], ['LIGHT note names', checkLightNames], ['LIGHT in-play lesson', checkLightLearn]], out=[]; let bad=0;
+  const rows=[['LIGHT on its own', checkLightAlone], ['LIGHT door to the listening', checkLightDoor], ['LIGHT start and profile', checkLightStart], ['LIGHT bars and one axis', checkLightBars], ['LIGHT hands = core hands', checkLightHands], ['LIGHT controls and menus', checkLightControls], ['LIGHT hand setup', checkLightCalib], ['LIGHT clip', checkLightClip], ['LIGHT cards, flare, bars in the clip', checkLightCards], ['LIGHT eight languages', checkLightTexts], ['LIGHT each hand its own reverb and volume', checkLightPerHand], ['LIGHT timbres', checkLightTimbres], ['LIGHT rings, pinch, pads, scales', checkLightFeel], ['LIGHT song links', checkLightSongs], ['LIGHT install', checkLightInstall], ['LIGHT note names', checkLightNames], ['LIGHT in-play lesson', checkLightLearn], ['JAM listening', checkJamListen]], out=[]; let bad=0;
   for(const [name, f] of rows){ const t0=performance.now(); let r;
     try{ r=await f(); }catch(e){ r={ pass:false, diffs:['threw: '+(e&&e.stack||e)] }; }
     if(!r.pass) bad++; out.push({ check:name, status:r.pass?'pass':'NOT A PASS', differences:(r.diffs||[]).length, ms:Math.round(performance.now()-t0), diffs:r.diffs||[] });   // the runner's summary reads check / status / differences / ms
@@ -32,7 +35,7 @@ export async function light(){
 export const all=light, quick=light;
 /* one probe at a time: a call while another runs refuses in words */
 let LOCK=null; const API={};
-for(const [n,v] of Object.entries({ light, all, quick, checkLightAlone, checkLightStart, checkLightBars, checkLightHands, checkLightControls, checkLightCalib, checkLightClip, checkLightCards, checkLightTexts, checkLightPerHand, checkLightTimbres, checkLightFeel, checkLightSongs, checkLightInstall, checkLightNames, checkLightLearn }))
+for(const [n,v] of Object.entries({ light, all, quick, checkLightAlone, checkLightStart, checkLightBars, checkLightHands, checkLightControls, checkLightCalib, checkLightClip, checkLightCards, checkLightTexts, checkLightPerHand, checkLightTimbres, checkLightFeel, checkLightSongs, checkLightInstall, checkLightNames, checkLightLearn, checkLightDoor, checkJamListen }))
   API[n]=(...a)=>{ if(LOCK){ const why=`P.${LOCK} is still running — wait for its result before P.${n}()`; console.warn('[probe] '+why); return { pass:false, refused:true, why }; }   // eslint-disable-line no-console
     LOCK=n; learnEnd(); let r; try{ r=v(...a); }catch(e){ LOCK=null; throw e; } if(r && typeof r.then==='function') return r.finally(()=>{ LOCK=null; }); LOCK=null; return r; };
 export const api=()=>API;

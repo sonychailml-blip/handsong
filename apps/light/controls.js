@@ -27,7 +27,7 @@ export const scaleName=s=>modeNameOf(s.id) || L(s.name);
 export const CTL_IDLE_MS=700, A4_MIN=380, A4_MAX=480, A4_CHIPS=Object.freeze([432,440,442]), FNS=Object.freeze(['fx','note','hold','therm']), OCT_MIN=-3, OCT_MAX=3;
 const PREFS=nsKey('handsong.lightPrefs');
 const $=id=>document.getElementById(id), el=(tag, cls, text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
-let seenHands=-Infinity, sheet=null, sens={ fx:0, travel:0 }, tim={ L:'solo.supersaw', R:'solo.supersaw' };
+let seenHands=-Infinity, sheet=null, onManual=()=>{}, sens={ fx:0, travel:0 }, tim={ L:'solo.supersaw', R:'solo.supersaw' };
 export const keyName=(i, id=scaleId)=> keyNameIn(((i%12)+12)%12, id) ?? NOTE_NAMES[((i%12)+12)%12].replace('#','♯');   // LIGHT-23: the tonic as the scale spells it (D♭ major, C♯ minor)
 
 /* ── the choices, kept on this device ── */
@@ -96,9 +96,10 @@ function closeSheet(){ sheet=null; $('lightSheet').hidden=true; $('lightSheetVei
 function seg(items, on, pick){ const g=el('div','light-seg'); for(const [v,label] of items){ const b=el('button', v===on ? 'on' : '', label); b.onclick=()=>pick(v); g.appendChild(b); } return g; }
 function openSheet(kind){
   sheet=kind; const B=$('lightSheetBody'); B.replaceChildren();
-  const title={ key:'light.key', scale:'light.scale', timbre:'light.timbre', hands:'light.hands', sens:'light.sens' }[kind]; $('lightSheetTitle').textContent=t(title);
-  if(kind==='key'){
-    const g=el('div','light-keys'); for(let i=0;i<12;i++){ const b=el('button', i===tonic ? 'on' : '', keyName(i)); b.onclick=()=>after(setKey)(i); g.appendChild(b); } B.appendChild(g);
+  const title={ key:'light.key', scale:'light.scale', timbre:'light.timbre', hands:'light.hands', sens:'light.sens' }[kind] || (EXTRA.get(kind)||{}).title; $('lightSheetTitle').textContent=t(title);
+  if(EXTRA.has(kind)){ EXTRA.get(kind).build(B, { el, seg, close:closeSheet }); fillIcons(B); }   // JAM-1: a sheet another module builds (the listening)
+  else if(kind==='key'){
+    const g=el('div','light-keys'); for(let i=0;i<12;i++){ const b=el('button', i===tonic ? 'on' : '', keyName(i)); b.onclick=()=>{ onManual('key'); after(setKey)(i); }; g.appendChild(b); } B.appendChild(g);   // JAM-1: a key picked by hand pauses the following
     B.appendChild(el('p','light-lbl', t('light.a4')));
     const r=el('div','light-a4'); for(const hz of A4_CHIPS){ const b=el('button', hz===aRef ? 'on' : '', String(hz)); b.onclick=()=>after(setA4)(hz); r.appendChild(b); }
     const num=el('span','light-a4-num'), minus=el('button','light-a4-step','−'), plus=el('button','light-a4-step','+');
@@ -108,7 +109,7 @@ function openSheet(kind){
     const groups=new Map(); for(const id of prof().moods){ const s=scaleById(id); if(!s) continue; const k=s.grpKey||''; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
     const order=[...Object.keys(GRP), ''].filter(k=>groups.has(k));
     for(const k of order){ if(k) B.appendChild(el('p','light-lbl', groupNameOf(k) || L(GRP[k])));
-      for(const s of groups.get(k)){ const b=el('button', 'light-item'+(s.id===scaleId ? ' on' : ''), scaleName(s)); b.onclick=()=>after(setScale)(s.id); B.appendChild(b); } }
+      for(const s of groups.get(k)){ const b=el('button', 'light-item'+(s.id===scaleId ? ' on' : ''), scaleName(s)); b.onclick=()=>{ onManual('scale'); after(setScale)(s.id); }; B.appendChild(b); } }
   }else if(kind==='timbre'){
     /* LIGHT-11: by group; two columns (left / right) when both hands play notes, else one list for the playing hand(s) */
     const list=(hand, into)=>{ const av=lightTimbresAvailable(), on=tim[hand||mainHand()];
@@ -142,6 +143,7 @@ function openSheet(kind){
   $('lightSheet').hidden=false; $('lightSheetVeil').hidden=false;
 }
 let iconFill=null;
+const EXTRA=new Map();
 const fillIcons=root=>{ if(iconFill) iconFill(root); };
 /* the camera: one tap flips front ↔ back; a device with one camera says so (the tip fades) */
 /* LIGHT-18: the side is written after the open (as Full's toggle): it was never written, so a second tap asked for the back camera again and the back
@@ -184,6 +186,13 @@ export function lightControlsWire(fill){
   songLine();
   onLightFrame(frame); onLightStart(restore); onLangChange(()=>{ songLine(); render(); if(sheet) openSheet(sheet); });   // LIGHT-9: the language by hand
 }
+/* JAM-1: the listening's doors — a sheet of its own, the heard key applied (as a pick: kept, shown), a hand's own pick told */
+export const lightSheetAdd=(kind, title, build)=>{ EXTRA.set(kind, { title, build }); };
+export const lightSheetShow=kind=>{ openSheet(kind); };
+export const lightSheetKind=()=>sheet;
+export const lightSheetHide=()=>{ if(sheet) closeSheet(); };   // JAM-8: the Listen sheet's lesson button
+export const lightOnManualPick=f=>{ onManual= typeof f==='function' ? f : ()=>{}; };
+export function applyHeard(k, id){ const ok=setScale(id); setKey(k); prefsSave(); render(); if(sheet) openSheet(sheet); return ok; }
 /* probe only */
 export const lightControlsDbg=()=>({ shown:$('lightCtl').classList.contains('on'), sheet, key:$('lightKeyName').textContent, hz:$('lightKeyHz').textContent, scale:$('lightScaleName').textContent,
   timbre:$('lightTimbreName').textContent, sens:{ ...sens }, fs:{ hidden:$('lightFsBtn').hidden, icon:$('lightFsBtn').dataset.svg, label:$('lightFsBtn').getAttribute('aria-label') } });

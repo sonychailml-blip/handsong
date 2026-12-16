@@ -189,22 +189,6 @@
       "replace": "kept — the founder's chosen design (LIGHT-1)"
     },
     {
-      "id": "jam-app-icons",
-      "name": "App icons of Handsong Jam (code id jam) — the brand emblem: five dots in an arc, the amber centre in a teal ring, on a dark teal ground",
-      "class": "image",
-      "use": "shipped",
-      "version": "—",
-      "licence": "AI-generated",
-      "source": "drawn by code by Claude Code in this project (tools/jam-icons.mjs, JAM-10: Light's emblem drawing with Jam's colours and the chord's ring; circles and radial gradients written as PNG; no font, no traced artwork)",
-      "tool": "Claude Code (Anthropic); output owned by the user under Anthropic's commercial terms",
-      "files": [
-        "apps/jam/icons/icon-192.png",
-        "apps/jam/icons/icon-512.png",
-        "apps/jam/icons/icon-512-maskable.png"
-      ],
-      "replace": "to be confirmed by the founder (JAM-10)"
-    },
-    {
       "id": "night-share-picture",
       "name": "Handsong Night's link picture (code id night): shown by messengers and social sites under a night.handsong.app link — the night forest frame, Night's emblem, the hand·song wordmark, «night» and two lines",
       "class": "image",
@@ -242,20 +226,6 @@
         "apps/light/icons/og.jpg"
       ],
       "replace": "kept — our own composition (renew: node tools/site-images.mjs --only share)"
-    },
-    {
-      "id": "jam-share-picture",
-      "name": "Handsong Jam's link picture (code id jam): shown by messengers and social sites under a jam.handsong.app link — Jam's note field drawn as rows (the chord framed in teal, one note sounding), the emblem with the teal ring, the hand·song wordmark, «JAM» and two lines",
-      "class": "image",
-      "use": "shipped",
-      "version": "—",
-      "licence": "own-work",
-      "source": "drawn by tools/site-images.mjs --only jam-share (JAM-10); no photo; the text set in Literata and Inter (register: the site's fonts, OFL)",
-      "files": [
-        "apps/jam/icons/og.jpg",
-        "apps/site/img/jam-og.jpg"
-      ],
-      "replace": "kept — our own composition (renew: node tools/site-images.mjs --only jam-share)"
     },
     {
       "id": "forest-files",
@@ -664,9 +634,7 @@
         "apps/night/fonts/literata/literata-300-cyrillic.woff2",
         "apps/night/fonts/literata/OFL.txt",
         "apps/light/fonts/literata/literata-300-latin.woff2",
-        "apps/jam/fonts/literata/literata-300-latin.woff2",
-        "apps/light/fonts/literata/OFL.txt",
-        "apps/jam/fonts/literata/OFL.txt"
+        "apps/light/fonts/literata/OFL.txt"
       ],
       "notes": "RUN 7 (C11): Fraunces (the Moonglass proposal) has no Cyrillic (checked: vietnamese, latin-ext, latin only); Literata is a warm, soft book serif with a true Light weight and Cyrillic. Self-hosted, served from our own origin. LIGHT-2: the latin weight-300 file, unmodified, is Light's wordmark (apps/light/fonts/literata/).",
       "replace": "kept — the font of the user's chosen Night design (RUN 7, BACKLOG §7.19); not to be replaced"
@@ -716,11 +684,8 @@
         "apps/site/fonts/inter-cyrillic.woff2",
         "apps/site/fonts/OFL-Inter.txt",
         "apps/light/fonts/inter/inter-latin.woff2",
-        "apps/jam/fonts/inter/inter-latin.woff2",
         "apps/light/fonts/inter/inter-cyrillic.woff2",
-        "apps/jam/fonts/inter/inter-cyrillic.woff2",
         "apps/light/fonts/inter/OFL.txt",
-        "apps/jam/fonts/inter/OFL.txt",
         "apps/space/fonts/inter/inter-latin.woff2",
         "apps/space/fonts/inter/inter-cyrillic.woff2",
         "apps/space/fonts/inter/OFL.txt"
@@ -757,8 +722,6 @@
       "files": [
         "apps/site/img/light-card.webp",
         "apps/site/img/light-card.jpg",
-        "apps/site/img/jam-card.webp",
-        "apps/site/img/jam-card.jpg",
         "apps/site/img/night-card.webp",
         "apps/site/img/night-card.jpg",
         "apps/site/img/space-wall-en.webp",
@@ -867,12 +830,12 @@
     },
     {
       "id": "site-jam-pictures",
-      "name": "Jam's page pictures on handsong.app/jam/: screenshots of Handsong Jam in English and Russian — the card that asks what to listen to, the note fields with a heard chord lit up, the Listen sheet",
+      "name": "The play-along pictures on handsong.app/play/ (until LIGHT-33 Jam's page /jam/): screenshots of Handsong playing along with music in English and Russian — the card that asks what to listen to, the note fields with a heard chord lit up, the Listen sheet",
       "class": "image",
       "use": "shipped",
       "version": "—",
       "licence": "own-work",
-      "source": "our own captures: Jam's page (apps/jam/) in headless Chrome with a still fake camera picture, the heard music fed as spectra through the probe's feed, the played notes drawn by Jam's own drawing; made by tools/site-jam-shots.mjs (SITE-24)",
+      "source": "our own captures: Handsong's listening (apps/light/?jam, LIGHT-33; until then Handsong Jam's page apps/jam/) in headless Chrome with a still fake camera picture, the heard music fed as spectra through the probe's feed, the played notes drawn by Jam's own drawing; made by tools/site-jam-shots.mjs (SITE-24)",
       "files": [
         "apps/site/img/jam/en-ask.webp",
         "apps/site/img/jam/en-ask.jpg",

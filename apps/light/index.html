@@ -56,6 +56,7 @@
     <p id="loadmsg" class="light-msg"></p>
     <button id="camRetry" class="light-retry" data-i18n="start.retry" hidden>Try again</button>
     <button id="lightHowBtn" class="light-how-btn" data-i18n="light.how">How to play</button>
+    <button id="lightJamBtn" class="light-how-btn light-jam-btn"><span class="jam-ear" data-svg="ear" aria-hidden="true"></span><span data-i18n="light.jam">Play along with music</span></button>   <!-- LIGHT-33: Jam's listening, merged -->
     <button id="lightInstallBtn" class="light-how-btn" hidden>Install Handsong</button>   <!-- LIGHT-22 -->
     <p id="lightOfflineLine" class="light-songline" hidden></p>
     <!-- LIGHT-9: the language by hand (lang.js fills the endonyms) and the feedback form (a link the person opens; register entry link-feedback-form); LIGHT-16: the way back to every app, handsong.app (site-own-origin) -->
@@ -64,7 +65,7 @@
       <a id="lightFeedback" class="light-fb" href="https://docs.google.com/forms/d/e/1FAIpQLScnVgevwYbUNMUAs1U5vm0DhWyHG2bBAUEGY7tXSqjaLvS2QQ/viewform" target="_blank" rel="noopener" data-i18n="light.feedback">Write to us</a>
       <a id="lightSite" class="light-fb" href="https://handsong.app/" target="_blank" rel="noopener">handsong.app</a>
     </div>
-    <p class="light-priv" data-i18n="light.privacy">Your camera picture never leaves this device. Nothing is sent anywhere.</p>   <!-- rule #33: LIGHT-32, moved here from the last card -->
+    <p class="light-priv" data-i18n="light.privacy">Your camera picture and the sound Handsong hears never leave this device. Nothing is sent anywhere.</p>   <!-- rule #33: LIGHT-32, moved here from the last card -->
   </div>
 </div>
 <div id="lightFxBars" class="light-bars" aria-hidden="true">
@@ -86,6 +87,8 @@
   <div class="light-title">
     <button id="lightKeyBtn" class="light-keybtn"><span id="lightKeyName">A</span><sup id="lightKeyHz">440</sup></button>
     <button id="lightScaleBtn" class="light-scalebtn"><span id="lightScaleName"></span><span class="light-chev" data-svg="chev-down" aria-hidden="true"></span></button>
+    <!-- LIGHT-33 (JAM-1): «Play along with music» (jamdoor.js); once listening, what Handsong hears (jam.js) — opens the listening sheet -->
+    <button id="jamListenBtn" class="jam-pill jam-in-ctl"><span class="jam-ear" data-svg="ear" aria-hidden="true"></span><span id="jamListenText"></span><span id="jamListenDot" class="jam-dot" aria-hidden="true"></span></button>
   </div>
   <div class="light-rounds">
     <button id="lightTimbreBtn" class="light-rd"><span class="light-rd-c" data-svg="timbre" aria-hidden="true"></span><span id="lightTimbreName" class="light-rd-l"></span></button>
@@ -96,6 +99,9 @@
   <p id="lightCtlTip" class="light-tip" hidden></p>
   <button id="lightFsBtn" class="light-fsbtn" data-svg="fs-enter" data-i18n-title="light.fs.enter" title="Full screen" aria-label="Full screen" aria-pressed="false" hidden></button>
 </div>
+<!-- LIGHT-33 (JAM-1): what Handsong hears, at the top while it listens (jam.js; hidden while the controls show — the same line is under the scale then); its toast -->
+<button id="jamPill" class="jam-pill jam-top" hidden><span class="jam-ear" data-svg="ear" aria-hidden="true"></span><span id="jamPillText"></span><span id="jamPillDot" class="jam-dot" aria-hidden="true"></span></button>
+<p id="jamToast" class="jam-toast" role="status" aria-live="polite" hidden></p>
 <!-- LIGHT-10: «A new version is ready» in play, at the top for a while (update.js) -->
 <button id="lightUpdatePlay" class="light-update light-update-play" hidden>A new version is ready — tap to update</button>
 <!-- LIGHT-5: the clip (apps/light/clip.js) — the button top right (shown with the controls, and always while recording), the countdown, the card -->
@@ -138,6 +144,15 @@
     <h2 id="lightCardTitle"></h2>
     <p id="lightCardText"></p>
     <div class="light-cal-btns"><button id="lightCardNext" class="light-cal-go"></button></div>
+  </div>
+</div>
+<!-- LIGHT-33 (JAM-1): what should Handsong listen to? (jam.js) — from «Play along with music», ?jam or jam.handsong.app -->
+<div id="jamAsk" class="light-how" role="dialog" aria-modal="true" aria-labelledby="jamAskTitle" hidden>
+  <div class="light-how-card jam-ask">
+    <span class="jam-ask-ico" data-svg="ear" aria-hidden="true"></span>
+    <h2 id="jamAskTitle" data-i18n="jam.card.title">Play along with any music</h2>
+    <p data-i18n="jam.card.text">Put on a song. Handsong hears its key and keeps every note of the field in tune with it.</p>
+    <div class="jam-ask-btns"><button id="jamAskMic" class="light-go" data-i18n="jam.card.mic">Listen with the microphone</button><button id="jamAskTab" class="jam-ask-alt" data-i18n="jam.card.tab">Listen to a browser tab</button><button id="jamAskLater" class="jam-ask-later" data-i18n="jam.card.later">Not now</button></div>
   </div>
 </div>
 <!-- LIGHT-30: the in-play lesson (apps/light/learn.js): its own canvas over the picture, the steps, «Skip», one line -->

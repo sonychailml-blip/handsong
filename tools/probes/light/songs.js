@@ -14,6 +14,12 @@ const now=()=>({ scale:ST.scaleId, key:ST.tonic, a4:ST.aRef, field:ST.rectPref==
 const differs=(s, n)=>{ const d=[]; if(n.scale!==s.scale) d.push('scale'); if(n.key!==s.key) d.push('key'); if(n.a4!==(s.a4||440)) d.push('A4'); if(n.field!==s.field) d.push('field');
   for(const h of ['L','R']){ if(n.hands[h]!==s.hands[h]) d.push(h+' function'); if(n.timbre[h]!==s.timbre[h]) d.push(h+' sound'); if(n.oct[h]!==s.oct[h]) d.push(h+' octave'); }
   for(const [k] of FX) if(Math.abs((n.fx[k]??-9)-s.fx[k])>0.002) d.push('fx '+k); return d; };
+/* the whole song setup, kept and put back (LIGHT-33: the door row uses them too) */
+export const songKeep=now;
+export function songRestore(keep){
+  setScale(keep.scale); setKey(keep.key); setA4(keep.a4); setField(keep.field); setHand('L', keep.hands.L); setHand('R', keep.hands.R);
+  setTimbre(keep.timbre.L,'L'); setTimbre(keep.timbre.R,'R'); setOct('L', keep.oct.L); setOct('R', keep.oct.R);
+  for(const [k,id] of FX){ const p=(fxParamsOf(ST.chainKeyOf('ld'), id)||[])[0]; if(p && keep.fx[k]!=null) p.set(keep.fx[k]); } }
 export async function checkLightSongs(){
   const diffs=[], miss=s=>diffs.push(s), notes=[], keep=now(), url=location.href;
   try{
@@ -37,9 +43,7 @@ export async function checkLightSongs(){
     history.replaceState(history.state, '', location.pathname+'?probe&song=nope'+location.hash); if(songFromUrl()!==null) miss('an unknown ?song was read');
   } finally {
     history.replaceState(history.state, '', url);
-    setScale(keep.scale); setKey(keep.key); setA4(keep.a4); setField(keep.field); setHand('L', keep.hands.L); setHand('R', keep.hands.R);
-    setTimbre(keep.timbre.L,'L'); setTimbre(keep.timbre.R,'R'); setOct('L', keep.oct.L); setOct('R', keep.oct.R);
-    for(const [k,id] of FX){ const p=(fxParamsOf(ST.chainKeyOf('ld'), id)||[])[0]; if(p && keep.fx[k]!=null) p.set(keep.fx[k]); }
+    songRestore(keep);
   }
   return { pass:!diffs.length, diffs, note:notes.join(' · ') };
 }

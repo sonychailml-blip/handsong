@@ -1,5 +1,8 @@
 # HANDOFF — JAM track (shown name «Handsong Jam», code id `jam`, `apps/jam/`)
 
+## ⛔ CLOSED — merged into Light at LIGHT-33 (2026-12-16)
+The founder: «Jam is just Light with listening; merge them; nothing of either app may disappear». Jam's listening, Help, rhythm, ahead, clips with the tab's music, Part 3 of the lesson and its texts are part of `apps/light/`, loaded only when asked (`jamdoor.js`: «Play along with music» on the start card and under the scale, `?jam`, the address jam.handsong.app). The old app and its probes: `archive/jam-app-before-LIGHT-33/`. New work runs as `LIGHT-n` (`docs/light/HANDOFF.md`); how the hearing works: `docs/jam/HOW-IT-WORKS.md` (paths updated). The records below are history.
+
 Handsong Light that **hears the music** around it (a microphone, or a browser tab's sound) and keeps its note field in that music's key, so
 whatever the hands touch fits. Begun as a copy of `apps/light/` (JAM-1); Light, Full, Night and Space do not change because of it.
 

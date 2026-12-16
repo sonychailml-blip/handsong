@@ -3,7 +3,8 @@
    between them); notes sound as always; the law is learnlaw.js, the showing hand learnhand.js. Its own canvas over the picture (the clip and the
    LIGHT-14 drawing law never see it) and one line of text; the buttons stay hidden while it runs, but for the last step, which names them. LIGHT-32:
    it comes once, at the first start (the old cards' mark is kept: whoever saw them is not taught again), and from «How to play»; «?learn» asks for it,
-   «?learn=2» from part 2. */
+   «?learn=2» from part 2. JAM-8: Part 3, playing with music (learnlaw.js) — once, the first time Jam listens (jam.js asks), and from the Listen
+   sheet; what is heard comes from jam.js (`learnJamSet`: no import of it here), its texts are Jam's own (`jam.learn.*`), its mark its own. */
 import { t, onLangChange } from '../../core/i18n.js';
 import { canvas } from '../../core/vision.js';
 import { handFn, handSide, mirrored, sx, sy } from '../../core/state.js';
@@ -16,8 +17,11 @@ const $=id=>document.getElementById(id), dist=(a,b)=>Math.hypot(a.x-b.x, a.y-b.y
 const REDEMO=9000, GHOST_A=0.62;   // the movement is shown again when nothing sounds for a while; the silhouette's opacity
 let st=null, side='R', fxSide=null, last=0, demoT=0, fade=0, shownKey='', ctx=null, C=null, dirty=false, more=false, tap=false;
 const asked=()=>{ try{ return new URLSearchParams(location.search).get('learn'); }catch(e){ return null; } };
-const SEEN='handsong.lightCards';   // the old cards' name on purpose
-let key=SEEN, want=false;
+const SEEN='handsong.lightCards', JSEEN='handsong.jamLearn';   // the old cards' name on purpose; JAM-8: Part 3's own mark
+let key=SEEN, jkey=JSEEN, want=false, jamLook=()=>null;
+const jamPart=()=>!!st && (LEARN.jam.includes(st.step) || st.step==='jend');
+export const learnJamSet=f=>{ jamLook= typeof f==='function' ? f : ()=>null; };   // jam.js: what is heard now, for Part 3
+export const learnJamDue=()=>{ try{ return localStorage.getItem(jkey)!=='1'; }catch(e){ return false; } };
 export const learnWant=v=>{ want=!!v; };   // «How to play» (true), Play (false)
 const unseen=()=>{ try{ return localStorage.getItem(key)!=='1'; }catch(e){ return true; } };
 export const learnDue=()=> want || asked()!=null || unseen();
@@ -30,7 +34,7 @@ export function learnBegin(step){
   st=learnNew(step || (asked()==='2' ? LEARN.more[0] : LEARN.steps[0])); last=0; demoT=0; fade=1; shownKey=''; more=tap=false;
   document.body.classList.add('light-learning'); $('lightLearn').hidden=false; text(); return true;
 }
-export function learnEnd(){ if(st){ try{ localStorage.setItem(key,'1'); }catch(e){} } st=null; want=false; document.body.classList.remove('light-learning','light-learn-menu'); $('lightLearn').hidden=true; wipe(); }
+export function learnEnd(){ if(st){ try{ localStorage.setItem(jamPart() ? jkey : key,'1'); }catch(e){} } st=null; want=false; document.body.classList.remove('light-learning','light-learn-menu'); $('lightLearn').hidden=true; wipe(); }
 
 /* how many fingers have a note here, and the band of a sounding finger */
 const fingersHere=()=> rectGrid() ? Math.min(4, rectLayout().k) : 4;
@@ -58,6 +62,7 @@ function text(){
   const full= part2 ? Math.floor(st.prog*PROG+1e-9) : st.got.length, key=[st.step, st.help, ok, tg, full, n, menuShown()].join();
   if(key===shownKey) return; shownKey=key;
   const T=x=>t('light.learn.'+x).replace(/ —/g, '\u00a0—');   // a dash never starts a line
+  if(jamPart()) return jamText(ok, T);
   let a, b;
   if(st.step==='done'){ a=T('done'); b=T('done.b'); }
   else if(ok){ a=T('ok'); b=''; }
@@ -79,6 +84,25 @@ function text(){
   $('lightLearnBtns').hidden= st.step!=='done';
   $('lightLearn').classList.toggle('mid', menuShown());
   document.body.classList.toggle('light-learn-menu', menuShown());
+}
+
+/* JAM-8: Part 3's line, count and steps (its own texts; the shared «yes» and «no hand») */
+function jamText(ok, T){
+  const J=jamLook()||{}, T3=x=>t('jam.learn.'+x).replace(/ —/g, '\u00a0—'), step=st.step, n= step==='jfollow' ? LEARN.jamNeed.chords : step==='jglow' || step==='jdim' ? PROG : 0;
+  const full= step==='jfollow' ? st.got.length : Math.floor(st.prog*PROG+1e-9), k=[step, st.help, ok, full, J.level].join();
+  if(k===shownKey) return; shownKey=k;
+  let a, b;
+  if(step==='jend'){ a=T3('jend'); b=T3('jend.b'); }
+  else if(ok){ a=T('ok'); b=''; }
+  else if(st.help==='nohand'){ a=T('h.nohand'); b=T('h.nohand.b'); }
+  else if(st.help==='jquiet'){ a=T3('quiet'); b=T3('quiet.b'); }
+  else{ a=T3(step); b=T3(step==='jdim' ? 'jdim.b.'+(J.level||'resolve') : step+'.b'); }
+  $('lightLearnSay').classList.toggle('ok', ok || step==='jend');
+  $('lightLearnA').textContent=a; $('lightLearnB').textContent=b; $('lightLearnB').hidden=!b;
+  $('lightLearnPips').hidden=!n; $('lightLearnPips').replaceChildren(...marks(n, i=>i<full ? 'on' : ''));
+  const P=LEARN.jam.filter(s=>s!=='jdim' || !J.nodim), at= step==='jend' ? P.length : P.indexOf(step);
+  $('lightLearnDots').replaceChildren(...marks(P.length, i=>i<at ? 'on' : i===at ? 'now' : '')); $('lightLearnDots').hidden=false;
+  $('lightLearnSkip').hidden= step==='jend'; $('lightLearnBtns').hidden=true; $('lightLearn').classList.remove('mid'); document.body.classList.remove('light-learn-menu');
 }
 
 /* ── the showing hand: one movement per step (fingers' bends, shifts in picture parts, a size, opacity); null when it is over ── */
@@ -104,7 +128,7 @@ function frame(now, hands){
   if(!st) return;
   const dt= last ? Math.max(0, Math.min(250, now-last)) : 0; last=now;
   const L=look(hands), was=st.step, got=st.got.length+st.prog;
-  st=learnStep(st, { dt, hand:L.hand, other:L.other, k:fingersHere(), fx:L.fx, nofx:!fxSide, any:hands.some(h=>h.lm), ctl:$('lightCtl').classList.contains('on'), more, tap }); more=tap=false;
+  st=learnStep(st, { dt, hand:L.hand, other:L.other, k:fingersHere(), fx:L.fx, nofx:!fxSide, any:hands.some(h=>h.lm), ctl:$('lightCtl').classList.contains('on'), more, tap, jam:jamLook() }); more=tap=false;
   if(st.step==='end'){ learnEnd(); return; }
   if(st.step!==was){ demoT=0; fade=1; } else demoT+=dt;
   if(st.step===was && st.got.length+st.prog>Math.max(got, st.step==='height' ? 1 : LEARN.more.includes(st.step) ? .15 : 0)) fade=Math.min(fade, .99);   // the person does it: the showing hand melts
@@ -175,11 +199,11 @@ function names(c, W, H){
   ctx.restore();
 }
 export function learnWire(onFrame, nsKey){
-  key=nsKey(SEEN);
+  key=nsKey(SEEN); jkey=nsKey(JSEEN);
   onFrame(frame);
   $('lightLearnSkip').onclick=learnEnd;
   $('lightLearnMore').onclick=()=>{ more=true; }; $('lightLearnPlay').onclick=learnEnd;
-  document.addEventListener('pointerdown', ()=>{ if(st && menuShown()) tap=true; }, true);
+  document.addEventListener('pointerdown', ()=>{ if(st && (menuShown() || st.step==='jend')) tap=true; }, true);
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && learnOn()) learnEnd(); });
   onLangChange(()=>{ shownKey=''; text(); });
 }

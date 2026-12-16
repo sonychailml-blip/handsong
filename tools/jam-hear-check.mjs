@@ -1,11 +1,11 @@
-/* JAM-1 — THE HEARING'S CHECK (dev tool; nothing here ships). Runs apps/jam/pure/hear.js in node on music whose key is known:
+/* JAM-1 — THE HEARING'S CHECK (dev tool; nothing here ships). Runs apps/light/pure/hear.js in node on music whose key is known:
      node tools/jam-hear-check.mjs            synthetic music (exact, deterministic): keys, a modulation, chords, noise, a detuned recording; with CONTROLS
      node tools/jam-hear-check.mjs --clips    also our own published clips (tools/.out/videos/published/<song>/…-land.mp4, decoded by ffmpeg),
                                               each against the key its song is set in (apps/light/songs.js) — a real-world reading, reported
    The synthetic part is also the data runner's row «JAM hearing» (tools/probe-data.mjs imports jamHearRows). Ends with a verdict line. */
-import { HEAR, frameOf, hearNew, hearStep, hearTuned, keyScores, CHORDS, MODES } from '../apps/jam/pure/hear.js';
-import { noteClass, toChord, helpTarget, dimmedPcs, HELP } from '../apps/jam/pure/help.js';
-import { BEAT, fluxOf, beatNew, beatStep, nextBeat, beatBpm } from '../apps/jam/pure/beat.js';
+import { HEAR, frameOf, hearNew, hearStep, hearTuned, keyScores, CHORDS, MODES } from '../apps/light/pure/hear.js';
+import { noteClass, toChord, helpTarget, dimmedPcs, HELP } from '../apps/light/pure/help.js';
+import { BEAT, fluxOf, beatNew, beatStep, nextBeat, beatBpm } from '../apps/light/pure/beat.js';
 import { existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';

@@ -1,4 +1,4 @@
-/* SITE-24 — JAM'S PAGE PICTURES: real screenshots of Handsong Jam (apps/jam/), English and Russian, for handsong.app/jam/ (dev tool; nothing
+/* SITE-24 — JAM'S PAGE PICTURES: real screenshots of Handsong playing along (apps/light/?jam since LIGHT-33; Handsong Jam's apps/jam/ before), English and Russian, for handsong.app/play/#along (until LIGHT-33 /jam/) (dev tool; nothing
    here ships but its pictures). Jam in headless Chrome with a fake camera (the guide's dark warm ground, tools/site-guide-shots.mjs); what Jam
    «hears» is fed as spectra through the probe's feed (the same path a microphone takes after the analyser), so the pill, the field and the
    chord's glow are Jam's own; the sounding notes are drawn by boot's lightHandsShownDbg (nothing sounds). The control bar is hidden in the
@@ -40,8 +40,8 @@ const until=async (page, fn, arg, ms, what)=>{ const t0=Date.now(); for(;;){ con
 /* in the page: C major heard (a progression), then the chord `ch` held; the field `field`; notes drawn as played on the pitch classes `on` */
 async function scene(page, { field, ch, on, tab }){
   return page.evaluate(async ({ field, ch, on, tab })=>{
-    const L=await import('/apps/jam/listen.js'), F=await import('/tools/probes/jam/listen.js'), Cn=await import('/apps/jam/controls.js'), B=await import('/apps/jam/boot.js'),
-      Sc=await import('/core/scales.js'), St=await import('/core/state.js'), A=await import('/core/audio.js'), J=await import('/apps/jam/jam.js');
+    const L=await import('/apps/light/listen.js'), F=await import('/tools/probes/light/listen.js'), Cn=await import('/apps/light/controls.js'), B=await import('/apps/light/boot.js'),
+      Sc=await import('/core/scales.js'), St=await import('/core/state.js'), A=await import('/core/audio.js'), J=await import('/apps/light/jam.js');
     B.lightHandsShownDbg(null); L.listenStop(true); L.listenResetDbg();
     if(tab){ const g=A.AC.createGain(); L.listenTabDbg(g); L.listenPlaysDbg(true); }   // the sheet reads «a browser tab» Jam plays ahead (a silent node stands for it; nothing is shared)
     F.feed(F.C_MAJ, 10); const spec=F.spectrum(ch); for(let i=0;i<20;i++) L.listenFeedDbg(spec, 0.1);
@@ -82,18 +82,18 @@ try{
       if(!r.webp || !r.jpg){ log(`  ${lang}-${id}: over budget`); failed=true; return; }
       for(const k of ['webp','jpg']) await writeFile(path.join(OUT,`${lang}-${id}.${k}`), Buffer.from(r[k].u.split(',')[1],'base64'));
       made.push(`${lang}-${id}`); log(`  ${lang}-${id}: webp ${Math.round(r.webp.n/1024)} KB (q ${r.webp.q}), jpg ${Math.round(r.jpg.n/1024)} KB (q ${r.jpg.q})`); };
-    await page.goto(`${base}/apps/jam/`, { waitUntil:'load', timeout:60000 });
+    await page.goto(`${base}/apps/light/?jam`, { waitUntil:'load', timeout:60000 });
     await page.evaluate(async ()=>{ const M=await import('/core/vendor/mediapipe/0.10.35/vision_bundle.mjs');
       M.HandLandmarker.prototype.detectForVideo=function(){ return { landmarks:[], handednesses:[], handedness:[], worldLandmarks:[] }; }; });   // no hand found: the field is drawn by the shots alone
     await page.selectOption('#lightLang', lang); await page.waitForTimeout(600);
     await page.click('#startBtn');
-    await until(page, async ()=>{ const b=await import('/apps/jam/boot.js'); return b.lightStarted(); }, null, 120000, 'Jam started');
-    await page.evaluate(async ()=>{ (await import('/apps/jam/learn.js')).learnEnd(); });
+    await until(page, async ()=>{ const b=await import('/apps/light/boot.js'); return b.lightStarted(); }, null, 120000, 'Jam started');
+    await page.evaluate(async ()=>{ (await import('/apps/light/learn.js')).learnEnd(); await (await import('/apps/light/jamdoor.js')).jamLoad(); });   // LIGHT-33: the listening loads when asked (?jam)
     /* the card that asks what to listen to (the first time after the lesson) */
     await until(page, ()=>!document.getElementById('jamAsk').hidden, null, 15000, 'the card asks what to listen to');
     await page.waitForTimeout(400); if(want('ask')) await save('ask');
     await page.click('#jamAskLater'); await page.waitForTimeout(300);
-    await page.evaluate(async ()=>{ (await import('/apps/jam/jam.js')).jamPrefsDbg({ field:'scale' }); });   // the whole scale: the chord's frames among all seven notes
+    await page.evaluate(async ()=>{ (await import('/apps/light/jam.js')).jamPrefsDbg({ field:'scale' }); });   // the whole scale: the chord's frames among all seven notes
     /* the field, one note a band: A minor heard in C major, a hand on A (in the chord) */
     const hideCtl=await page.addStyleTag({ content:'#lightCtl{ display:none !important; } #jamPill[hidden]{ display:flex !important; } #jamToast{ display:none !important; }' });   // as while a hand plays: no bar, the pill shown
     for(const [id, field, on] of [['field','rows',[9]], ['rect','rect',[9,4]]]){ if(!want(id)) continue;
@@ -101,10 +101,10 @@ try{
       if(!r.chord || r.chord.root!==9 || r.hands<1 || r.tonic!==0){ log(`  ${lang}-${id}: the scene is wrong ${JSON.stringify(r)}`); failed=true; continue; }
       await page.waitForTimeout(700); await save(id); }
     /* the Listen sheet while a tab is heard */
-    if(want('sheet')){ await page.evaluate(async ()=>{ (await import('/apps/jam/boot.js')).lightHandsShownDbg(null); });
+    if(want('sheet')){ await page.evaluate(async ()=>{ (await import('/apps/light/boot.js')).lightHandsShownDbg(null); });
       await hideCtl.evaluate(e=>e.remove());
       const r=await scene(page, { field:'rows', ch:AM, on:[], tab:true });
-      await page.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).lightControlsOpenDbg('listen'); });
+      await page.evaluate(async ()=>{ (await import('/apps/light/controls.js')).lightControlsOpenDbg('listen'); });
       await until(page, ()=>!document.getElementById('lightSheet').hidden, null, 5000, 'the sheet open'); await page.waitForTimeout(500);
       if(r.kind!=='tab'){ log(`  ${lang}-sheet: the source reads ${r.kind}`); failed=true; } else await save('sheet');
       /* the same sheet at «Jam hears» and the Help's four levels */
@@ -113,7 +113,7 @@ try{
         while(el && !(el.scrollHeight>el.clientHeight+2 && /(auto|scroll)/.test(getComputedStyle(el).overflowY))) el=el.parentElement;   // the sheet's own scroller
         if(!el) return false; el.scrollTop+=g.getBoundingClientRect().top-el.getBoundingClientRect().top-150; return true; });
       await page.waitForTimeout(400); if(!ok){ log(`  ${lang}-help: no Help with four levels`); failed=true; } else await save('help');
-      await page.evaluate(async ()=>{ (await import('/apps/jam/controls.js')).lightControlsOpenDbg(null); const L=await import('/apps/jam/listen.js'); L.listenPlaysDbg(false); L.listenTabDbg(null); }); }
+      await page.evaluate(async ()=>{ (await import('/apps/light/controls.js')).lightControlsOpenDbg(null); const L=await import('/apps/light/listen.js'); L.listenPlaysDbg(false); L.listenTabDbg(null); }); }
     if(errs.length){ log(`  ${lang} PAGE ERRORS ${[...new Set(errs)].slice(0,5).join(' | ')}`); failed=true; }
     await ctx.close();
   }

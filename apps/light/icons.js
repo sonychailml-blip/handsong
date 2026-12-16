@@ -18,6 +18,8 @@ export const LIGHT_ICONS=Object.freeze({
   /* LIGHT-9: the language (a globe), the iPhone's Share sign and «add» square (the home-screen card) */
   globe:[['line','circle',{ cx:12, cy:12, r:8.5 }], ['line','path',{ d:'M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5M12 3.5C9.6 5.8 8.4 8.6 8.4 12s1.2 6.2 3.6 8.5' }]],
   /* LIGHT-8: full screen — four corner brackets pointing out, Night's drawing (apps/night/pure/fsicons.js); LIGHT-9c: the same icon both ways */
+  /* JAM-1: the listening — an ear with two sound arcs (amber) */
+  ear:[['line','path',{ d:'M8 9.5a5 5 0 0 1 10 0c0 2.4-1.5 3.4-2.6 4.4-.9.8-1.2 1.6-1.2 2.6a2.7 2.7 0 0 1-4.9 1.6M11 9.8a2 2 0 0 1 4 0c0 1-.7 1.5-1.4 1.9' }], ['acc-line','path',{ d:'M5.2 6.2a7.6 7.6 0 0 0 0 7.6M2.8 4.4a11 11 0 0 0 0 11.2' }]],
   'fs-enter':[['fill','path',{ d:'M3.5 3.5H9V5.5H5.5V9H3.5ZM20.5 3.5V9H18.5V5.5H15V3.5ZM20.5 20.5H15V18.5H18.5V15H20.5ZM3.5 20.5V15H5.5V18.5H9V20.5Z' }]],
 });
 for(const [name, shapes] of Object.entries(LIGHT_ICONS)){ const why=svgIconAdd(name, shapes); if(why) console.warn('[light] icon:', why); }   // eslint-disable-line no-console

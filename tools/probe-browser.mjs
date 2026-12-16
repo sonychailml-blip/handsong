@@ -69,8 +69,8 @@ if(!QUICK && !ALL && !REPEAT && !has('--night')) QUICK=true;   // RUN 7: --night
 /* SPLIT-2: --app full|night picks the page (night: no seed, no UI song checks, P.night by default); --json FILE writes the results for tools/split-compare.mjs;
    --dump NAME FILE writes the JSON of P[NAME]() (a baseline made on unchanged code). */
 const APP=val('--app','full'), JSON_OUT=val('--json',null), DUMP=(()=>{ const i=argv.indexOf('--dump'); return i>=0 ? [argv[i+1], argv[i+2]] : null; })();
-const NIGHT_PAGE=APP==='night', LIGHT_PAGE=APP==='light' || APP==='jam', SPACE_PAGE=APP==='space';   // SPACE-1: --app space (its own small entry: P.space = P.all = P.quick)   // LIGHT-2: --app light (no seed, no UI song checks; P.light = P.all = P.quick)
-if(!['full','night','light','space','jam'].includes(APP)){ console.log('[probe-browser] --app must be full, night, light, space or jam'); process.exit(2); }   // JAM-1: Jam runs as Light does (its copy), in its own namespace
+const NIGHT_PAGE=APP==='night', LIGHT_PAGE=APP==='light', SPACE_PAGE=APP==='space';   // SPACE-1: --app space (its own small entry: P.space = P.all = P.quick)   // LIGHT-2: --app light (no seed, no UI song checks; P.light = P.all = P.quick)
+if(!['full','night','light','space'].includes(APP)){ console.log('[probe-browser] --app must be full, night, light or space (LIGHT-33: Jam is part of Light)'); process.exit(2); }
 /* --root DIR: serve a built preview (tools/build.mjs --probes): the page is at its root */
 const SERVE_ROOT=val('--root',null) ? path.resolve(val('--root',null)) : ROOT, ENTRY=SERVE_ROOT!==ROOT ? '/index.html?probe' : `/apps/${APP}/index.html?probe`;
 if(NIGHT_PAGE && !has('--quick') && !has('--all')) QUICK=false;

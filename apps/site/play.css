@@ -132,3 +132,5 @@ body.pl{ --sp-bg:#0b0a09; --sp-panel:#141210; --sp-panel2:#1a1714; --sp-line:#2a
 .jm .sp-h1 i{background:linear-gradient(100deg,#ffe2ad 0%,#ffc978 30%,#9fe8d8 65%,#6fe0cc 100%);-webkit-background-clip:text;background-clip:text}
 .jm .sp-kicker{color:var(--jm-teal)}
 .jm .jm-word{font-family:var(--sans);font-weight:600;font-size:.62em;letter-spacing:.16em;text-transform:uppercase;color:var(--jm-teal);margin-left:.3em}
+/* LIGHT-33: «Play along» on Handsong's page (Jam's page folded in) — its button centred under the centred intro */
+.pl-along-go{justify-content:center}

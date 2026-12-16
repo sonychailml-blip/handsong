@@ -1,4 +1,6 @@
-# HOW JAM WORKS — the full picture for a new session (Handsong Jam, code id `jam`, `apps/jam/`)
+# HOW JAM WORKS — the full picture for a new session (Handsong Jam, code id `jam`, `apps/light/`)
+
+> LIGHT-33 (2026-12-16): Jam is part of Light now — every path below is under `apps/light/`; the listening loads when the person asks for it (`jamdoor.js`: «Play along with music», `?jam`, jam.handsong.app). The words «Jam» below name the listening.
 
 Written 2026-12-13 after JAM-9 (JAM-10 added 2026-12-14) so that a fresh Claude Code window can carry on without the old conversation. Read this, then
 `docs/jam/HANDOFF.md` (the state), `docs/jam/PLAN.md` (the design and its reasons) and the newest entries of `docs/jam/WORK-LOG.md`.
@@ -18,22 +20,22 @@ whatever the hands touch fits, and it lights up the notes of the chord that is p
 ## 2. Files (everything not listed is Light's code, copied, same roles — see Light's line in `docs/core/MODULE-MAP.md`)
 | File | What it does |
 |---|---|
-| `apps/jam/pure/hear.js` | THE HEARING, pure (no DOM / Web Audio; runs in node). `frameOf` (spectrum → chroma, bass, harmony chroma, lowest note, tuning, level), `hearStep` (memories → key, mode, chord, tune; returns what changed), `chordOf`, `modeScores`, `keyScores`, `bassTrust`; tables `HEAR` (every number), `CHORDS` (19 shapes, append-only), `MODES` (16 scales by permanent ids), `KEY_PROFILE`. |
-| `apps/jam/pure/help.js` | The Help's rule, pure: `noteClass` (chord / colour / avoid), `toChord`, `helpTarget(level, …)`, `dimmedPcs`; `HELP` numbers, `HELP_LEVELS`. |
-| `apps/jam/pure/beat.js` | The beat, pure: `fluxOf` (onset strength), `beatStep`, `tempoOf`, `phaseOf`, `nextBeat`, `beatBpm`; `BEAT` numbers. |
-| `apps/jam/listen.js` | The INPUT: microphone / tab → the hearing worker (JAM-10; the old path: an analyser read on the main thread, kept as the fallback) → `hearStep` every 100 ms of sound; tells changes (`onHeard`); Ahead (plays a tab late); the beat; the clip's music mix (`listenClipAudio`) and the duck; the page hidden / shown (`onVis`: the worker's watchdog starts over, a suspended context is woken); `listenStarting()` while a start waits. Probe doors `listen*Dbg`. |
-| `apps/jam/hear-worker.js` | JAM-10: the hearing OFF the main thread (a module worker). Keeps the last 16384 samples; every 0.1 s of sound the spectrum (`pure/fft.js`) → `frameOf` + `hearStep`; while Rhythm is on, every 480 samples a 1024 spectrum → `fluxOf` → `beatStep`, stamped with its own sample's time. Posts `{ev, S, level, cost}` and `{beat}`; gets `{set:{own, lock, a4, hidden, rhythm}}`. |
-| `apps/jam/worklets/hear-tap-worklet.js` | JAM-10: the tap on the audio thread (`'jam-hear-tap'`): the mono mean in chunks of 1024, posted with their context time straight to the worker through a MessagePort (the main thread never touches the samples). |
-| `apps/jam/pure/fft.js` | JAM-10: `spectrumDb(x, out, rect)` — exactly the browser analyser's spectrum (Blackman α 0.16, \|X\|/N, dB) by our own radix-2 FFT; equal to a direct DFT within 1e-5 dB; 16384 points ≈ 1.7 ms. |
-| `apps/jam/jam.js` | The GLUE and UI: prefs, the pill, the Listen sheet, the toast, the «what to listen to» card, the field following the heard mode (`heardHome`, `fieldFor`, `SAFE`), the glow / dim sync, the rhythm pulse and snap, Part 3 of the lesson's input (`jamLearnLook`), labels (`keyLabel`, `modeLabel`, `chordLabel`). |
-| `apps/jam/help.js` | The Help, live: `helpNote(own, p, live, baseHz)` is asked about every sounding note by `engine.js`; answers a pitch to sound instead and / or volume 0. Keeps per-finger state (`held`: slide, `hold`/`out` for JAM-7). |
-| `apps/jam/engine.js` | Light's note adapter + JAM-3 (the Help hook `lightNoteHelpSet`) + JAM-6 (`lightNoteSnapSet`: an attack waits for the beat; a release before it waits 50 ms). |
-| `apps/jam/draw.js` | Light's drawing + the chord glow (`setLightGlow`, teal frame), the dim (`setLightDim`), the pulse (`setLightPulse`). |
-| `apps/jam/clip.js` | Light's clip (MP4 first) + JAM-9: the tab's music mixed in; the live music ducked while the clip's card plays. |
-| `apps/jam/learn.js`, `learnlaw.js` | Light's in-play lesson (Part 1 hands, Part 2 sound and effects) + JAM-8 Part 3 «playing with music». |
-| `apps/jam/controls.js` | Light's controls + `lightSheetAdd` (a sheet built elsewhere), `applyHeard`, `lightOnManualPick`, `lightSheetHide`. |
-| `apps/jam/jamtexts.js` | Jam's texts in Light's 8 languages (en, ru, es, pt, de, fr, it, ka — Georgian unchecked by a native reader). Groups K, K3, K5, K6, K8, K9; `JAM_TEXT_KEYS`. |
-| `apps/jam/index.html`, `light.css`, `icons.js`, `boot.js`, `main.js`, `data/jam.json`, `manifest.json`, `sw.js`, `update.js` | Page, styles (Jam blocks at the end of `light.css`), the ear icon, profile `profile.jam`, PWA pair (cache names `handsong-jam-…`). |
+| `apps/light/pure/hear.js` | THE HEARING, pure (no DOM / Web Audio; runs in node). `frameOf` (spectrum → chroma, bass, harmony chroma, lowest note, tuning, level), `hearStep` (memories → key, mode, chord, tune; returns what changed), `chordOf`, `modeScores`, `keyScores`, `bassTrust`; tables `HEAR` (every number), `CHORDS` (19 shapes, append-only), `MODES` (16 scales by permanent ids), `KEY_PROFILE`. |
+| `apps/light/pure/help.js` | The Help's rule, pure: `noteClass` (chord / colour / avoid), `toChord`, `helpTarget(level, …)`, `dimmedPcs`; `HELP` numbers, `HELP_LEVELS`. |
+| `apps/light/pure/beat.js` | The beat, pure: `fluxOf` (onset strength), `beatStep`, `tempoOf`, `phaseOf`, `nextBeat`, `beatBpm`; `BEAT` numbers. |
+| `apps/light/listen.js` | The INPUT: microphone / tab → the hearing worker (JAM-10; the old path: an analyser read on the main thread, kept as the fallback) → `hearStep` every 100 ms of sound; tells changes (`onHeard`); Ahead (plays a tab late); the beat; the clip's music mix (`listenClipAudio`) and the duck; the page hidden / shown (`onVis`: the worker's watchdog starts over, a suspended context is woken); `listenStarting()` while a start waits. Probe doors `listen*Dbg`. |
+| `apps/light/hear-worker.js` | JAM-10: the hearing OFF the main thread (a module worker). Keeps the last 16384 samples; every 0.1 s of sound the spectrum (`pure/fft.js`) → `frameOf` + `hearStep`; while Rhythm is on, every 480 samples a 1024 spectrum → `fluxOf` → `beatStep`, stamped with its own sample's time. Posts `{ev, S, level, cost}` and `{beat}`; gets `{set:{own, lock, a4, hidden, rhythm}}`. |
+| `apps/light/worklets/hear-tap-worklet.js` | JAM-10: the tap on the audio thread (`'jam-hear-tap'`): the mono mean in chunks of 1024, posted with their context time straight to the worker through a MessagePort (the main thread never touches the samples). |
+| `apps/light/pure/fft.js` | JAM-10: `spectrumDb(x, out, rect)` — exactly the browser analyser's spectrum (Blackman α 0.16, \|X\|/N, dB) by our own radix-2 FFT; equal to a direct DFT within 1e-5 dB; 16384 points ≈ 1.7 ms. |
+| `apps/light/jam.js` | The GLUE and UI: prefs, the pill, the Listen sheet, the toast, the «what to listen to» card, the field following the heard mode (`heardHome`, `fieldFor`, `SAFE`), the glow / dim sync, the rhythm pulse and snap, Part 3 of the lesson's input (`jamLearnLook`), labels (`keyLabel`, `modeLabel`, `chordLabel`). |
+| `apps/light/help.js` | The Help, live: `helpNote(own, p, live, baseHz)` is asked about every sounding note by `engine.js`; answers a pitch to sound instead and / or volume 0. Keeps per-finger state (`held`: slide, `hold`/`out` for JAM-7). |
+| `apps/light/engine.js` | Light's note adapter + JAM-3 (the Help hook `lightNoteHelpSet`) + JAM-6 (`lightNoteSnapSet`: an attack waits for the beat; a release before it waits 50 ms). |
+| `apps/light/draw.js` | Light's drawing + the chord glow (`setLightGlow`, teal frame), the dim (`setLightDim`), the pulse (`setLightPulse`). |
+| `apps/light/clip.js` | Light's clip (MP4 first) + JAM-9: the tab's music mixed in; the live music ducked while the clip's card plays. |
+| `apps/light/learn.js`, `learnlaw.js` | Light's in-play lesson (Part 1 hands, Part 2 sound and effects) + JAM-8 Part 3 «playing with music». |
+| `apps/light/controls.js` | Light's controls + `lightSheetAdd` (a sheet built elsewhere), `applyHeard`, `lightOnManualPick`, `lightSheetHide`. |
+| `apps/light/jamtexts.js` | Jam's texts in Light's 8 languages (en, ru, es, pt, de, fr, it, ka — Georgian unchecked by a native reader). Groups K, K3, K5, K6, K8, K9; `JAM_TEXT_KEYS`. |
+| `apps/light/index.html`, `light.css`, `icons.js`, `boot.js`, `main.js`, `data/jam.json`, `manifest.json`, `sw.js`, `update.js` | Page, styles (Jam blocks at the end of `light.css`), the ear icon, profile `profile.jam`, PWA pair (cache names `handsong-jam-…`). |
 
 Storage: namespace `jam` (`nsKey`): prefs `handsong.jam.jamPrefs`; the lesson marks `handsong.jam.lightCards` (Parts 1–2) and
 `handsong.jam.jamLearn` (Part 3). Nothing of Light's is read.
@@ -108,11 +110,11 @@ starts once, 2.5 s after Jam first listens (when nothing else is open), and from
 - `node tools/check-static.mjs`; `node --input-type=module --check < file` (plain `node --check` passes broken modules here).
 - `node tools/probe-data.mjs` — includes «JAM hearing (app)» (= `tools/jam-hear-check.mjs`, 18 rows: synthetic keys, modes, chords with bass
   cases, the Help's rule, the beat, each with CONTROLS that must fail). `node tools/jam-hear-check.mjs --clips` runs our clips through ffmpeg.
-- `node tools/probe-browser.mjs --app jam` (~40 s) — Light's rows on Jam's files + «JAM listening» (`tools/probes/jam/listen.js`: steps 1–4 feed
+- `node tools/probe-browser.mjs --app jam` (~40 s) — Light's rows on Jam's files + «JAM listening» (`tools/probes/light/listen.js`: steps 1–4 feed
   synthetic spectra: key, mode, pill, the Help incl. JAM-7's slide and JAM-10's fade, Ahead's lag, the rhythm, the clip's music mix with a 440 Hz
   tone and two CONTROLS, the tab ending mid-clip; 3g the worker on a live source = the analyser (0.00 dB; CONTROL no window > 3 dB) and its beat;
   3h hidden 3.6 s then shown keeps the worker, CONTROL a silent worker hands over, a suspended context woken; 3i a source switch keeps the
-  lesson, CONTROL a refused one ends it) and «LIGHT in-play lesson» (`tools/probes/jam/learn.js`, incl. Part 3's law and page). The level of
+  lesson, CONTROL a refused one ends it) and «LIGHT in-play lesson» (`tools/probes/light/learn.js`, incl. Part 3's law and page). The level of
   the Help is set through the prefs in the probe (`jamPrefsDbg({help})`): every heard chord re-reads `prefs.help`.
 - `node tools/jam-snap.mjs` — screenshots (laptop EN, phone RU) with Chrome's fake microphone; `--glow` the glow variants. Output `tools/.out/jam1/`.
 - `node tools/smoke-paths.mjs --jam` — the repo and built trees, offline.
@@ -161,7 +163,7 @@ deploys from `dev` when `apps/site/` changes.
 Jam is a COPY of Light; there is no shared Jam/Light code beyond `core/`. A fix made in Light does not reach Jam by itself.
 - **Same bytes as Light** (20 of Light's 39 files at JAM-10: `calib.js`, `cards.js`, `fullscreen.js`, `gestures.js`, `install.js`, `lang.js`,
   `learnhand.js`, `modenames.js`, `names.js`, `scalepick.js`, `shell.js`, `songs.js`, `spelling.js`, `texts.js`, `timbres.js`, the fonts): a Light
-  fix is copied over as it is. Check first: `cmp apps/light/<f> apps/jam/<f>` (same → copy the fixed file).
+  fix is copied over as it is. Check first: `cmp apps/light/<f> apps/light/<f>` (same → copy the fixed file).
 - **Changed in the copy** (Jam's lines marked `JAM-n` in comments): `boot.js` (profile `profile.jam`, redraw on the glow, probe doors),
   `clip.js` (the tab's music in the clip, the duck), `controls.js` (a sheet built elsewhere, `applyHeard`, a hand's pick told), `draw.js` (glow,
   dim, pulse), `engine.js` (the Help hook, the snap), `icons.js` (the ear), `learn.js` / `learnlaw.js` (Part 3), `light.css` (Jam blocks at the

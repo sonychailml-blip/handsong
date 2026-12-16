@@ -10,12 +10,11 @@ import { T, LINKS, ORIGIN } from './site/texts.mjs';
 import { GUIDE } from './site/guide.mjs';
 import { spacePages, SPACE_PAGES, SPACE_SLUG } from './site/space-pages.mjs';   // SITE-19: the Space pages
 import { playPage } from './site/play-pages.mjs';   // SITE-21: Handsong's page /play/, every feature in detail
-import { jamPage } from './site/jam-pages.mjs';   // SITE-24: Jam's page /jam/
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE=path.join(ROOT,'apps/site');
 export const CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
-export const PAGES=['home','light','jam','night','demo','space','guide','songs','spaceHow','spaceStart','spaceGuide'];   // SITE-19: + Space's «How it works», «Getting started», the staff's guide;   // SITE-10: + the guide to Handsong   // SITE-4: + Handsong (play.handsong.app), first   // SITE-2: «Install» renamed «Space» (/install redirects: apps/site/vercel.json)
-const SLUG={ home:'/', light:'/play/', jam:'/jam/', night:'/night/', demo:'/demo/', guide:'/guide/', songs:'/songs/', ...SPACE_SLUG };
+export const PAGES=['home','light','night','demo','space','guide','songs','spaceHow','spaceStart','spaceGuide'];   // SITE-19: + Space's «How it works», «Getting started», the staff's guide;   // SITE-10: + the guide to Handsong   // SITE-4: + Handsong (play.handsong.app), first   // SITE-2: «Install» renamed «Space» (/install redirects: apps/site/vercel.json)
+const SLUG={ home:'/', light:'/play/', night:'/night/', demo:'/demo/', guide:'/guide/', songs:'/songs/', ...SPACE_SLUG };
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 export const pathOf=(lang,page)=>T[lang].prefix+SLUG[page];
 const other=l=>l==='en'?'ru':'en';
@@ -126,7 +125,6 @@ function home(lang){
 <div class="intro"><h1 class="h1">${h1(H.h1)}</h1><p class="sub">${esc(H.sub)}</p><div class="btns"><a class="btn btn-l" href="${LINKS.light}">${esc(H.play)}</a></div></div>
 <div class="apps">
 ${card('light', `<span class="screen">${pic('light-card',740,1151,'')}</span>`, C.light.go, LINKS.light, C.light.more, p('light'))}
-${card('jam', `<span class="screen">${pic('jam-card',740,1151,'',true)}</span>`, C.jam.go, LINKS.jam, C.jam.more, p('jam'))}
 ${card('night', pic('night-card',740,1151,''), C.night.go, LINKS.night, C.night.more, p('night'))}
 ${card('demo', `<span class="screen">${pic('demo-card',740,1151,'',true)}</span>`, C.demo.go, LINKS.demo, C.demo.more, p('demo'))}
 ${card('space', wall(lang,'',true), C.space.go, p('space')+'#contact', C.space.more, p('space'))}
@@ -222,8 +220,7 @@ export function build(){
   const out={};
   const SP=spacePages({ head, footer, esc, pathOf, LINKS, T, langSwitch, CHEVRON });   // SITE-19
   const PL=playPage({ head, footer, esc, pathOf, LINKS, T, langSwitch, CHEVRON, EMBLEM });   // SITE-21: /play/ no longer uses appPage
-  const JM=jamPage({ head, footer, esc, pathOf, LINKS, T, langSwitch, CHEVRON, EMBLEM });   // SITE-24
-  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : pg==='jam' ? JM.build(l) : (pg==='light' || pg==='guide' || pg==='songs') ? PL.build(l,pg) : SPACE_PAGES.includes(pg) ? SP.build(l,pg) : appPage(l,pg); }
+  for(const l of ['en','ru']) for(const pg of PAGES){ const rel='apps/site'+pathOf(l,pg)+'index.html'; out[rel]= pg==='home' ? home(l) : (pg==='light' || pg==='guide' || pg==='songs') ? PL.build(l,pg) : SPACE_PAGES.includes(pg) ? SP.build(l,pg) : appPage(l,pg); }
   out['apps/site/404.html']=page404();
   out['apps/site/sitemap.xml']=sitemap();
   out['apps/site/robots.txt']=`User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;

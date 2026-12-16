@@ -4,6 +4,11 @@
 
 Each entry starts: track, number, date, tree hashes before and after (`node tools/tree-hash.mjs core apps/full apps/night`). History: `archive/WORK-LOG-before-split.md`. Checkpoints A–E of SPLIT-2 are its last sections.
 
+# CORE-39 (2026-12-16, part of LIGHT-33): the engine surface follows Jam's listening into Light — data only
+Tree hashes: core 5e0a0d4c327effbe → b2239dbb153fad5a (CORE-39: `core/engine/surface.js` only) · apps/light eb45619885105c52 → 0e63f269b74589a1 · apps/site 45640faf2f6bad29 → 53bf17104a332d00 · apps/jam 110fbb7af2db4b50 → archived · full 0148bb454440c3e3, night 01e48ab7b26a947a, space 2d3b7c3edba502a4 unchanged.
+- `core/engine/surface.js`: Jam's lines (`apps/jam/*`, `tools/probes/jam/*`) removed; `apps/light/listen.js` and `tools/probes/light/listen.js` (`AC`) added. `profile.jam` stays in `PROFILE_IDS` (pinned, rule #37; the data runner reads it as retired). No behaviour changes; no signature, no caller.
+- Checks: static PASSED; data PASS; Light suite PASS; Full `--quick` PASS; Night suite rows 1–68 of 84 PASS (0 differences) before the 30-min limit — the rest not reached on this laptop; Night unchanged.
+
 # CORE-38 (2026-12-13, part of JAM-1, iteration mode): Jam's pinned profile id and its engine-surface lines — data only
 Tree hashes before: core 09a773ccf34af16e · apps/full 0148bb454440c3e3 · apps/night 01e48ab7b26a947a · apps/light eb45619885105c52 · apps/space 8761dbbf0edd8879. After: core — see `docs/jam/WORK-LOG.md` (JAM-1); full, night, light, space unchanged.
 - `core/pure/profile.js` `PROFILE_IDS` + `'profile.jam'` (appended; pinned, rule #37). `core/engine/surface.js`: Jam's copies of Light's lines (`apps/jam/*`, `tools/probes/jam/*`) and `apps/jam/listen.js` / `tools/probes/jam/listen.js` (`AC`: the heard music goes into an analyser on the same context). No behaviour of any app changes; no signature changed, no positional caller.
