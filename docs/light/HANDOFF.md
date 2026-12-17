@@ -140,9 +140,8 @@ Read: `docs/light/PLAN.md` (decisions, where each part comes from, core changes,
   (static check LIGHT-33 + row «LIGHT door to the listening»). The card shows only when asked; the pill only while listening. «Jam» in the texts →
   «Handsong»; the privacy line names the sound too. `clip.js` takes the tab's music from jam.js (`clipListenSet`). The old app, its probes, icons
   and site page: `archive/jam-app-before-LIGHT-33/`; `--app jam`, `smoke --jam`, the jam build retired; `profile.jam` pinned, retired. Song
-  links: a `?song=` page loads no listening and opens the song's scale, key and sound (row + a page check). Site: SITE-25. ⚠️ jam.handsong.app:
-  its Vercel project still builds `HANDSONG_APP=jam` — the founder sets `HANDSONG_APP=light` and production branch `light-release` (the token
-  renewal was not allowed to me). Checks: static, data, Light suite 18 rows, Full `--quick`, smoke --build (Light), site-check PASS; Night 68/84 rows by the limit.
+  links: a `?song=` page loads no listening and opens the song's scale, key and sound (row + a page check). Site: SITE-25. jam.handsong.app
+  now belongs to the `handsong-light` project (moved 2026-12-16 with the founder's «делай»); `handsong-jam` is unused. Checks: static, data, Light suite 18 rows, Full `--quick`, smoke --build (Light), site-check PASS; Night 68/84 rows by the limit.
 
 ## Deploy (LIGHT-7; the founder sets the project up once, as for Night)
 - Vercel → Add New Project → this repository; name `handsong-light`; Framework **Other**; Root Directory: the repository root (the shared
