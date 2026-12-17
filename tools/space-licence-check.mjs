@@ -51,6 +51,11 @@ try{
   ok('a key made: '+JSON.stringify(r.body && r.body.key), r.code===200 && Lp.keyOk(key) && r.body.key.days===30 && r.body.key.devs===1 && r.body.key.who==='Pixel AI' && r.body.key.state==='new');
   r=await call({ op:'create', pass:PASS, kind:'gold' }); ok('an unknown kind: 400', r.code===400);
   r=await call({ op:'activate', key:'ZZZZ-ZZZZ-ZZZZ', dev:D1 }); ok('an unknown key: 404 unknown', r.code===404 && r.body.why==='unknown');
+  /* SPACE-42: the stand's look before a real play — 'play' from a throw-away device number: «device» for a key that exists and is on, and
+     nothing written (the seat and the days start only with 'activate'); CONTROL: 'activate' does write */
+  { const before=store.get('lic:'+key).v; r=await call({ op:'play', key, dev:'q'.repeat(20), n:0, min:0 });
+    ok('a look: 409 device, the record untouched', r.code===409 && r.body.why==='device' && store.get('lic:'+key).v===before && JSON.parse(before).first===null);
+    r=await call({ op:'play', key:'ZZZZ-ZZZZ-ZZZZ', dev:'q'.repeat(20), n:0, min:0 }); ok('a look at an unknown key: 404 unknown', r.code===404 && r.body.why==='unknown'); }
   r=await call({ op:'activate', key:key.toLowerCase().replace(/-/g, ' '), dev:D1, os:'Windows', open:true }); const p=r.body && r.body.ticket && proved(r.body.ticket);
   ok('the first start: a ticket proved with the public half: '+JSON.stringify(p), r.code===200 && p && p.k===key && p.d===D1 && p.n==='Pixel AI' && p.t==='pilot' && p.end===now+30*864e5 && p.exp===p.end);
   ok('the stand\'s own law accepts it', p && Lp.ticketJudge(p, { now, dev:D1 })==='');
@@ -64,6 +69,7 @@ try{
   r=await call({ op:'release', key, dev:D1 }); ok('freeing: '+r.code, r.code===200);
   r=await call({ op:'activate', key, dev:D2, os:'macOS' }); ok('the new computer takes the key', r.code===200);
   r=await call({ op:'revoke', pass:PASS, key }); r=await call({ op:'activate', key, dev:D2 }); ok('a revoked key: 403 revoked', r.code===403 && r.body.why==='revoked');
+  r=await call({ op:'play', key, dev:'q'.repeat(20), n:0, min:0 }); ok('a look at a revoked key: 403 revoked (SPACE-42)', r.code===403 && r.body.why==='revoked');
   r=await call({ op:'restore', pass:PASS, key }); r=await call({ op:'activate', key, dev:D2 }); ok('restored: works', r.code===200);
   r=await call({ op:'release', key, dev:D2 }); ok('freeing again within a month: 429 soon', r.code===429 && r.body.why==='soon');
   now+=31*864e5; r=await call({ op:'release', key, dev:D2 }); ok('a month on: freed', r.code===200);

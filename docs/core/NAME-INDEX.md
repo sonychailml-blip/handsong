@@ -1084,8 +1084,8 @@ NIGHT-17 (a copy of Light's LIGHT-30/31 law; part 2's «reverb» is Night's «de
 
 ## apps/space/licence.js
 SPACE-31 — THE STAND OPENS WITH A KEY.
-- const (5): `LICENCE`, `licReady`, `licOk`, `licDbg`, `licTickDbg`
-- fn (8): `licMode`, `licInfo`, `licRelease`, `licForget`, `licWire`, `licPostDbg`, `licRecheckDbg`, `licStoreDbg`
+- const (6): `LICENCE`, `licReady`, `licOk`, `licDbg`, `licTickDbg`, `licLinkDbg`
+- fn (10): `licMode`, `licInfo`, `licRelease`, `licForget`, `licWire`, `licPostDbg`, `licRecheckDbg`, `licPhoneDbg`, `licActMsDbg`, `licStoreDbg`
 
 ## apps/space/lifecycle.js
 NIGHT-11 part 1 — WHEN THE PHONE LOOKS AWAY (audit W1, W2, W3).
@@ -2970,7 +2970,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_605 modules, 5000 exported names._
+_605 modules, 5003 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

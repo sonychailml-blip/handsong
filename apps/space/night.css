@@ -825,6 +825,15 @@ body.space-locked #start .startCard{ visibility:hidden; }
 .space-lock .night-begin.space-lock-go:disabled{ opacity:.5; cursor:default; }
 .space-lock-links{ display:flex; flex-wrap:wrap; gap:var(--night-gap) var(--night-pad); justify-content:var(--space-card-items); margin:var(--night-pad-lg) 0 0; font-size:var(--night-fs-small); }
 .space-lock-links a{ color:var(--night-ink); }
+/* SPACE-42: the phone card — the link and its copy button instead of the key field */
+.space-lock-phonebox{ display:none; }
+.space-lock-phone .space-lock-phonebox{ display:block; }
+.space-lock-phone .space-lock-body, .space-lock-phone .space-lock-lbl, .space-lock-phone .space-lock-row{ display:none; }
+.space-lock-phonetx{ margin:0 0 var(--night-pad); font-size:var(--night-fs-body); line-height:var(--night-lh); }
+.space-lock-link{ margin:0 0 var(--night-pad); padding:var(--night-gap) var(--night-pad); border-radius:var(--night-r-card); border:1px solid var(--night-hairline);
+  background:var(--night-raised); font-size:var(--night-fs-small); color:var(--night-ink-dim); overflow-wrap:anywhere; user-select:all; }
+.space-lock-copied{ margin:var(--night-gap) 0 0; font-size:var(--night-fs-small); color:var(--night-ink-dim); }
+.space-lock-copied[hidden]{ display:none; }
 #nightShell .space-lic-mark{ position:absolute; left:var(--space-pad); bottom:calc(var(--space-pad) * .6); margin:0; font-size:var(--night-fs-small); letter-spacing:.06em;
   color:var(--night-ink); opacity:var(--space-lic-mark-a); pointer-events:none; animation:space-drift var(--space-drift-t) ease-in-out infinite; }
 #nightShell .space-lic-mark[hidden]{ display:none; }

@@ -151,10 +151,10 @@ function renderControl(){ const K=controlSettings(), box=$('spaceOpsCtlBox'); tg
 let licSure='', licSureAt=0, licMsg='';
 function renderLic(){ const I=licInfo(), d=ms=>ms ? new Date(ms).toLocaleDateString(lang, { day:'numeric', month:'long', year:'numeric' }) : '—';
   const key=I.key ? I.key.replace(/-[A-Z0-9]{4}$/, '-••••') : '—';
-  $('spaceOpsLicTx').textContent= I.ok ? [t('space.ops.licKey', { k:key }), I.who ? t('space.ops.licFor', { n:I.who }) : '', t('space.lic.kind.'+(['demo','pilot','year','event'].includes(I.kind) ? I.kind : 'year')),
+  $('spaceOpsLicTx').textContent= I.pend ? [t('space.ops.licKey', { k:key }), t('space.ops.licPend')].join(' · ') : I.ok ? [t('space.ops.licKey', { k:key }), I.who ? t('space.ops.licFor', { n:I.who }) : '', t('space.lic.kind.'+(['demo','pilot','year','event'].includes(I.kind) ? I.kind : 'year')),
     t('space.ops.licUntil', { d:d(I.end) }), t('space.ops.licOffline', { d:d(I.exp) })].filter(Boolean).join(' · ') : t('space.ops.licNone');
   const sure=k=>licSure===k && performance.now()<licSureAt;
-  $('spaceOpsLicFree').textContent=t(sure('free') ? 'space.ops.licSure' : 'space.ops.licFree'); $('spaceOpsLicFree').disabled=!I.ok;
+  $('spaceOpsLicFree').textContent=t(sure('free') ? 'space.ops.licSure' : 'space.ops.licFree'); $('spaceOpsLicFree').disabled=!I.ok || !!I.pend;
   $('spaceOpsLicOther').textContent=t(sure('other') ? 'space.ops.licSure' : 'space.ops.licOther');
   $('spaceOpsLicState').textContent=licMsg ? t(licMsg) : ''; }
 function licPress(k, go){ const now=performance.now(); if(licSure===k && now<licSureAt){ licSure=''; go(); } else { licSure=k; licSureAt=now+OPS.sureMs; setTimeout(()=>{ if(open) renderLic(); }, OPS.sureMs+50); } renderLic(); }

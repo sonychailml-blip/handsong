@@ -76,15 +76,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   its own line, Full/Night/Light unchanged; the runner's CSP control uses an http host for Space).
 - `SPACE-30` (2026-12-09): looked after from afar (`remote.js`, `/api/status`, Upstash) — moved word for word to `archive/HANDOFF-history.md` («SPACE-30 record, moved at SPACE-39»).
 - `SPACE-31` (2026-12-11): licence keys (lock card, `/api/licence`, signed tickets, kinds demo/pilot/year/event, the keys page; checks use the TEST key `tools/space-licence/`) — moved word for word to `archive/HANDOFF-history.md` («SPACE-31 record, moved at SPACE-40»).
-- `SPACE-32` (2026-12-11, the founder: «it must open at high at once; a loading bar if needed»; the panel's language list unreadable):
-  **the stand opens at its quality**. (1) `guard.js` drops ONCE (mark `handsong.space.qualityReset`) a Light stored before SPACE-25 — a weak
-  GPU's first visit (PERF-4) had stored it by itself, so the founder's HD 4000 stand opened at «Low»; a choice made after it stays.
-  (2) `prep.js`: while the current room's Detailed files are not in the precache (`scene/host.js sceneFilesIn`), «Start the stand» and
-  `?autostart` wait; the start card shows a bar fed by the worker's top-up progress (`sw.js` 'handsong-space-fill'); the worker is asked again
-  every 10 s; never forever — offline or after 180 s it opens as before (Detailed held at Standard, NIGHT-14c). (3) The panel's selects draw
-  their open list dark (`color-scheme`, opaque options). Checks: `tools/probes/space/prep.js` in row «SPACE stand page» (CONTROL: files
-  forced missing → Start waits, bar shown; progress moves it; in → ends); smoke's Space `play` waits for `space-preparing` to go.
-  The start room is random again since SPACE-39.
+- `SPACE-32` (2026-12-11): the stand opens at its quality (a loading bar; the panel's language list) — moved word for word to `archive/HANDOFF-history.md` («SPACE-32 record, moved at SPACE-42»).
 - `SPACE-33` (2026-12-11, the founder: «we prepare the remote control ourselves and count on the internet» + the offline line, the Mac
   key, the stand's room; NOT code mixing): **phone control** — `control.js` (on by default, the founder's decision; panel switch; off under
   `?probe`): every 30 s (3 s while a phone watches) the stand POSTs `/api/control` (root `api/control.mjs`, Space project only, Upstash): its
@@ -133,3 +125,13 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   people, default two; `ops.js OPS_PLAYERS_KEY`, read by `main.js` before boot → `maxHands` 2 or 4; a change restarts the stand when the panel closes). Details: WORK-LOG.
 - `SPACE-41` (2026-12-16): «players at once» on the phone too — command `atOnce` 1|2 and snapshot field `atOnce` (`pure/control.js` + the server's copy
   `api/control.mjs`, proved equal); the stand stores it and restarts at once. Details: WORK-LOG.
+- `SPACE-42` (2026-12-16, the founder: «agencies open the letter on a phone and spend the key»; separate branch, not published): **a key is
+  taken only by a real play**. A key with no ticket takes no seat and starts no term: the stand looks once (`op:'play'` from a throw-away
+  device number — the server answers «device» for a key that exists and is on and writes nothing; proved on the server's own code in
+  `tools/space-licence-check.mjs`), runs, and calls `activate` after 15 s of play in one stretch (`LICENCE.actPlayMs`); a refusal locks at the
+  next waiting moment; no answer for 30 min after that play → «offline». A phone or tablet (`osOf` Android/iOS, an iPad as touch macOS) sends
+  nothing: the lock card shows «Open this link on the laptop with a camera where the stand will be», the link and «Copy the link». Server,
+  key format, signature and public key unchanged — keys already given (the 7 demo ones too) work as before. The panel: «Starts with the first
+  play», Free disabled meanwhile; the keys page: «First played». **Room → World** in the stand's words (8 languages; core keys `night.room`,
+  `night.bgRoom`, `night.roomSounds`, `night.clip.noRoom` overridden by Space's texts for en/ru — Night unchanged), the operator guide (EN, RU)
+  and its site page; the physical hall (EQ «Room sound», «Echoing hall») kept. Site: SITE-26. Details: WORK-LOG.
