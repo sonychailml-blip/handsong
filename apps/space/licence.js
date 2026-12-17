@@ -2,7 +2,7 @@
    (api/licence.mjs) and keeps its signed ticket; then the stand plays offline until the ticket runs out and renews it quietly when online.
    Without a good ticket the lock card covers the start card and «Start the stand» does nothing. Sent: the key, this browser's random number,
    its system word and, after a play with a hand, the play's minutes — nothing else (rule #33). The laws: pure/licence.js; the trusted key: pure/lickey.js. */
-import { LIC, keyNorm, ticketSplit, ticketJudge, ticketStale, osOf, kindOf } from './pure/licence.js';
+import { LIC, keyNorm, ticketSplit, ticketJudge, ticketStale, osOf, kindOf, handheldOf } from './pure/licence.js';
 import { LIC_PUB } from './pure/lickey.js';
 import { nsKey } from '../../core/storens.js';
 import { t, onLangChange } from '../../core/i18n.js';
@@ -35,11 +35,12 @@ async function ask(op, extra){ if(navigator.onLine===false) return { ok:false, w
    stand's laptop». The server is unchanged: the check asks 'play' from a throw-away device number — the server answers «device» for a key
    that exists and is on, and writes nothing (api/licence.mjs: an unknown device returns before any write). */
 let phoneDbg=null;
-const phoneNow=()=>phoneDbg!=null ? phoneDbg : (()=>{ const os=osOf(navigator.userAgent); return os==='Android' || os==='iOS' || (os==='macOS' && (navigator.maxTouchPoints||0)>1); })();
+const phoneNow=()=>phoneDbg!=null ? phoneDbg : (()=>{ try{ return handheldOf({ ua:navigator.userAgent, mobile:navigator.userAgentData ? navigator.userAgentData.mobile : undefined,
+  touch:navigator.maxTouchPoints||0, fine:window.matchMedia('(any-pointer: fine)').matches, w:screen.width, h:screen.height }); }catch(e){ return false; } })();   // SPACE-43
 async function peek(){ const j=await ask('play', { dev:newDev().slice(0, 24).padEnd(16, '0'), n:0, min:0 });
   return j.ok || j.why==='device' ? '' : j.why==='busy-server' ? 'server' : (j.why || 'server'); }
 async function openPending(){ L.p=null; L.want=0;
-  if(phoneNow()){ L.phone=true; L.pend=false; setOk(false, 'phone'); return 'phone'; }
+  if(phoneNow()){ phoneCard(); return 'phone'; }
   L.phone=false; L.busy=true; render(); const why=await peek(); L.busy=false;
   if(why){ L.pend=false; setOk(false, why); return why; }
   L.pend=true; setOk(true, ''); return ''; }
@@ -64,7 +65,10 @@ let readyOk=null; const readyP=new Promise(r=>{ readyOk=r; });
 export const licReady=()=>readyP;
 export const licOk=()=>L.ok;
 function setOk(ok, why){ L.ok=ok; L.why=why||''; L.checked=true; if(ok) readyOk(true); render(); }
-async function start(){ let why=await judgeHeld();
+/* SPACE-43: a phone or tablet never runs the stand, a held ticket or not: the phone card */
+function phoneCard(){ L.phone=true; L.pend=false; L.p=null; L.want=0; clearTimeout(actT); setOk(false, 'phone'); }
+async function start(){ if(phoneNow()){ phoneCard(); return; }
+  let why=await judgeHeld();
   if(why==='none' && S.key){ await openPending(); return; }   // SPACE-42: no ticket yet — nothing taken until a real play
   if(why){ const held=why; why=await activate(true); if(why && (held==='renew' || held==='hours' || held==='clock') && why==='offline') why=held; }
   else if(ticketStale(L.p, Date.now())) activate(false).then(w=>{ if(w==='revoked' || w==='ended' || w==='unknown') L.dropAt=w; });   // quietly, in the background
@@ -79,6 +83,7 @@ function render(){ const box=$('spaceLock'); if(!box) return; const lock=L.check
   { const b=$('spaceOpsBtn'); if(b) b.hidden=!(L.ok && L.p && kindOf(L.p.t) && kindOf(L.p.t).demo); } }   // SPACE-39: the visible settings button on a demo (test) key only
 async function tryKey(){ const inp=$('spaceLockKey'), k=keyNorm(inp && inp.value); if(!k){ L.why='form'; render(); return; }
   if(k!==S.key){ S.key=k; S.ticket=''; S.runMin=0; save(); }
+  if(phoneNow()){ phoneCard(); return; }   // SPACE-43
   if(!S.ticket){ await openPending(); return; }   // SPACE-42: a typed key waits for a real play too
   const why=await activate(true); setOk(!why, why); }
 /* SPACE-42: the phone card's link (the key back in the address) and its copy button */

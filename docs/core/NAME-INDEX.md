@@ -1235,7 +1235,7 @@ RAIN-3: A ROOM's LAYERED RECORDINGS — near and far, crossfaded by the focus �
 ## apps/space/pure/licence.js
 SPACE-31 — THE STAND'S LICENCE, its laws (pure: no DOM, no network, no crypto; shared by the stand and api/licence.mjs).
 - const (6): `LIC`, `LIC_KINDS`, `keyOk`, `kindOf`, `payloadText`, `ticketStale`
-- fn (8): `keyNorm`, `keyMake`, `osOf`, `b64uOf`, `bytesOfB64u`, `ticketPayload`, `ticketSplit`, `ticketJudge`
+- fn (9): `keyNorm`, `keyMake`, `osOf`, `handheldOf`, `b64uOf`, `bytesOfB64u`, `ticketPayload`, `ticketSplit`, `ticketJudge`
 
 ## apps/space/pure/lickey.js
 SPACE-31: the PUBLIC half of the key that signs the stands' tickets (its private half lives only in Vercel, env SPACE_TICKET_KEY).
@@ -2970,7 +2970,7 @@ SPACE-32 — inside row «SPACE stand page»: Start waits for the room's Detaile
 SPACE-2 — row «SPACE stand page»: after the start the stand waits — its layer on, the line in words (no raw key), the showing hand drawn; a guest never gets Night's controls (no hand for longer tha…
 - fn (1): `checkSpaceStand`
 
-_605 modules, 5003 exported names._
+_605 modules, 5004 exported names._
 
 # Removed (stale) code names — kept by hand; copied into the generated docs/NAME-INDEX.md by tools/name-index.mjs
 

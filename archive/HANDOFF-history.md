@@ -9392,3 +9392,19 @@ Layout: `core/` (`pure/`, `legacy-ui/`, `data/`), `apps/full/`, `apps/night/`, `
   their open list dark (`color-scheme`, opaque options). Checks: `tools/probes/space/prep.js` in row «SPACE stand page» (CONTROL: files
   forced missing → Start waits, bar shown; progress moves it; in → ends); smoke's Space `play` waits for `space-preparing` to go.
   The start room is random again since SPACE-39.
+
+## SPACE-33 record, moved at SPACE-43 (from docs/space/HANDOFF.md, word for word)
+
+- `SPACE-33` (2026-12-11, the founder: «we prepare the remote control ourselves and count on the internet» + the offline line, the Mac
+  key, the stand's room; NOT code mixing): **phone control** — `control.js` (on by default, the founder's decision; panel switch; off under
+  `?probe`): every 30 s (3 s while a phone watches) the stand POSTs `/api/control` (root `api/control.mjs`, Space project only, Upstash): its
+  snapshot (settings, mode, today's numbers, licence end, last check — law `pure/control.js ctlSnap`, never a picture) when changed / watched /
+  every 5 min, and takes the commands newer than its last done (≤ 10 min old, a fixed list `CTL_PICKS/FLAGS/ACTS`, checked again by the
+  stand) through the panel's doors. Code + secret shared with `remote.js`. The phone page `phone.html#c=CODE&k=KEY` (key 32 chars; its sha256
+  rides in the snapshot; the hash wiped, stands kept on the phone): state, sleep/hours, room, instrument, mood, music, tone, players' switches,
+  check, update, restart; «Sent…» → «Done». Panel → Report «Run it from a phone» (QR, link, «New link» twice). The keys page: a «Stand»
+  line + «Run the stand» (`phone.html#c=CODE&a=1`, the tab's admin password). **Offline line** on Now (`prep.js prepOffline`): ready /
+  downloading N% / missing. **Room kept** (undone at SPACE-39). Mac launcher with
+  `k=` (OPERATOR). Fixed `status.js` (SPACE-30: its start line was inside a comment — the status page was blank). Checks: `node
+  tools/space-control-check.mjs`, data row «SPACE phone control laws (app)», `tools/probes/space/ctl.js`, probe-browser «SPACE side pages».
+  Cost: ~3 750 Upstash commands and ~2 900 function calls per stand a day (free tier ≈ 4 stands).

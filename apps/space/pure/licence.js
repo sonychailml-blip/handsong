@@ -19,6 +19,16 @@ export const kindOf=k=>Object.prototype.hasOwnProperty.call(LIC_KINDS, k) ? LIC_
 /* the word for a computer's system, from a user-agent string (nothing else of it is kept) */
 export function osOf(ua){ const u=String(ua||''); return /Windows/i.test(u) ? 'Windows' : /CrOS/i.test(u) ? 'ChromeOS' : /Android/i.test(u) ? 'Android'
   : /iPhone|iPad|iPod/i.test(u) ? 'iOS' : /Mac OS X|Macintosh/i.test(u) ? 'macOS' : /Linux/i.test(u) ? 'Linux' : 'other'; }
+/* SPACE-43: a phone or a tablet (the stand runs only on a computer). e: { ua, mobile (userAgentData.mobile), touch (maxTouchPoints),
+   fine (any-pointer: fine), w, h (screen, CSS px) }. Windows and ChromeOS are computers even with a touch screen; a messenger's own browser
+   still names Android or iPhone; an iPad says Macintosh with touch points; a phone asking for the «desktop site» says Linux — then a touch-only,
+   phone-sized screen decides. */
+export function handheldOf(e={}){ const u=String(e.ua||''), touch=+e.touch||0, side=Math.min(+e.w||0, +e.h||0);
+  if(e.mobile===true) return true;
+  if(/Windows|CrOS/i.test(u)) return false;
+  if(/Android|iPhone|iPod|iPad|Mobile|FBAN|FBAV|Instagram|Telegram|WhatsApp|Opera Mini|webOS|BlackBerry/i.test(u)) return true;
+  if(/Macintosh|Mac OS X/i.test(u)) return touch>1;
+  return touch>0 && !e.fine && side>0 && side<=1100; }
 /* base64url of UTF-8 text and back (the payload travels as text inside the ticket) */
 const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 export function b64uOf(bytes){ let s=''; for(let i=0;i<bytes.length;i+=3){ const n=(bytes[i]<<16)|((bytes[i+1]||0)<<8)|(bytes[i+2]||0);

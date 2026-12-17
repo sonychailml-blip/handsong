@@ -2,7 +2,7 @@
    server serves the test public key as apps/space/pure/lickey.js); here more tickets are signed in the page with the test private key (handed over by
    the runner only; no build carries it). The server is never asked: licence.js's poster is replaced. Each part with its CONTROL; everything is put back. */
 import { licOk, licDbg, licInfo, licMode, licPostDbg, licRecheckDbg, licStoreDbg, licTickDbg, licPhoneDbg, licLinkDbg, licActMsDbg, LICENCE } from '../../../apps/space/licence.js';
-import { payloadText, LIC } from '../../../apps/space/pure/licence.js';
+import { payloadText, LIC, handheldOf, osOf } from '../../../apps/space/pure/licence.js';
 import { opsShow, opsTab } from '../../../apps/space/ops.js';
 import { t } from '../../../core/i18n.js';
 import { standWaiting, standHandsDbg } from '../../../apps/space/stand.js';
@@ -75,6 +75,36 @@ export async function checkLic(ok){ const $=id=>document.getElementById(id), D0=
     /* back to the typed key's ticket for the rows below */
     answer=async b=>b.op==='activate' ? { ok:true, ticket:await sign({ ...base, k:'ABCD-EFGH-JKMN', iat:Date.now() }) } : { ok:true };
     licStoreDbg({ ticket:await sign({ ...base, k:'ABCD-EFGH-JKMN', iat:Date.now() }) }); await licRecheckDbg();
+    /* SPACE-43: a phone that already holds a ticket (opened before SPACE-42) still gets the laptop card; CONTROL: a computer runs on it */
+    { licPhoneDbg(true); const s3=sent.length; await licRecheckDbg(); await frames(1);
+      ok('SPACE-43: a phone holding a ticket: the laptop card, nothing sent', !licOk() && lockOn() && sent.length===s3 && $('spaceLock').classList.contains('space-lock-phone'));
+      licPhoneDbg(false); await licRecheckDbg(); await frames(1);
+      ok('CONTROL: the same ticket on a computer runs', licOk() && !licDbg().pending && !$('spaceLock').classList.contains('space-lock-phone')); }
+    /* SPACE-43: phones and tablets by their real browsers (messengers' own browsers included); computers with touch screens stay computers.
+       CONTROL: SPACE-42's rule (the system word alone) misses a phone asking for the «desktop site» */
+    { const PH={ touch:5, fine:false, w:412, h:915 }, PC={ touch:0, fine:true, w:1536, h:864 }, CASES=[
+        ['Telegram, Android', 'Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 Telegram-Android/11.5.3 (Samsung SM-S918B; Android 14; SDK 34; HIGH)', PH, true],
+        ['Telegram, iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1', PH, true],
+        ['WhatsApp, Android', 'Mozilla/5.0 (Linux; Android 13; Pixel 7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.6099.230 Mobile Safari/537.36 WhatsApp/2.24.1.6', PH, true],
+        ['WhatsApp, iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 WhatsApp/24.1.79', PH, true],
+        ['Instagram, Android', 'Mozilla/5.0 (Linux; Android 14; 22111317PG; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36 Instagram 300.0.0.0 Android', PH, true],
+        ['Instagram, iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 325.0.0.0 (iPhone15,2; iOS 17_4; en_US; en; scale=3.00; 1179x2556)', PH, true],
+        ['Facebook, Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240805.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/127.0.6533.103 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/478.0.0.42.109;]', PH, true],
+        ['Facebook, iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/478.0.0.39.110;FBDV/iPhone15,3;FBMD/iPhone;FBSN/iOS;FBSV/17.6]', PH, true],
+        ['Chrome, Android phone', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', { ...PH, mobile:true }, true],
+        ['Chrome, Android tablet', 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', { touch:5, fine:false, w:800, h:1280 }, true],
+        ['Safari, iPad (desktop mode)', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15', { touch:5, fine:false, w:820, h:1180 }, true],
+        ['Chrome, Android phone asking for the desktop site', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', PH, true],
+        ['Chrome, Windows laptop with a touch screen', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', { touch:10, fine:true, w:1280, h:800, mobile:false }, false],
+        ['Chrome, Windows tablet without its keyboard', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', { touch:10, fine:false, w:912, h:1368 }, false],
+        ['Chrome, Chromebook with a touch screen', 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', { touch:10, fine:false, w:1366, h:768 }, false],
+        ['Safari, Mac', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15', PC, false],
+        ['Chrome, Linux laptop with a touch screen', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', { touch:10, fine:true, w:1366, h:768 }, false],
+        ['Chrome, Windows desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', PC, false] ];
+      const bad=CASES.filter(([, ua, e, want])=>handheldOf({ ua, ...e })!==want).map(c=>c[0]);
+      ok('SPACE-43: '+CASES.length+' browsers told right (messengers on Android and iPhone; touch laptops are computers)'+(bad.length ? ': wrong '+bad.join(', ') : ''), !bad.length);
+      const old=({ ua, touch })=>{ const os=osOf(ua); return os==='Android' || os==='iOS' || (os==='macOS' && touch>1); };
+      ok('CONTROL: SPACE-42\'s rule misses one', CASES.some(([, ua, e, want])=>old({ ua, ...e })!==want)); }
     const lastSent=sent.at(-1); $('spaceLockKey').value='nonsense'; $('spaceLockGo').click(); await frames(1);
     ok('CONTROL: a malformed key asks for the form, nothing sent', licDbg().why==='form' && sent.at(-1)===lastSent);
     /* a play with a hand: its minutes go to the list */

@@ -63,7 +63,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   `--space-brand`/`--space-on-brand` and the beam's tints (`stage.js beamCol`). **Own words** for the waiting screen (two lines + a small one,
   empty = ours in every language). **Opening hours** (`sleep.js`, Screen page): outside them, once the stand waits and the console is closed,
   it sleeps — black screen (`#spaceSleep`), no WebGL frames (`scene/host.js sceneSleep`), no detection (`main.js detectPause`), sound
-  suspended (`lifecycle.js lifeHold`); a tap wakes it for an hour; «Sleep now». **Pre-open check** (`check.js`, Now page): 5 s — camera
+  suspended (`lifecycle.js lifeHold`); a touch does NOT wake it (SITE-27 found the old «a tap wakes it» untrue): the panel's «Wake for an hour» or the phone; «Sleep now». **Pre-open check** (`check.js`, Now page): 5 s — camera
   frames, picture fps, sound running + a three-note test; green/amber per line. **PIN** (`pin.js`, «This computer»): 4 digits before the
   console opens; 5 wrong → 30 s wait; `?resetpin` in the address clears it. Rows: `tools/probes/space/kit.js` (called from «SPACE stand page»).
 - `SPACE-29` (2026-12-09, the founder chose variant B): **a clip by QR** (`clips.js`, Players page; off by default). Each play is filmed by
@@ -77,19 +77,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
 - `SPACE-30` (2026-12-09): looked after from afar (`remote.js`, `/api/status`, Upstash) — moved word for word to `archive/HANDOFF-history.md` («SPACE-30 record, moved at SPACE-39»).
 - `SPACE-31` (2026-12-11): licence keys (lock card, `/api/licence`, signed tickets, kinds demo/pilot/year/event, the keys page; checks use the TEST key `tools/space-licence/`) — moved word for word to `archive/HANDOFF-history.md` («SPACE-31 record, moved at SPACE-40»).
 - `SPACE-32` (2026-12-11): the stand opens at its quality (a loading bar; the panel's language list) — moved word for word to `archive/HANDOFF-history.md` («SPACE-32 record, moved at SPACE-42»).
-- `SPACE-33` (2026-12-11, the founder: «we prepare the remote control ourselves and count on the internet» + the offline line, the Mac
-  key, the stand's room; NOT code mixing): **phone control** — `control.js` (on by default, the founder's decision; panel switch; off under
-  `?probe`): every 30 s (3 s while a phone watches) the stand POSTs `/api/control` (root `api/control.mjs`, Space project only, Upstash): its
-  snapshot (settings, mode, today's numbers, licence end, last check — law `pure/control.js ctlSnap`, never a picture) when changed / watched /
-  every 5 min, and takes the commands newer than its last done (≤ 10 min old, a fixed list `CTL_PICKS/FLAGS/ACTS`, checked again by the
-  stand) through the panel's doors. Code + secret shared with `remote.js`. The phone page `phone.html#c=CODE&k=KEY` (key 32 chars; its sha256
-  rides in the snapshot; the hash wiped, stands kept on the phone): state, sleep/hours, room, instrument, mood, music, tone, players' switches,
-  check, update, restart; «Sent…» → «Done». Panel → Report «Run it from a phone» (QR, link, «New link» twice). The keys page: a «Stand»
-  line + «Run the stand» (`phone.html#c=CODE&a=1`, the tab's admin password). **Offline line** on Now (`prep.js prepOffline`): ready /
-  downloading N% / missing. **Room kept** (undone at SPACE-39). Mac launcher with
-  `k=` (OPERATOR). Fixed `status.js` (SPACE-30: its start line was inside a comment — the status page was blank). Checks: `node
-  tools/space-control-check.mjs`, data row «SPACE phone control laws (app)», `tools/probes/space/ctl.js`, probe-browser «SPACE side pages».
-  Cost: ~3 750 Upstash commands and ~2 900 function calls per stand a day (free tier ≈ 4 stands).
+- `SPACE-33` (2026-12-11): phone control from our server — moved word for word to `archive/HANDOFF-history.md` («SPACE-33 record, moved at SPACE-43»).
 - `SPACE-34` (2026-12-11, the founder: «сделай удаление ключей»): the keys page's «Delete for good» — only on a switched-off key, two
   presses; `api/licence.mjs` op `delete` (refused 409 while the key works; removes `lic:KEY`, its place in `lic:all`, the stand link `rl:KEY`;
   the stand then hears «unknown»). `node tools/space-licence-check.mjs` 35 checks (CONTROL: a working key is not deleted). `KEYS.ru.md`.
@@ -135,3 +123,12 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   play», Free disabled meanwhile; the keys page: «First played». **Room → World** in the stand's words (8 languages; core keys `night.room`,
   `night.bgRoom`, `night.roomSounds`, `night.clip.noRoom` overridden by Space's texts for en/ru — Night unchanged), the operator guide (EN, RU)
   and its site page; the physical hall (EQ «Room sound», «Echoing hall») kept. Site: SITE-26. Details: WORK-LOG.
+- `SPACE-43` (2026-12-17, the founder: «keys go to clients; a phone must never open the stand»; on `dev`, published to `space-release`): **a phone or
+  tablet never runs the stand**, a held ticket or not — `licence.js start()` asks `phoneNow()` before judging any ticket (`phoneCard()`), and so does
+  a typed key. The founder's phone had opened a demo key before SPACE-42 and kept its ticket, so SPACE-42's card (no-ticket only) never came. The rule:
+  `pure/licence.js handheldOf` — userAgentData.mobile; Windows/ChromeOS = computer even with touch; Android/iPhone/iPad/Mobile/messenger marks = handheld;
+  Mac = handheld only with touch points (iPad); otherwise (Linux, a phone asking the «desktop site») touch-only + no fine pointer + short side ≤ 1100 px.
+  Row «SPACE stand page» (`tools/probes/space/lic.js`): a phone holding a ticket gets the card (CONTROL: a computer runs on it); 18 real browsers
+  (Telegram, WhatsApp, Instagram, Facebook on Android and iPhone; iPad; desktop-site Android; touch Windows/Chromebook/Linux laptops) told right
+  (CONTROL: SPACE-42's rule misses the desktop-site phone). Scratch e2e `tools/.out/space-43/e2e.mjs`: 12 emulated browsers on the real page PASS.
+  A phone that took a computer before: the keys page «Free its computers» frees it (the days already started stay).
