@@ -79,7 +79,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 
 ## Opening hours (Screen page)
 - **Opening hours** (switch **Work by the clock**): from … to … . Outside them, once nobody plays and the panel is closed, the stand sleeps: a black screen, no picture
-  drawn, the camera not read, the sound paused. A touch or a click wakes it for an hour. **Sleep now** sends it to sleep at once (the Now page: **Wake for an hour**). The
+  drawn, the camera not read, the sound paused. A touch does not wake it: to wake it for an hour, hold the top-left corner to open the panel and press **Wake for an hour** on the Now page (or use the phone). **Sleep now** sends it to sleep at once. The
   Now page says when it sleeps and wakes.
 
 ## The check before opening (Now page)

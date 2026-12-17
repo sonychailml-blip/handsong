@@ -98,3 +98,4 @@ Vercel → Add New Project → this repository:
   (`cards.jam.more`), `apps/site/play.css` (`.jm`), `tools/site-images.mjs` (jam-share also writes the site copy), `tools/licences.json`.
 - Checks: `node tools/site-check.mjs` PASS (twice; captures looked at: laptop EN, phone RU), check-licences PASS — 968 cases, static PASSED.
 - `SITE-26` (2026-12-16, with SPACE-42; on the Space branch): the Space guide pages say «World»; demo keys «14 days from the first play». Details: WORK-LOG.
+- `SITE-27` (2026-12-17): the Space pages checked against the published stand; the console and phone pictures retaken (World); the other hand and the sleeping stand described as the stand does them. Details: WORK-LOG.
