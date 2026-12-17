@@ -621,6 +621,11 @@
     <h2 id="spaceLockT" data-i18n="space.lic.title">This is a Handsong Space stand</h2>
     <p class="space-lock-body" data-i18n="space.lic.body">A music stand played with the hands, for exhibitions, museums and events. It opens with a key from Handsong.</p>
     <p id="spaceLockWhy" class="space-lock-why" role="alert" hidden></p>
+    <!-- SPACE-42: on a phone the key takes no seat — send the link to the stand's laptop -->
+    <div class="space-lock-phonebox"><p class="space-lock-phonetx" data-i18n="space.lic.phone">Open this link on the laptop with a camera where the stand will be. The key starts working there, with the first play.</p>
+      <p id="spaceLockLink" class="space-lock-link"></p>
+      <button id="spaceLockCopy" class="night-begin space-lock-go" data-i18n="space.lic.copy">Copy the link</button>
+      <p id="spaceLockCopied" class="space-lock-copied" role="status" hidden></p></div>
     <label class="space-lock-lbl" for="spaceLockKey" data-i18n="space.lic.key">Licence key</label>
     <div class="space-lock-row"><input id="spaceLockKey" class="space-lock-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="24">
       <button id="spaceLockGo" class="night-begin space-lock-go" data-i18n="space.lic.go">Open the stand</button></div>
@@ -659,7 +664,7 @@
     <!-- NIGHT-3 stage 4: five round buttons in 3 + 3 places (Music · Sound / Mood · Notes · Sleep; Room joins the top row once there are two rooms) + settings.
          NIGHT-3 stage 5 part 2: the Room button is first and hidden while there is one room (players: until a second real room) -->
     <div id="nightCtl" class="night-ctl night-glass">
-      <button id="nightRoom" class="night-rb" hidden><span class="night-circ" data-svg="forest"></span><span class="night-lab" data-i18n="night.room">Room</span><span class="night-val"></span></button>
+      <button id="nightRoom" class="night-rb" hidden><span class="night-circ" data-svg="forest"></span><span class="night-lab" data-i18n="night.room">World</span><span class="night-val"></span></button>
       <button id="nightMusic" class="night-rb"><span class="night-circ" data-svg="music"></span><span class="night-lab" data-i18n="night.music">Music</span><span class="night-val"></span></button>
       <button id="nightSound" class="night-rb"><span class="night-circ" data-svg="sound"></span><span class="night-lab" data-i18n="night.sound">Sound</span><span class="night-val"></span></button>
       <button id="nightMood" class="night-rb"><span class="night-circ" data-svg="mood"></span><span class="night-lab" data-i18n="night.mood">Mood</span><span class="night-val"></span></button>
@@ -730,7 +735,7 @@
             <div><span data-i18n="space.ops.n.longest">Longest</span><b id="spaceOpsBigL"></b></div></div>
           <button id="spaceOpsToReport" class="night-btn space-ops-small" data-i18n="space.ops.tab.report">Report</button></div>
         <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.quick">Quick</p>
-          <div id="spaceOpsQRoomRow" class="night-row"><span class="night-row-lab" data-i18n="space.ops.room">Room</span><div id="spaceOpsQRoom" class="night-seg space-ops-seg"></div></div>
+          <div id="spaceOpsQRoomRow" class="night-row"><span class="night-row-lab" data-i18n="space.ops.room">World</span><div id="spaceOpsQRoom" class="night-seg space-ops-seg"></div></div>
           <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.sound">Instrument</span><div id="spaceOpsQSound" class="night-seg space-ops-seg"></div></div>
           <label class="night-vol space-ops-vol"><span class="night-vico" data-svg="music"></span><span class="night-lab" data-i18n="space.ops.music">Music level</span><span class="night-vol-in"><input id="spaceOpsQMusic" type="range" min="0" max="1" step="0.01" value="0.6"></span></label></div>
       </div>
@@ -746,7 +751,7 @@
     <section id="spaceOpsPane-stand" class="night-sec night-pane" data-pane="stand" role="tabpanel" aria-labelledby="spaceOpsTab-stand" hidden>
       <div class="space-ops-grid">
       <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.screen">On the screen</p>
-      <div id="spaceOpsRoomRow" class="night-row"><span class="night-row-lab" data-i18n="space.ops.room">Room</span><div id="spaceOpsRoom" class="night-seg space-ops-seg"></div></div>
+      <div id="spaceOpsRoomRow" class="night-row"><span class="night-row-lab" data-i18n="space.ops.room">World</span><div id="spaceOpsRoom" class="night-seg space-ops-seg"></div></div>
       <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.look">Look</span><div id="spaceOpsLook" class="night-seg space-ops-seg"></div></div>
       <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.backdrop">Background</span><div id="spaceOpsBack" class="night-seg space-ops-seg"></div></div>
       <p class="night-row-note" data-i18n="space.ops.backdropNote">Simple: a plain light instead of the room — lighter for a slow computer. The room is still heard.</p>
@@ -789,7 +794,7 @@
       <button id="spaceOpsNotes" class="night-tg"><span class="night-vico" data-svg="note-stay"></span><span class="night-tg-lab"><span data-i18n="space.ops.notesStay">Notes stay in place</span></span><span class="night-tsw"><span></span></span></button></div>
       <div class="space-ops-box"><p class="space-ops-bh" data-i18n="space.ops.h.levels">Levels and the hall</p>
       <label class="night-vol space-ops-vol"><span class="night-vico" data-svg="music"></span><span class="night-lab" data-i18n="space.ops.music">Music level</span><span class="night-vol-in"><input id="spaceOpsMusic" type="range" min="0" max="1" step="0.01" value="0.6"></span></label>
-      <label id="nightRoomSoundRow" class="night-vol" hidden><span class="night-vico" data-svg="forest"></span><span class="night-lab" data-i18n="night.roomSounds">Room sounds</span><span class="night-vol-in"><input id="nightRoomSound" type="range" min="0" max="1" step="0.01" value="0.6"></span></label>
+      <label id="nightRoomSoundRow" class="night-vol" hidden><span class="night-vico" data-svg="forest"></span><span class="night-lab" data-i18n="night.roomSounds">World sounds</span><span class="night-vol-in"><input id="nightRoomSound" type="range" min="0" max="1" step="0.01" value="0.6"></span></label>
       <!-- SPACE-23: the room's sound — four presets and three bands on the master EQ (apps/space/eq.js) -->
       <div class="night-row"><span class="night-row-lab" data-i18n="space.ops.eq">Room sound</span><div id="spaceOpsEq" class="night-seg space-ops-seg"></div></div>
       <div class="night-sl"><div class="night-sl-lab"><span data-i18n="space.eq.low">Bass</span><span id="spaceEqVal-low"></span></div><input id="spaceEq-low" type="range" min="-9" max="9" step="1" value="0"></div>
@@ -912,7 +917,7 @@
     <!-- Picture: what is on screen (the value «forest» = the current room's picture), the quality (NIGHT-16: one choice, Light included), the full note field -->
     <section id="nightPanePicture" class="night-sec night-pane" data-pane="picture" role="tabpanel" aria-labelledby="nightTabPicture" hidden>
       <div class="night-row"><span class="night-row-lab" data-i18n="night.set.screen">On screen</span>
-        <div id="nightBgSeg" class="night-seg"><button data-bg="forest" data-i18n="night.bgRoom">Room</button><button data-bg="dark" data-i18n="prof.bgDark">Dark</button><button data-bg="camera" data-i18n="prof.bgCamera">Camera</button></div></div>
+        <div id="nightBgSeg" class="night-seg"><button data-bg="forest" data-i18n="night.bgRoom">World</button><button data-bg="dark" data-i18n="prof.bgDark">Dark</button><button data-bg="camera" data-i18n="prof.bgCamera">Camera</button></div></div>
     </section>
     <!-- Hands: the hand's setup, which hand plays, the camera (NIGHT-10: shown with two or more), the two sliders, the hand points, the reset -->
     <section id="nightPaneHands" class="night-sec night-pane" data-pane="hands" role="tabpanel" aria-labelledby="nightTabHands" hidden>

@@ -9380,3 +9380,15 @@ Layout: `core/` (`pure/`, `legacy-ui/`, `data/`), `apps/full/`, `apps/night/`, `
   system word, play minutes (rule #33 exception, the founder's decision). Laws `apps/space/pure/licence.js` (data row «SPACE licence laws
   (app)»); the server keeps its own copy, proved equal by `node tools/space-licence-check.mjs`. The checks open the stand with a TEST key
   (`tools/space-licence/`: the runners serve its public half as lickey.js and seed a test ticket). Site: SITE-18.
+
+## SPACE-32 record, moved at SPACE-42
+
+- `SPACE-32` (2026-12-11, the founder: «it must open at high at once; a loading bar if needed»; the panel's language list unreadable):
+  **the stand opens at its quality**. (1) `guard.js` drops ONCE (mark `handsong.space.qualityReset`) a Light stored before SPACE-25 — a weak
+  GPU's first visit (PERF-4) had stored it by itself, so the founder's HD 4000 stand opened at «Low»; a choice made after it stays.
+  (2) `prep.js`: while the current room's Detailed files are not in the precache (`scene/host.js sceneFilesIn`), «Start the stand» and
+  `?autostart` wait; the start card shows a bar fed by the worker's top-up progress (`sw.js` 'handsong-space-fill'); the worker is asked again
+  every 10 s; never forever — offline or after 180 s it opens as before (Detailed held at Standard, NIGHT-14c). (3) The panel's selects draw
+  their open list dark (`color-scheme`, opaque options). Checks: `tools/probes/space/prep.js` in row «SPACE stand page» (CONTROL: files
+  forced missing → Start waits, bar shown; progress moves it; in → ends); smoke's Space `play` waits for `space-preparing` to go.
+  The start room is random again since SPACE-39.

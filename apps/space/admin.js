@@ -12,13 +12,13 @@ const W=RU ? {
   err:'Сервер не ответил. Попробуйте ещё раз.', setup:'Сервер ключей ещё не настроен.', make:'Новый ключ', who:'Кому (фирма)', kind:'Вид', days:'Дней', devs:'Компьютеров', note:'Заметка (для вас)',
   create:'Создать ключ', made:'Ключ создан. Отправьте эту ссылку:', copy:'Скопировать ссылку', copied:'Скопировано', list:'Все ключи', refresh:'Обновить', none:'Ключей пока нет.',
   kinds:{ demo:'Демо', pilot:'Пилот', year:'Год', event:'Мероприятие' }, states:{ new:'Ещё не открыт', on:'Работает', ended:'Срок закончился', off:'Отключён' },
-  first:'Открыт впервые', until:'До', comps:'Компьютеры', plays:'Игр с рукой', min:'мин', last:'Последняя игра', never:'—', add:'+30 дней', unbind:'Отвязать компьютеры', off:'Отключить', on:'Включить',
+  first:'Первая игра', until:'До', comps:'Компьютеры', plays:'Игр с рукой', min:'мин', last:'Последняя игра', never:'—', add:'+30 дней', unbind:'Отвязать компьютеры', off:'Отключить', on:'Включить',
   sure:'Нажмите ещё раз', logout:'Выйти', created:'Создан', stand:'Стенд', heard:'последний раз на связи', control:'Управлять стендом', del:'Удалить навсегда' } : {
   title:'Space stand keys', pass:'Password', enter:'Enter', bad:'Wrong password.', wait:'Too many tries. Wait 10 minutes.', nopass:'No password set in Vercel yet (SPACE_ADMIN_PASSWORD).',
   err:'The server did not answer. Try again.', setup:'The key server is not set up yet.', make:'New key', who:'For (firm)', kind:'Kind', days:'Days', devs:'Computers', note:'Note (for you)',
   create:'Make the key', made:'Key made. Send this link:', copy:'Copy link', copied:'Copied', list:'All keys', refresh:'Refresh', none:'No keys yet.',
   kinds:{ demo:'Demo', pilot:'Pilot', year:'Year', event:'Event' }, states:{ new:'Not opened yet', on:'Running', ended:'Ended', off:'Switched off' },
-  first:'First opened', until:'Until', comps:'Computers', plays:'Plays with a hand', min:'min', last:'Last play', never:'—', add:'+30 days', unbind:'Free its computers', off:'Switch off', on:'Switch on',
+  first:'First played', until:'Until', comps:'Computers', plays:'Plays with a hand', min:'min', last:'Last play', never:'—', add:'+30 days', unbind:'Free its computers', off:'Switch off', on:'Switch on',
   sure:'Tap again', logout:'Log out', created:'Made', stand:'Stand', heard:'last in touch', control:'Run the stand', del:'Delete for good' };
 const KIND_DEF={ demo:{ days:14, devs:3 }, pilot:{ days:30, devs:1 }, year:{ days:365, devs:1 }, event:{ days:3, devs:1 } };
 const el=(tag, cls, txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };

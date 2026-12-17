@@ -20,7 +20,7 @@ For the person who sets up and looks after the stand at an event. Russian: `OPER
    Allow the camera when Chrome asks. After this first start the stand works offline; the plain address https://space.handsong.app opens it too.
 5. Press **Start the stand**. The screen now waits for a player.
 6. Play it yourself: raise a hand, touch the thumb to each finger. Check the sound level.
-7. Open the stand settings (below) and choose the room, the sound, the music level, the language and your logo.
+7. Open the stand settings (below) and choose the world, the sound, the music level, the language and your logo.
 
 ## Three layouts
 A short film shows them all (ask us for it).
@@ -53,15 +53,15 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 - **Now** (it opens here whenever something needs you; a number on the menu says how many) — at the top, only when something needs
   you, **Needs attention**: too little light, Bluetooth sound, a stopped sound or camera, a new version — each with its time and a
   button (**Got it** puts a light or Bluetooth note away). The players' screen never shows such words. **Today**: players, minutes
-  played, the longest play, in large numbers. **Quick**: the room, the instrument and the music level (the same settings as on
+  played, the longest play, in large numbers. **Quick**: the world, the instrument and the music level (the same settings as on
   Screen and Sound). **The stand**: the camera's frames a second, the sound, a waiting version, the quality — a green dot when all is
   well, an amber one when not. Top right: the time and how long the stand has run since its last start.
-- **Screen** — **Look**: Beam (amber) or Gallery (white, quiet). **Background**: Full (the live room, the default) or Simple (a plain light,
-  lighter for a slow computer; the room is still heard). **Room**: Forest or Rain. **Client logo** — **Choose a picture** (PNG with a
+- **Screen** — **Look**: Beam (amber) or Gallery (white, quiet). **Background**: Full (the live world, the default) or Simple (a plain light,
+  lighter for a slow computer; the world is still heard). **World**: Forest or Rain. **Client logo** — **Choose a picture** (PNG with a
   transparent background, 800 px wide or more); it shows top-right, large while the stand waits, smaller in play; **Remove** takes it away;
   it stays on this computer. **Language**. **Quality**: High (always the start; the stand never lowers it by itself), Medium or Low — only if this computer is too slow. **Full screen**.
 - **Sound** — **Instrument**; **A new mood, sound and music for each player** (on: each new player gets the next of each, in a shuffled circle, never the same twice in a row; off: everything stays as you set it); **Mood**; **Music** (off or its three levels); **Music level** (while nobody
-  is there it plays at about a third of it); **Room sounds**; **Music answers my notes**; **Notes stay in place**; **Room sound** — As is, Echoing hall (less bass), Harsh sound (softer treble), Small speakers, and three
+  is there it plays at about a third of it); **World sounds**; **Music answers my notes**; **Notes stay in place**; **Room sound** — As is, Echoing hall (less bass), Harsh sound (softer treble), Small speakers, and three
   sliders Bass / Middle / Treble (it stays on this computer). Every sound of the stand plays at about the same loudness, so a new player's sound
   never jumps.
 - **Players** — **Players at once**: One person or Two people (the default; up to four hands); a change restarts the stand when you close the settings; **Demo play when nobody is there** (once a minute a drawn hand plays a short tune); **A short lesson for each player** (six
@@ -91,7 +91,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   **Remove** turns it off. Forgot it: open the stand's address with `?resetpin` at the end — the PIN is cleared.
 
 ## A clip by QR (Players page, optional, off by default)
-- When it is on, each play is filmed — the room and the music only, **never the camera's image** — and sent to **your own storage**.
+- When it is on, each play is filmed — the world and the music only, **never the camera's image** — and sent to **your own storage**.
   After the play the waiting screen shows a QR code for 20 seconds; the player scans it and gets the clip on the phone. Under the code:
   «The clip has no camera image; it is kept by the organiser».
 - Your storage is a small program from us (`tools/space-clips/`, instructions inside, 15–30 minutes with a technician): it keeps the
@@ -106,7 +106,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
 
 ## Running the stand from your phone (Report page, on by default)
 - Box **Run it from a phone**: scan its QR code with your phone (or open its link). A page opens with the stand's state (start screen,
-  waiting, someone playing, asleep), today's players and minutes, and the main settings: sleep now / wake up, opening hours, room,
+  waiting, someone playing, asleep), today's players and minutes, and the main settings: sleep now / wake up, opening hours, world,
   instrument, mood, music and its level, the sound's tone, players at once (the stand restarts), the players' switches, a 5-second check, the new version, a restart (tap twice).
   A change reaches the stand in a few seconds while the page is open on the phone (the very first one up to two minutes: the stand notices the phone at its next ask); «Sent…» turns into «Done» when the stand has done it.
 - **Keep the link to yourself**: whoever has it can run the stand. Given it to the wrong person: press **New link** in the box (twice) —
@@ -115,12 +115,15 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   It sends its settings and today's numbers — no picture, no sound, nothing about people. It needs the internet; without it the stand
   plays as usual and the phone page says «not in touch». Do not want it: switch **Let a phone run the stand** off.
 - The **Now** page shows «Phone control: in touch» (or «no connection») and whether the stand is **ready to work without the internet**:
-  «Downloading for work without the internet: N%» while the room's files come down; when it says ready, the internet can go.
+  «Downloading for work without the internet: N%» while the world's files come down; when it says ready, the internet can go.
 
 ## The licence key
 - The stand opens with **a key from Handsong** (three groups of four letters and digits). The personal link carries it; it can also be typed
   on the stand's first screen. **One key = one computer.** A demo key runs up to 14 days on up to three computers and shows a small «Demo»;
   a bought key shows your firm's name small in a corner.
+- **The key starts with the first play.** Opening the link takes nothing: the computer is counted and the days begin only when someone has
+  played with a hand in front of the camera for about 15 seconds. Opened on a phone, the link shows «Open this link on the laptop with a
+  camera where the stand will be» and a button to copy it — the key stays untouched.
 - The first start needs the internet. Then the stand plays offline for up to 30 days and renews the key by itself whenever it is online —
   connect it now and then (once a month is enough). Do not put the computer's clock back: the stand notices and asks for the internet.
 - **Another computer** (Report page → Licence): **Free this computer** (with the internet; press twice; once a month), then open the key on the
@@ -134,9 +137,9 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   far behind do not.
 - The first hand in view plays the notes (left or right, either one) and fixes the side for everyone: every hand on that side of the picture plays, every hand on the other side shapes the sound — another person's hands too (SPACE-37). The side changes only when both hands have left and the stand starts a new player. With two effect hands pinching, the one that began first leads. The depth (moving the hand away from
   the screen) starts from each player's own nearest reach, so it works wherever they stand.
-- The stand opens a random room (Forest or Rain) each time it opens; a room chosen in the panel or from the phone stays until the next opening.
+- The stand opens a random world (Forest or Rain) each time it opens; a world chosen in the panel or from the phone stays until the next opening.
 - No hand for 3 seconds: the waiting screen comes back. After 15 seconds the next person is a new player (new mood, sound and music, new lesson).
-- Every 10 minutes with nobody there the words fade away for 20 seconds, and they, the logo and the bars drift a little all the time (the room itself stands still — it is always moving anyway). This protects
+- Every 10 minutes with nobody there the words fade away for 20 seconds, and they, the logo and the bars drift a little all the time (the world itself stands still — it is always moving anyway). This protects
   the screen from burn-in.
 - Nothing leaves the computer: no picture, no sound, no data about people. The counts are numbers only. Only if you switch them on: a clip
   (no camera image) goes to YOUR storage, and a few numbers about the stand go to Handsong (the two optional sections above). Always: the key check (see «The licence key»).
