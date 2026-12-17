@@ -85,7 +85,7 @@
 <li>Leave free floor in front: the player stands about 1–2 m from the camera, with both hands in view.</li>
 <li>Turn off the computer's sleep, screen saver and notifications (see «The computer» below).</li>
 <li>Open <b>your personal stand link</b> from Handsong (like <code>https://space.handsong.app/?k=ABCD-EFGH-JKMN</code>) in Chrome, with the internet on. Allow the camera when Chrome asks. After this first start the stand works offline; the plain address https://space.handsong.app opens it too.</li>
-<li>Press <b>Start the stand</b>. The screen now waits for a player.</li>
+<li>Press <b>Start</b>. The screen now waits for a player.</li>
 <li>Play it yourself: raise a hand, touch the thumb to each finger. Check the sound level.</li>
 <li>Open the stand settings (below) and choose the world, the sound, the music level, the language and your logo.</li>
 </ol>
@@ -210,13 +210,13 @@ goto again</code></pre>
 <li>System Settings → Lock Screen / Displays: never turn off; Battery: prevent sleep when plugged in. Focus: Do Not Disturb.</li>
 <li>Kiosk (put your key after <code>k=</code> — the letters after <code>?k=</code> in your personal link): <code>open -na &amp;quot;Google Chrome&amp;quot; --args --kiosk --noerrdialogs --autoplay-policy=no-user-gesture-required --user-data-dir=&amp;quot;$HOME/HandsongStand&amp;quot; --no-first-run &amp;quot;https://space.handsong.app/?autostart&amp;k=YOUR-KEY&amp;quot;</code>; put it in an Automator app («Run Shell Script») and add that to Login Items to start with the Mac. As on Windows, open the key only in this Chrome (its own profile <code>HandsongStand</code>), not in your usual one as well.</li>
 </ul>
-<p class="sp-body"><b class="sp-warn">Important:</b> Opened another way (a plain browser, a bookmark), the stand waits: someone presses <b>Start the stand</b> once — browsers allow sound only after a person's press.</p>
+<p class="sp-body"><b class="sp-warn">Important:</b> Opened another way (a plain browser, a bookmark), the stand waits: someone presses <b>Start</b> once — browsers allow sound only after a person's press.</p>
 </div></section>
 <section id="s17" class="sp-gsec"><div class="wrap sp-gwrap"><h2 class="sp-h2">If something goes wrong</h2>
 <div class="sp-table-wrap"><table class="sp-table"><thead><tr><th scope="col">What you see</th><th scope="col">What to do</th></tr></thead><tbody>
 <tr><th scope="row">«This is a Handsong Space stand» and a key field</th><td>This computer has no working key: open your personal link (or type the key) with the internet on. The box above the field says why (no internet, the key runs on another computer, ended…).</td></tr>
 <tr><th scope="row">Hands do nothing</th><td>Check the light (from the front), that the camera sees the player, that nothing covers it. Settings → Hands → Camera: the right camera. Reload the page (F5) and press Start.</td></tr>
-<tr><th scope="row">The start card is back</th><td>The page reloaded. With the launcher (<code>stand.bat</code>) it starts by itself in a few seconds; otherwise press <b>Start the stand</b>.</td></tr>
+<tr><th scope="row">The start card is back</th><td>The page reloaded. With the launcher (<code>stand.bat</code>) it starts by itself in a few seconds; otherwise press <b>Start</b>.</td></tr>
 <tr><th scope="row">No sound</th><td>The computer's and the speakers' volume; the panel's music level; press Start after a reload.</td></tr>
 <tr><th scope="row">Someone behind plays</th><td>Only the nearest person plays; keep the queue 2 m behind the player.</td></tr>
 <tr><th scope="row">The picture is slow or jerky</th><td>Better: a stronger computer (the stand is made for High). For today: Settings → Screen → Quality: Medium or Low, or Background: Simple. Close other programs.</td></tr>

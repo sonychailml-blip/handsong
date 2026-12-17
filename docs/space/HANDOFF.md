@@ -132,3 +132,7 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   (Telegram, WhatsApp, Instagram, Facebook on Android and iPhone; iPad; desktop-site Android; touch Windows/Chromebook/Linux laptops) told right
   (CONTROL: SPACE-42's rule misses the desktop-site phone). Scratch e2e `tools/.out/space-43/e2e.mjs`: 12 emulated browsers on the real page PASS.
   A phone that took a computer before: the keys page «Free its computers» frees it (the days already started stay).
+- `SPACE-44` (2026-12-17, the founder: «too much text on the start card; no word «stand»; the settings note reads as if only the test has settings»):
+  the start card lost its kicker «Stand demo» and the line «The screen waits…» (keys `space.kicker`, `space.demo` removed, 8 languages); the button is
+  «Start / Начать», the hint «Settings: press and hold…»; the demo key's settings button now says «Not shown in the full version: press and hold this
+  corner». Site start pages and the operator guide (EN, RU) name the button «Start / Начать». Details: WORK-LOG.

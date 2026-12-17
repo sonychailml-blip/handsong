@@ -82,15 +82,13 @@
          two setup tips (NIGHT-7b: always shown; no saved flag hides them), «Begin» = the same start handler as Play (rule #1: the sound
          starts in this click); the privacy notice stays (rule #33). The space before «night» keeps the words apart without the styles. -->
     <div class="night-only night-start-head"><span class="space-mark" data-space-mark></span></div>
-    <!-- SPACE-2: the stand demo's card — what the person will see, how to set the camera, one start button -->
-    <p class="night-only space-kicker" data-i18n="space.kicker">Stand demo</p>
-    <p id="spaceDemo" class="night-only space-demo" data-i18n="space.demo">The screen waits.</p>
+    <!-- SPACE-2: the start card — how to set the camera, one start button (SPACE-44: no kicker, no lead line) -->
     <ol id="nightFirstSteps" class="night-only night-steps">
       <li><span class="night-vico" data-svg="lantern"></span><span data-i18n="space.stepLight">Light the player’s hands from the front, not from behind.</span></li>
       <li><span class="night-vico" data-svg="hand"></span><span data-i18n="space.stepStand">Set the camera so the player stands about a metre away, both hands in view.</span></li>
       <li><span class="night-vico" data-svg="screen"></span><span data-i18n="space.stepScreen">A big screen at eye level.</span></li>
     </ol>
-    <button id="nightBegin" class="night-only night-begin" data-i18n="space.begin" aria-busy="true">Start the stand</button>
+    <button id="nightBegin" class="night-only night-begin" data-i18n="space.begin" aria-busy="true">Start</button>
     <!-- SPACE-32: while the room's Detailed files are still coming, Start waits and this bar shows the download (apps/space/prep.js) -->
     <div id="spacePrep" class="night-only space-prep" role="status" hidden><div class="space-prep-bar"><span id="spacePrepFill" class="space-prep-fill"></span></div><p id="spacePrepText" class="space-prep-text"></p><p class="space-prep-note" data-i18n="space.prep.note">The stand opens once everything has downloaded.</p></div>
     <!-- NIGHT-12: the same cards as Settings → How to play, over the start screen; closing them returns here (apps/night/shell.js) -->
@@ -150,7 +148,7 @@
       <details id="privacyNote"><summary data-i18n="privacy.title">Privacy</summary>
         <p data-i18n="night.privacyBody">The camera picture and the hand movements stay on this computer.</p>
         <p data-i18n="night.privacyCount">We count visits anonymously: no cookies, no camera data, no personal data.</p></details>
-      <p class="night-only space-ops-hint" data-i18n="space.opsHint">Stand settings: press and hold the top-left corner of the screen.</p>
+      <p class="night-only space-ops-hint" data-i18n="space.opsHint">Settings: press and hold the top-left corner of the screen.</p>
     </div>
   </div>
 </div>
@@ -701,7 +699,7 @@
   <!-- SPACE-31: «Demo» on a demo key, the firm's name on a bought one (licence.js): small, bottom-left, drifting -->
   <p id="spaceLicMark" class="space-lic-mark" aria-hidden="true" hidden></p>
   <!-- SPACE-39: the operator's panel as a visible button, top-left — on a demo (test) key only (licence.js); a bought key keeps only the held corner -->
-  <button id="spaceOpsBtn" class="space-ops-btn" type="button" hidden><span class="space-ops-btn-ico" aria-hidden="true" data-svg="settings"></span><span class="space-ops-btn-tx"><b data-i18n="space.opsBtn">Settings</b><small data-i18n="space.opsBtnNote">Only in the test version</small></span></button>
+  <button id="spaceOpsBtn" class="space-ops-btn" type="button" hidden><span class="space-ops-btn-ico" aria-hidden="true" data-svg="settings"></span><span class="space-ops-btn-tx"><b data-i18n="space.opsBtn">Settings</b><small data-i18n="space.opsBtnNote">Not shown in the full version: press and hold this corner</small></span></button>
   <!-- SPACE-27: THE OPERATOR'S CONSOLE (ops.js) — the panel over the whole screen: a menu on the left (Now, Screen, Sound, Players, Hands, Report)
        and the chosen page on the right, its settings in cards. «Now» = what needs attention, today's numbers, three quick controls (copies of the
        Sound and Screen ones) and the stand's state. Every control of SPACE-18's five tabs is here with its id and its wiring. -->

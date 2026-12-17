@@ -18,7 +18,7 @@ For the person who sets up and looks after the stand at an event. Russian: `OPER
 3. Turn off the computer's sleep, screen saver and notifications (see «The computer» below).
 4. Open **your personal stand link** from Handsong (like `https://space.handsong.app/?k=ABCD-EFGH-JKMN`) in Chrome, with the internet on.
    Allow the camera when Chrome asks. After this first start the stand works offline; the plain address https://space.handsong.app opens it too.
-5. Press **Start the stand**. The screen now waits for a player.
+5. Press **Start**. The screen now waits for a player.
 6. Play it yourself: raise a hand, touch the thumb to each finger. Check the sound level.
 7. Open the stand settings (below) and choose the world, the sound, the music level, the language and your logo.
 
@@ -175,7 +175,7 @@ It covers the whole screen: a menu on the left, the chosen page on the right. Si
   put it in an Automator app («Run Shell Script») and add that to Login Items to start with the Mac. As on Windows, open the key only in
   this Chrome (its own profile `HandsongStand`), not in your usual one as well.
 
-⚠️ Opened another way (a plain browser, a bookmark), the stand waits: someone presses **Start the stand** once — browsers allow sound only
+⚠️ Opened another way (a plain browser, a bookmark), the stand waits: someone presses **Start** once — browsers allow sound only
 after a person's press.
 
 ## If something goes wrong
@@ -183,7 +183,7 @@ after a person's press.
 |---|---|
 | «This is a Handsong Space stand» and a key field | This computer has no working key: open your personal link (or type the key) with the internet on. The box above the field says why (no internet, the key runs on another computer, ended…). |
 | Hands do nothing | Check the light (from the front), that the camera sees the player, that nothing covers it. Settings → Hands → Camera: the right camera. Reload the page (F5) and press Start. |
-| The start card is back | The page reloaded. With the launcher (`stand.bat`) it starts by itself in a few seconds; otherwise press **Start the stand**. |
+| The start card is back | The page reloaded. With the launcher (`stand.bat`) it starts by itself in a few seconds; otherwise press **Start**. |
 | No sound | The computer's and the speakers' volume; the panel's music level; press Start after a reload. |
 | Someone behind plays | Only the nearest person plays; keep the queue 2 m behind the player. |
 | The picture is slow or jerky | Better: a stronger computer (the stand is made for High). For today: Settings → Screen → Quality: Medium or Low, or Background: Simple. Close other programs. |
