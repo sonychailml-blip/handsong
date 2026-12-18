@@ -36,3 +36,8 @@
 - hs-wasm: `hs_scene`, `hs_sets`, `hs_macro`, `hs_error`; `web/worklet.js` and `page.js` play scene.three-octaves; `web/scene-check.mjs` PASS (5); `web/bench.mjs` 38.0 %.
 - hs-studio on a project: commands `project`, `preview`, `edit`, `undo`, `redo`, `save`; `Project::applied` (the edit the last step applied, the inverse for an undo) decides live or rebuild; events and engine hand-over through fixed-size `sync_channel`s (an old engine waits in fixed slots for the trash channel; the main thread empties it). Self-test (`tools/.out/engine-4-studio-selftest*.txt`): round trip median 2.6 ms; edit live, macro live, undo ×2 back, redo: OK; a second run on the same folder: OK, 12 journal lines.
 - Checks: cargo test 44 PASS (hs-dsp 19, hs-engine 16, hs-model 4, hs-plugin 3, licences 2); licences 252 PASS; static PASSED; LIC1 PASS; data PASS 120/0.
+
+# ENGINE-5 (ENGINE track, 2026-12-18): structure editing in the window — tree hashes: core, apps unchanged (only `engine/crates/hs-studio/` and docs)
+- Commands `change` (any edit the page builds; used for insert / remove of an effect) and `move_fx` (one group step: remove + insert of the same record); the view lists every slot, bus and the master (empty chains too) and the effect kinds.
+- The audio thread counts the engines it takes over (`stats.swaps`); the self-test asserts exactly 6 for six rebuilds (a voices count alone could not fail: the old engine has the same three timbres).
+- Self-test (`tools/.out/engine-5-studio-selftest.txt`): round trip median 2.9 ms; journal OK; structure: add ×2, move, undo ×3 — 6 engines taken over, a note in the newest: 3 voices: OK.

@@ -22,7 +22,7 @@ impl Names { fn of(b: &Built) -> Names { Names { slots: b.slots.clone(), buses: 
 
 struct Live {
     tx: Mutex<mpsc::SyncSender<Msg>>, trash: Mutex<mpsc::Receiver<Box<Built>>>,
-    load: Arc<AtomicU32>, voices: Arc<AtomicUsize>, sr: u32, frames: Arc<AtomicUsize>,
+    load: Arc<AtomicU32>, voices: Arc<AtomicUsize>, sr: u32, frames: Arc<AtomicUsize>, swaps: Arc<AtomicU32>,
     project: Mutex<Project>, names: Mutex<Names>,
 }
 
@@ -54,6 +54,7 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
     let (trash_tx, trash_rx) = mpsc::sync_channel::<Box<Built>>(8);
     let (load, voices, frames) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
     let (l2, v2, f2) = (load.clone(), voices.clone(), frames.clone());
+    let swaps = Arc::new(AtomicU32::new(0)); let sw2 = swaps.clone(); // engines taken over by the audio thread
     let (mut l, mut r) = (vec![0f32; 16384], vec![0f32; 16384]); let mut ev: Vec<Event> = Vec::with_capacity(4096); let mut first = true;
     // old engines wait in fixed slots until the trash channel has room; a newer engine waits in `waiting`
     let mut olds: [Option<Box<Built>>; 8] = [(); 8].map(|_| None);
@@ -73,7 +74,7 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
                 Err(_) => break,
             }
         }
-        if let Some(nb) = waiting.take() { let old = std::mem::replace(&mut b, nb); put_old(old, &mut olds); }
+        if let Some(nb) = waiting.take() { let old = std::mem::replace(&mut b, nb); put_old(old, &mut olds); sw2.fetch_add(1, Ordering::Relaxed); }
         b.engine.process(&ev, &mut l[..n], &mut r[..n]);
         if mute { l[..n].fill(0.0); r[..n].fill(0.0); }
         for i in 0..n { let f = &mut data[i * ch..(i + 1) * ch]; f[0] = l[i]; if ch > 1 { f[1] = r[i]; } for x in f.iter_mut().skip(2) { *x = 0.0; } }
@@ -81,7 +82,7 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
         v2.store(b.engine.active_voices(), Ordering::Relaxed); f2.store(n, Ordering::Relaxed);
     }, |err| eprintln!("audio: {err}"), None).expect("could not open the output");
     stream.play().expect("could not start the output");
-    (Live { tx: Mutex::new(tx), trash: Mutex::new(trash_rx), load, voices, sr, frames, project: Mutex::new(project), names: Mutex::new(names) }, stream)
+    (Live { tx: Mutex::new(tx), trash: Mutex::new(trash_rx), load, voices, sr, frames, swaps, project: Mutex::new(project), names: Mutex::new(names) }, stream)
 }
 
 impl Live {
@@ -112,29 +113,30 @@ impl Live {
 /// HS_SELFTEST=1: the page measures itself, reports through `report`, and the program ends (sound muted).
 #[tauri::command] fn selftest() -> bool { std::env::var("HS_SELFTEST").is_ok() }
 #[tauri::command] fn report(app: tauri::AppHandle, text: String) { println!("{text}"); if std::env::var("HS_SELFTEST").is_ok() { app.exit(0); } }
-#[derive(serde::Serialize)] struct Stat { load: f32, voices: usize, sr: u32, frames: usize }
+#[derive(serde::Serialize)] struct Stat { load: f32, voices: usize, sr: u32, frames: usize, swaps: u32 }
 #[tauri::command] fn stats(live: tauri::State<Live>) -> Stat {
-    Stat { load: live.load.load(Ordering::Relaxed) as f32 / 10.0, voices: live.voices.load(Ordering::Relaxed), sr: live.sr, frames: live.frames.load(Ordering::Relaxed) }
+    Stat { load: live.load.load(Ordering::Relaxed) as f32 / 10.0, voices: live.voices.load(Ordering::Relaxed), sr: live.sr, frames: live.frames.load(Ordering::Relaxed),
+           swaps: live.swaps.load(Ordering::Relaxed) }
 }
 
 /// What the page draws: every chain with its effects and their parameters (passport + value), the macros, the history.
 #[derive(serde::Serialize)] struct ParamV { key: &'static str, unit: &'static str, min: f32, max: f32, value: f32, path: String }
 #[derive(serde::Serialize)] struct FxV { kind: String, params: Vec<ParamV> }
-#[derive(serde::Serialize)] struct ChainV { label: String, fx: Vec<FxV> }
+#[derive(serde::Serialize)] struct ChainV { label: String, base: String, fx: Vec<FxV> }
 #[derive(serde::Serialize)] struct MacroV { name: String, value: f32, path: String }
-#[derive(serde::Serialize)] struct View { chains: Vec<ChainV>, macros: Vec<MacroV>, can_undo: bool, can_redo: bool, dir: String, notes: Vec<String>, how: String }
+#[derive(serde::Serialize)] struct View { chains: Vec<ChainV>, macros: Vec<MacroV>, kinds: &'static [&'static str], can_undo: bool, can_redo: bool, dir: String, notes: Vec<String>, how: String }
 
 fn view(p: &Project, how: &str) -> View {
     let s = &p.scene;
-    let chain = |label: String, base: String, recs: &[hs_model::FxRec]| ChainV { label, fx: recs.iter().enumerate().map(|(i, r)| FxV { kind: r.kind.clone(),
+    let chain = |label: String, base: String, recs: &[hs_model::FxRec]| ChainV { label, base: base.clone(), fx: recs.iter().enumerate().map(|(i, r)| FxV { kind: r.kind.clone(),
         params: fx::params_of(&r.kind).unwrap_or(&[]).iter().map(|pi| ParamV { key: pi.key, unit: pi.unit, min: pi.min, max: pi.max,
             value: r.set.get(pi.key).copied().unwrap_or(pi.def), path: format!("{base}/chain/{i}/set/{}", pi.key) }).collect() }).collect() };
     let mut chains = vec![];
-    for sl in &s.slots { if !sl.chain.is_empty() { chains.push(chain(format!("timbre «{}» ({})", sl.id, sl.timbre), format!("/slots/{}", sl.id), &sl.chain)); } }
-    for b in &s.buses { if !b.chain.is_empty() { chains.push(chain(format!("bus «{}»", b.id), format!("/buses/{}", b.id), &b.chain)); } }
-    if !s.master.chain.is_empty() { chains.push(chain("master".into(), "/master".into(), &s.master.chain)); }
+    for sl in &s.slots { chains.push(chain(format!("timbre «{}» ({})", sl.id, sl.timbre), format!("/slots/{}", sl.id), &sl.chain)); }
+    for b in &s.buses { chains.push(chain(format!("bus «{}»", b.id), format!("/buses/{}", b.id), &b.chain)); }
+    chains.push(chain("master".into(), "/master".into(), &s.master.chain));
     let macros = s.macros.iter().enumerate().map(|(i, m)| MacroV { name: m.name.get("en").cloned().unwrap_or(format!("Macro {}", i + 1)), value: m.value, path: format!("/macros/{i}/value") }).collect();
-    View { chains, macros, can_undo: p.can_undo(), can_redo: p.can_redo(), dir: p.dir.display().to_string(), notes: p.notes.clone(), how: how.into() }
+    View { chains, macros, kinds: fx::KINDS, can_undo: p.can_undo(), can_redo: p.can_redo(), dir: p.dir.display().to_string(), notes: p.notes.clone(), how: how.into() }
 }
 
 #[tauri::command] fn project(live: tauri::State<Live>) -> View { view(&live.project.lock().unwrap(), "") }
@@ -154,6 +156,22 @@ fn view(p: &Project, how: &str) -> View {
     p.edit(Edit::Set { path, value: serde_json::json!(value) }, &check(live.sr as f32)).map_err(|m| m.0)?;
     let how = live.sound(&p.scene.clone(), p.applied.as_ref().unwrap())?; Ok(view(&p, how))
 }
+/// Any edit the page builds (an effect added or removed: `insert` / `remove` at `<chain>/chain`), checked and written.
+#[tauri::command] fn change(live: tauri::State<Live>, edit: Edit) -> Result<View, String> {
+    let mut p = live.project.lock().unwrap();
+    p.edit(edit, &check(live.sr as f32)).map_err(|m| m.0)?;
+    let how = live.sound(&p.scene.clone(), p.applied.as_ref().unwrap())?; Ok(view(&p, how))
+}
+/// Move effect `from` to place `to` in the chain at `base` (one step, undone as one).
+#[tauri::command] fn move_fx(live: tauri::State<Live>, base: String, from: usize, to: usize) -> Result<View, String> {
+    let mut p = live.project.lock().unwrap();
+    let mut v = serde_json::to_value(&p.scene).unwrap();
+    let path = format!("{base}/chain");
+    // the record moved: what removing it would hand back
+    let Edit::Insert { value, .. } = apply(&mut v, &Edit::Remove { path: path.clone(), at: from }).map_err(|m| m.0)? else { unreachable!() };
+    p.edit(Edit::Group { edits: vec![Edit::Remove { path: path.clone(), at: from }, Edit::Insert { path, at: to, value }] }, &check(live.sr as f32)).map_err(|m| m.0)?;
+    let how = live.sound(&p.scene.clone(), p.applied.as_ref().unwrap())?; Ok(view(&p, how))
+}
 #[tauri::command] fn undo(live: tauri::State<Live>) -> Result<View, String> {
     let mut p = live.project.lock().unwrap(); p.undo(&check(live.sr as f32)).map_err(|m| m.0)?;
     let how = live.sound(&p.scene.clone(), p.applied.as_ref().unwrap())?; Ok(view(&p, how))
@@ -167,7 +185,7 @@ fn view(p: &Project, how: &str) -> View {
 fn main() {
     let (live, stream) = start_audio(std::env::var("HS_SELFTEST").is_ok());
     tauri::Builder::default().manage(live)
-        .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, undo, redo, save])
+        .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

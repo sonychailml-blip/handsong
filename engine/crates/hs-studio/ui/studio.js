@@ -32,8 +32,18 @@ const draw = v => {
   $('projDir').textContent = `project: ${v.dir}` + (v.notes.length ? ` — ${v.notes.join('; ')}` : '');
   $('macros').replaceChildren(...v.macros.map(m => ctl(m.name, 0, 1, m.value, '', m.path)));
   $('chains').replaceChildren(...v.chains.map(c => {
-    const d = document.createElement('div'); d.className = 'chain'; const h = document.createElement('h3'); h.textContent = c.label; d.append(h);
-    for (const f of c.fx) { const e = document.createElement('div'); e.className = 'fx'; const b = document.createElement('b'); b.textContent = f.kind; e.append(b, ...f.params.map(p => ctl(p.key, p.min, p.max, p.value, p.unit, p.path))); d.append(e); }
+    const d = document.createElement('div'); d.className = 'chain'; const h = document.createElement('h3'); h.textContent = c.label;
+    // add an effect at the end of this chain
+    const add = document.createElement('select'); add.append(new Option('+ effect', ''), ...v.kinds.map(k => new Option(k, k)));
+    add.onchange = () => { if (add.value) act(inv('change', { edit: { op: 'insert', path: c.base + '/chain', at: c.fx.length, value: { kind: add.value } } })); };
+    h.append(' ', add); d.append(h);
+    c.fx.forEach((f, i) => {
+      const e = document.createElement('div'); e.className = 'fx'; const b = document.createElement('b'); b.textContent = f.kind + ' ';
+      const btn = (t, title, fn) => { const x = document.createElement('button'); x.className = 'small'; x.textContent = t; x.title = title; x.onclick = fn; return x; };
+      if (i > 0) b.append(btn('↑', 'earlier in the chain', () => act(inv('move_fx', { base: c.base, from: i, to: i - 1 }))));
+      b.append(btn('×', 'remove', () => act(inv('change', { edit: { op: 'remove', path: c.base + '/chain', at: i } }))));
+      e.append(b, ...f.params.map(p => ctl(p.key, p.min, p.max, p.value, p.unit, p.path))); d.append(e);
+    });
     return d;
   }));
   return v;
@@ -61,6 +71,19 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
     const ok = Math.abs(got - 0.123) < 1e-6 && a.how === 'live' && m.how === 'live' && Math.abs(back - p0.value) < 1e-6 && Math.abs(again - 0.123) < 1e-6 && u1.macros[1].value === v0.macros[1].value;
     jr += ok ? `edit live, macro live, undo ×2 back to ${back}, redo → ${again}: OK` : `MISMATCH (${got}, ${a.how}, ${m.how}, ${back}, ${again})`;
     await inv('undo');
+    // structure: add an effect (a rebuild), move it, undo both — the chain is back as it was
+    const keys = v0.chains.find(c => c.base === '/slots/keys'), n0 = keys.fx.length, w0 = (await inv('stats')).swaps;
+    const s1 = await inv('change', { edit: { op: 'insert', path: '/slots/keys/chain', at: n0, value: { kind: 'eq' } } });
+    const s2 = await inv('change', { edit: { op: 'insert', path: '/slots/keys/chain', at: n0 + 1, value: { kind: 'utility' } } });
+    const s3 = await inv('move_fx', { base: '/slots/keys', from: n0 + 1, to: n0 });
+    const order = s3.chains.find(c => c.base === '/slots/keys').fx.map(f => f.kind).join(',');
+    const t1 = await inv('undo'); await inv('undo'); const t3 = await inv('undo');
+    const n3 = t3.chains.find(c => c.base === '/slots/keys').fx.length;
+    const sok = s1.how === 'rebuilt' && s2.how === 'rebuilt' && s3.how === 'rebuilt' && order.endsWith('utility,eq') && t1.chains.find(c => c.base === '/slots/keys').fx.map(f => f.kind).join(',').endsWith('eq,utility') && n3 === n0;
+    // the rebuilt engine is the one playing: a note sounds in it (3 voices)
+    inv('note_on', { id: 9100, key: 64, vel: 0.8 }); await new Promise(r => setTimeout(r, 400)); const st = await inv('stats'); inv('note_off', { id: 9100 });
+    const swaps = st.swaps - w0; // six rebuilds = six engines taken over by the audio thread (the exact proof)
+    jr += sok && st.voices === 3 && swaps === 6 ? `; structure: add ×2, move, undo ×3 — ${swaps} engines taken over, a note in the newest: ${st.voices} voices: OK` : `; structure MISMATCH (${s1.how} ${order} ${n3}/${n0}, voices ${st.voices}, swaps ${swaps})`;
   } catch (e) { jr += 'ERROR ' + e; }
   inv('report', { text: `[studio selftest] ${ping}; chord: ${s.voices} voices sounding (expect 9 = 3 notes × 3 timbres), engine ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %; ${jr}; WebView ${navigator.userAgent.match(/Edg\/[\d.]+/)?.[0] || '?'}` });
 })();

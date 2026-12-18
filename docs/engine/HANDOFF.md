@@ -42,8 +42,12 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   or `HS_PROJECT`): sliders for the macros and every effect parameter — heard while dragged, one journal line when let go; Undo / Redo
   (Ctrl+Z / Ctrl+Y) / Save; a structural change would rebuild the engine and hand it over (fixed-size channels, nothing freed on the
   audio thread; not yet reachable from the page). Self-test: edit live, macro live, undo ×2, redo — OK, twice on one folder.
-- Next: the founder hears/plays (demo bats, Ableton, the window: sliders, undo, close and reopen); then structure editing in the
-  window (add/remove/reorder effects, layers), E3 side-chain + latency compensation, E2 FM and voice graphs.
+- `ENGINE-5` (2026-12-18, founder away): structure editing in the window — every timbre slot, bus and the master shows its chain;
+  «+ effect» adds any of the 7 kinds, × removes, ↑ moves earlier (one undo step); each rebuilds the engine and hands it to the audio
+  thread. Self-test: add ×2, move, undo ×3 — exactly 6 engines taken over by the audio thread (a counter, the exact proof), a note
+  sounds in the newest; the parameter / macro / undo checks still OK.
+- Next: the founder hears/plays (demo bats, Ableton, the window: sliders, add/remove effects, undo, close and reopen); then layers
+  and timbres in the window, E3 side-chain + latency compensation, E2 FM and voice graphs, journal compaction.
 
 ## Known limits
 - Shared mode is 10 ms; exclusive is 3 ms but silences other programs. ASIO: the SDK is GPLv3 or Steinberg's free proprietary agreement
