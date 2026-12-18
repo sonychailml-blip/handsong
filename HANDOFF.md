@@ -1,6 +1,6 @@
 # HANDOFF — Handsong, the index (read at the start of every session, then your track's handoff)
 
-Four apps, one engine. Rules: `CLAUDE.md`. Every run belongs to one track: `CORE-n`, `FULL-n`, `NIGHT-n`, `SITE-n`, `LIGHT-n`, `SPACE-n` (`JAM-n` closed at LIGHT-33), counted separately (`NIGHT-0` is history, so Night starts at `NIGHT-1`).
+Four apps, one engine. Rules: `CLAUDE.md`. Every run belongs to one track: `CORE-n`, `FULL-n`, `NIGHT-n`, `SITE-n`, `LIGHT-n`, `SPACE-n`, `ENGINE-n` (`JAM-n` closed), counted separately (Night starts at `NIGHT-1`).
 
 | Track | Folder | Read | Where it stands |
 |---|---|---|---|
@@ -10,7 +10,8 @@ Four apps, one engine. Rules: `CLAUDE.md`. Every run belongs to one track: `CORE
 | **SITE** | `apps/site/` | `docs/site/HANDOFF.md`, `WORK-LOG.md` | ✅ Live (`SITE-1`…`SITE-22`). |
 | **LIGHT** | `apps/light/` | `docs/light/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | ✅ Live at https://play.handsong.app; to `LIGHT-33` (Jam merged in: «Play along with music»). **Clips: `VIDEOS.md` §7.** |
 | **SPACE** | `apps/space/` | `docs/space/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | The stand version; ⏸ paused at `SPACE-36` (ready for venues; see «Where we stopped»). |
-| **JAM** | merged into `apps/light/` | `docs/jam/HOW-IT-WORKS.md` | Closed: part of Light since LIGHT-33; old app in `archive/jam-app-before-LIGHT-33/`. |
+| **JAM** | in `apps/light/` | `docs/jam/HOW-IT-WORKS.md` | Closed at LIGHT-33. |
+| **ENGINE** | `engine/` (Rust), ▶ `apps/studio/` | `docs/engine/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | `ENGINE-0`: the plan; awaits «да» for E0. |
 
 Roadmap: docs/ROADMAP.md — read it before proposing work.
 
@@ -24,8 +25,8 @@ Roadmap: docs/ROADMAP.md — read it before proposing work.
 
 **History:**
 - `archive/HANDOFF-history.md` — every past record.
-- `archive/WORK-LOG-before-split.md`, `archive/NIGHT-RUN-LOG-2026-10.md`, `archive/SPLIT-*.md` — frozen logs, the split.
-- `archive/CLAUDE-history.md` — the full module map, architecture, known limits and verification steps.
+- `archive/WORK-LOG-before-split.md`, `NIGHT-RUN-LOG-2026-10.md`, `SPLIT-*.md` — frozen logs.
+- `archive/CLAUDE-history.md` — module map, architecture, limits, verification steps.
 - `archive/CLEAN-1.md` — the folder tidy-up.
 
 They keep the old paths and name (`docs/core/STALE-NAMES.md` maps them).
