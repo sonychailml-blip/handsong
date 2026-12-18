@@ -20,6 +20,9 @@ pub struct Built {
 pub struct MacroMap { pub name: Names, pub value: f32, targets: Vec<Target> }
 
 impl MacroMap {
+    /// How many events one value makes.
+    pub fn len(&self) -> usize { self.targets.len() }
+    pub fn is_empty(&self) -> bool { self.targets.is_empty() }
     /// The events that put this macro at `value` (0..1), each at `frame`. Real-time safe while `out` has room.
     pub fn events(&self, value: f32, frame: u32, out: &mut Vec<Event>) {
         let v = value.clamp(0.0, 1.0);

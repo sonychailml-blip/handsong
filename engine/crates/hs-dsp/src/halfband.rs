@@ -1,5 +1,5 @@
 //! 2× oversampling by a half-band FIR (windowed sinc, Kaiser window): up and down, for nonlinear stages.
-fn bessel_i0(x: f64) -> f64 { let mut s = 1.0; let mut t = 1.0; for k in 1..50 { t *= (x / (2.0 * k as f64)).powi(2); s += t; } s }
+pub(crate) fn bessel_i0(x: f64) -> f64 { let mut s = 1.0; let mut t = 1.0; for k in 1..50 { t *= (x / (2.0 * k as f64)).powi(2); s += t; } s }
 
 /// Half-band low-pass taps (odd length, centre 0.5, every second tap zero).
 pub fn design(taps: usize, beta: f64) -> Vec<f32> {

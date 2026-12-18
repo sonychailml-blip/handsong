@@ -11,7 +11,7 @@ pub mod engine;
 pub mod fx;
 pub mod scene;
 
-pub use engine::Engine;
+pub use engine::{BusFeed, Engine};
 pub use events::{ChainRef, Event, EventKind};
 pub use scene::{build_scene, Built};
 

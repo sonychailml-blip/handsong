@@ -23,20 +23,8 @@ pub fn scene(id: &str) -> hs_model::Scene {
 /// Build a factory scene with the factory timbres.
 pub fn built(id: &str, sr: f32) -> hs_engine::Built { hs_engine::build_scene(&scene(id), sr, &factory()).unwrap_or_else(|e| panic!("scene {id}: {e}")) }
 
-/// Stereo WAV, 24-bit PCM, TPDF dither.
-pub fn write_wav(path: &Path, sr: u32, l: &[f32], r: &[f32]) -> std::io::Result<()> {
-    let n = l.len(); let data = n * 6; let mut b = Vec::with_capacity(44 + data);
-    b.extend_from_slice(b"RIFF"); b.extend_from_slice(&((36 + data) as u32).to_le_bytes()); b.extend_from_slice(b"WAVEfmt ");
-    b.extend_from_slice(&16u32.to_le_bytes()); b.extend_from_slice(&1u16.to_le_bytes()); b.extend_from_slice(&2u16.to_le_bytes());
-    b.extend_from_slice(&sr.to_le_bytes()); b.extend_from_slice(&(sr * 6).to_le_bytes()); b.extend_from_slice(&6u16.to_le_bytes());
-    b.extend_from_slice(&24u16.to_le_bytes()); b.extend_from_slice(b"data"); b.extend_from_slice(&(data as u32).to_le_bytes());
-    let mut rng = hs_dsp::noise::Rng::new(7); let q = 8_388_607.0f32;
-    for i in 0..n { for x in [l[i], r[i]] {
-        let d = (rng.unit() - rng.unit()) as f32; let v = (x * q + d).round().clamp(-q - 1.0, q) as i32;
-        b.extend_from_slice(&v.to_le_bytes()[..3]);
-    } }
-    std::fs::write(path, b)
-}
+/// Stereo WAV, 24-bit PCM, TPDF dither (seed 7) — through the session's writer.
+pub fn write_wav(path: &Path, sr: u32, l: &[f32], r: &[f32]) -> std::io::Result<()> { hs_session::wav::write(path, sr, l, r, hs_session::wav::Format::Pcm24, 7) }
 
 /// Events in seconds.
 #[derive(Default)]
@@ -69,6 +57,25 @@ pub fn render(e: &mut Engine, score: &Score, seconds: f64, buffer: usize) -> Ren
         red = red.max(e.master.reduction_db);
         if e.master.reduction_db > 1.0 && std::env::var("HS_LIMIT").is_ok() { eprintln!("  limiter {:.1} dB at {:.2} s", e.master.reduction_db, pos as f64 / sr); } mv = mv.max(e.active_voices());
         pos = end;
+    }
+    let secs = t0.elapsed().as_secs_f64();
+    let peak = l.iter().chain(r.iter()).fold(0f32, |m, v| m.max(v.abs()));
+    let ms = l.iter().chain(r.iter()).map(|v| (*v as f64).powi(2)).sum::<f64>() / (2 * total).max(1) as f64;
+    Rendered { l, r, secs, peak, rms_db: (10.0 * ms.max(1e-20).log10()) as f32, max_reduction_db: red, faults: e.master.faults, max_voices: mv, worst_buffer_pct: worst }
+}
+
+/// Render a scene's song through the song player in host-sized buffers (as a host would), with the same numbers.
+pub fn render_song(e: &mut Engine, p: &mut hs_session::Player, seconds: f64, buffer: usize) -> Rendered {
+    let sr = e.sr as f64; let total = (seconds * sr) as usize;
+    let (mut l, mut r) = (vec![0f32; total], vec![0f32; total]);
+    let (mut pos, mut red, mut mv, mut worst) = (0usize, 0f32, 0usize, 0f64);
+    p.play(); let t0 = std::time::Instant::now();
+    while pos < total {
+        let end = (pos + buffer).min(total); let tb = std::time::Instant::now();
+        let mut at = pos;
+        while at < end { let k = p.process(end - at); e.process_fed(p.events(), p.feeds(), &mut l[at..at + k], &mut r[at..at + k]); at += k; }
+        worst = worst.max(tb.elapsed().as_secs_f64() / ((end - pos) as f64 / sr) * 100.0);
+        red = red.max(e.master.reduction_db); mv = mv.max(e.active_voices()); pos = end;
     }
     let secs = t0.elapsed().as_secs_f64();
     let peak = l.iter().chain(r.iter()).fold(0f32, |m, v| m.max(v.abs()));

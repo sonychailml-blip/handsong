@@ -12,6 +12,8 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
   sends, the master's safety stage, effects (delay, chorus, reverb, eq, compressor, saturate, utility, flanger, phaser, tremolo,
   gate, limiter, split with parallel branches; the compressor and the gate take a side-chain key), wavetable sets; `scene.rs` builds an
   engine from a scene (the one path of the player, plugin, window and renderer; every mistake refused in words).
+- `crates/hs-session` — the session above the engine (PLAN §7): the clock (tempo map, metre), the song player, offline render,
+  loudness (BS.1770 / EBU R 128, true peak) and WAV files (16/24-bit with dither, 32-bit float; read any PCM/float).
 - `crates/hs-tools` — `render` (demo scenes → `out/*.wav`), `bench` (speed on this machine), `licences` (rule #32 over every crate).
 - `crates/hs-play` — the engine live: WASAPI shared (cpal) or exclusive (`--exclusive`, 3 ms on the built-in Realtek), MIDI in, load.
 - `crates/hs-wasm` — the engine as WebAssembly (SIMD128) for an AudioWorklet; `web/` holds its test page and the V8 bench.
@@ -21,7 +23,11 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
   (`HS_HOME`, else `%APPDATA%\Handsong Studio`) holds `projects/<name>/`, the person's own timbres `timbres/u.<id>.json` and
   `studio.json` (the last project; `HS_PROJECT` = open this folder instead). The window: projects (open, new from a factory scene,
   save as), macros, layers, every timbre's settings (drawn from the timbre passport), timbre slots (choose, add, remove, keep as
-  mine), effect chains (+ a chain preset, keep a chain as mine: `chains/u.<id>.json`), tempo; undo/redo, save.
+  mine), effect chains (+ a chain preset, keep a chain as mine: `chains/u.<id>.json`), tempo; undo/redo, save. The song: play / stop /
+  to start, the position (bar, beat, tempo), the loop brace, tracks (mute, solo, set or bus, level), a take recorded from the keys
+  into an armed track (written as one step when playing stops), a WAV imported as an audio track (copied into the project's
+  `media/`), the notes and clips drawn over time (click: play from there), «Export WAV» (16 / 24-bit dithered, 32-bit float; into
+  the project's `exports/`, with its LUFS and true peak). A song-only edit swaps the song in; the engine is not rebuilt.
 - `factory/timbres/*.json` — factory timbre records; `factory/scenes/*.json` — factory scenes (`scene.three-octaves`: the plugin's
   and the window's; `scene.player`: the player's; `demo.*`: the renderer's — the scores stay in `render.rs`); `factory/chains/*.json`
   — chain presets (`handsong/chain` v1: id, name, tags, `chain`; no side-chain key anywhere inside, refused). File name = id.
@@ -36,7 +42,24 @@ in their units, only those that differ from the defaults; a compressor or gate o
 holds `branches` (up to 8, each a chain; an empty branch = the clean signal), sums them and scales the sum by `out` (dB): clean +
 driven, two delays side by side; splits nest two deep, a branch takes no side-chain key; a branch's parameter edit rebuilds, the
 split's own `out` is live. `tempo` (bpm, default 120) drives every synced delay, tremolo and LFO. Edit a `demo.*` file and run
-`render` again: no rebuild.
+`render` again: no rebuild. A scene may carry a `song` (below); scene macros may have an `id` (a song lane names it).
+
+## A song (`handsong/song` v1, inside a scene as `song`)
+Time in beats (a quarter note). `tempo` [{beat, bpm, ramp}] (first at 0; `ramp`: even per beat to the next point; empty = the
+scene's tempo), `metre` [{beat, num, den}] (on bar lines), `brace` {from, to, on} (the loop), `tracks` [{id, name, `set` (a layer
+set of the scene), mute, solo, `notes` [{id, beat, len, hz, vel, `expr` [{dim 0..3, pts [[beat from the note's start, value]]}],
+`bend` [[beat, cents]]}], `lanes` [{target, pts [[beat, value]], ramp}]}]. A lane's target is one of `scene_macro` (id), `slot` +
+`macro`, `fx` + `param` (as scene macros), `gain` ("slot:<id>", "bus:<id>", "master"). The player (`hs-session`) compiles it to
+sample frames (the tempo map in closed form, both ways), plays it on the audio thread without allocating — chase on play and seek,
+the brace's seam released at its frame and chased from its start, a ramp lane every 64 frames, an edit while playing swapped in
+with held notes kept —, and splits a buffer only when its events would not fit. Demo `09-song` (`demo.song`).
+
+An audio track (`kind: "audio"`, `bus`, `gain`, `pan` as balance) plays `clips` [{id, `media` (a file name in the project's
+`media/` folder), `beat`, `from` and `len` in seconds (audio is never stretched by the tempo), `gain`, `fade_in`, `fade_out` (S-curves)}].
+The player computes each clip sample from the file at its exact frame (no state: seek, chase and the loop are exact); a file at
+another rate is read through `hs-dsp::resample::Sinc` (windowed sinc, 32 zero crossings: 44.1 → 48 kHz error < −90 dB below
+15 kHz, gain within 0.1 dB at 19 kHz; 96 → 48 kHz: 30 kHz falls under −85 dB); a clip across the loop's seam fades over 64 frames each side.
+The clips reach their bus through `Engine::process_fed`. A missing file leaves its clip silent and named (`Compiled::missing`).
 
 ## Latency compensation, quality, tempo
 An effect may delay its signal (`saturate`: 31 samples at 2×, 79 at 4×; every other effect 0). The builder aligns every path that

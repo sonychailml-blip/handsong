@@ -21,6 +21,10 @@ pub const MAX_NOTES: usize = 256;
 /// Extra voices per poly slot for release tails beyond the timbre's polyphony.
 const TAIL_VOICES: usize = 4;
 
+/// Audio fed into a bus from outside the voices (a song's clips): `l`/`r` hold at least the frames of the call.
+#[derive(Clone, Debug, Default)]
+pub struct BusFeed { pub bus: u16, pub l: Vec<f32>, pub r: Vec<f32> }
+
 /// A compensation delay on one path (stereo); 0 = none.
 pub struct Comp { pub d: usize, l: DelayLine, r: DelayLine }
 impl Comp {
@@ -183,22 +187,29 @@ impl Engine {
     // ---- the audio thread ----
 
     /// Render `l.len()` frames (overwrites). `events` sorted by frame, frames relative to this buffer.
-    pub fn process(&mut self, events: &[Event], l: &mut [f32], r: &mut [f32]) {
+    pub fn process(&mut self, events: &[Event], l: &mut [f32], r: &mut [f32]) { self.process_fed(events, &[], l, r) }
+    /// The same, with audio fed into buses (clips of a song): each feed's frames 0.. line up with this buffer's.
+    pub fn process_fed(&mut self, events: &[Event], feeds: &[BusFeed], l: &mut [f32], r: &mut [f32]) {
         let n = l.len(); let mut pos = 0; let mut ei = 0;
         while pos < n {
             while ei < events.len() && (events[ei].frame as usize) <= pos { self.apply(events[ei].kind); ei += 1; }
             let mut end = (pos + BLOCK).min(n);
             if ei < events.len() { end = end.min((events[ei].frame as usize).max(pos + 1)); }
-            self.render(&mut l[pos..end], &mut r[pos..end]);
+            self.render(&mut l[pos..end], &mut r[pos..end], feeds, pos);
             pos = end;
         }
         while ei < events.len() { self.apply(events[ei].kind); ei += 1; } // frames past the end: apply now
         self.master.process(l, r);
     }
 
-    fn render(&mut self, out_l: &mut [f32], out_r: &mut [f32]) {
+    fn render(&mut self, out_l: &mut [f32], out_r: &mut [f32], feeds: &[BusFeed], at: usize) {
         let n = out_l.len();
         for b in self.buses.iter_mut() { b.l[..n].fill(0.0); b.r[..n].fill(0.0); }
+        for f in feeds {
+            let Some(b) = self.buses.get_mut(f.bus as usize) else { continue };
+            if f.l.len() < at + n { continue; }
+            for i in 0..n { b.l[i] += f.l[at + i]; b.r[i] += f.r[at + i]; }
+        }
         let tb = &*self.tables; let sr = self.sr; let bpm = self.bpm;
         for s in self.slots.iter_mut() {
             let any = s.voices.iter().any(|v| v.active);

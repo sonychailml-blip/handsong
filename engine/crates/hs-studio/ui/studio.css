@@ -25,3 +25,6 @@ details{margin:.3em 0}summary{cursor:pointer;opacity:.8}
 .timbre .add{border:0;align-self:center}
 .branch{margin:.3em 0 .3em .8em;padding:.2em .6em;border-left:2px solid #446}.branch i{display:block;font-style:normal;opacity:.7;font-size:.85em}
 .own{margin:.3em 0}.own canvas{background:#1a1d24;border:1px solid #334;vertical-align:middle;cursor:crosshair}
+#roll{display:block;width:100%;max-width:960px;height:150px;background:#1a1d24;border:1px solid #334;border-radius:6px;margin:.4em 0;cursor:pointer}
+.track{display:flex;align-items:center;gap:.6em;margin:.15em 0}.track .sw{width:.8em;height:.8em;border-radius:2px;display:inline-block}
+#pos{display:inline-block;min-width:11em;font-variant-numeric:tabular-nums}#exportOut{font-size:.85em;opacity:.75}

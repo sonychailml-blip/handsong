@@ -1,7 +1,7 @@
 # ENGINE: the Handsong audio engine (docs/engine/PLAN.md). One cargo workspace; every crate is ours.
 [workspace]
 resolver = "2"
-members = ["crates/hs-dsp", "crates/hs-model", "crates/hs-engine", "crates/hs-tools", "crates/hs-play", "crates/hs-wasm", "crates/hs-plugin", "crates/hs-studio"]
+members = ["crates/hs-dsp", "crates/hs-model", "crates/hs-engine", "crates/hs-session", "crates/hs-tools", "crates/hs-play", "crates/hs-wasm", "crates/hs-plugin", "crates/hs-studio"]
 
 [workspace.package]
 version = "0.1.0"

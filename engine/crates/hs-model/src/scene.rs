@@ -5,7 +5,7 @@
 //! (`timbres`), so a saved scene still plays where the id is unknown (rule #37).
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use crate::{ModelError, Names, Timbre};
+use crate::{ModelError, Names, Song, Timbre};
 
 pub const SCENE_FORMAT: &str = "handsong/scene";
 pub const SCENE_VERSION: u32 = 1;
@@ -25,12 +25,14 @@ pub struct Scene {
     pub timbres: Vec<Timbre>,
     /// Beats per minute for everything that follows the tempo (synced delays, tremolos, LFOs); a host's tempo wins in a plugin.
     #[serde(skip_serializing_if = "is_120")] pub tempo: f32,
+    /// What plays over time on this sound (tracks, tempo map, loop brace); a scene without one is played by hand only.
+    #[serde(skip_serializing_if = "Option::is_none")] pub song: Option<Song>,
 }
 fn is_120(t: &f32) -> bool { *t == 120.0 }
 impl Default for Scene {
     fn default() -> Self {
         Scene { format: SCENE_FORMAT.into(), version: SCENE_VERSION, id: String::new(), name: Names::new(), master: MasterRec::default(),
-                buses: vec![], slots: vec![], sets: vec![], macros: vec![], timbres: vec![], tempo: 120.0 }
+                buses: vec![], slots: vec![], sets: vec![], macros: vec![], timbres: vec![], tempo: 120.0, song: None }
     }
 }
 
@@ -86,7 +88,7 @@ pub struct LayerSet { pub id: String, pub name: Names, pub layers: Vec<Layer> }
 /// in its own unit). `fx` names a chain place: "slot:<id>/<n>", "bus:<id>/<n>" or "master/<n>" (n counts from 0).
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 #[serde(default)]
-pub struct SceneMacro { pub name: Names, pub value: f32, pub to: Vec<MacroTarget> }
+pub struct SceneMacro { #[serde(skip_serializing_if = "String::is_empty")] pub id: String, pub name: Names, pub value: f32, pub to: Vec<MacroTarget> }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
@@ -99,6 +101,7 @@ impl Scene {
         if t.format != SCENE_FORMAT { return Err(ModelError(format!("not a scene: format «{}»", t.format))); }
         if t.version > SCENE_VERSION { return Err(ModelError(format!("scene «{}» is version {}, this engine reads up to {} — update Handsong", t.id, t.version, SCENE_VERSION))); }
         if t.id.is_empty() { return Err(ModelError("scene without an id".into())); }
+        if let Some(s) = &t.song { s.check().map_err(|x| ModelError(format!("scene «{}», song: {}", t.id, x.0)))?; }
         Ok(t)
     }
     pub fn to_json(&self) -> String { serde_json::to_string_pretty(self).unwrap() }

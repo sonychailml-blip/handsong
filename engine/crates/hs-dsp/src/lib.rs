@@ -12,3 +12,4 @@ pub mod lfo;
 pub mod noise;
 pub mod delay;
 pub mod halfband;
+pub mod resample;

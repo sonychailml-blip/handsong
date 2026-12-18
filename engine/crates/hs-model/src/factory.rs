@@ -23,6 +23,7 @@ pub const SCENES: &[&str] = &[
     include_str!("../../../factory/scenes/demo.fx-more.json"),
     include_str!("../../../factory/scenes/demo.fx-tour.json"),
     include_str!("../../../factory/scenes/demo.layers.json"),
+    include_str!("../../../factory/scenes/demo.song.json"),
     include_str!("../../../factory/scenes/demo.strings.json"),
     include_str!("../../../factory/scenes/demo.tables.json"),
     include_str!("../../../factory/scenes/demo.tunings.json"),

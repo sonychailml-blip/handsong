@@ -1,0 +1,15 @@
+[package]
+name = "hs-session"
+description = "Handsong session: the clock and tempo map, the song player (tracks → engine events, sample-accurate), offline render, loudness, audio files."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hs-dsp = { path = "../hs-dsp" }
+hs-model = { path = "../hs-model" }
+hs-engine = { path = "../hs-engine" }
+
+[dev-dependencies]
+serde_json = "1"

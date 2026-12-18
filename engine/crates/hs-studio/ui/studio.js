@@ -19,6 +19,84 @@ const measure = async () => {
 };
 
 let DIV = []; // note values, from the view
+
+// ---- the song: transport, loop, record, export; its tracks; its notes over time (click: play from there) ----
+let SONG = null, REC = '', NOW = { beat: 0, playing: false };
+const PAL = ['#ecc878', '#8ab4f8', '#9ad79a', '#f08a8a', '#c9a0f0', '#7fd6d0'];
+const tname = x => x.name?.en || x.id;
+const drawSong = V => {
+  const S = V.scene, g = S.song; SONG = g || null; SCENE_BPM = S.tempo ?? 120; const tr = g?.tracks || [];
+  if (REC && !tr.some(x => x.id === REC)) REC = '';
+  const rec = el('select', { title: 'record the keys into a track (the take is written when playing stops)' },
+    new Option('record: off', ''), ...tr.map(x => new Option(`record into «${tname(x)}»`, x.id)));
+  rec.value = REC; rec.onchange = () => { REC = rec.value; quiet(inv('rec_arm', { track: REC || null })); };
+  const br = g?.brace || { from: 0, to: 16, on: false };
+  const loop = el('input', { type: 'checkbox', checked: !!br.on, disabled: !g, title: 'loop between the two beats' });
+  const nb = v => el('input', { type: 'number', value: v, step: 1, min: 0, style: 'width:4em', disabled: !g });
+  const from = nb(br.from), to = nb(br.to);
+  loop.onchange = from.onchange = to.onchange = () => quiet(inv('edit', { path: '/song/brace', value: { from: +from.value, to: +to.value, on: loop.checked } }));
+  const fmtSel = el('select', {}, new Option('24-bit', '24'), new Option('16-bit', '16'), new Option('32-bit float', '32f'));
+  const out = el('span', { id: 'exportOut' });
+  const exp = btn('Export WAV', 'render the song offline into the project folder', async () => { out.textContent = ' rendering...';
+    try { const x = await inv('song_export', { format: fmtSel.value }); out.textContent = ` ${x.path}: ${x.secs.toFixed(1)} s, ${x.lufs} LUFS, true peak ${x.true_peak} dBTP`; }
+    catch (e) { out.textContent = ' ' + e; } }, '');
+  $('transport').replaceChildren(btn('Play', 'play the song', () => quiet(inv('transport', { cmd: 'play' })), ''),
+    btn('Stop', 'stop (a take being recorded is written)', () => quiet(inv('transport', { cmd: 'stop' })), ''),
+    btn('To start', 'back to beat 0', () => quiet(inv('transport', { cmd: 'seek', beat: 0 })), ''),
+    ' ', el('span', { id: 'pos' }), ' ', rec, ' · loop ', loop, ' beats ', from, ' to ', to, ' · ', fmtSel, exp, out);
+  const add = el('select', { title: 'the layer set the new track plays' }, ...S.sets.map(x => new Option(`+ track playing «${x.id}»`, x.id)));
+  const addBtn = btn('Add', 'a new note track', () => quiet(inv('song_track_add', { set: add.value, name: '' })));
+  const file = el('input', { placeholder: 'path to a .wav file', size: 40, title: 'the file is copied into the project; the original is never touched' });
+  const imp = btn('Import WAV', 'a new audio track playing this file from the start', () => quiet(inv('audio_import', { path: file.value })));
+  $('tracks').replaceChildren(...tr.map((x, i) => {
+    const base = `/song/tracks/${x.id}`;
+    if (x.kind === 'audio') {
+      const bus = el('select', {}, ...['master', ...S.buses.map(b => b.id)].map(b => new Option(b, b, false, b === (x.bus || 'master'))));
+      bus.onchange = () => quiet(inv('edit', { path: `${base}/bus`, value: bus.value === 'master' ? '' : bus.value }));
+      const lv = el('input', { type: 'number', min: 0, max: 4, step: 0.05, value: x.gain ?? 1, style: 'width:4.5em', title: 'level (1 = as recorded)' });
+      lv.onchange = () => quiet(inv('edit', { path: `${base}/gain`, value: +lv.value }));
+      const chk = (k, t) => { const c = el('input', { type: 'checkbox', checked: !!x[k], title: t }); c.onchange = () => quiet(inv('edit', { path: `${base}/${k}`, value: c.checked })); return el('label', {}, c, ' ' + k); };
+      return el('div', { className: 'track' }, el('span', { className: 'sw', style: `background:${PAL[i % PAL.length]}` }), el('b', { textContent: tname(x) }),
+        'audio into', bus, 'level', lv, chk('mute', 'silent'), chk('solo', 'only the solo tracks play'),
+        el('span', { textContent: `${(x.clips || []).length} clip${(x.clips || []).length === 1 ? '' : 's'}` }),
+        btn('×', 'remove this track (its media file stays in the project)', () => quiet(inv('change', { edit: { op: 'remove', path: '/song/tracks', at: i } }))));
+    }
+    const set = el('select', {}, ...S.sets.map(s => new Option(s.id, s.id, false, s.id === x.set))); set.onchange = () => quiet(inv('edit', { path: `${base}/set`, value: set.value }));
+    const chk = (k, t) => { const c = el('input', { type: 'checkbox', checked: !!x[k], title: t }); c.onchange = () => quiet(inv('edit', { path: `${base}/${k}`, value: c.checked })); return el('label', {}, c, ' ' + k); };
+    return el('div', { className: 'track' }, el('span', { className: 'sw', style: `background:${PAL[i % PAL.length]}` }), el('b', { textContent: tname(x) }),
+      'plays', set, chk('mute', 'silent'), chk('solo', 'only the solo tracks play'), el('span', { textContent: `${(x.notes || []).length} notes` }),
+      btn('clear', 'remove every note of this track (one step)', () => quiet(inv('edit', { path: `${base}/notes`, value: [] }))),
+      btn('×', 'remove this track', () => quiet(inv('change', { edit: { op: 'remove', path: '/song/tracks', at: i } }))));
+  }), el('div', {}, add, addBtn, ' · ', file, imp));
+  paintRoll();
+};
+// the notes of every track over beats (pitch upwards), the loop brace, the play position
+// a clip's length is in seconds (audio is not stretched); drawn in beats at the song's first tempo
+const clipBeats = c => c.len * ((SONG?.tempo?.[0]?.bpm) ?? SCENE_BPM) / 60;
+let SCENE_BPM = 120;
+const rollSpan = () => { const e = SONG ? Math.max(0, ...SONG.tracks.flatMap(t => [...(t.notes || []).map(n => n.beat + n.len), ...(t.clips || []).map(c => c.beat + clipBeats(c))])) : 0;
+  return Math.max(16, Math.ceil((e + 2) / 4) * 4); };
+const paintRoll = () => {
+  const c = $('roll'), g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
+  const span = rollSpan(), x = b => b / span * W; const ns = SONG ? SONG.tracks.flatMap((t, i) => (t.notes || []).map(n => [i, n])) : [];
+  const cs = SONG ? SONG.tracks.flatMap((t, i) => (t.clips || []).map(c => [i, c])) : [];
+  g.fillStyle = '#262a36'; for (let b = 0; b <= span; b += 4) g.fillRect(Math.round(x(b)), 0, 1, H);
+  const br = SONG?.brace; if (br?.on) { g.fillStyle = 'rgba(236,200,120,.08)'; g.fillRect(x(br.from), 0, x(br.to) - x(br.from), H); }
+  if (ns.length) {
+    const ls = ns.map(([, n]) => Math.log2(n.hz)), lo = Math.min(...ls) - 0.2, hi = Math.max(...ls) + 0.2, y = h => H - (Math.log2(h) - lo) / (hi - lo) * H;
+    for (const [i, n] of ns) { g.fillStyle = PAL[i % PAL.length]; g.globalAlpha = SONG.tracks[i].mute ? 0.25 : 0.55 + 0.45 * n.vel; g.fillRect(x(n.beat), y(n.hz) - 2, Math.max(2, x(n.len)), 4); }
+    g.globalAlpha = 1;
+  }
+  cs.forEach(([i, c], k) => { g.fillStyle = PAL[i % PAL.length]; g.globalAlpha = SONG.tracks[i].mute ? 0.2 : 0.45; g.fillRect(x(c.beat), H - 10 - (k % 3) * 9, Math.max(2, x(clipBeats(c))), 7); g.globalAlpha = 1; });
+  if (!ns.length && !cs.length) { g.fillStyle = '#667'; g.font = '13px system-ui'; g.fillText(SONG ? 'no notes yet: choose «record into…», press Play and play the keys' : 'no song yet: add a track below', 12, H / 2); }
+  g.fillStyle = NOW.playing ? '#ecc878' : '#889'; g.fillRect(Math.round(x(NOW.beat)), 0, 2, H);
+};
+$('roll').onclick = e => { const r = $('roll').getBoundingClientRect(); quiet(inv('transport', { cmd: 'seek', beat: Math.round((e.clientX - r.left) / r.width * rollSpan() * 4) / 4 })); };
+setInterval(async () => {
+  const s = await inv('stats'); const moved = s.playing || s.beat !== NOW.beat; NOW = s;
+  const p = $('pos'); if (p) p.textContent = `bar ${s.bar} beat ${(s.in_bar + 1).toFixed(2)} · ${s.bpm.toFixed(1)} bpm${s.recording ? ` · recording (${s.take})` : ''}`;
+  if (moved) paintRoll();
+}, 80);
 // ---- controls: a slider is heard while it moves (preview) and written once when let go (edit) ----
 const fmt = (v, unit) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)) + (unit ? ' ' + unit : '');
 // a «log» control moves in ratios (from 0: a cube curve); the slider runs 0..1000
@@ -95,6 +173,7 @@ const draw = V => {
   const S = V.scene; DIV = V.divisions;
   $('tempo').value = S.tempo ?? 120; $('tempo').onchange = () => act(inv('edit', { path: '/tempo', value: +$('tempo').value }));
   $('lat').textContent = V.latency ? `· engine delay ${V.latency} samples (oversampling; every path waits for it)` : '';
+  drawSong(V);
   $('undo').disabled = !V.can_undo; $('redo').disabled = !V.can_redo;
   $('projHow').textContent = V.how ? `· last change: ${V.how}` : '';
   $('projDir').textContent = `folder: ${V.dir}` + (V.notes.length ? ` — ${V.notes.join('; ')}` : '');
@@ -310,6 +389,36 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
         && JSON.stringify(t5.scene) === JSON.stringify(t0.scene);
       jr += tok ? `; tempo: 90 bpm live, a synced delay, a 4× saturation (delay +79 samples, back to 2×: +31, rebuilt), undo ×4: OK`
                 : `; tempo MISMATCH (${t1.how} ${t2.how} lat ${t0.latency}→${t3.latency}→${t4.latency} ${t4.how})`;
+    }
+    { // the song: a track (the song is made), armed, played, three notes recorded as one take; a song edit rebuilds nothing;
+      // exported to WAV with its loudness; undo ×3 = the scene as it was
+      const z0 = await inv('project'); const c0 = await inv('stats');
+      const a1 = await inv('song_track_add', { set: z0.scene.sets[0].id, name: 'Take' }); const tid = a1.scene.song.tracks.at(-1).id;
+      await inv('rec_arm', { track: tid }); await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' });
+      await wait(300);
+      for (const [i, k] of [60, 64, 67].entries()) { inv('note_on', { id: 9500 + i, key: k, vel: 0.7 }); await wait(200); inv('note_off', { id: 9500 + i }); await wait(100); }
+      const sp = await inv('stats');
+      const a2 = await inv('transport', { cmd: 'stop' }); const tk = a2.scene.song.tracks.find(t => t.id === tid).notes;
+      const hz = [60, 64, 67].map(k => 440 * 2 ** ((k - 69) / 12));
+      // 200 ms held at 120 bpm = 0.4 beats; the timers and one audio buffer move it a little
+      const nok = tk.length === 3 && tk.every((n, i) => Math.abs(n.hz - hz[i]) < 1e-6 && n.len > 0.2 && n.len < 0.8 && (i === 0 || n.beat > tk[i - 1].beat + 0.4));
+      const ex = await inv('song_export', { format: '24' });
+      const a3 = await inv('edit', { path: `/song/tracks/${tid}/mute`, value: true }); const c1 = await inv('stats');
+      await inv('undo'); await inv('undo'); const a4 = await inv('undo');
+      const zok = nok && sp.playing && sp.beat > 1.5 && a1.how === 'song' && a2.how === 'song' && a3.how === 'song' && c1.swaps === c0.swaps && c1.songs - c0.songs >= 3
+        && Number.isFinite(ex.lufs) && ex.lufs > -60 && ex.lufs < 0 && /exports/.test(ex.path) && JSON.stringify(a4.scene) === JSON.stringify(z0.scene);
+      jr += zok ? `; song: a track, a take of 3 notes (beats ${tk.map(n => n.beat.toFixed(2)).join(', ')}), played to beat ${sp.beat.toFixed(1)}, song edits rebuilt nothing (${c1.songs - c0.songs} songs taken over), exported ${ex.secs.toFixed(1)} s at ${ex.lufs} LUFS, undo ×3: OK`
+                : `; song MISMATCH (${tk.length} notes ${JSON.stringify(tk.map(n => [n.beat, n.len]))} playing ${sp.playing} beat ${sp.beat} ${a1.how} ${a2.how} ${a3.how} swaps ${c1.swaps - c0.swaps} songs ${c1.songs - c0.songs} lufs ${ex.lufs})`;
+      // the export comes back as an audio track: copied into the project, heard while playing, exported again at the same loudness
+      const b1 = await inv('audio_import', { path: ex.path }); const at = b1.scene.song.tracks.at(-1);
+      await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' }); await wait(500);
+      let pk = 0; for (let i = 0; i < 10; i++) { pk = Math.max(pk, (await inv('stats')).peak); await wait(30); }
+      await inv('transport', { cmd: 'stop' });
+      const ex2 = await inv('song_export', { format: '16' }); const b2 = await inv('undo');
+      const aok = b1.how === 'song' && at.kind === 'audio' && at.clips.length === 1 && Math.abs(at.clips[0].len - ex.secs) < 0.01 && /^[\w-]+-\d+\.wav$/.test(at.clips[0].media) && !ex.path.endsWith(at.clips[0].media)
+        && pk > 0.01 && Math.abs(ex2.lufs - ex.lufs) < 0.1 && JSON.stringify(b2.scene) === JSON.stringify(z0.scene);
+      jr += aok ? `; audio: the export imported as an audio track (${at.clips[0].len.toFixed(2)} s), heard (peak ${pk.toFixed(3)}), exported again at ${ex2.lufs} LUFS (was ${ex.lufs}), undo: OK`
+                : `; audio MISMATCH (${b1.how} ${at.kind} ${at.clips?.length} len ${at.clips?.[0]?.len} vs ${ex.secs} peak ${pk} lufs ${ex2.lufs} vs ${ex.lufs})`;
     }
   } catch (e) { jr += 'ERROR ' + e + ' at ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
   inv('report', { text: `[studio selftest] ${ping}; chord: ${s.voices} voices sounding (expect 9 = 3 notes × 3 timbres), engine ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %; ${jr}; WebView ${navigator.userAgent.match(/Edg\/[\d.]+/)?.[0] || '?'}` });

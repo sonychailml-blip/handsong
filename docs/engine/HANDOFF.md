@@ -81,8 +81,33 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   (3) Chain presets `handsong/chain` v1 (`hs-model/src/chain.rs`, 4 factory, no keys inside); window «+ preset», «keep as preset».
   (4) `scene.tempo`; delay/tremolo/LFO `sync` divisions; `Tempo` event; host tempo (CLAP transport, VST3 context). Demos 03, 05, 08
   changed (alignment), 06 (FM high); 01, 02, 04, 07 bit-identical. cargo test 65; self-test ×3 11/11; CLAP 34/0/10, VST3 47/0; WASM 7/7.
-- Next: the founder reruns `install-plugin.bat`, hears 06 and 08, tries a preset and tempo in the window; then E5 needs the founder's
-  decisions (hands into the engine, the window's design); before that: voice graphs, more effects if wanted.
+- `ENGINE-10` (2026-12-19, night, «бери задачи, которые считаешь нужными»): E7's core — the song. (1) `handsong/song` v1
+  (`hs-model/src/song.rs`; inside a scene as `song`): tempo map (steps, ramps), metre, loop brace, note tracks (hz, velocity, expression
+  and bend curves), lanes (scene macro by its new `id`, timbre macro, effect parameter, level); every mistake refused in words.
+  (2) New crate `hs-session`: `Clock` (closed form both ways; test against Simpson < 1e-9 s, CONTROL «average tempo» 12 ms off),
+  `Metre`; `compile` + `Player` (exact frames at buffers 1…4096 — one stream; chase with expression and bend, CONTROL without it silent;
+  the brace seam released and chased — found a bug at a seam on a buffer edge; swap keeps held notes, CONTROL an edited held note
+  restarts; lanes every 64 frames exact; a crowded buffer split, 0 dropped). (3) `loudness` (BS.1770-4 K filters = the standard's
+  table at 48 kHz; EBU 3341 cases 1–4 within 0.1 LU at 48 and 44.1 kHz, CONTROL ungated < −24; true peak 4×: 12 kHz at 45° reads
+  0 dBTP where samples read −3.01) and `wav` (16/24 dithered, 32f; reads PCM 8–32, float, extensible). (4) Demo `09-song` (−15.2 LUFS,
+  −3.3 dBTP); the renderer prints LUFS and true peak; 01–08 bit-identical through the new writer. cargo test 80.
+- `ENGINE-11` (2026-12-19, night): the song in the Studio window. The audio thread plays a `Player` beside the engine (live events
+  first, then the song chunk by chunk); a song-only edit is compiled and swapped in (held notes kept), a rebuild hands over engine and
+  song together (`restart_box`, chased); the edit check also compiles the song. Page «Song»: Play / Stop / To start, bar · beat · bpm,
+  loop brace, record a take from the keys into an armed track (one step, undo removes it), tracks (set, mute, solo, clear, remove),
+  the notes drawn over time with the playhead (click = seek), «Export WAV» off the window thread (`exports/`, LUFS, true peak).
+  Self-test block «song»: a track, a take of 3 notes at 0.62 / 1.22 / 1.88 beats (300 ms apart at 120 bpm), song edits rebuilt
+  no engine, exported at −21.9 LUFS, undo ×3 exact — passed on its first run. Record timing = the playhead ± one buffer; the
+  tap-along latency test (PLAN §7.3) is still to come.
+- `ENGINE-12` (2026-12-19, night): E8's base — audio tracks. `Track.kind: audio` (bus, level, balance pan, `clips`: media file,
+  beat, from/len in seconds, level, S-curve fades). `hs-dsp::resample::Sinc` (Kaiser windowed sinc, 32 zero crossings sized by the
+  Kaiser formula after a first try at 24 read −0.100 dB at 19 kHz; 44.1→48k error < −90 dB, 96→48k: 30 kHz < −85 dB, CONTROL without
+  the lowered cutoff it folds through). The player computes clip samples from the file at their frames (sample-exact at buffers
+  37…4096, chase exact, seam fades 64 frames, missing media silent and named); `Engine::process_fed` takes the clips' bus feeds.
+  Studio: «Import WAV» (copied into `media/`), clips drawn; self-test block «audio»: the song's export imported back, heard
+  while playing, exported again within 0.1 LU, undo exact. cargo test 86.
+- Next: MIDI files (import/export), the take's latency test, clip editing in the window (move, trim, fade handles), streaming
+  long files from disk; E5 needs the founder's decisions (hands, the window's design).
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

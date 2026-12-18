@@ -1,4 +1,4 @@
-//! Renders the demo scenes (engine/factory/scenes/demo.*.json; the scores are here) to engine/out/*.wav and prints each one's numbers (peak, loudness, limiter, speed).
+//! Renders the demo scenes (engine/factory/scenes/demo.*.json; the scores are here, demo.song carries its own) to engine/out/*.wav and prints each one's numbers (peak, true peak, LUFS, limiter, speed).
 //! Usage: cargo run --release -p hs-tools --bin render [scene ...]
 use hs_engine::{Engine, EventKind};
 use hs_tools::*;
@@ -116,6 +116,21 @@ fn tables() -> (Engine, Score, f64) {
     (b.engine, s, t + 2.0)
 }
 
+/// A song: four tracks on a tempo ramp (92 → 108 bpm), the pad faded in and brightened by lanes, the reverb opened
+/// by a scene-macro lane, a lead with bends into a tempo-synced echo — played by the song player (hs-session).
+fn song() -> (Engine, hs_session::Player, f64) {
+    let b = built("demo.song", SR); let sc = scene("demo.song");
+    let c = hs_session::compile(&sc, &b.map()).unwrap_or_else(|e| panic!("demo.song: {e}"));
+    let secs = c.end as f64 / SR as f64 + 3.0;
+    (b.engine, hs_session::Player::new(c), secs)
+}
+
+fn report(name: &str, secs: f64, r: &Rendered) {
+    let m = hs_session::loudness::measure(&r.l, &r.r, SR as f64);
+    println!("{name:14} {secs:5.1} s  peak {:6.2} dBFS  true peak {:6.2} dBTP  {:6.1} LUFS  limiter max {:4.1} dB  faults {}  voices max {:3}  render {:5.1}x real time, worst buffer {:4.0} %",
+             20.0 * r.peak.max(1e-9).log10(), m.true_peak, m.integrated, r.max_reduction_db, r.faults, r.max_voices, secs / r.secs, r.worst_buffer_pct);
+}
+
 fn main() {
     let want: Vec<String> = std::env::args().skip(1).collect();
     let scenes: [(&str, fn() -> (Engine, Score, f64)); 8] =
@@ -128,8 +143,15 @@ fn main() {
         let (mut e, s, secs) = make();
         let r = render(&mut e, &s, secs, 128);
         let p = out.join(format!("{name}.wav")); write_wav(&p, SR as u32, &r.l, &r.r).unwrap();
-        println!("{name:14} {secs:5.1} s  peak {:6.2} dBFS  rms {:6.1} dB  limiter max {:4.1} dB  faults {}  voices max {:3}  render {:5.1}x real time, worst buffer {:4.0} %",
-                 20.0 * r.peak.max(1e-9).log10(), r.rms_db, r.max_reduction_db, r.faults, r.max_voices, secs / r.secs, r.worst_buffer_pct);
+        report(name, secs, &r);
+    }
+    let name = "09-song";
+    if want.is_empty() || want.iter().any(|w| name.contains(w.as_str())) {
+        let (mut e, mut p, secs) = song();
+        let r = render_song(&mut e, &mut p, secs, 128);
+        assert_eq!(p.dropped, 0, "the song player dropped events");
+        write_wav(&out.join(format!("{name}.wav")), SR as u32, &r.l, &r.r).unwrap();
+        report(name, secs, &r);
     }
     println!("written to {}", out.display());
 }
