@@ -13,3 +13,10 @@
 - Demos: 01-layers (three timbres on one trigger, own octaves and chains, shared reverb bus), 02-tunings (12-equal, 7-limit just, 19-equal, Bohlen-Pierce), 03-bass-lead, 04-strings (per-note expression), 05-fx-tour.
 - Fixed on the way: a centred oscillator now unity per side (was −3 dB); spikes in the live load (45–81 %) fell to 25–43 % with MMCSS priority; per-sample `sin` in chorus/reverb → a rotor; the oversampler made polyphase; the shaper's tanh and ln cosh share one exp.
 - `tools/check-licences.mjs`: skips `engine/target`, `engine/out`; Rust sources, Cargo manifests and the lock are our files (their crates: `hs-tools --bin licences`, `engine/THIRD-PARTY-CRATES.md`).
+
+# ENGINE-2 (ENGINE track, 2026-12-18): MSVC repaired, the E0 spikes — tree hashes: core, apps unchanged (`engine/`, `tools/licences.json`, `THIRD-PARTY-LICENSES.md` (generated), docs)
+- MSVC: the four 14.42.34226 runtime MSIs (installed by a third-party all-in-one pack from a deleted temp folder; cached copies gone) unregistered with a registry backup; 14.44 x64 repaired, x86 installed; Build Tools «modify» (VCTools + recommended) exit 0 in 11 min. Two admin prompts, the founder pressed «Да».
+- Speed: code floor x86-64-v2 = as fast as target-cpu=native (41 %); the old baseline 49 %; WASM 43–44 %.
+- Exclusive output 3.00 ms (144 frames, 32-bit int 24 valid, 48 kHz) on the Realtek; load like shared.
+- Plugin: CLAP 20/0/24, VST3 47/0 (validators); Tauri window self-test round trip 3.1 ms median.
+- Licences: 252 crates PASS after the per-crate decisions (listed in `engine/THIRD-PARTY-CRATES.md`); LIC1 PASS (the Studio icon registered).

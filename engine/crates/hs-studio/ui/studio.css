@@ -1,0 +1,8 @@
+body{font:16px system-ui,sans-serif;margin:24px;background:#14151f;color:#e8e6df}
+h1 small{font-size:.5em;opacity:.6}
+button{font:inherit;padding:.5em 1em;margin:.2em;border-radius:8px;border:1px solid #556;background:#23253a;color:inherit;cursor:pointer}
+#keys button{width:3.4em;height:5em}
+#keys button.on{background:#ecc878;color:#14151f}
+section{margin:1em 0}
+video{max-width:480px;margin-top:.5em;border-radius:8px}
+#stat{opacity:.7}

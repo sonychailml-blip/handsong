@@ -173,6 +173,21 @@
       "replace": "kept — the founder's chosen design (SPACE-18)"
     },
     {
+      "id": "studio-test-icon",
+      "name": "Placeholder icon of the Handsong Studio test window (ENGINE track) — a light ring on a dark rounded square",
+      "class": "image",
+      "use": "dev-only",
+      "version": "—",
+      "licence": "AI-generated",
+      "source": "drawn by code by Claude Code in this project (ENGINE-2: a short Python script writing distances to a ring and a rounded square as PNG/ICO; no font, no traced artwork)",
+      "tool": "Claude Code (Anthropic); output owned by the user under Anthropic's commercial terms",
+      "files": [
+        "engine/crates/hs-studio/icons/icon.ico",
+        "engine/crates/hs-studio/icons/icon.png"
+      ],
+      "replace": "to be replaced by the Studio's own design (the test window only)"
+    },
+    {
       "id": "light-app-icons",
       "name": "App icons of Handsong (code id light) — the brand emblem: five dots in an arc, the centre one glowing amber, on a warm dark ground",
       "class": "image",

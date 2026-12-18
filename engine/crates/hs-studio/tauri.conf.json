@@ -1,0 +1,12 @@
+{
+  "productName": "Handsong Studio",
+  "version": "0.1.0",
+  "identifier": "app.handsong.studio",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "Handsong Studio (test)", "width": 1100, "height": 720 }],
+    "security": { "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src ipc: http://ipc.localhost" }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico", "icons/icon.png"] }
+}

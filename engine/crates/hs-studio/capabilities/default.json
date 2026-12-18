@@ -1,0 +1,1 @@
+{ "identifier": "default", "description": "The main window: our own commands only.", "windows": ["main"], "permissions": ["core:default"] }

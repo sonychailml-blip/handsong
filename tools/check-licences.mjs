@@ -20,7 +20,7 @@ const ROOT=resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REG_FILE='tools/licences.json', LOCK_FILE='tools/package-lock.json', MD_FILE='THIRD-PARTY-LICENSES.md', NIGHT_PAGE='apps/night/licences.html', SPACE_PAGE='apps/space/licences.html';   // NIGHT-15: Night's «Licences» page, written with the document
 const SKIP_DIRS=new Set(['.git','tools','archive','node_modules','dist']);
 const SKIP_PATHS=new Set(['engine/target','engine/out']);   // ENGINE-1: the Rust build output and rendered demos (git-ignored); the engine's crates have their own check (hs-tools --bin licences)
-const OWN_EXT=new Set(['.js','.mjs','.json','.html','.css','.md','.txt','.xml','.bat','.csv','','.rs','.toml','.lock']);   // our code, data and docs (SITE-1: + the site's sitemap.xml; SPACE-22: + the stand launcher docs/space/stand.bat; SITE-20: + the sample stand report, made by tools/site/space-sample.mjs; ENGINE-1: + Rust sources, Cargo manifests and the lock file)
+const OWN_EXT=new Set(['.js','.mjs','.json','.html','.css','.md','.txt','.xml','.bat','.csv','','.rs','.toml','.lock','.ps1']);   // our code, data and docs (SITE-1: + the site's sitemap.xml; SPACE-22: + the stand launcher docs/space/stand.bat; SITE-20: + the sample stand report, made by tools/site/space-sample.mjs; ENGINE-1: + Rust sources, Cargo manifests and the lock file; ENGINE-2: + PowerShell scripts of the engine's launchers)
 const CLASSES=new Set(['code','model','service','link','image','font','glyph','sound','ir']);
 const USES=new Set(['shipped','CDN','service','link','device','dev-only','reference']);   // reference (RUN 5): used only by a reference prototype under docs/night/prototypes/ — never shipped
 const MATERIAL=new Set(['image','font','glyph','sound','ir']);

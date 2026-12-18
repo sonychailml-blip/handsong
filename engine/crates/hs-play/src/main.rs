@@ -6,8 +6,12 @@
 //!   --demo     play a built-in phrase (no MIDI keyboard needed)
 //!   --mute     render everything but send silence (load measurement without sound)
 //!   --edo N    MIDI notes as N equal steps per octave from A4 = 440 Hz (12 by default)
+//!   --exclusive  WASAPI exclusive mode at the device's smallest period (other programs fall silent meanwhile)
+//!   --periods X  exclusive: X × the device's minimum period (default 1.0)
 //! MIDI channel 1 → the three-layer set (pad −1 oct, keys, pluck +1 oct); 2 → saw lead; 3 → acid bass.
 //! Mod wheel → macro 1 of every timbre; channel pressure → per-note pressure; pitch bend ±2 steps.
+#[cfg(windows)]
+mod exclusive;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use hs_engine::engine::LayerP;
 use hs_engine::{fx, Engine, Event, EventKind};
@@ -58,37 +62,59 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let has = |k: &str| args.iter().any(|a| a == k);
     let secs: Option<f64> = arg(&args, "--secs"); let edo: f64 = arg(&args, "--edo").unwrap_or(12.0); let mute = has("--mute");
-    let host = cpal::default_host();
-    let dev = host.default_output_device().expect("no audio output device");
-    let sup = dev.default_output_config().expect("no output config");
-    let mut cfg: cpal::StreamConfig = sup.config();
-    if let Some(n) = arg::<u32>(&args, "--buffer") { cfg.buffer_size = cpal::BufferSize::Fixed(n); }
-    let sr = cfg.sample_rate.0 as f32; let ch = cfg.channels as usize;
-    #[allow(deprecated)]
-    let name = dev.name().unwrap_or_default();
-    println!("output: {} — {} Hz, {} channels, {:?}, host {:?}", name, sr, ch, cfg.buffer_size, host.id());
-    let (mut engine, sets) = build(sr);
     let (tx, rx) = mpsc::channel::<EventKind>();
     let st = Arc::new(Stats { load_max: AtomicU32::new(0), load_sum: AtomicU32::new(0), calls: AtomicU32::new(0), voices: AtomicUsize::new(0), limiter: AtomicU32::new(0), frames: AtomicUsize::new(0) });
     let st2 = st.clone();
-    let (mut sl, mut sr_) = (vec![0f32; 16384], vec![0f32; 16384]);
-    let mut evbuf: Vec<Event> = Vec::with_capacity(1024);
-    let mut first = true;
-    let stream = dev.build_output_stream(&cfg, move |data: &mut [f32], _: &cpal::OutputCallbackInfo| {
-        if first { hs_dsp::math::denormals_off(); realtime_priority(); first = false; }
-        let t0 = Instant::now();
-        let n = (data.len() / ch).min(sl.len());
-        evbuf.clear();
-        while evbuf.len() < evbuf.capacity() { match rx.try_recv() { Ok(k) => evbuf.push(Event::at(0, k)), Err(_) => break } }
-        engine.process(&evbuf, &mut sl[..n], &mut sr_[..n]);
-        for i in 0..n { let f = &mut data[i * ch..(i + 1) * ch]; let (a, b) = if mute { (0.0, 0.0) } else { (sl[i], sr_[i]) };
-            f[0] = a; if ch > 1 { f[1] = b; } for x in f.iter_mut().skip(2) { *x = 0.0; } }
-        let load = (t0.elapsed().as_secs_f64() / (n as f64 / sr as f64) * 1000.0) as u32; // ‰ of the buffer's time
-        st2.load_max.fetch_max(load, Ordering::Relaxed); st2.load_sum.fetch_add(load, Ordering::Relaxed); st2.calls.fetch_add(1, Ordering::Relaxed);
-        st2.voices.store(engine.active_voices(), Ordering::Relaxed); st2.frames.store(n, Ordering::Relaxed);
-        st2.limiter.fetch_max((engine.master.reduction_db * 10.0) as u32, Ordering::Relaxed);
-    }, |e| eprintln!("audio error: {e}"), None).expect("could not open the output stream");
-    stream.play().expect("could not start the output");
+    let (sets_tx, sets_rx) = mpsc::channel::<[u16; 3]>();
+    // the renderer, made once the rate is known: events from the channel, the engine, the load readout
+    let make = move |sr: u32| {
+        let sr = sr as f32; let (mut engine, sets) = build(sr); let _ = sets_tx.send(sets);
+        let mut evbuf: Vec<Event> = Vec::with_capacity(1024); let mut first = true;
+        move |l: &mut [f32], r: &mut [f32]| {
+            if first { hs_dsp::math::denormals_off(); realtime_priority(); first = false; }
+            let t0 = Instant::now(); let n = l.len();
+            evbuf.clear();
+            while evbuf.len() < evbuf.capacity() { match rx.try_recv() { Ok(k) => evbuf.push(Event::at(0, k)), Err(_) => break } }
+            engine.process(&evbuf, l, r);
+            if mute { l.fill(0.0); r.fill(0.0); }
+            let load = (t0.elapsed().as_secs_f64() / (n as f64 / sr as f64) * 1000.0) as u32; // ‰ of the buffer's time
+            st2.load_max.fetch_max(load, Ordering::Relaxed); st2.load_sum.fetch_add(load, Ordering::Relaxed); st2.calls.fetch_add(1, Ordering::Relaxed);
+            st2.voices.store(engine.active_voices(), Ordering::Relaxed); st2.frames.store(n, Ordering::Relaxed);
+            st2.limiter.fetch_max((engine.master.reduction_db * 10.0) as u32, Ordering::Relaxed);
+        }
+    };
+    let mut _keep: Option<cpal::Stream> = None;
+    #[cfg(windows)]
+    let mut _excl: Option<exclusive::Opened> = None;
+    if has("--exclusive") {
+        #[cfg(windows)]
+        match exclusive::open(make, arg(&args, "--periods").unwrap_or(1.0)) {
+            Ok(o) => { println!("output: WASAPI exclusive — {} Hz, {}, period {} frames = {:.2} ms", o.sr, o.format, o.period_frames, o.period_frames as f64 / o.sr as f64 * 1000.0); _excl = Some(o); }
+            Err(e) => { eprintln!("exclusive mode: {e}"); return; }
+        }
+        #[cfg(not(windows))]
+        { eprintln!("exclusive mode exists on Windows only"); return; }
+    } else {
+        let host = cpal::default_host();
+        let dev = host.default_output_device().expect("no audio output device");
+        let sup = dev.default_output_config().expect("no output config");
+        let mut cfg: cpal::StreamConfig = sup.config();
+        if let Some(n) = arg::<u32>(&args, "--buffer") { cfg.buffer_size = cpal::BufferSize::Fixed(n); }
+        let sr = cfg.sample_rate.0; let ch = cfg.channels as usize;
+        #[allow(deprecated)]
+        let name = dev.name().unwrap_or_default();
+        println!("output: {} — {} Hz, {} channels, {:?}, host {:?} (shared)", name, sr, ch, cfg.buffer_size, host.id());
+        let mut render = make(sr);
+        let (mut sl, mut sr_) = (vec![0f32; 16384], vec![0f32; 16384]);
+        let stream = dev.build_output_stream(&cfg, move |data: &mut [f32], _: &cpal::OutputCallbackInfo| {
+            let n = (data.len() / ch).min(sl.len());
+            render(&mut sl[..n], &mut sr_[..n]);
+            for i in 0..n { let f = &mut data[i * ch..(i + 1) * ch]; f[0] = sl[i]; if ch > 1 { f[1] = sr_[i]; } for x in f.iter_mut().skip(2) { *x = 0.0; } }
+        }, |e| eprintln!("audio error: {e}"), None).expect("could not open the output stream");
+        stream.play().expect("could not start the output");
+        _keep = Some(stream);
+    }
+    let sets = sets_rx.recv().expect("the engine was not built");
 
     // MIDI: every input port; the callback keeps per-channel bend and held notes
     let hz_of = move |note: u8, bend: f64| 440.0 * 2f64.powf((note as f64 - 69.0 + bend) / edo);
@@ -146,5 +172,7 @@ fn main() {
         }
         std::thread::sleep(Duration::from_millis(5));
     }
-    drop(stream);
+    #[cfg(windows)]
+    if let Some(o) = _excl { o.stop.store(true, Ordering::Relaxed); let _ = o.thread.join(); }
+    drop(_keep);
 }

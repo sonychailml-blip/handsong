@@ -11,24 +11,26 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   the master's safety stage); 7 effects; 8 factory timbres; 5 demo WAVs (`engine/out/`, git-ignored); live WASAPI + MIDI (`hs-play`,
   MMCSS «Pro Audio» priority, our own call — cpal's option uses an MPL crate); a crate licence check (34 crates PASS).
   Speed on the founder's laptop: PLAN §10 scene 57.5–58.5 % of one core (target ≤ 60 %, MET, scalar code, a busy machine).
-- Toolchain: GNU Rust (`stable-x86_64-pc-windows-gnu`) — the MSVC Build Tools failed on a broken VC++ 14.42 package; MSYS2's 64-bit
-  MinGW must lead PATH (`engine/README.md`). C/C++ pieces (VST3 SDK validator, Tauri's WebView2 loader) to be checked on GNU at E0's spikes.
-- Next: E0 spikes (Tauri window with our UI + camera; VST3/CLAP skeleton in a host; WASM in an AudioWorklet), SIMD voices (E2),
-  side-chain, latency compensation (saturate reports 31 samples, not yet compensated), live graph swap (E3), formats + journal (E4).
+- `ENGINE-2` (2026-12-18): MSVC repaired + the three E0 spikes, all PASS. Founder away, autonomy granted («можешь брать и то на что
+  как будто нужен мой ответ да … потом исправим»). (1) MSVC: the broken VC++ 14.42 registration removed (backup `tools/.out/vcfix-backup/`),
+  14.44 runtimes + Build Tools 17.14 complete; Rust default → MSVC; code floor x86-64-v2 (`engine/.cargo/config.toml`): PLAN §10 scene
+  49 → 40.8 % of one core. (2) WASAPI exclusive (`hs-play --exclusive`, `wasapi` crate MIT): 3.00 ms period on the built-in Realtek
+  (shared: 10 ms). (3) Browser (`hs-wasm`, SIMD128): the §10 scene 43.2 % in V8 vs 40.8 % native → the browser tier is viable;
+  test page `engine/web/`. (4) Plugin (`hs-plugin`, one DLL): CLAP — clap-validator 20 passed / 0 failed / 24 skipped (no params, state);
+  VST3 on the `vst3` crate (MIT/Apache) — Steinberg's validator 47 passed / 0 failed, «Instrument|Synth». Not yet loaded in Ableton.
+  (5) Desktop window (`hs-studio`, Tauri 2 + WebView2 159): our page with a strict CSP, the engine native; self-test: UI↔engine round
+  trip median 3.1 ms, 95 % 4.6 ms, worst 9.2 ms; a chord = 9 voices. Camera not tried (founder away). (6) Licences: the check now uses
+  `cargo tree` (resolver-2, no proc-macro edges) for «shipped»; 252 crates PASS; decided per crate, for the founder to confirm:
+  `option-ext` MPL-2.0 (unmodified, via Tauri → dirs), ICU4X crates + `unicode-ident` Unicode-3.0 (notice only); MPL allowed for
+  build-only crates. Studio's placeholder icon registered in `tools/licences.json` (own work, dev-only).
+- Next: the founder hears/plays (demo bats, Ableton, the window's camera); then E2 SIMD voices, E3 side-chain + latency compensation +
+  live graph swap, E4 formats + journal (a scene file shared by player, plugin and window), plugin parameters + state.
 
-## Founder's decisions (2026-12-18)
-- The goal: a working instrument and a constructor in everything (own timbres; chains in any order on a layer, timbre, group, track or
-  master; several timbres on one gesture, each in its octave; any motion → any parameter), clear on screen.
-- Native first: a desktop app AND a plugin (Ableton: VST3) AND the browser if it never caps quality. Speed first; a heavy engine is fine.
-  Floor: a 5–6-year-old laptop and the founder's i5-3210M (AVX, no AVX2). Phones are not a target.
-- No A/B with today's sound: the old engine is not a reference.
-- Audio tracks, the editor, projects as files to reopen — in the base from day one. The sampler's timing is open.
-- Rust (Claude's choice, asked by the founder); permission to install and run Rust and the Windows build tools.
-- Full, Night, Light, Space unchanged by this track.
-
-## Known limits (ENGINE-1)
-- WASAPI shared mode only: 10 ms buffers (480 frames) whatever is asked; lower latency needs WASAPI exclusive / IAudioClient3 (ours) or
-  ASIO (the SDK's licence is the founder's decision).
+## Known limits
+- Shared mode is 10 ms; exclusive is 3 ms but silences other programs. ASIO: the SDK is GPLv3 or Steinberg's free proprietary agreement
+  (the founder signs; only useful with an external card — Ampero, Scarlett — memory `founder-audio-devices`).
+- The UI↔engine round trip in the window is ~3 ms (Tauri IPC); hand intents at 30–60 fps tolerate it; measure Channels / raw
+  WebView2 messages / native hand tracking at E5.
 - Saturation aliasing −41.6 dB worst case (24 dB drive, 5.3 kHz; a plain tanh −14.8 dB); a 4× «high quality» mode later.
 - Effect chains on slots run ~12 s after the last voice, then stop when silent; the reverb's own tail detection comes with E3.
 

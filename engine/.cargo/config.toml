@@ -1,0 +1,12 @@
+# ENGINE-2: the code generation floor. x86-64-v2 (SSE4.2, POPCNT; every x86 PC since ~2009, the cheap Celerons included)
+# measured as fast as building for the founder's own CPU (PLAN §10 scene 41 % vs 41 %; the old baseline 49 %).
+# AVX paths come by runtime dispatch in the kernels that gain from them (E2), never as a floor.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-cpu=x86-64-v2"]
+
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "target-cpu=x86-64-v2"]
+
+# The browser tier: WebAssembly SIMD (every current browser).
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

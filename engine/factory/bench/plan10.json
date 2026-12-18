@@ -1,0 +1,4 @@
+{"format":"handsong/timbre-va","version":1,"id":"bench.plan10","voice":{"polyphony":32},
+ "osc":[{"shape":"saw","unison":2,"detune":12,"spread":0.6},{"shape":"pulse","unison":2,"detune":8,"spread":0.4,"octave":-1}],
+ "filters":[{"kind":"ladder","cutoff":1200,"reso":0.3}],"env":[{"a":5,"d":300,"s":0.8,"r":300}],
+ "mods":[{"src":"env1","dst":"f1.cutoff","depth":1.0}]}

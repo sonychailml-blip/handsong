@@ -48,10 +48,7 @@ fn main() {
     let c = cost(|l, r| { for i in 0..l.len() { l[i] = 0.0; r[i] = 0.0; } }); println!("  (empty loop  {c:5.2} %)");
     // PLAN §10: 32 voices of a two-oscillator patch with 2× unison and one ZDF filter, 2 reverbs, 4 delays, a compressor,
     // the master limiter — target ≤ 60 % of one core, 128-frame buffers
-    let t = hs_model::Timbre::from_json(r#"{"format":"handsong/timbre-va","version":1,"id":"bench.plan10","voice":{"polyphony":32},
-        "osc":[{"shape":"saw","unison":2,"detune":12,"spread":0.6},{"shape":"pulse","unison":2,"detune":8,"spread":0.4,"octave":-1}],
-        "filters":[{"kind":"ladder","cutoff":1200,"reso":0.3}],"env":[{"a":5,"d":300,"s":0.8,"r":300}],
-        "mods":[{"src":"env1","dst":"f1.cutoff","depth":1.0}]}"#).unwrap();
+    let t = hs_model::Timbre::from_json(&std::fs::read_to_string(engine_dir().join("factory/bench/plan10.json")).unwrap()).unwrap(); // the same record the WASM bench reads
     let mut e = Engine::new(SR);
     let s = e.add_timbre(&t, 0).unwrap();
     for k in ["reverb", "reverb", "delay", "delay", "delay", "delay", "compressor"] { e.push_slot_fx(s, fx::make(k, SR).unwrap()); }

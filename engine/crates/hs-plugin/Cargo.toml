@@ -1,0 +1,17 @@
+[package]
+name = "hs-plugin"
+description = "Handsong engine as a plugin instrument: CLAP now, VST3 next (both from one engine host)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+hs-engine = { path = "../hs-engine" }
+hs-model = { path = "../hs-model" }
+hs-dsp = { path = "../hs-dsp" }
+clap-sys = "0.5"
+vst3 = "0.3"

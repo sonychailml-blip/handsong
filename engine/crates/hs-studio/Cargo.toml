@@ -1,0 +1,18 @@
+[package]
+name = "hs-studio"
+description = "Handsong Studio (spike): the desktop window (Tauri, WebView2) with our web UI, driving the engine natively."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+hs-engine = { path = "../hs-engine" }
+hs-model = { path = "../hs-model" }
+hs-dsp = { path = "../hs-dsp" }
+cpal = "0.16"
