@@ -134,5 +134,4 @@ Local: `http://127.0.0.1:5500/apps/space/` (`?probe` → `P.space`). Checks: `no
   A phone that took a computer before: the keys page «Free its computers» frees it (the days already started stay).
 - `SPACE-44` (2026-12-17, the founder: «too much text on the start card; no word «stand»; the settings note reads as if only the test has settings»):
   the start card lost its kicker «Stand demo» and the line «The screen waits…» (keys `space.kicker`, `space.demo` removed, 8 languages); the button is
-  «Start / Начать», the hint «Settings: press and hold…»; the demo key's settings button now says «Not shown in the full version: press and hold this
-  corner». Site start pages and the operator guide (EN, RU) name the button «Start / Начать». Details: WORK-LOG.
+  «Start / Начать», the hint «Settings: press and hold…»; the demo key's settings button now says only «Not shown in the full version». SPACE-44b: the tips are two — «Light the player’s hands from the front.», «The camera centred just below the screen. The player stands 1–2 m away.» (the screen tip removed). Site start pages and the operator guide (EN, RU) name the button «Start / Начать». Details: WORK-LOG.

@@ -323,3 +323,9 @@ Track SPACE, run 41, 2026-12-16. Tree hashes: apps/space 942bcf70ae40e05c → 2d
 - `tools/site/space.mjs` (start pages) and `docs/space/OPERATOR.md`/`.ru.md`: the button is «Start / Начать»; pages regenerated (`node tools/site-pages.mjs --write`).
 - Captures: `tools/.out/space-44/after-start-{en,ru}.png`, `after-play-{en,ru}.png` (scratch `shots.mjs`, test key).
 - Checks: static PASSED · `[probe-data] PASS — 120 checks, 0 differences` · `[site-check] PASS` · row «SPACE stand page» PASS (no differences). Fix rounds: 0.
+
+# SPACE-44b (SPACE track, 2026-12-18): the start card's tips and the settings note shortened — tree hashes before: apps/space 2d17c1c301ccda87 (SPACE-44) · after: apps/space 9f935c6227ad1417 · core unchanged
+- `space.stepLight`: «Light the player’s hands from the front. / Осветите руки игрока спереди.» (no «not from behind»); `space.stepStand`: «… The player stands 1–2 m away. / … Игрок стоит в 1–2 м.» (no «both hands in view»); `space.stepScreen` and its list item removed (8 languages).
+- `space.opsBtnNote`: only «Not shown in the full version / В полной версии кнопки не видно» (8 languages; the founder: «hold this corner» is extra).
+- The site's and the operator guide's fuller setup lists keep their lighting, distance and screen advice (not the start card).
+- Captures `tools/.out/space-44/after3-*.png`. Checks: static PASSED · `[probe-data] PASS — 120 checks, 0 differences` · row «SPACE stand page» PASS (no differences). Fix rounds: 0.
