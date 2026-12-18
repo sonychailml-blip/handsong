@@ -1,0 +1,11 @@
+[package]
+name = "hs-model"
+description = "Handsong data records: timbres (and later chains, layer sets, mappings, projects) as versioned JSON."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

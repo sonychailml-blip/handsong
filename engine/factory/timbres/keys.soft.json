@@ -1,0 +1,7 @@
+{"format":"handsong/timbre-va","version":1,"id":"keys.soft","name":{"en":"Soft keys","ru":"Мягкие клавиши"},"tags":["keys"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"poly","polyphony":16,"velocity":0.7},
+ "osc":[{"shape":"triangle","level":0.6},{"shape":"sine","level":0.35,"octave":1,"cents":3},{"shape":"sine","level":0.12,"octave":2,"semi":7}],
+ "filters":[{"kind":"lp","cutoff":2600,"reso":0.1,"keytrack":0.8}],
+ "amp":{"level":0.7},
+ "env":[{"a":2,"d":1800,"s":0.0,"r":500,"curve":0.7},{"a":1,"d":600,"s":0.0,"r":300}],
+ "mods":[{"src":"env2","dst":"f1.cutoff","depth":1.5},{"src":"velocity","dst":"f1.cutoff","depth":1.2}]}

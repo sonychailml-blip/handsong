@@ -1,0 +1,9 @@
+{"format":"handsong/timbre-va","version":1,"id":"pad.warm","name":{"en":"Warm pad","ru":"Тёплый пэд"},"tags":["pad"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"poly","polyphony":12,"velocity":0.3},
+ "osc":[{"shape":"saw","level":0.5,"unison":5,"detune":18,"spread":0.8},{"shape":"saw","level":0.35,"octave":-1,"unison":3,"detune":10,"spread":0.5}],
+ "filters":[{"kind":"ladder","cutoff":900,"reso":0.25,"drive":1.2,"keytrack":0.4}],
+ "amp":{"level":0.55},
+ "env":[{"a":600,"d":800,"s":0.85,"r":1400},{"a":1200,"d":2000,"s":0.5,"r":1500}],
+ "lfo":[{"shape":"sine","rate":0.25}],
+ "mods":[{"src":"env2","dst":"f1.cutoff","depth":1.3},{"src":"lfo1","dst":"f1.cutoff","depth":0.35},{"src":"macro1","dst":"f1.cutoff","depth":2.0}],
+ "macros":[{"name":{"en":"Brightness","ru":"Яркость"},"value":0.0}]}

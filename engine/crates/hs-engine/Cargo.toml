@@ -1,0 +1,11 @@
+[package]
+name = "hs-engine"
+description = "Handsong engine runtime: compiled timbres, voice pools, layers, buses, master safety. Sample time only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hs-dsp = { path = "../hs-dsp" }
+hs-model = { path = "../hs-model" }

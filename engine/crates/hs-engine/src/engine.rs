@@ -1,0 +1,336 @@
+//! The engine: timbre slots (each with its own voices, macros and effect chain) → buses (each with a chain, a level,
+//! an output bus and sends) → the master chain → the master's safety stage. A layer set sounds several slots on one
+//! trigger, each with its own transpose, level and pan. Events are applied at their exact frame: the buffer is
+//! split at every event and at every BLOCK boundary. Setup methods allocate; `process` never does.
+use crate::events::{Event, EventKind};
+use crate::fx::{Chain, Effect};
+use crate::master::Master;
+use crate::modmatrix::N_MACRO;
+use crate::program::Program;
+use crate::tables::Tables;
+use crate::voice::Voice;
+use crate::BLOCK;
+use hs_model::{Timbre, VoiceMode};
+use std::sync::Arc;
+
+pub const MAX_LAYERS: usize = 8;
+pub const MAX_NOTES: usize = 256;
+/// Extra voices per poly slot for release tails beyond the timbre's polyphony.
+const TAIL_VOICES: usize = 4;
+
+#[derive(Clone, Copy, Debug)]
+pub struct LayerP { pub slot: u16, pub ratio: f64, pub gain: f32, pub pan: f32 }
+
+struct Slot {
+    prog: Program,
+    voices: Vec<Voice>,
+    macros: [f32; N_MACRO],
+    chain: Chain,
+    bus: usize,
+    gain: f32,
+    /// mono / legato: notes held, newest last: (note id, layer index, hz, vel)
+    held: Vec<(u64, u8, f64, f32)>,
+    l: [f32; BLOCK],
+    r: [f32; BLOCK],
+    tail: u32, // sub-blocks the chain keeps running after the last voice (reverb/delay tails)
+}
+
+pub struct Bus { pub chain: Chain, pub gain: f32, pub out: usize, pub sends: Vec<(usize, f32)>, l: [f32; BLOCK], r: [f32; BLOCK] }
+
+#[derive(Clone, Copy)]
+struct NoteRec { id: u64, n: u8, v: [(u16, u16, u64, f64); MAX_LAYERS] } // (slot, voice, voice tag, layer ratio)
+
+pub struct Engine {
+    pub sr: f32,
+    tables: Arc<Tables>,
+    slots: Vec<Slot>,
+    sets: Vec<Vec<LayerP>>,
+    pub buses: Vec<Bus>,
+    notes: Vec<NoteRec>,
+    pub master: Master,
+    tag: u64,
+    pub dropped: u32, // notes refused because the note table was full
+}
+
+impl Engine {
+    pub fn new(sr: f32) -> Self {
+        let mut e = Engine { sr, tables: Tables::new(sr), slots: vec![], sets: vec![], buses: vec![], notes: Vec::with_capacity(MAX_NOTES),
+                             master: Master::new(sr), tag: 0, dropped: 0 };
+        e.add_bus(0, 1.0); // bus 0 = master
+        e
+    }
+
+    // ---- setup (allocates; call before playing or off the audio thread) ----
+
+    /// A bus. `out` must be a lower index (bus 0 is the master), so one pass from the top down mixes everything.
+    pub fn add_bus(&mut self, out: usize, gain: f32) -> usize {
+        let i = self.buses.len();
+        self.buses.push(Bus { chain: Chain::default(), gain, out: out.min(i.saturating_sub(1)), sends: vec![], l: [0.0; BLOCK], r: [0.0; BLOCK] });
+        i
+    }
+    pub fn add_send(&mut self, from: usize, to: usize, level: f32) -> Result<(), String> {
+        if to >= from { return Err("a send goes to a lower bus".into()); }
+        self.buses[from].sends.push((to, level)); Ok(())
+    }
+
+    /// A timbre slot on bus `bus`. Returns its index.
+    pub fn add_timbre(&mut self, t: &Timbre, bus: usize) -> Result<u16, String> {
+        let prog = Program::compile(t)?;
+        let n = if prog.mode == VoiceMode::Poly { prog.polyphony + TAIL_VOICES } else { 1 };
+        let base = self.slots.len() as u64 * 1000;
+        let voices = (0..n).map(|i| Voice::new(0x5eed ^ (base + i as u64))).collect();
+        let macros = prog.macros;
+        self.slots.push(Slot { prog, voices, macros, chain: Chain::default(), bus: bus.min(self.buses.len() - 1), gain: 1.0,
+                               held: Vec::with_capacity(32), l: [0.0; BLOCK], r: [0.0; BLOCK], tail: 0 });
+        Ok((self.slots.len() - 1) as u16)
+    }
+    /// Swap a slot's program (same voice mode keeps its voices; sounding notes go on with the new settings).
+    pub fn replace_timbre(&mut self, slot: u16, t: &Timbre) -> Result<(), String> {
+        let prog = Program::compile(t)?; let s = &mut self.slots[slot as usize];
+        let n = if prog.mode == VoiceMode::Poly { prog.polyphony + TAIL_VOICES } else { 1 };
+        if n != s.voices.len() { for v in s.voices.iter_mut() { v.active = false; } s.voices.resize_with(n, || Voice::new(0x5eed ^ slot as u64)); s.held.clear(); }
+        s.macros = prog.macros; s.prog = prog; Ok(())
+    }
+    pub fn slot_chain(&mut self, slot: u16) -> &mut Chain { &mut self.slots[slot as usize].chain }
+    pub fn push_slot_fx(&mut self, slot: u16, fx: Box<dyn Effect>) { self.slots[slot as usize].chain.fx.push(fx); }
+    pub fn set_slot_gain(&mut self, slot: u16, g: f32) { self.slots[slot as usize].gain = g; }
+    pub fn slot_count(&self) -> usize { self.slots.len() }
+
+    /// A layer set: every layer sounds on one trigger. Returns the set number used by NoteOn.
+    pub fn add_layer_set(&mut self, layers: &[LayerP]) -> Result<u16, String> {
+        if layers.is_empty() || layers.len() > MAX_LAYERS { return Err(format!("a layer set holds 1..{MAX_LAYERS} layers")); }
+        if layers.iter().any(|l| l.slot as usize >= self.slots.len()) { return Err("a layer names a missing timbre slot".into()); }
+        self.sets.push(layers.to_vec()); Ok((self.sets.len() - 1) as u16)
+    }
+
+    // ---- state ----
+    pub fn active_voices(&self) -> usize { self.slots.iter().map(|s| s.voices.iter().filter(|v| v.active).count()).sum() }
+
+    // ---- the audio thread ----
+
+    /// Render `l.len()` frames (overwrites). `events` sorted by frame, frames relative to this buffer.
+    pub fn process(&mut self, events: &[Event], l: &mut [f32], r: &mut [f32]) {
+        let n = l.len(); let mut pos = 0; let mut ei = 0;
+        while pos < n {
+            while ei < events.len() && (events[ei].frame as usize) <= pos { self.apply(events[ei].kind); ei += 1; }
+            let mut end = (pos + BLOCK).min(n);
+            if ei < events.len() { end = end.min((events[ei].frame as usize).max(pos + 1)); }
+            self.render(&mut l[pos..end], &mut r[pos..end]);
+            pos = end;
+        }
+        while ei < events.len() { self.apply(events[ei].kind); ei += 1; } // frames past the end: apply now
+        self.master.process(l, r);
+    }
+
+    fn render(&mut self, out_l: &mut [f32], out_r: &mut [f32]) {
+        let n = out_l.len();
+        for b in self.buses.iter_mut() { b.l[..n].fill(0.0); b.r[..n].fill(0.0); }
+        let tb = &*self.tables; let sr = self.sr;
+        for s in self.slots.iter_mut() {
+            let any = s.voices.iter().any(|v| v.active);
+            if !any && (s.chain.is_empty() || s.tail == 0) { continue; }
+            s.l[..n].fill(0.0); s.r[..n].fill(0.0);
+            let (prog, macros) = (&s.prog, &s.macros);
+            for v in s.voices.iter_mut().filter(|v| v.active) { v.render(prog, tb, sr, macros, &mut s.l[..n], &mut s.r[..n]); }
+            if !s.chain.is_empty() {
+                s.chain.process(&mut s.l[..n], &mut s.r[..n]);
+                // keep the chain alive ~12 s after the last voice, then until it falls silent
+                if any { s.tail = (12.0 * sr / BLOCK as f32) as u32; }
+                else { let quiet = s.l[..n].iter().chain(s.r[..n].iter()).all(|v| v.abs() < 1e-6); s.tail = if quiet { s.tail.saturating_sub(64) } else { s.tail.saturating_sub(1) }; }
+            }
+            let b = &mut self.buses[s.bus]; let g = s.gain;
+            for i in 0..n { b.l[i] += s.l[i] * g; b.r[i] += s.r[i] * g; }
+        }
+        for i in (0..self.buses.len()).rev() {
+            let (lo, hi) = self.buses.split_at_mut(i);
+            let b = &mut hi[0];
+            b.chain.process(&mut b.l[..n], &mut b.r[..n]);
+            if i == 0 { for k in 0..n { out_l[k] = b.l[k] * b.gain; out_r[k] = b.r[k] * b.gain; } continue; }
+            for &(to, lv) in &b.sends { let t = &mut lo[to]; for k in 0..n { t.l[k] += b.l[k] * lv; t.r[k] += b.r[k] * lv; } }
+            let t = &mut lo[b.out]; let g = b.gain;
+            for k in 0..n { t.l[k] += b.l[k] * g; t.r[k] += b.r[k] * g; }
+        }
+    }
+
+    fn apply(&mut self, k: EventKind) {
+        match k {
+            EventKind::NoteOn { id, set, hz, vel } => self.note_on(id, set, hz, vel),
+            EventKind::NoteOff { id } => self.note_off(id),
+            EventKind::NoteExpr { id, dim, value } => {
+                if dim > 3 { return; }
+                if let Some(rec) = self.notes.iter().find(|n| n.id == id) {
+                    for &(s, v, tag, _) in &rec.v[..rec.n as usize] { let vo = &mut self.slots[s as usize].voices[v as usize]; if vo.note_id == tag { vo.expr[dim as usize] = value; } }
+                }
+            }
+            EventKind::NoteHz { id, hz } => {
+                let Some(rec) = self.notes.iter().find(|n| n.id == id).copied() else { return };
+                for &(s, v, tag, ratio) in &rec.v[..rec.n as usize] {
+                    let sl = &mut self.slots[s as usize];
+                    if sl.prog.mode != VoiceMode::Poly {
+                        if let Some(h) = sl.held.iter_mut().find(|h| h.0 == id) { h.2 = hz * ratio; }
+                        if sl.held.last().map(|h| h.0) != Some(id) { continue; }
+                    }
+                    let vo = &mut sl.voices[v as usize]; if vo.note_id == tag { vo.set_hz(hz * ratio, false); }
+                }
+            }
+            EventKind::Macro { timbre, index, value } => { if let Some(s) = self.slots.get_mut(timbre as usize) { if (index as usize) < N_MACRO { s.macros[index as usize] = value.clamp(0.0, 1.0); } } }
+            EventKind::AllNotesOff => { self.notes.clear(); for s in self.slots.iter_mut() { s.held.clear(); for v in s.voices.iter_mut() { v.release(); } } }
+            EventKind::Panic => {
+                self.notes.clear();
+                for s in self.slots.iter_mut() { s.held.clear(); s.tail = 0; s.chain.reset(); for v in s.voices.iter_mut() { v.active = false; } }
+                for b in self.buses.iter_mut() { b.chain.reset(); }
+            }
+        }
+    }
+
+    fn note_on(&mut self, id: u64, set: u16, hz: f64, vel: f32) {
+        if self.notes.iter().any(|n| n.id == id) { self.note_off(id); }
+        if self.notes.len() >= MAX_NOTES || set as usize >= self.sets.len() { self.dropped += 1; return; }
+        let mut rec = NoteRec { id, n: 0, v: [(0, 0, 0, 1.0); MAX_LAYERS] };
+        let nl = self.sets[set as usize].len();
+        for li in 0..nl {
+            let lp = self.sets[set as usize][li];
+            self.tag += 1; let tag = self.tag;
+            let sr = self.sr; let s = &mut self.slots[lp.slot as usize];
+            let f = hz * lp.ratio;
+            let vi = if s.prog.mode == VoiceMode::Poly {
+                // past the polyphony the oldest held note is released; its tail rings on in a spare voice
+                if s.voices.iter().filter(|v| v.active && !v.released()).count() >= s.prog.polyphony {
+                    if let Some(o) = s.voices.iter_mut().filter(|v| v.active && !v.released()).min_by_key(|v| v.note_id) { o.release(); }
+                }
+                let vi = pick_voice(&s.voices);
+                let v = &mut s.voices[vi]; let steal = v.active;
+                v.start(&s.prog, sr, tag, f, vel, tag.wrapping_mul(0x9E37_79B9_7F4A_7C15), steal, true);
+                vi
+            } else {
+                let legato = s.prog.mode == VoiceMode::Legato && !s.held.is_empty() && s.voices[0].active && !s.voices[0].released();
+                s.held.retain(|h| h.0 != id); s.held.push((id, li as u8, f, vel));
+                let v = &mut s.voices[0];
+                if legato { v.note_id = tag; v.set_hz(f, true); }
+                else {
+                    v.start(&s.prog, sr, tag, f, vel, tag.wrapping_mul(0x9E37_79B9_7F4A_7C15), true, true); // a sounding voice glides
+                }
+                0
+            };
+            s.voices[vi].layer_gain = lp.gain; s.voices[vi].layer_pan = lp.pan;
+            rec.v[li] = (lp.slot, vi as u16, tag, lp.ratio); rec.n += 1;
+        }
+        self.notes.push(rec);
+    }
+
+    fn note_off(&mut self, id: u64) {
+        let Some(ix) = self.notes.iter().position(|n| n.id == id) else { return };
+        let rec = self.notes.swap_remove(ix);
+        for &(s, v, tag, _) in &rec.v[..rec.n as usize] {
+            let sl = &mut self.slots[s as usize];
+            if sl.prog.mode == VoiceMode::Poly { let vo = &mut sl.voices[v as usize]; if vo.note_id == tag { vo.release(); } continue; }
+            let was_top = sl.held.last().map(|h| h.0) == Some(id);
+            sl.held.retain(|h| h.0 != id);
+            if !was_top { continue; }
+            match sl.held.last().copied() {
+                Some((pid, _, f, _)) => {
+                    // back to the newest note still held: glide there, no new attack
+                    let vo = &mut sl.voices[0]; vo.set_hz(f, true);
+                    if let Some(pr) = self.notes.iter().find(|n| n.id == pid) {
+                        if let Some(e) = pr.v[..pr.n as usize].iter().find(|e| e.0 == s) { vo.note_id = e.2; }
+                    }
+                }
+                None => sl.voices[0].release(),
+            }
+        }
+    }
+}
+
+/// A free voice, else the quietest released one (taken over in place, phase kept: no click), else the oldest.
+fn pick_voice(vs: &[Voice]) -> usize {
+    if let Some(i) = vs.iter().position(|v| !v.active) { return i; }
+    if let Some((i, _)) = vs.iter().enumerate().filter(|(_, v)| v.released()).min_by(|a, b| a.1.level().total_cmp(&b.1.level())) { return i; }
+    vs.iter().enumerate().min_by_key(|(_, v)| v.note_id).map(|(i, _)| i).unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hs_dsp::fft::spectrum_db;
+
+    fn sine_timbre(mode: &str) -> Timbre {
+        Timbre::from_json(&format!(r#"{{"format":"handsong/timbre-va","version":1,"id":"test.sine","voice":{{"mode":"{mode}","polyphony":4}},
+            "osc":[{{"shape":"sine","level":0.5}}],"filters":[],"amp":{{"level":1}},"env":[{{"a":1,"d":50,"s":1,"r":20}}]}}"#)).unwrap()
+    }
+    fn peak_hz(x: &[f32], sr: f32) -> f32 {
+        let n = 16384; let sp = spectrum_db(&x[..n]);
+        let (i, _) = sp.iter().enumerate().skip(2).max_by(|a, b| a.1.total_cmp(b.1)).unwrap();
+        i as f32 * sr / n as f32
+    }
+
+    #[test]
+    fn one_trigger_sounds_three_layers_in_three_octaves() {
+        let sr = 48000.0; let mut e = Engine::new(sr);
+        let s = e.add_timbre(&sine_timbre("poly"), 0).unwrap();
+        let set = e.add_layer_set(&[LayerP { slot: s, ratio: 0.5, gain: 1.0, pan: 0.0 }, LayerP { slot: s, ratio: 1.0, gain: 1.0, pan: 0.0 },
+                                    LayerP { slot: s, ratio: 2.0, gain: 1.0, pan: 0.0 }]).unwrap();
+        let (mut l, mut r) = (vec![0f32; 20000], vec![0f32; 20000]);
+        e.process(&[Event::at(0, EventKind::NoteOn { id: 1, set, hz: 440.0, vel: 1.0 })], &mut l, &mut r);
+        assert_eq!(e.active_voices(), 3);
+        let sp = spectrum_db(&l[2000..2000 + 16384]); let bin = |hz: f32| sp[(hz / sr * 16384.0).round() as usize];
+        for hz in [220.0, 440.0, 880.0] { assert!(bin(hz) > bin(660.0) + 40.0, "{hz} Hz layer missing"); }
+        e.process(&[Event::at(0, EventKind::NoteOff { id: 1 })], &mut l, &mut r);
+        let mut l2 = vec![0f32; 4800]; let mut r2 = l2.clone(); e.process(&[], &mut l2, &mut r2);
+        assert_eq!(e.active_voices(), 0, "released voices end");
+    }
+
+    #[test]
+    fn a_note_starts_at_its_exact_frame() {
+        let sr = 48000.0; let mut e = Engine::new(sr);
+        let s = e.add_timbre(&sine_timbre("poly"), 0).unwrap();
+        let set = e.add_layer_set(&[LayerP { slot: s, ratio: 1.0, gain: 1.0, pan: 0.0 }]).unwrap();
+        let (mut l, mut r) = (vec![0f32; 256], vec![0f32; 256]);
+        e.process(&[Event::at(77, EventKind::NoteOn { id: 9, set, hz: 1000.0, vel: 1.0 })], &mut l, &mut r);
+        assert!(l[..77].iter().all(|v| *v == 0.0), "sound before its frame");
+        assert!(l[78..90].iter().any(|v| v.abs() > 1e-4), "no sound right after its frame");
+    }
+
+    #[test]
+    fn legato_glides_without_a_new_attack_and_returns_to_the_held_note() {
+        let sr = 48000.0; let mut e = Engine::new(sr);
+        let s = e.add_timbre(&sine_timbre("legato"), 0).unwrap();
+        let set = e.add_layer_set(&[LayerP { slot: s, ratio: 1.0, gain: 1.0, pan: 0.0 }]).unwrap();
+        let buf = |e: &mut Engine, ev: &[Event]| { let (mut l, mut r) = (vec![0f32; 20000], vec![0f32; 20000]); e.process(ev, &mut l, &mut r); l };
+        buf(&mut e, &[Event::at(0, EventKind::NoteOn { id: 1, set, hz: 300.0, vel: 1.0 })]);
+        let a = buf(&mut e, &[Event::at(0, EventKind::NoteOn { id: 2, set, hz: 500.0, vel: 1.0 })]);
+        assert_eq!(e.active_voices(), 1);
+        assert!((peak_hz(&a[2000..], sr) - 500.0).abs() < 6.0);
+        let b = buf(&mut e, &[Event::at(0, EventKind::NoteOff { id: 2 })]);
+        assert!((peak_hz(&b[2000..], sr) - 300.0).abs() < 6.0, "back to the held note");
+        buf(&mut e, &[Event::at(0, EventKind::NoteOff { id: 1 })]); buf(&mut e, &[]);
+        assert_eq!(e.active_voices(), 0);
+    }
+
+    #[test]
+    fn polyphony_is_kept_and_tails_ring_in_spare_voices() {
+        let sr = 48000.0; let mut e = Engine::new(sr);
+        let s = e.add_timbre(&sine_timbre("poly"), 0).unwrap();
+        let set = e.add_layer_set(&[LayerP { slot: s, ratio: 1.0, gain: 1.0, pan: 0.0 }]).unwrap();
+        let ev: Vec<Event> = (0..10).map(|i| Event::at(i * 10, EventKind::NoteOn { id: i as u64, set, hz: 200.0 + 50.0 * i as f64, vel: 1.0 })).collect();
+        let (mut l, mut r) = (vec![0f32; 512], vec![0f32; 512]); e.process(&ev, &mut l, &mut r);
+        let held = e.slots[0].voices.iter().filter(|v| v.active && !v.released()).count();
+        assert_eq!(held, 4, "polyphony 4");
+        assert!(l.iter().chain(r.iter()).all(|v| v.is_finite() && v.abs() <= e.master.ceiling + 1e-6));
+    }
+
+    #[test]
+    fn buses_sends_and_master_sum_correctly() {
+        let sr = 48000.0; let mut e = Engine::new(sr);
+        let g = e.add_bus(0, 0.5); let fxb = e.add_bus(0, 1.0);
+        assert!(e.add_send(g, fxb, 1.0).is_err(), "a send up the order is refused");
+        let g2 = e.add_bus(0, 1.0); e.add_send(g2, fxb, 0.25).unwrap(); let _ = g;
+        let s = e.add_timbre(&sine_timbre("poly"), g2).unwrap();
+        let set = e.add_layer_set(&[LayerP { slot: s, ratio: 1.0, gain: 1.0, pan: 0.0 }]).unwrap();
+        let (mut l, mut r) = (vec![0f32; 4800], vec![0f32; 4800]);
+        e.process(&[Event::at(0, EventKind::NoteOn { id: 1, set, hz: 440.0, vel: 1.0 })], &mut l, &mut r);
+        // direct 1.0 + send 0.25 through a unity bus = 1.25 × the slot's own level (a 0.5 sine, unity at centre)
+        let pk = l[2400..].iter().fold(0f32, |m, v| m.max(v.abs()));
+        assert!((pk - 0.625).abs() < 0.01, "peak {pk}");
+        let _ = &mut r;
+    }
+}

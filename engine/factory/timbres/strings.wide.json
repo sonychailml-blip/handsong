@@ -1,0 +1,8 @@
+{"format":"handsong/timbre-va","version":1,"id":"strings.wide","name":{"en":"Wide strings","ru":"Широкие струнные"},"tags":["pad","strings"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"poly","polyphony":10,"velocity":0.4},
+ "osc":[{"shape":"saw","level":0.6,"unison":9,"detune":24,"spread":1.0}],
+ "filters":[{"kind":"lp","cutoff":3200,"reso":0.1,"keytrack":0.5},{"kind":"peak","cutoff":1100,"reso":0.3}],
+ "routing":"serial","amp":{"level":0.5},
+ "env":[{"a":350,"d":500,"s":0.9,"r":900}],
+ "lfo":[{"shape":"sine","rate":4.8,"delay_ms":500,"fade_ms":800}],
+ "mods":[{"src":"lfo1","dst":"pitch","depth":0.06},{"src":"expr.x","dst":"f1.cutoff","depth":1.5}]}

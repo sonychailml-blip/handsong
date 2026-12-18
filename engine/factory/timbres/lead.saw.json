@@ -1,0 +1,8 @@
+{"format":"handsong/timbre-va","version":1,"id":"lead.saw","name":{"en":"Saw lead","ru":"Пила-соло"},"tags":["lead"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"mono","glide_ms":35,"velocity":0.4},
+ "osc":[{"shape":"saw","level":0.6,"unison":3,"detune":12,"spread":0.5},{"shape":"pulse","level":0.3,"octave":1,"width":0.3}],
+ "filters":[{"kind":"ladder","cutoff":1400,"reso":0.45,"drive":1.8,"keytrack":0.7}],
+ "amp":{"level":0.6},
+ "env":[{"a":4,"d":300,"s":0.8,"r":200},{"a":2,"d":350,"s":0.35,"r":250}],
+ "lfo":[{"shape":"sine","rate":5.5,"delay_ms":300,"fade_ms":400},{"shape":"triangle","rate":0.4}],
+ "mods":[{"src":"env2","dst":"f1.cutoff","depth":1.6},{"src":"lfo1","dst":"pitch","depth":0.15},{"src":"lfo2","dst":"osc2.width","depth":0.15},{"src":"expr.y","dst":"f1.cutoff","depth":2.0},{"src":"expr.pressure","dst":"lfo1.rate","depth":0.5}]}

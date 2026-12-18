@@ -1,0 +1,22 @@
+# ENGINE: the Handsong audio engine (docs/engine/PLAN.md). One cargo workspace; every crate is ours.
+[workspace]
+resolver = "2"
+members = ["crates/hs-dsp", "crates/hs-model", "crates/hs-engine", "crates/hs-tools", "crates/hs-play"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Handsong-Proprietary"
+publish = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = 1
+
+[profile.dev]
+opt-level = 1
+
+[profile.test]
+opt-level = 2

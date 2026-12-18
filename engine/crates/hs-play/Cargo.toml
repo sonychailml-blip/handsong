@@ -1,0 +1,18 @@
+[package]
+name = "hs-play"
+description = "Handsong engine, live: plays the engine through the system's audio output (WASAPI on Windows), MIDI in, a CPU-load readout."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hs-dsp = { path = "../hs-dsp" }
+hs-model = { path = "../hs-model" }
+hs-engine = { path = "../hs-engine" }
+hs-tools = { path = "../hs-tools" }
+cpal = "0.16"
+midir = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading"] }

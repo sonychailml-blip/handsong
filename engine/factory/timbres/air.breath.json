@@ -1,0 +1,9 @@
+{"format":"handsong/timbre-va","version":1,"id":"air.breath","name":{"en":"Breath","ru":"Дыхание"},"tags":["texture"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"poly","polyphony":6,"velocity":0.3},
+ "osc":[{"shape":"sine","level":0.25}],
+ "noise":{"color":"pink","level":0.8,"route":"f1"},
+ "filters":[{"kind":"bp","cutoff":800,"reso":0.85,"keytrack":1.0}],
+ "amp":{"level":0.9},
+ "env":[{"a":250,"d":600,"s":0.8,"r":900}],
+ "lfo":[{"shape":"smooth","rate":0.7}],
+ "mods":[{"src":"lfo1","dst":"f1.cutoff","depth":0.4},{"src":"lfo1","dst":"amp.pan","depth":0.5}]}

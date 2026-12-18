@@ -1,0 +1,7 @@
+{"format":"handsong/timbre-va","version":1,"id":"bass.round","name":{"en":"Round bass","ru":"Круглый бас"},"tags":["bass"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"legato","glide_ms":60,"velocity":0.5},
+ "osc":[{"shape":"square","level":0.5,"width":0.5},{"shape":"sine","level":0.6,"octave":-1}],
+ "filters":[{"kind":"ladder","cutoff":320,"reso":0.35,"drive":1.6,"keytrack":0.6}],
+ "amp":{"level":0.8},
+ "env":[{"a":3,"d":400,"s":0.8,"r":120},{"a":1,"d":220,"s":0.15,"r":150}],
+ "mods":[{"src":"env2","dst":"f1.cutoff","depth":2.2},{"src":"velocity","dst":"f1.cutoff","depth":0.8}]}

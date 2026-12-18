@@ -20,3 +20,7 @@ tools/design/rain/draft/
 tools/design/rain/lofi/
 # CLEAN-1: reports and commit messages for the founder live here (older ones stay in the root, still ignored above)
 tools/.out/
+
+# ENGINE: cargo build output and rendered demos
+engine/target/
+engine/out/

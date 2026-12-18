@@ -1,0 +1,7 @@
+{"format":"handsong/timbre-va","version":1,"id":"bass.acid","name":{"en":"Acid line","ru":"Кислотная линия"},"tags":["bass"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"mono","glide_ms":45,"velocity":0.8},
+ "osc":[{"shape":"saw","level":0.8}],
+ "filters":[{"kind":"ladder","cutoff":260,"reso":0.82,"drive":2.5,"keytrack":0.3}],
+ "amp":{"level":0.6},
+ "env":[{"a":1,"d":250,"s":0.6,"r":60},{"a":1,"d":180,"s":0.0,"r":80,"curve":0.8}],
+ "mods":[{"src":"env2","dst":"f1.cutoff","depth":3.0},{"src":"velocity","dst":"f1.cutoff","depth":1.5},{"src":"macro1","dst":"f1.reso","depth":0.2}]}

@@ -1,0 +1,9 @@
+[package]
+name = "hs-dsp"
+description = "Handsong DSP kernels: oscillators, filters, envelopes, LFOs, noise, FFT. No allocation in process paths."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

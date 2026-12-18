@@ -19,7 +19,8 @@ import { lex } from './lex.mjs';
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REG_FILE='tools/licences.json', LOCK_FILE='tools/package-lock.json', MD_FILE='THIRD-PARTY-LICENSES.md', NIGHT_PAGE='apps/night/licences.html', SPACE_PAGE='apps/space/licences.html';   // NIGHT-15: Night's «Licences» page, written with the document
 const SKIP_DIRS=new Set(['.git','tools','archive','node_modules','dist']);
-const OWN_EXT=new Set(['.js','.mjs','.json','.html','.css','.md','.txt','.xml','.bat','.csv','']);   // our code, data and docs (SITE-1: + the site's sitemap.xml; SPACE-22: + the stand launcher docs/space/stand.bat; SITE-20: + the sample stand report, made by tools/site/space-sample.mjs)
+const SKIP_PATHS=new Set(['engine/target','engine/out']);   // ENGINE-1: the Rust build output and rendered demos (git-ignored); the engine's crates have their own check (hs-tools --bin licences)
+const OWN_EXT=new Set(['.js','.mjs','.json','.html','.css','.md','.txt','.xml','.bat','.csv','','.rs','.toml','.lock']);   // our code, data and docs (SITE-1: + the site's sitemap.xml; SPACE-22: + the stand launcher docs/space/stand.bat; SITE-20: + the sample stand report, made by tools/site/space-sample.mjs; ENGINE-1: + Rust sources, Cargo manifests and the lock file)
 const CLASSES=new Set(['code','model','service','link','image','font','glyph','sound','ir']);
 const USES=new Set(['shipped','CDN','service','link','device','dev-only','reference']);   // reference (RUN 5): used only by a reference prototype under docs/night/prototypes/ — never shipped
 const MATERIAL=new Set(['image','font','glyph','sound','ir']);
@@ -34,7 +35,7 @@ const isGlyph=cp=>(cp>=0x2100&&cp<=0x214F)||(cp>=0x2190&&cp<=0x23FF)||(cp>=0x246
 /* ---------- input ---------- */
 function walk(dir, out=[]){
   for(const n of readdirSync(join(ROOT,dir))){ const rel=dir?dir+'/'+n:n;
-    if(statSync(join(ROOT,rel)).isDirectory()){ if(!SKIP_DIRS.has(n)) walk(rel,out); } else out.push(rel); }
+    if(statSync(join(ROOT,rel)).isDirectory()){ if(!SKIP_DIRS.has(n)&&!SKIP_PATHS.has(rel)) walk(rel,out); } else out.push(rel); }
   return out;
 }
 const PAGE=/(^|\/)index\.html$|^apps\/(night|space)\/licences\.html$|^apps\/site\/.+\.html$/, MANIFEST=/(^|\/)manifest\.json$/;   // SITE-1: every page of the brand site (its 404 too)

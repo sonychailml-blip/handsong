@@ -5,3 +5,11 @@
 - Web facts (2026-12-18): VST3 SDK MIT since 3.8; `vst3` crate (coupler-rs) MIT/Apache, `vst3-sys` GPLv3 (not used); ASIO SDK GPLv3 or Steinberg proprietary (founder decision); Ableton Link GPL-2+ or a licence from Ableton; MTS-ESP labelled 0BSD; Signalsmith Stretch MIT; no official CLAP in Ableton Live 12; webview plugin editors in Rust exist but are young (risk spiked in E0).
 - The laptop: i5-3210M, 2 cores / 4 threads, AVX without AVX2/FMA, 16 GB, Windows 10; no Rust yet.
 - Written: `docs/engine/PLAN.md`, `docs/engine/HANDOFF.md`, this log; a track line in `CLAUDE.md` and a row in `HANDOFF.md`.
+
+# ENGINE-1 (ENGINE track, 2026-12-18): the first sound — tree hashes: core, apps unchanged (only `engine/`, `tools/check-licences.mjs`, `.gitignore`, docs)
+- Toolchain: rustup (SHA-256 checked), GNU target (MSVC Build Tools failed: VC++ 14.42 runtime package broken on the laptop); MSYS2 MinGW-64 first on PATH.
+- Crates: hs-dsp (19 tests), hs-model, hs-engine (13 tests), hs-tools (render, bench, licences + 1 test), hs-play (WASAPI, MIDI, load).
+- Factory timbres: pad.warm, bass.round, bass.acid, lead.saw, keys.soft, pluck.glass, strings.wide, air.breath.
+- Demos: 01-layers (three timbres on one trigger, own octaves and chains, shared reverb bus), 02-tunings (12-equal, 7-limit just, 19-equal, Bohlen-Pierce), 03-bass-lead, 04-strings (per-note expression), 05-fx-tour.
+- Fixed on the way: a centred oscillator now unity per side (was −3 dB); spikes in the live load (45–81 %) fell to 25–43 % with MMCSS priority; per-sample `sin` in chorus/reverb → a rotor; the oversampler made polyphase; the shaper's tanh and ln cosh share one exp.
+- `tools/check-licences.mjs`: skips `engine/target`, `engine/out`; Rust sources, Cargo manifests and the lock are our files (their crates: `hs-tools --bin licences`, `engine/THIRD-PARTY-CRATES.md`).
