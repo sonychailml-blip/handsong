@@ -117,6 +117,12 @@ const draw = V => {
       const b = el('b', { textContent: f.kind + ' ' });
       if (i > 0) b.append(btn('↑', 'earlier in the chain', () => act(inv('move_fx', { base: c.base, from: i, to: i - 1 }))));
       b.append(btn('×', 'remove', () => change({ op: 'remove', path: c.base + '/chain', at: i })));
+      if (f.keyed) { // side-chain: listen to another bus instead of this one (ducking)
+        const own = c.base.split('/')[2];
+        const k = el('select', { title: 'side-chain: the bus this effect listens to' }, new Option('listens to itself', '', false, !f.key),
+          ...S.buses.filter(x => x.id !== own).map(x => new Option(`listens to «${x.id}»`, x.id, false, x.id === f.key)));
+        k.onchange = () => act(inv('edit', { path: `${c.base}/chain/${i}/key`, value: k.value })); b.append(' ', k);
+      }
       d.append(el('div', { className: 'fx' }, b, ...f.params.map(p => num(p.key, p, p.value, p.path))));
     });
     return d;
@@ -200,6 +206,15 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       && g3.project === first && JSON.stringify(g3.scene) === start && g3.projects.includes('second') && g3.projects.includes('third') && bad === 'refused';
     jr += pok ? `; projects: save as «second», new «third» (demo.layers), open «${first}» again — each its own scene; a bad name refused: OK`
               : `; projects MISMATCH (${g1.project} ${g2.project} ${g2.scene.id} ${g3.project} ${bad})`;
+    // side-chain: a compressor on the master keyed by the bus «layers» (rebuilt); a key against the bus order is refused
+    const k0 = await inv('project'); const nm = k0.scene.master.chain.length;
+    const k1 = await inv('change', { edit: { op: 'insert', path: '/master/chain', at: nm, value: { kind: 'compressor' } } });
+    const k2 = await inv('edit', { path: `/master/chain/${nm}/key`, value: 'layers' });
+    let refused = ''; try { await inv('change', { edit: { op: 'insert', path: '/buses/layers/chain', at: 0, value: { kind: 'gate', key: 'verb' } } }); } catch (e) { refused = String(e); }
+    await inv('undo'); const k3 = await inv('undo');
+    const kok = k1.how === 'rebuilt' && k2.how === 'rebuilt' && k2.chains.find(c => c.base === '/master').fx[nm].key === 'layers' && /loop/.test(refused)
+      && JSON.stringify(k3.scene) === JSON.stringify(k0.scene);
+    jr += kok ? '; side-chain: master compressor keyed by «layers», a key against the bus order refused, undo ×2: OK' : `; side-chain MISMATCH (${k1.how} ${k2.how} «${refused}»)`;
   } catch (e) { jr += 'ERROR ' + e + ' at ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
   inv('report', { text: `[studio selftest] ${ping}; chord: ${s.voices} voices sounding (expect 9 = 3 notes × 3 timbres), engine ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %; ${jr}; WebView ${navigator.userAgent.match(/Edg\/[\d.]+/)?.[0] || '?'}` });
 })();

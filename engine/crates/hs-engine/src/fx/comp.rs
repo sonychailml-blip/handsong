@@ -34,10 +34,18 @@ impl Effect for Compressor {
         match i { 0 => self.th = v, 1 => self.ratio = v, 2 => self.knee = v, 3 => self.at = co(v, self.sr), 4 => self.rt = co(v, self.sr),
                   5 => self.make = db_to_gain(v), 6 => self.rms = v, 7 => self.mix = v, _ => {} }
     }
-    fn process(&mut self, l: &mut [f32], r: &mut [f32]) {
+    fn process(&mut self, l: &mut [f32], r: &mut [f32]) { self.run(l, r, None); }
+    fn keyed(&self) -> bool { true }
+    fn process_key(&mut self, l: &mut [f32], r: &mut [f32], kl: &[f32], kr: &[f32]) { self.run(l, r, Some((kl, kr))); }
+    fn reset(&mut self) { self.y = 0.0; self.ms = 0.0; }
+}
+
+impl Compressor {
+    /// The detector listens to `key` when given (a side-chain: ducking), else to the signal itself.
+    fn run(&mut self, l: &mut [f32], r: &mut [f32], key: Option<(&[f32], &[f32])>) {
         let (dg, wg) = dry_wet(self.mix); let a_ms = (-1.0 / (0.01 * self.sr)).exp();
         for i in 0..l.len() {
-            let pk = l[i].abs().max(r[i].abs());
+            let pk = match key { Some((kl, kr)) => kl[i].abs().max(kr[i].abs()), None => l[i].abs().max(r[i].abs()) };
             self.ms = a_ms * self.ms + (1.0 - a_ms) * pk * pk;
             let det = pk * (1.0 - self.rms) + self.ms.sqrt() * std::f32::consts::SQRT_2 * self.rms;
             let gr = self.curve(gain_to_db(det));
@@ -48,7 +56,6 @@ impl Effect for Compressor {
         }
         self.reduction_db = self.y;
     }
-    fn reset(&mut self) { self.y = 0.0; self.ms = 0.0; }
 }
 
 #[cfg(test)]

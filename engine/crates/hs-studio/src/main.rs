@@ -205,7 +205,7 @@ impl Live {
 /// What the page draws: the scene itself (timbres, layers, macros), every chain with its effects' passports, the timbre
 /// passport, the library, the projects, the history.
 #[derive(serde::Serialize)] struct ParamV { key: &'static str, unit: &'static str, min: f32, max: f32, value: f32, path: String }
-#[derive(serde::Serialize)] struct FxV { kind: String, params: Vec<ParamV> }
+#[derive(serde::Serialize)] struct FxV { kind: String, params: Vec<ParamV>, keyed: bool, key: String }
 #[derive(serde::Serialize)] struct ChainV { label: String, base: String, fx: Vec<FxV> }
 #[derive(serde::Serialize)] struct Item { id: String, name: String, mine: bool }
 #[derive(serde::Serialize)] struct View {
@@ -217,7 +217,9 @@ impl Live {
 impl Live {
     fn view(&self, p: &Project, how: &str) -> View {
         let s = &p.scene;
+        // a side-chain key is offered on bus and master chains (a slot's chain runs before any bus)
         let chain = |label: String, base: String, recs: &[hs_model::FxRec]| ChainV { label, base: base.clone(), fx: recs.iter().enumerate().map(|(i, r)| FxV { kind: r.kind.clone(),
+            keyed: !base.starts_with("/slots") && fx::KEYED.contains(&r.kind.as_str()), key: r.key.clone(),
             params: fx::params_of(&r.kind).unwrap_or(&[]).iter().map(|pi| ParamV { key: pi.key, unit: pi.unit, min: pi.min, max: pi.max,
                 value: r.set.get(pi.key).copied().unwrap_or(pi.def), path: format!("{base}/chain/{i}/set/{}", pi.key) }).collect() }).collect() };
         let mut chains = vec![];

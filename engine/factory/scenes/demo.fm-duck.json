@@ -1,0 +1,139 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "demo.fm-duck",
+ "name": {
+  "en": "FM band, the backing ducks under the lead",
+  "ru": "FM-ансамбль: подложка уступает соло"
+ },
+ "buses": [
+  {
+   "id": "verb",
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "mix": 1.0,
+      "decay": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "sends": [
+    {
+     "to": "verb",
+     "level": 0.25
+    }
+   ],
+   "chain": [
+    {
+     "kind": "compressor",
+     "key": "lead",
+     "set": {
+      "threshold": -30,
+      "ratio": 6,
+      "knee": 6,
+      "attack": 5,
+      "release": 250
+     }
+    }
+   ],
+   "gain": 0.38
+  },
+  {
+   "id": "lead",
+   "sends": [
+    {
+     "to": "verb",
+     "level": 0.2
+    }
+   ],
+   "chain": [
+    {
+     "kind": "phaser",
+     "set": {
+      "mix": 0.35,
+      "rate": 0.2
+     }
+    }
+   ],
+   "gain": 0.5
+  }
+ ],
+ "slots": [
+  {
+   "id": "ep",
+   "timbre": "keys.fm-tine",
+   "bus": "back",
+   "chain": [
+    {
+     "kind": "tremolo",
+     "set": {
+      "rate": 4.5,
+      "depth": 0.3,
+      "stereo": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "bell",
+   "timbre": "bell.fm",
+   "bus": "back",
+   "gain": 0.5
+  },
+  {
+   "id": "bass",
+   "timbre": "bass.fm",
+   "bus": "back"
+  },
+  {
+   "id": "lead",
+   "timbre": "lead.saw",
+   "bus": "lead",
+   "chain": [
+    {
+     "kind": "flanger",
+     "set": {
+      "mix": 0.3,
+      "feedback": 0.6
+     }
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "id": "keys",
+   "layers": [
+    {
+     "slot": "ep"
+    },
+    {
+     "slot": "bell",
+     "octave": 1,
+     "level": 0.4
+    }
+   ]
+  },
+  {
+   "id": "bass",
+   "layers": [
+    {
+     "slot": "bass",
+     "octave": -1
+    }
+   ]
+  },
+  {
+   "id": "lead",
+   "layers": [
+    {
+     "slot": "lead"
+    }
+   ]
+  }
+ ]
+}

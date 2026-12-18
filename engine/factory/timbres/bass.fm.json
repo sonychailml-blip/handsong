@@ -1,0 +1,8 @@
+{"format":"handsong/timbre-va","version":1,"id":"bass.fm","name":{"en":"FM bass","ru":"FM-бас"},"tags":["bass","fm"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"legato","glide_ms":40,"velocity":0.6},
+ "osc":[{"shape":"sine","level":0.8,"fm_from":2,"fm":0.8},{"shape":"sine","level":0,"ratio":1,"feedback":0.9},{"shape":"sine","level":0.4,"octave":-1}],
+ "filters":[{"kind":"lp","cutoff":3000,"reso":0.1,"keytrack":0.5}],
+ "amp":{"level":0.8},
+ "env":[{"a":1,"d":400,"s":0.7,"r":120},{"a":1,"d":250,"s":0.2,"r":100}],
+ "mods":[{"src":"env2","dst":"osc1.fm","depth":2.5},{"src":"macro1","dst":"osc1.fm","depth":2.0}],
+ "macros":[{"name":{"en":"Growl","ru":"Рык"},"value":0.0}]}

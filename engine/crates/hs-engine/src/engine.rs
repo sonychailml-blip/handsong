@@ -157,8 +157,10 @@ impl Engine {
         }
         for i in (0..self.buses.len()).rev() {
             let (lo, hi) = self.buses.split_at_mut(i);
-            let b = &mut hi[0];
-            b.chain.process(&mut b.l[..n], &mut b.r[..n]);
+            let (me, later) = hi.split_at_mut(1);
+            let b = &mut me[0];
+            // a side-chain key is a later bus (higher number): already processed this sub-block
+            b.chain.process_keyed(&mut b.l[..n], &mut b.r[..n], |k| (k as usize).checked_sub(i + 1).and_then(|j| later.get(j)).map(|x| (&x.l[..n], &x.r[..n])));
             if i == 0 { for k in 0..n { out_l[k] = b.l[k] * b.gain; out_r[k] = b.r[k] * b.gain; } continue; }
             for &(to, lv) in &b.sends { let t = &mut lo[to]; for k in 0..n { t.l[k] += b.l[k] * lv; t.r[k] += b.r[k] * lv; } }
             let t = &mut lo[b.out]; let g = b.gain;

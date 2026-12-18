@@ -9,7 +9,8 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
   serde JSON; `factory.rs` compiles the factory records into programs that run without this folder (a test keeps it equal to
   `factory/`); `project.rs` — a project folder with its journal: every edit written at once, undo/redo across restarts.
 - `crates/hs-engine` — the runtime: compiled programs, voices (poly / mono / legato), timbre slots with chains, layer sets, buses with
-  sends, the master's safety stage, effects (delay, chorus, reverb, eq, compressor, saturate, utility); `scene.rs` builds an
+  sends, the master's safety stage, effects (delay, chorus, reverb, eq, compressor, saturate, utility, flanger, phaser, tremolo,
+  gate, limiter; the compressor and the gate take a side-chain key); `scene.rs` builds an
   engine from a scene (the one path of the player, plugin, window and renderer; every mistake refused in words).
 - `crates/hs-tools` — `render` (demo scenes → `out/*.wav`), `bench` (speed on this machine), `licences` (rule #32 over every crate).
 - `crates/hs-play` — the engine live: WASAPI shared (cpal) or exclusive (`--exclusive`, 3 ms on the built-in Realtek), MIDI in, load.
@@ -29,7 +30,14 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
 refused), `master` {gain, chain}, `slots` (id, `timbre` id, `bus`, `gain`, `chain`), `sets` (id, name, `layers` [{slot, octave, semi,
 cents, ratio, level, pan}]), `macros` (name, value 0..1, `to` [{slot + macro n} or {fx: "slot:<id>/<n>" | "bus:<id>/<n>" | "master/<n>",
 param, from, to}]), `timbres` (optional full copies; used before the library). A chain = [{kind, set: {param: value}}], parameters
-in their units, only those that differ from the defaults. Edit a `demo.*` file and run `render` again: no rebuild.
+in their units, only those that differ from the defaults; a compressor or gate on a bus or the master may name a side-chain `key`
+(another bus it listens to: ducking) — that bus is processed first, so a key against the bus order is refused as a loop. Edit a
+`demo.*` file and run `render` again: no rebuild.
+
+## FM in a timbre
+Each of the four oscillators may be phase-modulated by another (`fm_from` 1..4, index `fm` in radians, modulation destination
+`oscN.fm`), feed back on itself (`feedback`, radians) and run at an exact frequency `ratio`; any algorithm of the four, a loop
+refused. A modulator at level 0 is heard only through its carrier. Factory: `keys.fm-tine`, `bell.fm`, `bass.fm`.
 
 ## A project (`handsong/project` v1)
 A folder: `project.json` (the scene + `journal_at`, written atomically) and `journal.jsonl` (one line per step, flushed at once:

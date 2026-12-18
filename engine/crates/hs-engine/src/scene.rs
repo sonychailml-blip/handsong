@@ -149,6 +149,10 @@ fn live_one(m: &Map, after: &Scene, e: &Edit, frame: u32, l: &mut LiveChange) ->
 fn chain_of(recs: &[FxRec], sr: f32, at: &str) -> Result<Chain, String> {
     let mut c = Chain::default();
     for (n, r) in recs.iter().enumerate() {
+        if !r.key.is_empty() {
+            if at.starts_with("slot:") { return Err(format!("{at}/{n}: a side-chain key works on a bus or the master")); }
+            if !fx::KEYED.contains(&r.kind.as_str()) { return Err(format!("{at}/{n}: «{}» has no side-chain input", r.kind)); }
+        }
         let mut e = fx::make(&r.kind, sr).ok_or_else(|| format!("{at}/{n}: no effect «{}»", r.kind))?;
         if let Some(k) = r.set.keys().find(|k| !e.params().iter().any(|p| p.key == k.as_str())) { return Err(format!("{at}/{n}: «{}» has no parameter «{k}»", r.kind)); }
         for i in 0..e.params().len() { let p = e.params()[i]; if let Some(v) = r.set.get(p.key) { e.set(i, v.clamp(p.min, p.max)); } }
@@ -171,9 +175,16 @@ pub fn build_scene(sc: &Scene, sr: f32, lib: &[Timbre]) -> Result<Built, String>
             if t != "master" && !sc.buses.iter().any(|o| &o.id == t) { return Err(format!("bus «{}»: no bus «{t}»", b.id)); }
         }
     }
+    // side-chain keys name another bus; a bus that keys from K is built before K (so K is processed first)
+    let keys_of = |c: &[FxRec]| c.iter().filter(|f| !f.key.is_empty()).map(|f| f.key.clone()).collect::<Vec<_>>();
+    for (who, c) in std::iter::once(("master", &sc.master.chain)).chain(sc.buses.iter().map(|b| (b.id.as_str(), &b.chain))) {
+        for k in keys_of(c) { if k == who || !sc.buses.iter().any(|o| o.id == k) { return Err(format!("{who}: the side-chain key «{k}» is not another bus")); } }
+    }
+    let users = |id: &str| sc.buses.iter().filter(|o| o.chain.iter().any(|f| f.key == id)).map(|o| o.id.clone()).collect::<Vec<_>>();
     let mut left: Vec<&hs_model::BusRec> = sc.buses.iter().collect();
     while !left.is_empty() {
-        let Some(k) = left.iter().position(|b| find(&ids, &b.out).is_some() && b.sends.iter().all(|s| find(&ids, &s.to).is_some())) else {
+        let Some(k) = left.iter().position(|b| find(&ids, &b.out).is_some() && b.sends.iter().all(|s| find(&ids, &s.to).is_some())
+                                              && users(&b.id).iter().all(|u| find(&ids, u).is_some())) else {
             return Err(format!("buses feed each other in a loop: {}", left.iter().map(|b| b.id.as_str()).collect::<Vec<_>>().join(", ")));
         };
         let b = left.remove(k);
@@ -181,6 +192,10 @@ pub fn build_scene(sc: &Scene, sr: f32, lib: &[Timbre]) -> Result<Built, String>
         e.buses[i].chain = chain_of(&b.chain, sr, &format!("bus:{}", b.id))?;
         for s in &b.sends { e.add_send(i, find(&ids, &s.to).unwrap(), s.level)?; }
         ids.push((b.id.clone(), i));
+    }
+    // the keys, now that every bus has its number
+    for (bi, c) in std::iter::once((0usize, &sc.master.chain)).chain(sc.buses.iter().map(|b| (find(&ids, &b.id).unwrap(), &b.chain))) {
+        e.buses[bi].chain.keys = c.iter().map(|f| if f.key.is_empty() { None } else { find(&ids, &f.key).map(|x| x as u16) }).collect();
     }
     let mut slots = vec![];
     for s in &sc.slots {
@@ -259,7 +274,7 @@ mod tests {
         let cases = [
             (r#""slots":[{"id":"x","timbre":"nope"}]"#, "no timbre"),
             (r#""slots":[{"id":"x","timbre":"test.sine","bus":"nope"}]"#, "no bus"),
-            (r#""slots":[{"id":"x","timbre":"test.sine","chain":[{"kind":"flanger"}]}]"#, "no effect"),
+            (r#""slots":[{"id":"x","timbre":"test.sine","chain":[{"kind":"wah-wah"}]}]"#, "no effect"),
             (r#""slots":[{"id":"x","timbre":"test.sine","chain":[{"kind":"delay","set":{"tiem":1}}]}]"#, "no parameter"),
             (r#""sets":[{"id":"m","layers":[{"slot":"nope"}]}]"#, "no slot"),
             (r#""slots":[{"id":"x","timbre":"test.sine"}],"macros":[{"to":[{"fx":"slot:x/0","param":"mix"}]}]"#, "no such effect"),
@@ -409,6 +424,58 @@ mod tests {
         for s in MOD_SOURCES { assert!(src_index(s).is_some(), "{s}"); }
         for d in MOD_DESTS { assert!(*d == "osc*.pitch" || dst_index(d).is_some(), "{d}"); }
         assert_eq!(MOD_SOURCES.len(), N_SRC); assert_eq!(MOD_DESTS.len(), N_DST + 1, "every destination once, plus the osc* alias");
+    }
+
+
+    #[test]
+    fn a_side_chain_ducks_one_bus_under_another_and_bad_keys_are_refused() {
+        let mk = |key: &str| scene(&format!(r#"{{"format":"handsong/scene","version":1,"id":"t",
+            "buses":[{{"id":"pad","chain":[{{"kind":"compressor","set":{{"threshold":-40,"ratio":20,"knee":0,"attack":1,"release":50}}{key}}}]}},{{"id":"solo"}}],
+            "slots":[{{"id":"p","timbre":"test.sine","bus":"pad"}},{{"id":"s","timbre":"test.sine","bus":"solo"}}],
+            "sets":[{{"id":"pad","layers":[{{"slot":"p","level":0.005}}]}},{{"id":"solo","layers":[{{"slot":"s"}}]}}]}}"#));
+        // the pad alone (−52 dB, under the threshold) — then the solo plays: the pad must fall, only with the key
+        let run = |sc: &Scene| {
+            let mut b = build_scene(sc, 48000.0, &[sine()]).unwrap(); let (ps, ss) = (b.set("pad").unwrap(), b.set("solo").unwrap());
+            let (mut l, mut r) = (vec![0f32; 9600], vec![0f32; 9600]);
+            b.engine.process(&[Event::at(0, EventKind::NoteOn { id: 1, set: ps, hz: 2000.0, vel: 1.0 })], &mut l, &mut r);
+            let before = l[4800..].iter().fold(0f32, |m, v| m.max(v.abs()));
+            b.engine.process(&[Event::at(0, EventKind::NoteOn { id: 2, set: ss, hz: 100.0, vel: 1.0 })], &mut l, &mut r);
+            // the pad's own part of the mix: the 2 kHz bin (the solo is at 100 Hz)
+            let sp = hs_dsp::fft::spectrum_db(&l[9600 - 8192..]); let k = (2000.0 * 8192.0 / 48000.0f32).round() as usize;
+            let lo = (100.0 * 8192.0 / 48000.0f32).round() as usize;
+            (before, sp[k] - sp[lo])
+        };
+        let (b1, keyed) = run(&mk(r#","key":"solo""#)); let (b2, plain) = run(&mk(""));
+        assert!(b1 > 0.002 && (b1 - b2).abs() < 1e-6, "alone the pad is the same: {b1} {b2}");
+        assert!(plain - keyed > 20.0, "ducked by the solo: {plain:.1} dB → {keyed:.1} dB relative to it");
+        let bad = |body: &str, want: &str| { let m = build_scene(&scene(&format!(r#"{{"format":"handsong/scene","version":1,"id":"t",{body}}}"#)), 48000.0, &[sine()]).err().unwrap_or_default();
+            assert!(m.contains(want), "{body}: «{m}» lacks «{want}»"); };
+        bad(r#""buses":[{"id":"a","chain":[{"kind":"compressor","key":"a"}]}]"#, "not another bus");
+        bad(r#""buses":[{"id":"a","chain":[{"kind":"compressor","key":"nope"}]}]"#, "not another bus");
+        bad(r#""buses":[{"id":"a","chain":[{"kind":"delay","key":"b"}]},{"id":"b"}]"#, "no side-chain input");
+        bad(r#""slots":[{"id":"x","timbre":"test.sine","chain":[{"kind":"gate","key":"b"}]}],"buses":[{"id":"b"}]"#, "bus or the master");
+        bad(r#""buses":[{"id":"a","out":"b","chain":[{"kind":"gate","key":"b"}]},{"id":"b"}]"#, "loop"); // a feeds b, b keys a: no order works
+    }
+
+    #[test]
+    fn fm_oscillators_are_ordered_and_loops_refused() {
+        let t = |osc: &str| Timbre::from_json(&format!(r#"{{"format":"handsong/timbre-va","version":1,"id":"t.fm","osc":{osc},"filters":[],"env":[{{"a":1,"d":50,"s":1,"r":20}}]}}"#)).unwrap();
+        use crate::program::Program;
+        let p = Program::compile(&t(r#"[{"shape":"sine","fm_from":2,"fm":1},{"shape":"sine","fm_from":3,"level":0},{"shape":"sine","level":0,"ratio":3}]"#)).unwrap();
+        assert_eq!(p.order, vec![2, 1, 0], "every modulator before its carrier");
+        for (osc, want) in [(r#"[{"fm_from":2},{"fm_from":1}]"#, "loop"), (r#"[{"fm_from":1}]"#, "itself"), (r#"[{"fm_from":3}]"#, "does not exist")] {
+            let m = Program::compile(&t(osc)).err().unwrap_or_default(); assert!(m.contains(want), "{osc}: «{m}»");
+        }
+        // an FM voice in the engine: sidebands at f ± 3f, gone at index 0 (the control)
+        let side = |fm: f32| {
+            let tm = t(&format!(r#"[{{"shape":"sine","fm_from":2,"fm":{fm}}},{{"shape":"sine","level":0,"ratio":3}}]"#));
+            let mut e = crate::Engine::new(48000.0); let s = e.add_timbre(&tm, 0).unwrap();
+            let set = e.add_layer_set(&[crate::engine::LayerP { slot: s, ratio: 1.0, gain: 1.0, pan: 0.0 }]).unwrap();
+            let (mut l, mut r) = (vec![0f32; 24000], vec![0f32; 24000]);
+            e.process(&[Event::at(0, EventKind::NoteOn { id: 1, set, hz: 1000.0, vel: 1.0 })], &mut l, &mut r);
+            let sp = hs_dsp::fft::spectrum_db(&l[24000 - 16384..]); sp[(4000.0 * 16384.0 / 48000.0f32).round() as usize]
+        };
+        assert!(side(1.0) > -12.0 && side(0.0) < -80.0, "sideband {} / without FM {}", side(1.0), side(0.0));
     }
 
 }

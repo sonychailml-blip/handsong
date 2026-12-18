@@ -31,10 +31,11 @@ impl Default for Scene {
     }
 }
 
-/// One effect in a chain: its kind and the parameters that differ from the defaults (by key, in the parameter's unit).
+/// One effect in a chain: its kind, the parameters that differ from the defaults (by key, in the parameter's unit),
+/// and for a compressor or gate on a bus or the master an optional side-chain `key`: the bus it listens to.
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 #[serde(default)]
-pub struct FxRec { pub kind: String, pub set: BTreeMap<String, f32> }
+pub struct FxRec { pub kind: String, pub set: BTreeMap<String, f32>, #[serde(skip_serializing_if = "String::is_empty")] pub key: String }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]

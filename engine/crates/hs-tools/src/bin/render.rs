@@ -71,10 +71,38 @@ fn fx_tour() -> (Engine, Score, f64) {
     (b.engine, s, t + 2.0)
 }
 
+/// FM: a tine piano with a bell an octave up, an FM bass, then a saw lead — the backing ducks under it (side-chain).
+fn fm_duck() -> (Engine, Score, f64) {
+    let b = built("demo.fm-duck", SR); let (ks, bs, ls) = (b.set("keys").unwrap(), b.set("bass").unwrap(), b.set("lead").unwrap());
+    let mut s = Score::default(); let d = 146.83; let mut id = 1;
+    let chords: [[i32; 4]; 4] = [[0, 7, 10, 15], [-2, 5, 9, 14], [-4, 3, 7, 12], [-5, 2, 5, 10]];
+    for rep in 0..2 { for (c, ch) in chords.iter().enumerate() {
+        let t = (rep * 4 + c) as f64 * 1.6;
+        for (k, n) in ch.iter().enumerate() { s.note(id, ks, t + k as f64 * 0.02, 1.4, edo(2.0 * d, *n, 12.0, 2.0), 0.7); id += 1; }
+        for (k, off) in [0.0, 0.6, 1.0].iter().enumerate() { s.note(id, bs, t + off, 0.35, edo(d, ch[0] + if k == 1 { 12 } else { 0 }, 12.0, 2.0), 0.9); id += 1; }
+    } }
+    for (t, dur, n) in [(6.4, 0.4, 19), (6.8, 0.4, 22), (7.2, 1.2, 24), (8.8, 0.4, 22), (9.2, 0.4, 19), (9.6, 2.0, 17)] { s.note(id, ls, t, dur, edo(2.0 * d, n, 12.0, 2.0), 0.9); id += 1; }
+    (b.engine, s, 14.0)
+}
+
+/// Five more effects on their own, dry then wet: flanger, phaser, tremolo, gate (it chops the release), limiter.
+fn fx_more() -> (Engine, Score, f64) {
+    let b = built("demo.fx-more", SR);
+    let sets: Vec<u16> = ["flanger", "phaser", "tremolo", "gate", "limiter"].iter().map(|k| b.set(k).unwrap()).collect();
+    let ds = b.set("dry").unwrap();
+    let mut s = Score::default(); let mut t = 0.0; let mut id = 1;
+    for set in sets {
+        for which in [ds, set] { for n in [0, 4, 7, 12] { s.note(id, which, t, 0.3, edo(261.63, n, 12.0, 2.0), 0.8); id += 1; t += 0.32; } t += 0.8; }
+        t += 0.6;
+    }
+    (b.engine, s, t + 2.0)
+}
+
 fn main() {
     let want: Vec<String> = std::env::args().skip(1).collect();
-    let scenes: [(&str, fn() -> (Engine, Score, f64)); 5] =
-        [("01-layers", layers), ("02-tunings", tunings), ("03-bass-lead", bass_lead), ("04-strings", strings), ("05-fx-tour", fx_tour)];
+    let scenes: [(&str, fn() -> (Engine, Score, f64)); 7] =
+        [("01-layers", layers), ("02-tunings", tunings), ("03-bass-lead", bass_lead), ("04-strings", strings), ("05-fx-tour", fx_tour),
+         ("06-fm-duck", fm_duck), ("07-fx-more", fx_more)];
     let out = engine_dir().join("out"); std::fs::create_dir_all(&out).unwrap();
     hs_dsp::math::denormals_off();
     for (name, make) in scenes {

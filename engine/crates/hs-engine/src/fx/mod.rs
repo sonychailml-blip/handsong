@@ -8,6 +8,11 @@ pub mod eq;
 pub mod comp;
 pub mod saturate;
 pub mod utility;
+pub mod flanger;
+pub mod phaser;
+pub mod tremolo;
+pub mod gate;
+pub mod limiter;
 
 #[derive(Clone, Copy, Debug)]
 pub struct ParamInfo { pub key: &'static str, pub unit: &'static str, pub min: f32, pub max: f32, pub def: f32 }
@@ -27,6 +32,10 @@ pub trait Effect: Send {
         }
     }
     fn set_defaults(&mut self) { for (i, p) in self.params().iter().enumerate() { self.set(i, p.def); } }
+    /// True when the effect can listen to a side-chain key (another bus) instead of its own input.
+    fn keyed(&self) -> bool { false }
+    /// Process with a key signal (same length); effects without a key input ignore it.
+    fn process_key(&mut self, l: &mut [f32], r: &mut [f32], _kl: &[f32], _kr: &[f32]) { self.process(l, r) }
 }
 
 /// Dry and wet gains for a mix 0..1: the dry stays full up to the middle, the wet reaches full at the middle.
@@ -42,6 +51,11 @@ pub fn make(kind: &str, sr: f32) -> Option<Box<dyn Effect>> {
         "compressor" => Box::new(comp::Compressor::new(sr)),
         "saturate" => Box::new(saturate::Saturate::new(sr)),
         "utility" => Box::new(utility::Utility::new()),
+        "flanger" => Box::new(flanger::Flanger::new(sr)),
+        "phaser" => Box::new(phaser::Phaser::new(sr)),
+        "tremolo" => Box::new(tremolo::Tremolo::new(sr)),
+        "gate" => Box::new(gate::Gate::new(sr)),
+        "limiter" => Box::new(limiter::Limiter::new(sr)),
         _ => return None,
     };
     e.set_defaults();
@@ -51,17 +65,26 @@ pub fn make(kind: &str, sr: f32) -> Option<Box<dyn Effect>> {
 /// An effect kind's parameter passport, without making the effect (for the UI side and for live edits).
 pub fn params_of(kind: &str) -> Option<&'static [ParamInfo]> {
     Some(match kind { "delay" => delay::P, "chorus" => chorus::P, "reverb" => reverb::P, "eq" => eq::P, "compressor" => comp::P,
-                      "saturate" => saturate::P, "utility" => utility::P, _ => return None })
+                      "saturate" => saturate::P, "utility" => utility::P,
+                      "flanger" => flanger::P, "phaser" => phaser::P, "tremolo" => tremolo::P, "gate" => gate::P, "limiter" => limiter::P, _ => return None })
 }
 
-pub const KINDS: &[&str] = &["delay", "chorus", "reverb", "eq", "compressor", "saturate", "utility"];
+pub const KINDS: &[&str] = &["delay", "chorus", "reverb", "eq", "compressor", "saturate", "utility", "flanger", "phaser", "tremolo", "gate", "limiter"];
+/// The kinds that take a side-chain key.
+pub const KEYED: &[&str] = &["compressor", "gate"];
 
-/// An ordered list of effects.
+/// An ordered list of effects; `keys[i]` = the bus whose signal keys effect i (a side-chain), if any.
 #[derive(Default)]
-pub struct Chain { pub fx: Vec<Box<dyn Effect>> }
+pub struct Chain { pub fx: Vec<Box<dyn Effect>>, pub keys: Vec<Option<u16>> }
 
 impl Chain {
     pub fn process(&mut self, l: &mut [f32], r: &mut [f32]) { for e in self.fx.iter_mut() { e.process(l, r); } }
+    /// With side-chain keys: `key(bus)` hands the key bus's signal (already processed this sub-block).
+    pub fn process_keyed<'a>(&mut self, l: &mut [f32], r: &mut [f32], key: impl Fn(u16) -> Option<(&'a [f32], &'a [f32])>) {
+        for (i, e) in self.fx.iter_mut().enumerate() {
+            match self.keys.get(i).copied().flatten().and_then(&key) { Some((kl, kr)) => e.process_key(l, r, kl, kr), None => e.process(l, r) }
+        }
+    }
     pub fn reset(&mut self) { for e in self.fx.iter_mut() { e.reset(); } }
     pub fn is_empty(&self) -> bool { self.fx.is_empty() }
 }

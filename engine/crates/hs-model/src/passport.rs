@@ -28,8 +28,8 @@ pub const ROUTES: &[&str] = &["f1", "f2", "both", "dry"];
 pub const MOD_SOURCES: &[&str] = &["env1", "env2", "env3", "env4", "lfo1", "lfo2", "lfo3", "velocity", "key", "random",
     "expr.x", "expr.y", "expr.z", "expr.pressure", "macro1", "macro2", "macro3", "macro4", "macro5", "macro6", "macro7", "macro8"];
 pub const MOD_DESTS: &[&str] = &["pitch", "osc*.pitch",
-    "osc1.pitch", "osc1.level", "osc1.width", "osc1.morph", "osc2.pitch", "osc2.level", "osc2.width", "osc2.morph",
-    "osc3.pitch", "osc3.level", "osc3.width", "osc3.morph", "osc4.pitch", "osc4.level", "osc4.width", "osc4.morph",
+    "osc1.pitch", "osc1.level", "osc1.width", "osc1.morph", "osc1.fm", "osc2.pitch", "osc2.level", "osc2.width", "osc2.morph", "osc2.fm",
+    "osc3.pitch", "osc3.level", "osc3.width", "osc3.morph", "osc3.fm", "osc4.pitch", "osc4.level", "osc4.width", "osc4.morph", "osc4.fm",
     "noise.level", "f1.cutoff", "f1.reso", "f1.drive", "f2.cutoff", "f2.reso", "f2.drive", "amp.level", "amp.pan",
     "lfo1.rate", "lfo2.rate", "lfo3.rate"];
 
@@ -39,7 +39,7 @@ pub const TIMBRE: &[Section] = &[
     Section { key: "osc", max: 4, fields: &[choice("shape", &["sine", "saw", "square", "triangle", "pulse"]), num("level", 0.0, 1.0, ""),
         int("octave", -3.0, 3.0), num("semi", -12.0, 12.0, "st"), num("cents", -100.0, 100.0, "ct"), num("width", 0.02, 0.98, ""),
         int("unison", 1.0, 16.0), num("detune", 0.0, 100.0, "ct"), num("spread", 0.0, 1.0, ""), num("phase_random", 0.0, 1.0, ""),
-        choice("route", ROUTES)] },
+        choice("route", ROUTES), log("ratio", 0.125, 16.0, "×"), int("fm_from", 0.0, 4.0), num("fm", 0.0, 12.0, "rad"), num("feedback", 0.0, 3.0, "rad")] },
     Section { key: "noise", max: 0, fields: &[choice("color", &["white", "pink"]), num("level", 0.0, 1.0, ""), choice("route", ROUTES)] },
     Section { key: "filters", max: 2, fields: &[choice("kind", &["ladder", "lp", "bp", "hp", "notch", "peak", "off"]),
         log("cutoff", 20.0, 20000.0, "Hz"), num("reso", 0.0, 1.05, ""), num("drive", 0.1, 8.0, "×"), num("keytrack", 0.0, 1.0, "")] },

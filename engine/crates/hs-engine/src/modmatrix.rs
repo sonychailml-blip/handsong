@@ -27,8 +27,8 @@ pub fn src_index(name: &str) -> Option<usize> {
 
 // destinations (units: pitch in semitones, cutoff and rate in octaves, the rest added to their 0..1 or linear value)
 pub const D_PITCH: usize = 0;                       // all oscillators
-pub const D_OSC: usize = 1;                         // per osc: pitch, level, width, morph
-pub const OSC_D: usize = 4;
+pub const D_OSC: usize = 1;                         // per osc: pitch, level, width, morph, fm (index, radians)
+pub const OSC_D: usize = 5;
 pub const D_NOISE: usize = D_OSC + MAX_OSC * OSC_D; // noise level
 pub const D_FILTER: usize = D_NOISE + 1;            // per filter: cutoff, reso, drive
 pub const F_D: usize = 3;
@@ -45,7 +45,7 @@ pub fn dst_index(name: &str) -> Option<usize> {
     let (head, field) = name.split_once('.')?;
     let idx = |p: &str, n: usize| head.strip_prefix(p).and_then(|d| d.parse::<usize>().ok()).filter(|&i| i >= 1 && i <= n).map(|i| i - 1);
     if let Some(i) = idx("osc", MAX_OSC) {
-        return Some(D_OSC + i * OSC_D + match field { "pitch" => 0, "level" => 1, "width" => 2, "morph" => 3, _ => return None });
+        return Some(D_OSC + i * OSC_D + match field { "pitch" => 0, "level" => 1, "width" => 2, "morph" => 3, "fm" => 4, _ => return None });
     }
     if let Some(i) = idx("f", N_FILTER) {
         return Some(D_FILTER + i * F_D + match field { "cutoff" => 0, "reso" => 1, "drive" => 2, _ => return None });

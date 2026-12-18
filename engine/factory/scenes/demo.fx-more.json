@@ -1,0 +1,140 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "demo.fx-more",
+ "name": {
+  "en": "Five more effects, dry then wet",
+  "ru": "Ещё пять эффектов: сухо, потом с эффектом"
+ },
+ "buses": [],
+ "slots": [
+  {
+   "id": "dry",
+   "timbre": "keys.soft",
+   "gain": 0.6
+  },
+  {
+   "id": "flanger",
+   "timbre": "keys.soft",
+   "gain": 0.3,
+   "chain": [
+    {
+     "kind": "flanger",
+     "set": {
+      "mix": 0.5,
+      "feedback": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "phaser",
+   "timbre": "keys.soft",
+   "gain": 0.3,
+   "chain": [
+    {
+     "kind": "phaser",
+     "set": {
+      "mix": 0.5,
+      "rate": 0.5,
+      "feedback": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tremolo",
+   "timbre": "keys.soft",
+   "gain": 0.6,
+   "chain": [
+    {
+     "kind": "tremolo",
+     "set": {
+      "rate": 6,
+      "depth": 0.8,
+      "shape": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "timbre": "keys.soft",
+   "gain": 0.6,
+   "chain": [
+    {
+     "kind": "gate",
+     "set": {
+      "threshold": -20,
+      "release": 30,
+      "hold": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "limiter",
+   "timbre": "keys.soft",
+   "gain": 0.6,
+   "chain": [
+    {
+     "kind": "limiter",
+     "set": {
+      "drive": 18,
+      "ceiling": -6
+     }
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "id": "dry",
+   "layers": [
+    {
+     "slot": "dry"
+    }
+   ]
+  },
+  {
+   "id": "flanger",
+   "layers": [
+    {
+     "slot": "flanger"
+    }
+   ]
+  },
+  {
+   "id": "phaser",
+   "layers": [
+    {
+     "slot": "phaser"
+    }
+   ]
+  },
+  {
+   "id": "tremolo",
+   "layers": [
+    {
+     "slot": "tremolo"
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "layers": [
+    {
+     "slot": "gate"
+    }
+   ]
+  },
+  {
+   "id": "limiter",
+   "layers": [
+    {
+     "slot": "limiter"
+    }
+   ]
+  }
+ ]
+}

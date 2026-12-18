@@ -37,6 +37,9 @@ pub struct Voice {
     fresh: bool,
     p_inc: [f64; MAX_OSC],
     p_lvl: [f32; MAX_OSC],
+    p_fm: [f32; MAX_OSC],
+    osig: [[f32; BLOCK]; MAX_OSC], // each modulator's unit waveform this sub-block
+    pm: [f32; BLOCK],
     p_noise: f32,
     p_g: [f32; N_FILTER],
     p_k: [f32; N_FILTER],
@@ -52,7 +55,7 @@ impl Voice {
             active: false, note_id: 0, age: 0, hz: 440.0, pitch: 0.0, vel: 1.0, rnd: 0.0, expr: [0.0; 4], layer_gain: 1.0, layer_pan: 0.0,
             oscs: Default::default(), noise: Noise::new(seed), svf: Default::default(), lad: Default::default(),
             env: [Adsr::new(); N_ENV], lfo: std::array::from_fn(|i| Lfo::new(hs_dsp::lfo::LfoShape::Sine, seed ^ (i as u64 + 1))),
-            lfo_t: 0.0, fresh: true, p_inc: [0.0; MAX_OSC], p_lvl: [0.0; MAX_OSC], p_noise: 0.0, p_g: [0.0; N_FILTER], p_k: [0.0; N_FILTER],
+            lfo_t: 0.0, fresh: true, p_inc: [0.0; MAX_OSC], p_lvl: [0.0; MAX_OSC], p_fm: [0.0; MAX_OSC], osig: [[0.0; BLOCK]; MAX_OSC], pm: [0.0; BLOCK], p_noise: 0.0, p_g: [0.0; N_FILTER], p_k: [0.0; N_FILTER],
             p_amp: 0.0, p_pan: (0.0, 0.0), b: [[0.0; BLOCK]; 8], ampenv: [0.0; BLOCK],
         }
     }
@@ -121,15 +124,17 @@ impl Voice {
         for b in self.b.iter_mut() { b[..n].iter_mut().for_each(|v| *v = 0.0); }
         let [f1l, f1r, f2l, f2r, dl, dr, bl, br] = &mut self.b;
         // oscillators
-        for (i, o) in p.osc.iter().enumerate() {
+        for &i in &p.order {
+            let o = &p.osc[i];
             let lvl = (o.level + d[D_OSC + i * OSC_D + 1]).max(0.0);
             let semis = o.semis + d[D_PITCH] as f64 + d[D_OSC + i * OSC_D] as f64;
-            let hz = 440.0 * (self.pitch + semis / 12.0).exp2();
+            let hz = 440.0 * (self.pitch + semis / 12.0).exp2() * o.ratio;
             let inc1 = (hz / sr as f64).min(0.5);
             let inc0 = if self.fresh { inc1 } else { self.p_inc[i] };
             let l0 = if self.fresh { lvl } else { self.p_lvl[i] };
             self.p_inc[i] = inc1; self.p_lvl[i] = lvl;
-            if lvl == 0.0 && l0 == 0.0 { continue; }
+            let fm_path = o.is_mod || o.fm_from.is_some() || o.fb > 0.0;
+            if lvl == 0.0 && l0 == 0.0 && !o.is_mod { continue; }
             let wt: &WaveTable = match o.table { TableKind::Sine => &tb.sine, TableKind::Saw => &tb.saw, TableKind::Square => &tb.square, TableKind::Triangle => &tb.triangle };
             let lv = wt.level_for(inc0.max(inc1) * sr as f64);
             let width = (o.width + d[D_OSC + i * OSC_D + 2]).clamp(0.02, 0.98);
@@ -138,7 +143,21 @@ impl Voice {
                 (Route::F1, _) => (&mut *f1l, &mut *f1r), (Route::F2, _) => (&mut *f2l, &mut *f2r),
                 (Route::Both, false) => (&mut *f1l, &mut *f1r), (Route::Both, true) => (&mut *bl, &mut *br), (Route::Dry, _) => (&mut *dl, &mut *dr),
             };
-            self.oscs[i].render(wt, o.wave, morph, width, lv, inc0, inc1, l0, lvl, &mut bl_[..n], &mut br_[..n]);
+            if !fm_path { self.oscs[i].render(wt, o.wave, morph, width, lv, inc0, inc1, l0, lvl, &mut bl_[..n], &mut br_[..n]); continue; }
+            // FM: the index (radians) ramps over the sub-block; the modulator's unit waveform → phase offset in cycles
+            let fm1 = (o.fm + d[D_OSC + i * OSC_D + 4]).max(0.0);
+            let fm0 = if self.fresh { fm1 } else { self.p_fm[i] };
+            self.p_fm[i] = fm1;
+            let pm = match o.fm_from {
+                Some(j) => {
+                    let (inv, k) = (1.0 / n as f32, 1.0 / std::f32::consts::TAU);
+                    for x in 0..n { self.pm[x] = (fm0 + (fm1 - fm0) * (x + 1) as f32 * inv) * k * self.osig[j][x]; }
+                    Some(&self.pm[..n])
+                }
+                None => None,
+            };
+            let sig = if o.is_mod { self.osig[i][..n].fill(0.0); Some(&mut self.osig[i][..n]) } else { None };
+            self.oscs[i].render_pm(wt, o.wave, morph, width, lv, inc0, inc1, l0, lvl, pm, o.fb / std::f32::consts::TAU, sig, &mut bl_[..n], &mut br_[..n]);
         }
         // noise (mono, both channels)
         let nl = (p.noise_level + d[D_NOISE]).max(0.0);

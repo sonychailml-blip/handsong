@@ -1,0 +1,8 @@
+{"format":"handsong/timbre-va","version":1,"id":"bell.fm","name":{"en":"FM bell","ru":"FM-колокол"},"tags":["bell","fm"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"poly","polyphony":12,"velocity":0.5},
+ "osc":[{"shape":"sine","level":0.6,"fm_from":2,"fm":1.0},{"shape":"sine","level":0,"ratio":3.5},
+        {"shape":"sine","level":0.25,"ratio":2.0,"cents":4,"fm_from":4,"fm":0.5},{"shape":"sine","level":0,"ratio":5.19}],
+ "filters":[{"kind":"off"}],
+ "amp":{"level":0.6},
+ "env":[{"a":1,"d":4500,"s":0.0,"r":2500,"curve":0.8},{"a":1,"d":2500,"s":0.0,"r":1500}],
+ "mods":[{"src":"env2","dst":"osc1.fm","depth":3.0},{"src":"env2","dst":"osc3.fm","depth":1.5}]}

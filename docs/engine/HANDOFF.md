@@ -55,8 +55,16 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   projects (list, open, new from a factory scene, save as; the last one reopens), layers, every timbre's settings, slots (choose,
   add, remove with their layers and macro targets, keep as mine → `timbres/u.<id>.json` in the Studio home `HS_HOME` /
   `%APPDATA%\Handsong Studio`). Self-test ×3 all OK (exact counts of programs and engines taken over; undo ×7 = the exact scene).
-- Next: the founder plays the window (timbres, layers, projects), Ableton; then E3 side-chain + latency compensation, E2 FM and voice
-  graphs, journal compaction, the window's design (only after the parts exist).
+- `ENGINE-7` (2026-12-18, «бери большие блоки»): FM and effects batch 2. (1) FM by phase: each of the 4 oscillators may be modulated
+  by another (`fm_from`, index `fm` rad, dst `oscN.fm`), feed back on itself (`feedback`), run at an exact `ratio`; render order
+  modulators first, a loop refused; `UnisonOsc::render_pm`. Test: sidebands = Bessel J0/J1/J2 within 0.1 dB (control: none without
+  FM); the old path untouched — demo WAVs 01–05 bit-identical. Timbres `keys.fm-tine`, `bell.fm`, `bass.fm` (≈0.9 % of a core per voice).
+  (2) Effects `flanger`, `phaser`, `tremolo` (auto-pan), `gate`, `limiter`; side-chain `key` (another bus) for compressor and gate on
+  bus/master chains — the key bus is built after its user, so it is processed first; a key against the bus order = a loop, refused.
+  Test: a keyed pad falls > 20 dB under the solo, not without the key. Demos `06-fm-duck`, `07-fx-more`. Window: «listens to» choice.
+  §10 scene 37.9 % native, 38.2 % WASM; CLAP 34/0/10, VST3 47/0; studio self-test all OK (side-chain block added).
+- Next: the founder hears 06/07 and the FM timbres; E3 rest (split nodes inside a chain, latency compensation when a module first
+  declares lookahead), wavetables from data, voice graphs, journal compaction, the window's design (after the parts exist).
 
 ## Known limits
 - Shared mode is 10 ms; exclusive is 3 ms but silences other programs. ASIO: the SDK is GPLv3 or Steinberg's free proprietary agreement

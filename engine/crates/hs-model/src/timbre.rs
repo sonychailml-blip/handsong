@@ -68,9 +68,15 @@ pub struct Osc {
     pub spread: f32,      // stereo width 0..1
     pub phase_random: f32,
     pub route: Route,
+    /// FM: an exact frequency ratio (×, after octave/semi/cents), the oscillator that modulates this one's phase
+    /// (1..4, 0 = none), the modulation index in radians, and self-feedback in radians.
+    pub ratio: f64,
+    pub fm_from: u32,
+    pub fm: f32,
+    pub feedback: f32,
 }
 impl Default for Osc {
-    fn default() -> Self { Osc { shape: Shape::Saw, level: 0.8, octave: 0, semi: 0.0, cents: 0.0, width: 0.5, unison: 1, detune: 0.0, spread: 0.0, phase_random: 1.0, route: Route::F1 } }
+    fn default() -> Self { Osc { shape: Shape::Saw, level: 0.8, octave: 0, semi: 0.0, cents: 0.0, width: 0.5, unison: 1, detune: 0.0, spread: 0.0, phase_random: 1.0, route: Route::F1, ratio: 1.0, fm_from: 0, fm: 0.0, feedback: 0.0 } }
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]

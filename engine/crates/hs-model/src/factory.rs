@@ -5,7 +5,10 @@ use crate::{Scene, Timbre};
 pub const TIMBRES: &[&str] = &[
     include_str!("../../../factory/timbres/air.breath.json"),
     include_str!("../../../factory/timbres/bass.acid.json"),
+    include_str!("../../../factory/timbres/bass.fm.json"),
     include_str!("../../../factory/timbres/bass.round.json"),
+    include_str!("../../../factory/timbres/bell.fm.json"),
+    include_str!("../../../factory/timbres/keys.fm-tine.json"),
     include_str!("../../../factory/timbres/keys.soft.json"),
     include_str!("../../../factory/timbres/lead.saw.json"),
     include_str!("../../../factory/timbres/pad.warm.json"),
@@ -14,6 +17,8 @@ pub const TIMBRES: &[&str] = &[
 ];
 pub const SCENES: &[&str] = &[
     include_str!("../../../factory/scenes/demo.bass-lead.json"),
+    include_str!("../../../factory/scenes/demo.fm-duck.json"),
+    include_str!("../../../factory/scenes/demo.fx-more.json"),
     include_str!("../../../factory/scenes/demo.fx-tour.json"),
     include_str!("../../../factory/scenes/demo.layers.json"),
     include_str!("../../../factory/scenes/demo.strings.json"),

@@ -1,0 +1,9 @@
+{"format":"handsong/timbre-va","version":1,"id":"keys.fm-tine","name":{"en":"FM tine piano","ru":"FM-пиано"},"tags":["keys","fm"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"poly","polyphony":16,"velocity":0.7},
+ "osc":[{"shape":"sine","level":0.7,"fm_from":2,"fm":0.4},{"shape":"sine","level":0,"ratio":1},
+        {"shape":"sine","level":0.18,"fm_from":4,"fm":0.0},{"shape":"sine","level":0,"ratio":14}],
+ "filters":[{"kind":"off"}],
+ "amp":{"level":0.75},
+ "env":[{"a":2,"d":2200,"s":0.0,"r":450,"curve":0.7},{"a":1,"d":900,"s":0.15,"r":300},{"a":0.5,"d":60,"s":0.0,"r":40}],
+ "mods":[{"src":"env2","dst":"osc1.fm","depth":2.2},{"src":"velocity","dst":"osc1.fm","depth":1.2},{"src":"env3","dst":"osc3.fm","depth":2.5},{"src":"macro1","dst":"osc1.fm","depth":2.0}],
+ "macros":[{"name":{"en":"Bark","ru":"Рычание"},"value":0.0}]}
