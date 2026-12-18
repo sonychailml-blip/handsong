@@ -46,8 +46,17 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   «+ effect» adds any of the 7 kinds, × removes, ↑ moves earlier (one undo step); each rebuilds the engine and hands it to the audio
   thread. Self-test: add ×2, move, undo ×3 — exactly 6 engines taken over by the audio thread (a counter, the exact proof), a note
   sounds in the newest; the parameter / macro / undo checks still OK.
-- Next: the founder hears/plays (demo bats, Ableton, the window: sliders, add/remove effects, undo, close and reopen); then layers
-  and timbres in the window, E3 side-chain + latency compensation, E2 FM and voice graphs, journal compaction.
+- `ENGINE-6` (2026-12-18, founder present: «поехали дальше сразу»): the sound built in the window. (1) `hs_model::passport`: every
+  timbre field with unit and range / choices (editors draw from it; the factory timbres lie inside; every record field has a control;
+  the engine's test checks the modulation names). (2) `scene::live_change` (replaces `live_edit`; `Built::live_edit` kept): timbre
+  settings → a new program per slot, swapped in place (`Engine::swap_program`, refused if the voice mode or count would change; sounding
+  notes take unison, envelope times, LFO shapes), then the scene macros sent again; slot / bus / master levels, sends and layers
+  (transpose, level, pan — sounding notes take level and pan) as events; all bit-identical to a rebuild, with controls. (3) The window:
+  projects (list, open, new from a factory scene, save as; the last one reopens), layers, every timbre's settings, slots (choose,
+  add, remove with their layers and macro targets, keep as mine → `timbres/u.<id>.json` in the Studio home `HS_HOME` /
+  `%APPDATA%\Handsong Studio`). Self-test ×3 all OK (exact counts of programs and engines taken over; undo ×7 = the exact scene).
+- Next: the founder plays the window (timbres, layers, projects), Ableton; then E3 side-chain + latency compensation, E2 FM and voice
+  graphs, journal compaction, the window's design (only after the parts exist).
 
 ## Known limits
 - Shared mode is 10 ms; exclusive is 3 ms but silences other programs. ASIO: the SDK is GPLv3 or Steinberg's free proprietary agreement

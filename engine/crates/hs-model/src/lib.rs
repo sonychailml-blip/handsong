@@ -4,6 +4,7 @@ pub mod timbre;
 pub mod scene;
 pub mod factory;
 pub mod project;
+pub mod passport;
 pub use timbre::*;
 pub use scene::*;
 

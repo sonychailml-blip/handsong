@@ -14,3 +14,12 @@ h2{font-size:1.1em;margin:.2em 0}h2 small,#projDir,#projMsg{font-size:.8em;opaci
 .fx{display:inline-block;vertical-align:top;margin:0 1.2em .4em 0}.fx b{font-weight:500;opacity:.7}
 button.small{padding:0 .45em;margin:0 .15em;font-size:.85em}
 select{font:inherit;font-size:.85em;background:#23253a;color:inherit;border:1px solid #556;border-radius:6px}
+h3{font-size:.95em;margin:.8em 0 .2em;opacity:.85}
+#bar{position:sticky;top:0;background:#14151f;padding:.4em 0;z-index:1;border-bottom:1px solid #334}
+input[type=text],input:not([type]){font:inherit;font-size:.85em;background:#23253a;color:inherit;border:1px solid #556;border-radius:6px;padding:.2em .4em}
+#projMsg{color:#f0a070;opacity:1}
+details{margin:.3em 0}summary{cursor:pointer;opacity:.8}
+.timbre{display:flex;flex-wrap:wrap;gap:.4em 1.2em}
+.timbre .sec{border-left:2px solid #334;padding-left:.5em}.timbre .sec b{font-weight:500;opacity:.75}
+.timbre .ctl{grid-template-columns:7em 10em 5em}
+.timbre .add{border:0;align-self:center}

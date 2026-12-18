@@ -2,11 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><title>Handsong Studio (test)</title><link rel="stylesheet" href="studio.css"></head>
 <body>
 <h1>Handsong Studio <small>test window</small></h1>
-<p>The new engine plays natively behind this page. One key sounds three timbres, each in its own octave. Keys A–K or the buttons.</p>
+<section id="bar">Project <select id="projects"></select>
+ <button id="undo">Undo</button><button id="redo">Redo</button><button id="save">Save</button>
+ · <input id="projName" placeholder="new name" size="14"> <button id="saveAs">Save as</button> or <button id="newBtn">New</button> from <select id="newFrom"></select>
+ <span id="projMsg"></span></section>
+<p>The new engine plays natively behind this page. One key sounds every layer. Keys A–K or the buttons.</p>
 <div id="keys"></div>
-<section id="proj"><h2>Sound <small id="projHow"></small></h2>
-<div><button id="undo">Undo</button><button id="redo">Redo</button><button id="save">Save</button> <span id="projMsg"></span></div>
-<div id="macros"></div><div id="chains"></div><p id="projDir"></p></section>
+<section><h2>Sound <small id="projHow"></small></h2>
+<h3>Macros</h3><div id="macros"></div>
+<h3>Layers</h3><div id="layers"></div>
+<h3>Timbres</h3><div id="timbres"></div>
+<h3>Effects</h3><div id="chains"></div><p id="projDir"></p></section>
 <section><button id="ping">Measure the window ↔ engine delay</button> <span id="pingOut"></span></section>
 <section><button id="cam">Camera test</button> <span id="camOut"></span><br><video id="video" autoplay muted playsinline></video></section>
 <p id="stat"></p>

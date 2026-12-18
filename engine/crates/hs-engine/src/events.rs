@@ -14,6 +14,12 @@ pub enum EventKind {
     Macro { timbre: u16, index: u8, value: f32 },
     /// An effect parameter (index into its passport), value in its unit, at its exact frame.
     FxParam { chain: ChainRef, fx: u8, param: u8, value: f32 },
+    /// A slot's level (linear), a bus's level (bus 0 = the master), one send of a bus.
+    SlotGain { slot: u16, gain: f32 },
+    BusGain { bus: u16, gain: f32 },
+    SendLevel { bus: u16, send: u8, level: f32 },
+    /// A layer of a set: its ratio (for the next notes), level and pan (also for the notes sounding now).
+    Layer { set: u16, layer: u8, ratio: f64, gain: f32, pan: f32 },
     AllNotesOff,
     Panic,
 }

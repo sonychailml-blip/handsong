@@ -38,7 +38,7 @@ struct Slot {
 pub struct Bus { pub chain: Chain, pub gain: f32, pub out: usize, pub sends: Vec<(usize, f32)>, l: [f32; BLOCK], r: [f32; BLOCK] }
 
 #[derive(Clone, Copy)]
-struct NoteRec { id: u64, n: u8, v: [(u16, u16, u64, f64); MAX_LAYERS] } // (slot, voice, voice tag, layer ratio)
+struct NoteRec { id: u64, set: u16, n: u8, v: [(u16, u16, u64, f64); MAX_LAYERS] } // (slot, voice, voice tag, layer ratio)
 
 pub struct Engine {
     pub sr: f32,
@@ -76,7 +76,7 @@ impl Engine {
     /// A timbre slot on bus `bus`. Returns its index.
     pub fn add_timbre(&mut self, t: &Timbre, bus: usize) -> Result<u16, String> {
         let prog = Program::compile(t)?;
-        let n = if prog.mode == VoiceMode::Poly { prog.polyphony + TAIL_VOICES } else { 1 };
+        let n = voices_for(&prog);
         let base = self.slots.len() as u64 * 1000;
         let voices = (0..n).map(|i| Voice::new(0x5eed ^ (base + i as u64))).collect();
         let macros = prog.macros;
@@ -84,10 +84,21 @@ impl Engine {
                                held: Vec::with_capacity(32), l: [0.0; BLOCK], r: [0.0; BLOCK], tail: 0 });
         Ok((self.slots.len() - 1) as u16)
     }
+    /// Swap a slot's program in place, real-time safe: `p` gets the old one back (free it elsewhere). Refused (false)
+    /// when the voice mode or the number of voices would change — that needs a rebuild. Sounding notes go on with the
+    /// new settings; the slot's macros start from the new program's values (scene macros are sent again after).
+    pub fn swap_program(&mut self, slot: u16, p: &mut Program) -> bool {
+        let sr = self.sr;
+        let Some(s) = self.slots.get_mut(slot as usize) else { return false };
+        if p.mode != s.prog.mode || voices_for(p) != s.voices.len() { return false; }
+        std::mem::swap(&mut s.prog, p); s.macros = s.prog.macros;
+        for v in s.voices.iter_mut().filter(|v| v.active) { v.update(&s.prog, sr); }
+        true
+    }
     /// Swap a slot's program (same voice mode keeps its voices; sounding notes go on with the new settings).
     pub fn replace_timbre(&mut self, slot: u16, t: &Timbre) -> Result<(), String> {
         let prog = Program::compile(t)?; let s = &mut self.slots[slot as usize];
-        let n = if prog.mode == VoiceMode::Poly { prog.polyphony + TAIL_VOICES } else { 1 };
+        let n = voices_for(&prog);
         if n != s.voices.len() { for v in s.voices.iter_mut() { v.active = false; } s.voices.resize_with(n, || Voice::new(0x5eed ^ slot as u64)); s.held.clear(); }
         s.macros = prog.macros; s.prog = prog; Ok(())
     }
@@ -182,6 +193,20 @@ impl Engine {
                     if let Some(p) = e.params().get(param as usize).copied() { e.set(param as usize, value.clamp(p.min, p.max)); }
                 }
             }
+            EventKind::SlotGain { slot, gain } => { if let Some(s) = self.slots.get_mut(slot as usize) { s.gain = gain; } }
+            EventKind::BusGain { bus, gain } => { if let Some(b) = self.buses.get_mut(bus as usize) { b.gain = gain; } }
+            EventKind::SendLevel { bus, send, level } => { if let Some(x) = self.buses.get_mut(bus as usize).and_then(|b| b.sends.get_mut(send as usize)) { x.1 = level; } }
+            EventKind::Layer { set, layer, ratio, gain, pan } => {
+                let Some(lp) = self.sets.get_mut(set as usize).and_then(|s| s.get_mut(layer as usize)) else { return };
+                lp.ratio = ratio; lp.gain = gain; lp.pan = pan.clamp(-1.0, 1.0); let (slot, pan) = (lp.slot, lp.pan);
+                // the notes sounding through this layer take the new level and pan at once (the ratio waits for the next note)
+                for rec in self.notes.iter_mut() {
+                    if rec.set != set || layer >= rec.n { continue; }
+                    let (s, v, tag, _) = rec.v[layer as usize];
+                    if s != slot { continue; }
+                    let vo = &mut self.slots[s as usize].voices[v as usize]; if vo.note_id == tag { vo.layer_gain = gain; vo.layer_pan = pan; }
+                }
+            }
             EventKind::AllNotesOff => { self.notes.clear(); for s in self.slots.iter_mut() { s.held.clear(); for v in s.voices.iter_mut() { v.release(); } } }
             EventKind::Panic => {
                 self.notes.clear();
@@ -194,7 +219,7 @@ impl Engine {
     fn note_on(&mut self, id: u64, set: u16, hz: f64, vel: f32) {
         if self.notes.iter().any(|n| n.id == id) { self.note_off(id); }
         if self.notes.len() >= MAX_NOTES || set as usize >= self.sets.len() { self.dropped += 1; return; }
-        let mut rec = NoteRec { id, n: 0, v: [(0, 0, 0, 1.0); MAX_LAYERS] };
+        let mut rec = NoteRec { id, set, n: 0, v: [(0, 0, 0, 1.0); MAX_LAYERS] };
         let nl = self.sets[set as usize].len();
         for li in 0..nl {
             let lp = self.sets[set as usize][li];
@@ -248,6 +273,9 @@ impl Engine {
         }
     }
 }
+
+/// Voices a slot keeps for a program: its polyphony plus spare voices for release tails, or one (mono, legato).
+fn voices_for(p: &Program) -> usize { if p.mode == VoiceMode::Poly { p.polyphony + TAIL_VOICES } else { 1 } }
 
 /// A free voice, else the quietest released one (taken over in place, phase kept: no click), else the oldest.
 fn pick_voice(vs: &[Voice]) -> usize {

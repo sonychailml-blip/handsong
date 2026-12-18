@@ -5,7 +5,7 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
 ## Crates
 - `crates/hs-dsp` — DSP kernels: band-limited wavetables, unison oscillators, ZDF filters (SVF, ladder), envelopes, LFOs and a rotor,
   noise, delay lines, the 2× half-band oversampler, FFT for tests.
-- `crates/hs-model` — the file formats (timbre `handsong/timbre-va` v1, scene `handsong/scene` v1, project `handsong/project` v1),
+- `crates/hs-model` — `passport.rs`: every field of a timbre with its unit and range or choices (editors draw from it); the file formats (timbre `handsong/timbre-va` v1, scene `handsong/scene` v1, project `handsong/project` v1),
   serde JSON; `factory.rs` compiles the factory records into programs that run without this folder (a test keeps it equal to
   `factory/`); `project.rs` — a project folder with its journal: every edit written at once, undo/redo across restarts.
 - `crates/hs-engine` — the runtime: compiled programs, voices (poly / mono / legato), timbre slots with chains, layer sets, buses with
@@ -16,8 +16,11 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
 - `crates/hs-wasm` — the engine as WebAssembly (SIMD128) for an AudioWorklet; `web/` holds its test page and the V8 bench.
 - `crates/hs-plugin` — the engine as a CLAP and VST3 instrument (one DLL, two entry points); 8 automatable macro parameters and
   the state (`handsong/plugin-state` v1: the scene with copies of its timbres + the macro values) in `shared.rs`.
-- `crates/hs-studio` — the desktop window (Tauri 2 + WebView2): our web UI in `ui/`, the engine native behind it; works on a project
-  (`%APPDATA%\Handsong Studio\projects\first`, or the folder in `HS_PROJECT`): macro and effect sliders, undo/redo, save.
+- `crates/hs-studio` — the desktop window (Tauri 2 + WebView2): our web UI in `ui/`, the engine native behind it. The Studio home
+  (`HS_HOME`, else `%APPDATA%\Handsong Studio`) holds `projects/<name>/`, the person's own timbres `timbres/u.<id>.json` and
+  `studio.json` (the last project; `HS_PROJECT` = open this folder instead). The window: projects (open, new from a factory scene,
+  save as), macros, layers, every timbre's settings (drawn from the timbre passport), timbre slots (choose, add, remove, keep as
+  mine), effect chains; undo/redo, save.
 - `factory/timbres/*.json` — factory timbre records; `factory/scenes/*.json` — factory scenes (`scene.three-octaves`: the plugin's
   and the window's; `scene.player`: the player's; `demo.*`: the renderer's — the scores stay in `render.rs`). File name = id.
 
@@ -33,8 +36,10 @@ A folder: `project.json` (the scene + `journal_at`, written atomically) and `jou
 `do` with the edit and its inverse, `undo`, `redo`). An edit is `set` / `unset` / `insert` / `remove` at a path in the scene — a segment
 names an object key, an array number or an array item's `id` (`/slots/pad/chain/0/set/mix`) — or a `group`. Opening = the snapshot +
 the lines after it, so nothing is lost in a crash; a cut-off last line is dropped with a note, a damaged line elsewhere is refused.
-Every edit is checked before it is written (the caller's check: «does it build?»). `Built::live_edit` turns an edit of an effect
-parameter or a scene macro into live events (bit-identical to rebuilding); anything else asks for a rebuild.
+Every edit is checked before it is written (the caller's check: «does it build?»). `scene::live_change` turns an edit into a live
+change when it only moves values — effect parameters, scene macros, slot / bus / master levels, sends, a layer's transpose, level and
+pan (events), or a timbre's settings (a new program per slot, swapped in place by `Engine::swap_program`, then the scene macros sent
+again) — each bit-identical to rebuilding; a timbre's voice mode or polyphony, ids and every other insert or remove ask for a rebuild.
 
 ## Building on the founder's laptop (Windows, MSVC since ENGINE-2)
 The Microsoft Build Tools 2022 (MSVC 14.44, Windows SDK 10.0.26100, CMake) work since ENGINE-2 (a broken VC++ 14.42 registration was
@@ -52,7 +57,7 @@ cargo run --release -p hs-play -- --demo [--exclusive]   # live; --scene ID|FILE
                                                          # --stall-test proves both counters count
 cargo build --release -p hs-wasm --target wasm32-unknown-unknown && node web/bench.mjs && node web/scene-check.mjs
 cargo build --release -p hs-plugin                       # then bundle (below) and validate
-cargo build --release -p hs-studio && HS_SELFTEST=1 target/release/hs-studio.exe
+cargo build --release -p hs-studio && HS_SELFTEST=1 HS_HOME=<an empty folder> target/release/hs-studio.exe
 ```
 
 Plugin bundles (from `target/release/hs_plugin.dll`): `target/plugins/HandsongEngine.clap` (a copy) and

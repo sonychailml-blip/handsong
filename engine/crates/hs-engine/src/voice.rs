@@ -57,6 +57,13 @@ impl Voice {
         }
     }
 
+    /// The program changed under a sounding note: take its unison, envelope times and LFO shapes (state kept).
+    pub fn update(&mut self, p: &Program, sr: f32) {
+        for (i, o) in p.osc.iter().enumerate() { self.oscs[i].setup(o.unison, o.detune, o.spread); }
+        for (e, ep) in self.env.iter_mut().zip(p.env.iter()) { e.set(ep, sr); }
+        for (l, lp) in self.lfo.iter_mut().zip(p.lfo.iter()) { l.set_shape(lp.shape); }
+    }
+
     /// Start a note. `keep_phase`: a stolen or legato voice keeps its oscillators running (no click).
     #[allow(clippy::too_many_arguments)]
     pub fn start(&mut self, p: &Program, sr: f32, note_id: u64, hz: f64, vel: f32, seed: u64, keep_phase: bool, retrigger: bool) {

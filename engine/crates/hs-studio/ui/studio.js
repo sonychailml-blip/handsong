@@ -1,78 +1,159 @@
-// The test window's page: on-screen keys, the project's sound (macros and every effect parameter, undo/redo — each
-// change is in the project's journal at once), the round-trip measure, a camera check. Talks to the engine only through
-// Tauri commands (inside this program; no network).
+// The Studio window's page: on-screen keys; the project (its name, new / open / save as); the sound — macros, layers,
+// every timbre with all its settings (from the timbre passport), the effect chains; undo/redo — each change is in the
+// project's journal at once. Talks to the engine only through Tauri commands (inside this program; no network).
 const inv = (c, a) => window.__TAURI__.core.invoke(c, a);
 const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const steps = [0, 2, 4, 5, 7, 9, 11, 12], keys = 'asdfghjk', held = new Map();
+const typing = () => ['INPUT', 'SELECT'].includes(document.activeElement?.tagName) && document.activeElement.type !== 'range';
 const on = k => { if (held.has(k)) return; const id = 1000 + k; held.set(k, id); $('keys').children[k].classList.add('on'); inv('note_on', { id, key: 60 + steps[k], vel: 0.8 }); };
 const off = k => { const id = held.get(k); if (id === undefined) return; held.delete(k); $('keys').children[k].classList.remove('on'); inv('note_off', { id }); };
-steps.forEach((_, k) => { const b = document.createElement('button'); b.textContent = keys[k].toUpperCase();
+steps.forEach((_, k) => { const b = el('button', { textContent: keys[k].toUpperCase() });
   b.onpointerdown = () => on(k); b.onpointerup = b.onpointerleave = () => off(k); $('keys').append(b); });
-addEventListener('keydown', e => { const k = keys.indexOf(e.key); if (k >= 0 && !e.repeat) on(k); });
+addEventListener('keydown', e => { if (typing() || e.ctrlKey) return; const k = keys.indexOf(e.key); if (k >= 0 && !e.repeat) on(k); });
 addEventListener('keyup', e => { const k = keys.indexOf(e.key); if (k >= 0) off(k); });
 const measure = async () => {
   const t = []; for (let i = 0; i < 500; i++) { const a = performance.now(); await inv('ping', { t: a }); t.push(performance.now() - a); }
   t.sort((a, b) => a - b); const q = p => t[Math.floor(p * (t.length - 1))].toFixed(2);
   return `round trip: median ${q(0.5)} ms · 95 % ${q(0.95)} ms · worst ${q(1)} ms`;
 };
-// the project: a slider is heard while it moves (preview) and written once when let go (edit)
+
+// ---- controls: a slider is heard while it moves (preview) and written once when let go (edit) ----
 const fmt = (v, unit) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)) + (unit ? ' ' + unit : '');
-const ctl = (name, min, max, value, unit, path) => {
-  const row = document.createElement('div'); row.className = 'ctl';
-  const lab = document.createElement('span'); lab.textContent = name;
-  const r = document.createElement('input'); r.type = 'range'; r.min = min; r.max = max; r.step = (max - min) / 400; r.value = value;
-  const out = document.createElement('span'); out.textContent = fmt(value, unit);
-  r.oninput = () => { out.textContent = fmt(+r.value, unit); inv('preview', { path, value: +r.value }).catch(() => {}); };
-  r.onchange = () => act(inv('edit', { path, value: +r.value }));
-  row.append(lab, r, out); return row;
+// a «log» control moves in ratios (from 0: a cube curve); the slider runs 0..1000
+const toPos = (v, k) => k.log ? (k.min > 0 ? Math.log(v / k.min) / Math.log(k.max / k.min) : Math.cbrt(Math.max(0, v - k.min) / (k.max - k.min))) * 1000 : v;
+const fromPos = (x, k) => { let v = k.log ? (k.min > 0 ? k.min * (k.max / k.min) ** (x / 1000) : k.min + (k.max - k.min) * (x / 1000) ** 3) : +x;
+  if (k.int) v = Math.round(v); return +v.toPrecision(5); };
+const num = (name, k, value, path) => {
+  const r = el('input', { type: 'range', min: k.log ? 0 : k.min, max: k.log ? 1000 : k.max, step: k.int ? 1 : k.log ? 1 : (k.max - k.min) / 400, value: toPos(value, k) });
+  const out = el('span', { textContent: fmt(value, k.unit) });
+  r.oninput = () => { const v = fromPos(r.value, k); out.textContent = fmt(v, k.unit); inv('preview', { path, value: v }).catch(() => {}); };
+  r.onchange = () => act(inv('edit', { path, value: fromPos(r.value, k) }));
+  return el('div', { className: 'ctl' }, el('span', { textContent: name }), r, out);
 };
-const draw = v => {
-  $('undo').disabled = !v.can_undo; $('redo').disabled = !v.can_redo;
-  $('projHow').textContent = v.how ? `· last change: ${v.how}` : '';
-  $('projDir').textContent = `project: ${v.dir}` + (v.notes.length ? ` — ${v.notes.join('; ')}` : '');
-  $('macros').replaceChildren(...v.macros.map(m => ctl(m.name, 0, 1, m.value, '', m.path)));
-  $('chains').replaceChildren(...v.chains.map(c => {
-    const d = document.createElement('div'); d.className = 'chain'; const h = document.createElement('h3'); h.textContent = c.label;
-    // add an effect at the end of this chain
-    const add = document.createElement('select'); add.append(new Option('+ effect', ''), ...v.kinds.map(k => new Option(k, k)));
-    add.onchange = () => { if (add.value) act(inv('change', { edit: { op: 'insert', path: c.base + '/chain', at: c.fx.length, value: { kind: add.value } } })); };
-    h.append(' ', add); d.append(h);
+const choice = (name, of, value, path) => {
+  const s = el('select', {}, ...of.map(o => new Option(o, o, false, o === value)));
+  s.onchange = () => act(inv('edit', { path, value: s.value }));
+  return el('div', { className: 'ctl' }, el('span', { textContent: name }), s, el('span'));
+};
+const bool = (name, value, path) => {
+  const c = el('input', { type: 'checkbox', checked: !!value }); c.onchange = () => act(inv('edit', { path, value: c.checked }));
+  return el('div', { className: 'ctl' }, el('span', { textContent: name }), c, el('span'));
+};
+const field = (f, value, path) => f.kind.type === 'num' ? num(f.key, f.kind, value ?? f.kind.min, path)
+  : f.kind.type === 'choice' ? choice(f.key, f.kind.of, value, path) : bool(f.key, value, path);
+const btn = (t, title, fn, cls = 'small') => { const x = el('button', { className: cls, textContent: t, title }); x.onclick = fn; return x; };
+const change = edit => act(inv('change', { edit }));
+
+// ---- one timbre, every setting, drawn from the passport ----
+const NEW = { osc: { shape: 'saw' }, filters: { kind: 'lp' }, env: {}, lfo: {}, mods: { src: 'lfo1', dst: 'f1.cutoff', depth: 0 }, macros: { value: 0 } };
+const TITLE = { voice: 'Voice', osc: 'Oscillator', noise: 'Noise', filters: 'Filter', amp: 'Amp', env: 'Envelope', lfo: 'LFO', mods: 'Modulation', macros: 'Macro' };
+const timbreEditor = (t, V) => {
+  const base = `/timbres/${t.id}`, box = el('div', { className: 'timbre' });
+  for (const sec of V.passport) {
+    const val = t[sec.key];
+    if (!sec.max) { box.append(el('div', { className: 'sec' }, el('b', { textContent: TITLE[sec.key] }),
+      ...sec.fields.map(f => field(f, val[f.key], `${base}/${sec.key}/${f.key}`)))); continue; }
+    val.forEach((item, i) => {
+      const h = el('b', { textContent: `${TITLE[sec.key]} ${i + 1}${sec.key === 'env' && i === 0 ? ' (volume)' : ''} ` },
+        btn('×', 'remove', () => change({ op: 'remove', path: `${base}/${sec.key}`, at: i })));
+      box.append(el('div', { className: 'sec' }, h, ...sec.fields.map(f => field(f, item[f.key], `${base}/${sec.key}/${i}/${f.key}`))));
+    });
+    if (val.length < sec.max) box.append(el('div', { className: 'sec add' },
+      btn(`+ ${TITLE[sec.key].toLowerCase()}`, 'add', () => change({ op: 'insert', path: `${base}/${sec.key}`, at: val.length, value: NEW[sec.key] }), '')));
+  }
+  box.append(el('div', { className: 'sec' }, el('b', { textContent: 'Filters' }), field(V.routing, t.routing, `${base}/routing`)));
+  return box;
+};
+
+// ---- the page from a view ----
+const open = new Set(); // timbre panels the person opened (kept across redraws)
+const draw = V => {
+  const S = V.scene;
+  $('undo').disabled = !V.can_undo; $('redo').disabled = !V.can_redo;
+  $('projHow').textContent = V.how ? `· last change: ${V.how}` : '';
+  $('projDir').textContent = `folder: ${V.dir}` + (V.notes.length ? ` — ${V.notes.join('; ')}` : '');
+  const ps = $('projects'); ps.replaceChildren(...V.projects.map(p => new Option(p, p, false, p === V.project)));
+  ps.onchange = () => act(inv('project_open', { name: ps.value }));
+  $('newFrom').replaceChildren(...V.scenes.map(s => new Option(s.name, s.id)));
+  $('macros').replaceChildren(...S.macros.map((m, i) => num(m.name.en || `Macro ${i + 1}`, { min: 0, max: 1, unit: '' }, m.value, `/macros/${i}/value`)));
+  const libOpts = sel => [...V.library.filter(t => !t.mine).map(t => new Option(t.name, t.id, false, t.id === sel)),
+                          ...V.library.filter(t => t.mine).map(t => new Option('★ ' + t.name, t.id, false, t.id === sel))];
+  // layers: every set, each layer's timbre slot, transpose, level and pan
+  $('layers').replaceChildren(...S.sets.map(st => {
+    const d = el('div', { className: 'chain' }, el('h3', { textContent: `set «${st.id}» — one key sounds every layer` }));
+    st.layers.forEach((ly, i) => {
+      const p = `/sets/${st.id}/layers/${i}`;
+      const s = el('select', {}, ...S.slots.map(x => new Option(x.id, x.id, false, x.id === ly.slot)));
+      s.onchange = () => act(inv('edit', { path: p + '/slot', value: s.value }));
+      d.append(el('div', { className: 'fx' }, el('b', { textContent: `layer ${i + 1} ` }, s, btn('×', 'remove the layer', () => change({ op: 'remove', path: `/sets/${st.id}/layers`, at: i }))),
+        num('octave', { min: -3, max: 3, int: true, unit: '' }, ly.octave, p + '/octave'), num('semitones', { min: -12, max: 12, int: true, unit: 'st' }, ly.semi, p + '/semi'),
+        num('cents', { min: -100, max: 100, unit: 'ct' }, ly.cents, p + '/cents'), num('level', { min: 0, max: 1, unit: '' }, ly.level, p + '/level'),
+        num('pan', { min: -1, max: 1, unit: '' }, ly.pan, p + '/pan')));
+    });
+    if (st.layers.length < 8) { const a = el('select', {}, new Option('+ layer', ''), ...S.slots.map(x => new Option(x.id, x.id)));
+      a.onchange = () => { if (a.value) change({ op: 'insert', path: `/sets/${st.id}/layers`, at: st.layers.length, value: { slot: a.value } }); }; d.append(el('div', {}, a)); }
+    return d;
+  }));
+  // timbres: each slot's timbre (choose, keep as mine, remove), its level, and every setting of its sound
+  $('timbres').replaceChildren(...S.slots.map(sl => {
+    const t = S.timbres.find(x => x.id === sl.timbre);
+    const pick = el('select', {}, ...libOpts(sl.timbre)); pick.onchange = () => act(inv('slot_timbre', { slot: sl.id, timbre: pick.value }));
+    const nm = el('input', { placeholder: 'name', size: 12 });
+    const keep = btn('Keep as my timbre', 'save this sound under a name of your own', () => act(inv('timbre_save_as', { slot: sl.id, name: nm.value })), '');
+    const det = el('details', { open: open.has(sl.id) }, el('summary', { textContent: 'Sound settings' }), t ? timbreEditor(t, V) : el('p', { textContent: 'not carried' }));
+    det.ontoggle = () => det.open ? open.add(sl.id) : open.delete(sl.id);
+    return el('div', { className: 'chain' }, el('h3', {}, `«${sl.id}» `, pick, ' ', btn('×', 'remove this timbre and its layers', () => act(inv('slot_remove', { slot: sl.id })))),
+      num('level', { min: 0, max: 1.5, unit: '' }, sl.gain, `/slots/${sl.id}/gain`), el('div', {}, nm, keep), det);
+  }));
+  const add = el('select', {}, new Option('+ timbre', ''), ...libOpts(''));
+  add.onchange = () => { if (add.value) act(inv('slot_add', { timbre: add.value })); }; $('timbres').append(add);
+  // effect chains
+  $('chains').replaceChildren(...V.chains.map(c => {
+    const a = el('select', {}, new Option('+ effect', ''), ...V.kinds.map(k => new Option(k, k)));
+    a.onchange = () => { if (a.value) change({ op: 'insert', path: c.base + '/chain', at: c.fx.length, value: { kind: a.value } }); };
+    const d = el('div', { className: 'chain' }, el('h3', {}, c.label + ' ', a));
     c.fx.forEach((f, i) => {
-      const e = document.createElement('div'); e.className = 'fx'; const b = document.createElement('b'); b.textContent = f.kind + ' ';
-      const btn = (t, title, fn) => { const x = document.createElement('button'); x.className = 'small'; x.textContent = t; x.title = title; x.onclick = fn; return x; };
+      const b = el('b', { textContent: f.kind + ' ' });
       if (i > 0) b.append(btn('↑', 'earlier in the chain', () => act(inv('move_fx', { base: c.base, from: i, to: i - 1 }))));
-      b.append(btn('×', 'remove', () => act(inv('change', { edit: { op: 'remove', path: c.base + '/chain', at: i } }))));
-      e.append(b, ...f.params.map(p => ctl(p.key, p.min, p.max, p.value, p.unit, p.path))); d.append(e);
+      b.append(btn('×', 'remove', () => change({ op: 'remove', path: c.base + '/chain', at: i })));
+      d.append(el('div', { className: 'fx' }, b, ...f.params.map(p => num(p.key, p, p.value, p.path))));
     });
     return d;
   }));
-  return v;
+  return V;
 };
-const act = p => p.then(draw).then(() => { $('projMsg').textContent = ''; }).catch(e => { $('projMsg').textContent = String(e); });
-$('undo').onclick = () => act(inv('undo')); $('redo').onclick = () => act(inv('redo')); $('save').onclick = () => act(inv('save'));
-addEventListener('keydown', e => { if (e.ctrlKey && e.key === 'z') { e.preventDefault(); $('undo').click(); } if (e.ctrlKey && (e.key === 'y' || e.key === 'Z')) { e.preventDefault(); $('redo').click(); } });
+const act = p => p.then(draw).then(v => { $('projMsg').textContent = ''; return v; }).catch(e => { $('projMsg').textContent = String(e); throw e; });
+const quiet = p => act(p).catch(() => {});
+$('undo').onclick = () => quiet(inv('undo')); $('redo').onclick = () => quiet(inv('redo')); $('save').onclick = () => quiet(inv('save'));
+$('newBtn').onclick = () => quiet(inv('project_new', { name: $('projName').value, scene: $('newFrom').value }));
+$('saveAs').onclick = () => quiet(inv('project_save_as', { name: $('projName').value }));
+addEventListener('keydown', e => { if (typing()) return; if (e.ctrlKey && e.key === 'z') { e.preventDefault(); $('undo').click(); } if (e.ctrlKey && (e.key === 'y' || e.key === 'Z')) { e.preventDefault(); $('redo').click(); } });
+addEventListener('unhandledrejection', e => e.preventDefault()); // errors are shown beside the buttons
 inv('project').then(draw);
 $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
-// self-test: measure, play a muted chord, read the engine's numbers, report and close
+
+// ---- self-test (HS_SELFTEST=1): measure, play muted, edit, read back, report and close ----
 (async () => {
   if (!(await inv('selftest'))) return;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
   const ping = await measure();
   [0, 4, 7].forEach((st, i) => inv('note_on', { id: 9000 + i, key: 60 + st, vel: 0.8 }));
-  await new Promise(r => setTimeout(r, 1500)); const s = await inv('stats');
+  await wait(1500); const s = await inv('stats');
   [0, 1, 2].forEach(i => inv('note_off', { id: 9000 + i }));
-  // the project: a parameter edit (live), a macro edit (live), undo both, redo one — read back each time
   let jr = 'journal: ';
   try {
+    // a parameter edit (live), a macro edit (live), undo both, redo one — read back each time
     const v0 = await inv('project'); const p0 = v0.chains[0].fx[0].params.find(p => p.key === 'mix');
-    const a = await inv('edit', { path: p0.path, value: 0.123 }); const m = await inv('edit', { path: v0.macros[1].path, value: 0.9 });
+    const a = await inv('edit', { path: p0.path, value: 0.123 }); const m = await inv('edit', { path: '/macros/1/value', value: 0.9 });
     const got = a.chains[0].fx[0].params.find(p => p.key === 'mix').value;
     const u1 = await inv('undo'); const u2 = await inv('undo'); const r1 = await inv('redo');
     const back = u2.chains[0].fx[0].params.find(p => p.key === 'mix').value, again = r1.chains[0].fx[0].params.find(p => p.key === 'mix').value;
-    const ok = Math.abs(got - 0.123) < 1e-6 && a.how === 'live' && m.how === 'live' && Math.abs(back - p0.value) < 1e-6 && Math.abs(again - 0.123) < 1e-6 && u1.macros[1].value === v0.macros[1].value;
+    const ok = Math.abs(got - 0.123) < 1e-6 && a.how === 'live' && m.how === 'live' && Math.abs(back - p0.value) < 1e-6 && Math.abs(again - 0.123) < 1e-6 && u1.scene.macros[1].value === v0.scene.macros[1].value;
     jr += ok ? `edit live, macro live, undo ×2 back to ${back}, redo → ${again}: OK` : `MISMATCH (${got}, ${a.how}, ${m.how}, ${back}, ${again})`;
     await inv('undo');
     // structure: add an effect (a rebuild), move it, undo both — the chain is back as it was
-    const keys = v0.chains.find(c => c.base === '/slots/keys'), n0 = keys.fx.length, w0 = (await inv('stats')).swaps;
+    const keysC = v0.chains.find(c => c.base === '/slots/keys'), n0 = keysC.fx.length, w0 = (await inv('stats')).swaps;
     const s1 = await inv('change', { edit: { op: 'insert', path: '/slots/keys/chain', at: n0, value: { kind: 'eq' } } });
     const s2 = await inv('change', { edit: { op: 'insert', path: '/slots/keys/chain', at: n0 + 1, value: { kind: 'utility' } } });
     const s3 = await inv('move_fx', { base: '/slots/keys', from: n0 + 1, to: n0 });
@@ -80,11 +161,46 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
     const t1 = await inv('undo'); await inv('undo'); const t3 = await inv('undo');
     const n3 = t3.chains.find(c => c.base === '/slots/keys').fx.length;
     const sok = s1.how === 'rebuilt' && s2.how === 'rebuilt' && s3.how === 'rebuilt' && order.endsWith('utility,eq') && t1.chains.find(c => c.base === '/slots/keys').fx.map(f => f.kind).join(',').endsWith('eq,utility') && n3 === n0;
-    // the rebuilt engine is the one playing: a note sounds in it (3 voices)
-    inv('note_on', { id: 9100, key: 64, vel: 0.8 }); await new Promise(r => setTimeout(r, 400)); const st = await inv('stats'); inv('note_off', { id: 9100 });
+    inv('note_on', { id: 9100, key: 64, vel: 0.8 }); await wait(400); const st = await inv('stats'); inv('note_off', { id: 9100 });
     const swaps = st.swaps - w0; // six rebuilds = six engines taken over by the audio thread (the exact proof)
     jr += sok && st.voices === 3 && swaps === 6 ? `; structure: add ×2, move, undo ×3 — ${swaps} engines taken over, a note in the newest: ${st.voices} voices: OK` : `; structure MISMATCH (${s1.how} ${order} ${n3}/${n0}, voices ${st.voices}, swaps ${swaps})`;
-  } catch (e) { jr += 'ERROR ' + e; }
+    await wait(1500);
+
+    // timbres and layers: every step read back; programs and engines taken over are counted exactly
+    const start = JSON.stringify((await inv('project')).scene); const c0 = await inv('stats');
+    const tid = (await inv('project')).scene.slots.find(x => x.id === 'pad').timbre;
+    const e1 = await inv('edit', { path: `/timbres/${tid}/filters/0/cutoff`, value: 1500 });
+    const e2 = await inv('change', { edit: { op: 'insert', path: `/timbres/${tid}/osc`, at: 2, value: { shape: 'sine', level: 0.3 } } });
+    await wait(200); const c1 = await inv('stats');
+    const e3 = await inv('edit', { path: `/timbres/${tid}/voice/polyphony`, value: 6 });
+    const e4 = await inv('edit', { path: '/sets/main/layers/1/level', value: 0.2 });
+    await wait(200); const c2 = await inv('stats');
+    const tok = e1.how === 'live' && e2.how === 'live' && c1.progs - c0.progs === 2 && c1.swaps === c0.swaps && e3.how === 'rebuilt' && e4.how === 'live' && c2.swaps - c1.swaps === 1
+      && e2.scene.timbres.find(x => x.id === tid).osc.length === 3 && Math.abs(e4.scene.sets[0].layers[1].level - 0.2) < 1e-6;
+    jr += tok ? `; timbre: cutoff live, + oscillator live (2 programs taken over, 0 engines), polyphony rebuilt (1 engine), layer level live: OK`
+              : `; timbre MISMATCH (${e1.how} ${e2.how} progs ${c1.progs - c0.progs} swaps ${c1.swaps - c0.swaps}/${c2.swaps - c1.swaps} ${e3.how} ${e4.how})`;
+    // a slot added (4 voices per note), removed (3), the pad kept as «My pad» (a new u. id, in the library)
+    const f1 = await inv('slot_add', { timbre: 'bass.round' }); const nid = f1.scene.slots[f1.scene.slots.length - 1].id;
+    inv('note_on', { id: 9200, key: 60, vel: 0.8 }); await wait(400); const vA = (await inv('stats')).voices; inv('note_off', { id: 9200 }); await wait(1500);
+    const f2 = await inv('slot_remove', { slot: nid });
+    inv('note_on', { id: 9201, key: 60, vel: 0.8 }); await wait(400); const vB = (await inv('stats')).voices; inv('note_off', { id: 9201 });
+    const f3 = await inv('timbre_save_as', { slot: 'pad', name: 'My pad' }); const mine = f3.scene.slots.find(x => x.id === 'pad').timbre;
+    const fok = vA === 4 && vB === 3 && !f2.scene.slots.some(x => x.id === nid) && mine.startsWith('u.') && f3.library.some(t => t.id === mine && t.name === 'My pad' && t.mine);
+    jr += fok ? `; slots: + bass → ${vA} voices, removed → ${vB}, kept as «My pad» (${mine.slice(0, 6)}…): OK` : `; slots MISMATCH (${vA} ${vB} ${mine})`;
+    // seven steps undone: the scene is exactly what it was
+    for (let i = 0; i < 7; i++) await inv('undo');
+    const same = JSON.stringify((await inv('project')).scene) === start;
+    jr += same ? '; undo ×7: the scene is exactly as before: OK' : '; undo ×7 MISMATCH';
+    // projects: save as, new from a factory scene, open the first again — each one's own scene
+    const first = (await inv('project')).project;
+    const g1 = await inv('project_save_as', { name: 'second' }); const g2 = await inv('project_new', { name: 'third', scene: 'demo.layers' });
+    const g3 = await inv('project_open', { name: first });
+    let bad = ''; try { await inv('project_new', { name: '..\\evil', scene: 'demo.layers' }); bad = 'accepted'; } catch (e) { bad = 'refused'; }
+    const pok = g1.project === 'second' && JSON.stringify(g1.scene) === start && g2.project === 'third' && g2.scene.id === 'demo.layers'
+      && g3.project === first && JSON.stringify(g3.scene) === start && g3.projects.includes('second') && g3.projects.includes('third') && bad === 'refused';
+    jr += pok ? `; projects: save as «second», new «third» (demo.layers), open «${first}» again — each its own scene; a bad name refused: OK`
+              : `; projects MISMATCH (${g1.project} ${g2.project} ${g2.scene.id} ${g3.project} ${bad})`;
+  } catch (e) { jr += 'ERROR ' + e + ' at ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
   inv('report', { text: `[studio selftest] ${ping}; chord: ${s.voices} voices sounding (expect 9 = 3 notes × 3 timbres), engine ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %; ${jr}; WebView ${navigator.userAgent.match(/Edg\/[\d.]+/)?.[0] || '?'}` });
 })();
 $('cam').onclick = async () => {
