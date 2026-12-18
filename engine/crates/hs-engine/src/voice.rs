@@ -1,11 +1,14 @@
 //! One sounding note of a «va» timbre: up to four unison oscillators and noise → two filters (serial or parallel)
 //! → amp. Control values are computed once per sub-block and ramped per sample, so nothing steps or clicks.
+//! Quality «high»: the oscillators run at twice the rate into their own buffers, then each buffer comes down through
+//! a half-band (FM sidebands past Nyquist are filtered instead of folding back); filters and amp stay at the base rate.
 use crate::modmatrix::*;
 use crate::program::{Program, TableKind};
 use crate::tables::Tables;
 use crate::BLOCK;
 use hs_dsp::env::Adsr;
 use hs_dsp::filter::{g_of, ladder_k, svf_k, Ladder, Svf, SvfMode};
+use hs_dsp::halfband::Os2;
 use hs_dsp::lfo::Lfo;
 use hs_dsp::math::pan_gains;
 use hs_dsp::noise::{Noise, Rng};
@@ -14,6 +17,14 @@ use hs_dsp::wavetable::WaveTable;
 use hs_model::{FilterKind, Route};
 
 const LOG2_C4_FROM_A4: f64 = -0.75; // middle C is 9 semitones below A4: the keytrack pivot
+
+/// Quality «high»: the oscillator buffers at twice the rate and a downsampler for each.
+#[derive(Clone)]
+struct Hq { b: [[f32; 2 * BLOCK]; 8], down: [Os2; 8] }
+
+/// The buffer pair an oscillator's route writes into: f1, f2, dry, both (L at the index, R after it).
+#[inline] fn route_ix(r: Route, parallel: bool) -> usize { match (r, parallel) { (Route::F1, _) | (Route::Both, false) => 0, (Route::F2, _) => 2, (Route::Dry, _) => 4, (Route::Both, true) => 6 } }
+#[inline] fn pair<const N: usize>(b: &mut [[f32; N]; 8], i: usize, n: usize) -> (&mut [f32], &mut [f32]) { let (a, c) = b.split_at_mut(i + 1); (&mut a[i][..n], &mut c[0][..n]) }
 
 #[derive(Clone)]
 pub struct Voice {
@@ -38,8 +49,9 @@ pub struct Voice {
     p_inc: [f64; MAX_OSC],
     p_lvl: [f32; MAX_OSC],
     p_fm: [f32; MAX_OSC],
-    osig: [[f32; BLOCK]; MAX_OSC], // each modulator's unit waveform this sub-block
-    pm: [f32; BLOCK],
+    osig: [[f32; 2 * BLOCK]; MAX_OSC], // each modulator's unit waveform this sub-block (twice as long at «high»)
+    pm: [f32; 2 * BLOCK],
+    hq: Option<Box<Hq>>,
     p_noise: f32,
     p_g: [f32; N_FILTER],
     p_k: [f32; N_FILTER],
@@ -50,12 +62,15 @@ pub struct Voice {
 }
 
 impl Voice {
-    pub fn new(seed: u64) -> Self {
+    pub fn new(seed: u64) -> Self { Self::new_for(seed, false) }
+    /// A voice for a program of quality «high» (`hq`) or normal; the high one carries its oversampling buffers.
+    pub fn new_for(seed: u64, hq: bool) -> Self {
         Voice {
+            hq: hq.then(|| Box::new(Hq { b: [[0.0; 2 * BLOCK]; 8], down: std::array::from_fn(|_| Os2::new()) })),
             active: false, note_id: 0, age: 0, hz: 440.0, pitch: 0.0, vel: 1.0, rnd: 0.0, expr: [0.0; 4], layer_gain: 1.0, layer_pan: 0.0,
             oscs: Default::default(), noise: Noise::new(seed), svf: Default::default(), lad: Default::default(),
             env: [Adsr::new(); N_ENV], lfo: std::array::from_fn(|i| Lfo::new(hs_dsp::lfo::LfoShape::Sine, seed ^ (i as u64 + 1))),
-            lfo_t: 0.0, fresh: true, p_inc: [0.0; MAX_OSC], p_lvl: [0.0; MAX_OSC], p_fm: [0.0; MAX_OSC], osig: [[0.0; BLOCK]; MAX_OSC], pm: [0.0; BLOCK], p_noise: 0.0, p_g: [0.0; N_FILTER], p_k: [0.0; N_FILTER],
+            lfo_t: 0.0, fresh: true, p_inc: [0.0; MAX_OSC], p_lvl: [0.0; MAX_OSC], p_fm: [0.0; MAX_OSC], osig: [[0.0; 2 * BLOCK]; MAX_OSC], pm: [0.0; 2 * BLOCK], p_noise: 0.0, p_g: [0.0; N_FILTER], p_k: [0.0; N_FILTER],
             p_amp: 0.0, p_pan: (0.0, 0.0), b: [[0.0; BLOCK]; 8], ampenv: [0.0; BLOCK],
         }
     }
@@ -86,6 +101,7 @@ impl Voice {
             self.fresh = true;
             for f in self.svf.iter_mut().flatten() { f.reset(); }
             for f in self.lad.iter_mut().flatten() { f.reset(); }
+            if let Some(h) = self.hq.as_mut() { for d in h.down.iter_mut() { *d = Os2::new(); } } // no tail of the last note
         }
     }
 
@@ -96,7 +112,7 @@ impl Voice {
     pub fn level(&self) -> f32 { self.env[0].level }
 
     /// Render and ADD `out_l.len()` (≤ BLOCK) samples. Returns false when the note has ended.
-    pub fn render(&mut self, p: &Program, tb: &Tables, sr: f32, macros: &[f32; N_MACRO], out_l: &mut [f32], out_r: &mut [f32]) -> bool {
+    pub fn render(&mut self, p: &Program, tb: &Tables, sr: f32, bpm: f32, macros: &[f32; N_MACRO], out_l: &mut [f32], out_r: &mut [f32]) -> bool {
         let n = out_l.len();
         if !self.active || n == 0 { return self.active; }
         // glide (one-pole in pitch)
@@ -118,12 +134,18 @@ impl Voice {
         src[S_MACRO..S_MACRO + N_MACRO].copy_from_slice(macros);
         let mut d = [0f32; N_DST];
         for &(s, t, depth) in &p.routes { d[t] += src[s] * depth; }
-        for l in 0..N_LFO { let r = p.lfo[l].rate as f64 * (d[D_LFO_RATE + l] as f64).exp2(); self.lfo[l].advance(r * n as f64 / sr as f64); }
+        for l in 0..N_LFO {
+            let base = if p.lfo[l].beats > 0.0 { bpm as f64 / 60.0 / p.lfo[l].beats } else { p.lfo[l].rate as f64 }; // synced: cycles per beat
+            let r = base * (d[D_LFO_RATE + l] as f64).exp2(); self.lfo[l].advance(r * n as f64 / sr as f64);
+        }
         self.lfo_t += n as f32 / sr;
 
         for b in self.b.iter_mut() { b[..n].iter_mut().for_each(|v| *v = 0.0); }
-        let [f1l, f1r, f2l, f2r, dl, dr, bl, br] = &mut self.b;
-        // oscillators
+        // oscillators (at «high»: twice the samples at half the increment, into the oversampled buffers)
+        let hq = p.hq && self.hq.is_some();
+        let (nn, rate) = if hq { (2 * n, 0.5) } else { (n, 1.0) };
+        let mut used = 0u8; // the routes this program writes (fixed by the program, so a downsampler never stops halfway)
+        if hq { for o in &p.osc { used |= 1 << route_ix(o.route, p.parallel); } for b in self.hq.as_mut().unwrap().b.iter_mut() { b[..nn].fill(0.0); } }
         for &i in &p.order {
             let o = &p.osc[i];
             let lvl = (o.level + d[D_OSC + i * OSC_D + 1]).max(0.0);
@@ -141,26 +163,31 @@ impl Voice {
             let width = (o.width + d[D_OSC + i * OSC_D + 2]).clamp(0.02, 0.98);
             // a wavetable set: the position 0..1 (+ modulation) across its frames; the classic tables have one frame
             let morph = if o.table == TableKind::Custom { (o.morph + d[D_OSC + i * OSC_D + 3]).clamp(0.0, 1.0) * (wt.frames() - 1) as f32 } else { d[D_OSC + i * OSC_D + 3] };
-            let (bl_, br_) = match (o.route, p.parallel) {
-                (Route::F1, _) => (&mut *f1l, &mut *f1r), (Route::F2, _) => (&mut *f2l, &mut *f2r),
-                (Route::Both, false) => (&mut *f1l, &mut *f1r), (Route::Both, true) => (&mut *bl, &mut *br), (Route::Dry, _) => (&mut *dl, &mut *dr),
-            };
-            if !fm_path { self.oscs[i].render(wt, o.wave, morph, width, lv, inc0, inc1, l0, lvl, &mut bl_[..n], &mut br_[..n]); continue; }
+            let ri = route_ix(o.route, p.parallel);
+            let (bl_, br_) = if hq { pair(&mut self.hq.as_mut().unwrap().b, ri, nn) } else { pair(&mut self.b, ri, n) };
+            let (ia, ib) = (inc0 * rate, inc1 * rate);
+            if !fm_path { self.oscs[i].render(wt, o.wave, morph, width, lv, ia, ib, l0, lvl, bl_, br_); continue; }
             // FM: the index (radians) ramps over the sub-block; the modulator's unit waveform → phase offset in cycles
             let fm1 = (o.fm + d[D_OSC + i * OSC_D + 4]).max(0.0);
             let fm0 = if self.fresh { fm1 } else { self.p_fm[i] };
             self.p_fm[i] = fm1;
             let pm = match o.fm_from {
                 Some(j) => {
-                    let (inv, k) = (1.0 / n as f32, 1.0 / std::f32::consts::TAU);
-                    for x in 0..n { self.pm[x] = (fm0 + (fm1 - fm0) * (x + 1) as f32 * inv) * k * self.osig[j][x]; }
-                    Some(&self.pm[..n])
+                    let (inv, k) = (1.0 / nn as f32, 1.0 / std::f32::consts::TAU);
+                    for x in 0..nn { self.pm[x] = (fm0 + (fm1 - fm0) * (x + 1) as f32 * inv) * k * self.osig[j][x]; }
+                    Some(&self.pm[..nn])
                 }
                 None => None,
             };
-            let sig = if o.is_mod { self.osig[i][..n].fill(0.0); Some(&mut self.osig[i][..n]) } else { None };
-            self.oscs[i].render_pm(wt, o.wave, morph, width, lv, inc0, inc1, l0, lvl, pm, o.fb / std::f32::consts::TAU, sig, &mut bl_[..n], &mut br_[..n]);
+            let sig = if o.is_mod { self.osig[i][..nn].fill(0.0); Some(&mut self.osig[i][..nn]) } else { None };
+            self.oscs[i].render_pm(wt, o.wave, morph, width, lv, ia, ib, l0, lvl, pm, o.fb / std::f32::consts::TAU, sig, bl_, br_);
         }
+        if hq { // each written buffer back to the base rate
+            let h = self.hq.as_mut().unwrap();
+            for k in 0..8 { if used & (1 << (k & !1)) == 0 { continue; }
+                for x in 0..n { self.b[k][x] += h.down[k].down([h.b[k][2 * x], h.b[k][2 * x + 1]]); } }
+        }
+        let [f1l, f1r, f2l, f2r, dl, dr, bl, br] = &mut self.b;
         // noise (mono, both channels)
         let nl = (p.noise_level + d[D_NOISE]).max(0.0);
         let n0 = if self.fresh { nl } else { self.p_noise };

@@ -1,0 +1,28 @@
+{
+ "format": "handsong/chain",
+ "version": 1,
+ "id": "chain.glue",
+ "name": {
+  "en": "Glue and safety",
+  "ru": "Склейка и защита"
+ },
+ "tags": [
+  "dynamics",
+  "master"
+ ],
+ "chain": [
+  {
+   "kind": "compressor",
+   "set": {
+    "threshold": -18,
+    "ratio": 2
+   }
+  },
+  {
+   "kind": "limiter",
+   "set": {
+    "ceiling": -1
+   }
+  }
+ ]
+}

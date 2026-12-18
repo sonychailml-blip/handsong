@@ -27,6 +27,7 @@ struct Live {
     tx: Mutex<mpsc::SyncSender<Msg>>, trash: Mutex<mpsc::Receiver<Old>>,
     load: Arc<AtomicU32>, voices: Arc<AtomicUsize>, sr: u32, frames: Arc<AtomicUsize>, swaps: Arc<AtomicU32>, progs: Arc<AtomicU32>,
     project: Mutex<Project>, map: Mutex<Map>, lib: Mutex<Vec<Timbre>>, home: PathBuf,
+    lat: AtomicUsize, // the current engine's delay in samples (oversampling)
 }
 
 // ---- the Studio home: projects/<name>/, timbres/<id>.json, studio.json (the last project) ----
@@ -50,6 +51,23 @@ fn read_lib(home: &Path) -> Vec<Timbre> {
         mine.sort_by(|a, b| a.name_in("en").cmp(b.name_in("en"))); v.extend(mine);
     }
     v
+}
+/// Chain presets: the factory's, then the person's own (`chains/u.<id>.json` in the Studio home), by name.
+fn read_chains(home: &Path) -> Vec<hs_model::ChainPreset> {
+    let mut v = hs_model::factory::chains();
+    if let Ok(rd) = std::fs::read_dir(home.join("chains")) {
+        let mut mine: Vec<hs_model::ChainPreset> = rd.filter_map(|e| e.ok()).filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+            .filter_map(|e| std::fs::read_to_string(e.path()).ok()).filter_map(|j| hs_model::ChainPreset::from_json(&j).ok()).collect();
+        mine.sort_by(|a, b| a.name_in("en").cmp(b.name_in("en"))); v.extend(mine);
+    }
+    v
+}
+/// A fresh permanent id for a person's own record: `u.` + 128 random bits.
+fn own_id() -> String {
+    use std::hash::{BuildHasher, Hasher};
+    // RandomState draws fresh random keys for each new state: two 64-bit draws make the id
+    let r = |k: u64| { let mut h = std::collections::hash_map::RandomState::new().build_hasher(); h.write_u64(k); h.finish() };
+    format!("u.{:016x}{:016x}", r(1), r(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0)))
 }
 fn checker(sr: f32, lib: Vec<Timbre>) -> impl Fn(&Scene) -> Result<(), String> { move |s: &Scene| build_scene(s, sr, &lib).map(|_| ()) }
 
@@ -111,6 +129,7 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
     let project = open_dir(&start_dir(&home), &lib, sr as f32).expect("could not open a project");
     if std::env::var_os("HS_PROJECT").is_none() { remember(&home, &project); }
     let built = build_scene(&project.scene, sr as f32, &lib).expect("the project's scene");
+    let lat = AtomicUsize::new(built.engine.latency());
     let map = built.map();
     let mut b = Box::new(built);
     // fixed-size channels: no allocation or freeing on the audio side
@@ -152,7 +171,7 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
         v2.store(b.engine.active_voices(), Ordering::Relaxed); f2.store(n, Ordering::Relaxed);
     }, |err| eprintln!("audio: {err}"), None).expect("could not open the output");
     stream.play().expect("could not start the output");
-    (Live { tx: Mutex::new(tx), trash: Mutex::new(trash_rx), load, voices, sr, frames, swaps, progs, project: Mutex::new(project), map: Mutex::new(map),
+    (Live { lat, tx: Mutex::new(tx), trash: Mutex::new(trash_rx), load, voices, sr, frames, swaps, progs, project: Mutex::new(project), map: Mutex::new(map),
             lib: Mutex::new(lib), home }, stream)
 }
 
@@ -177,7 +196,7 @@ impl Live {
     }
     fn rebuild(&self, s: &Scene) -> Result<(), String> {
         let b = build_scene(s, self.sr as f32, &self.lib())?;
-        *self.map.lock().unwrap() = b.map();
+        *self.map.lock().unwrap() = b.map(); self.lat.store(b.engine.latency(), Ordering::Relaxed);
         self.tx.lock().unwrap().try_send(Msg::Swap(Box::new(b))).map_err(|_| "the audio thread is busy — try again".to_string())
     }
     /// Write one edit to the project and sound it.
@@ -217,7 +236,7 @@ impl Live {
 #[derive(serde::Serialize)] struct Item { id: String, name: String, mine: bool }
 #[derive(serde::Serialize)] struct View {
     scene: Value, chains: Vec<ChainV>, kinds: &'static [&'static str], passport: &'static [hs_model::passport::Section], routing: hs_model::passport::Field, own: (usize, usize),
-    library: Vec<Item>, scenes: Vec<Item>, project: String, projects: Vec<String>,
+    library: Vec<Item>, scenes: Vec<Item>, chain_presets: Vec<Item>, divisions: &'static [&'static str], latency: usize, project: String, projects: Vec<String>,
     can_undo: bool, can_redo: bool, dir: String, notes: Vec<String>, how: String,
 }
 
@@ -244,7 +263,8 @@ impl Live {
             .filter(|e| e.path().join("project.json").exists()).map(|e| e.file_name().to_string_lossy().into_owned()).collect()).unwrap_or_default();
         projects.sort();
         View { scene: serde_json::to_value(s).unwrap(), chains, kinds: fx::KINDS, passport: hs_model::passport::TIMBRE, routing: hs_model::passport::ROUTING, own: (hs_model::passport::OWN_FRAMES, hs_model::passport::OWN_HARMONICS),
-               library, scenes, project: p.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), projects,
+               divisions: hs_model::passport::DIVISIONS, latency: self.lat.load(Ordering::Relaxed),
+               library, scenes, chain_presets: read_chains(&self.home).into_iter().map(|c| Item { mine: c.id.starts_with("u."), name: c.name_in("en").into(), id: c.id }).collect(), project: p.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), projects,
                can_undo: p.can_undo(), can_redo: p.can_redo(), dir: p.dir.display().to_string(), notes: p.notes.clone(), how: how.into() }
     }
 }
@@ -323,10 +343,7 @@ impl Live {
     let s = live.project.lock().unwrap().scene.clone();
     let sl = s.slots.iter().find(|x| x.id == slot).ok_or_else(|| format!("no slot «{slot}»"))?;
     let mut t = s.timbres.iter().find(|t| t.id == sl.timbre).cloned().ok_or("the slot's timbre is not carried")?;
-    use std::hash::{BuildHasher, Hasher};
-    // RandomState draws fresh random keys for each new state: two 64-bit draws make the id
-    let r = |k: u64| { let mut h = std::collections::hash_map::RandomState::new().build_hasher(); h.write_u64(k); h.finish() };
-    t.id = format!("u.{:016x}{:016x}", r(1), r(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0)));
+    t.id = own_id();
     t.name = [("en".to_string(), name.to_string()), ("ru".to_string(), name.to_string())].into(); t.author = "me".into(); t.licence = "own".into();
     let dir = live.home.join("timbres"); std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let file = dir.join(format!("{}.json", t.id)); let tmp = file.with_extension("tmp");
@@ -334,6 +351,24 @@ impl Live {
     *live.lib.lock().unwrap() = read_lib(&live.home);
     live.commit(Edit::Group { edits: vec![Edit::Insert { path: "/timbres".into(), at: s.timbres.len(), value: serde_json::to_value(&t).unwrap() },
                                           Edit::Set { path: format!("/slots/{slot}/timbre"), value: json!(t.id) }] })
+}
+
+// ---- chain presets: keep a chain (or a branch) as a preset; put a preset's effects into any chain ----
+
+#[tauri::command] fn chain_save_as(live: tauri::State<Live>, list: String, name: String) -> Result<View, String> {
+    let name = name.trim(); if name.is_empty() || name.chars().count() > 60 { return Err("a preset's name: 1..60 characters".into()); }
+    let mut v = serde_json::to_value(&live.project.lock().unwrap().scene).unwrap();
+    let recs: Vec<hs_model::FxRec> = serde_json::from_value(hs_model::project::target(&mut v, &list).map_err(|m| m.0)?.clone()).map_err(|e| format!("{list}: {e}"))?;
+    if recs.is_empty() { return Err("this chain holds no effect yet".into()); }
+    let c = hs_model::ChainPreset::of(&own_id(), [("en".to_string(), name.to_string()), ("ru".to_string(), name.to_string())].into(), &recs);
+    let dir = live.home.join("chains"); std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let file = dir.join(format!("{}.json", c.id)); let tmp = file.with_extension("tmp");
+    std::fs::write(&tmp, c.to_json()).and_then(|_| std::fs::rename(&tmp, &file)).map_err(|e| format!("could not write the preset: {e}"))?;
+    let p = live.project.lock().unwrap(); Ok(live.view(&p, "preset saved"))
+}
+#[tauri::command] fn chain_insert(live: tauri::State<Live>, list: String, at: usize, preset: String) -> Result<View, String> {
+    let c = read_chains(&live.home).into_iter().find(|c| c.id == preset).ok_or_else(|| format!("no chain preset «{preset}»"))?;
+    live.commit(Edit::Group { edits: c.chain.iter().enumerate().map(|(k, f)| Edit::Insert { path: list.clone(), at: at + k, value: serde_json::to_value(f).unwrap() }).collect() })
 }
 
 // ---- projects: new (from a factory scene), open, save as ----
@@ -361,7 +396,7 @@ fn main() {
     let (live, stream) = start_audio(std::env::var("HS_SELFTEST").is_ok());
     tauri::Builder::default().manage(live)
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
-                                                 slot_timbre, slot_add, slot_remove, timbre_save_as, project_new, project_open, project_save_as])
+                                                 slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

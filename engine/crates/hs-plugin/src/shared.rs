@@ -22,6 +22,7 @@ pub struct Shared {
     defaults: Mutex<[f32; N_PARAMS]>,
     pending: Mutex<Option<Built>>,
     trash: Mutex<Vec<Built>>,
+    latency: AtomicU32, // the last built engine's delay (samples), for the host's compensation
 }
 
 /// The audio thread's own part (also touched by activate/deactivate, which never overlap with processing).
@@ -35,7 +36,7 @@ impl Shared {
         let scene = hs_model::factory::scene(DEFAULT_SCENE).expect("factory scene").self_contained(&lib).expect("factory timbres");
         let d = values_of(&scene);
         Shared { scene: Mutex::new(scene), values: d.map(|v| AtomicU32::new(v.to_bits())), defaults: Mutex::new(d),
-                 pending: Mutex::new(None), trash: Mutex::new(Vec::with_capacity(4)) }
+                 pending: Mutex::new(None), trash: Mutex::new(Vec::with_capacity(4)), latency: AtomicU32::new(0) }
     }
     pub fn value(&self, i: usize) -> f32 { self.values.get(i).map(|v| f32::from_bits(v.load(Ordering::Relaxed))).unwrap_or(0.0) }
     pub fn set_value(&self, i: usize, v: f32) { if let Some(a) = self.values.get(i) { a.store(v.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed); } }
@@ -49,8 +50,11 @@ impl Shared {
         let mut ev = Vec::with_capacity(256);
         for (i, v) in values.iter().enumerate() { b.macro_events(i, *v, 0, &mut ev); }
         b.engine.process(&ev, &mut [], &mut []);
+        self.latency.store(b.engine.latency() as u32, Ordering::Relaxed);
         Ok(b)
     }
+    /// The engine's delay in samples (oversampling, look-ahead), for the host to compensate.
+    pub fn latency(&self) -> u32 { self.latency.load(Ordering::Relaxed) }
     /// The engine for this rate, with the current parameter values (main thread).
     pub fn build(&self, sr: f32) -> Result<Built, String> {
         let v: [f32; N_PARAMS] = std::array::from_fn(|i| self.value(i));
@@ -90,6 +94,13 @@ impl Audio {
         if t.len() == t.capacity() { return; } // the main thread hasn't emptied it yet: next time
         let old = std::mem::replace(&mut self.built, p.take());
         if let Some(o) = old { t.push(o); }
+    }
+    /// The host's tempo this block (when it gives one): sent to the engine first when it differs (a fresh engine starts
+    /// at its scene's tempo, so it is checked every block).
+    pub fn host_tempo(&mut self, bpm: Option<f64>) {
+        let (Some(t), Some(b)) = (bpm, self.built.as_ref()) else { return };
+        let t = (t as f32).clamp(20.0, 400.0);
+        if t.is_finite() && b.engine.tempo() != t && self.ev.len() < self.ev.capacity() { self.ev.insert(0, Event::at(0, hs_engine::EventKind::Tempo { bpm: t })); }
     }
     /// A parameter change at `frame`: stored, and its targets moved (real-time safe).
     pub fn param(&mut self, sh: &Shared, i: usize, v: f32, frame: u32) {

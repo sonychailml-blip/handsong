@@ -39,7 +39,22 @@ pub trait Effect: Send {
     fn process_key(&mut self, l: &mut [f32], r: &mut [f32], _kl: &[f32], _kr: &[f32]) { self.process(l, r) }
     /// A split's branches (setup only); None for every other effect.
     fn branches(&mut self) -> Option<&mut Vec<Chain>> { None }
+    /// The delay this effect adds, in samples (a lookahead, an oversampler); the engine delays every parallel path
+    /// to match. Fixed between builds: a setting that changes it rebuilds (`REBUILDS`).
+    fn latency(&self) -> usize { 0 }
+    /// Called once after setup (a split aligns its branches here; allocates).
+    fn built(&mut self) {}
+    /// The tempo changed (beats per minute): synced settings follow. Real-time safe.
+    fn tempo(&mut self, _bpm: f32) {}
 }
+
+/// A note value's length in beats from a parameter's index into `passport::DIVISIONS` (0 = free: None).
+pub fn beats(index: f32) -> Option<f64> {
+    let i = index.round() as usize; hs_model::passport::DIVISION_BEATS.get(i).copied().filter(|b| *b > 0.0)
+}
+
+/// Settings that change an effect's latency or structure: an edit of one rebuilds instead of moving live.
+pub const REBUILDS: &[(&str, &str)] = &[("saturate", "quality")];
 
 /// Dry and wet gains for a mix 0..1: the dry stays full up to the middle, the wet reaches full at the middle.
 #[inline] pub fn dry_wet(mix: f32) -> (f32, f32) { ((2.0 * (1.0 - mix)).min(1.0), (2.0 * mix).min(1.0)) }
@@ -91,6 +106,9 @@ impl Chain {
     }
     pub fn reset(&mut self) { for e in self.fx.iter_mut() { e.reset(); } }
     pub fn is_empty(&self) -> bool { self.fx.is_empty() }
+    pub fn tempo(&mut self, bpm: f32) { for e in self.fx.iter_mut() { e.tempo(bpm); } }
+    /// The chain's delay: the sum of its effects'.
+    pub fn latency(&self) -> usize { self.fx.iter().map(|e| e.latency()).sum() }
 }
 
 #[cfg(test)]

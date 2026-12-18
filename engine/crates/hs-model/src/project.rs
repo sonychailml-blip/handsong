@@ -65,7 +65,8 @@ fn parent<'a>(root: &'a mut Value, path: &str) -> Result<(&'a mut Value, String)
     let mut v = root; for s in head { v = step(v, s, path)?; }
     Ok((v, last.to_string()))
 }
-fn target<'a>(root: &'a mut Value, path: &str) -> Result<&'a mut Value, ModelError> {
+/// The value at `path` (segments as in an edit: keys, numbers, item ids).
+pub fn target<'a>(root: &'a mut Value, path: &str) -> Result<&'a mut Value, ModelError> {
     let mut v = root; for s in split(path)? { v = step(v, s, path)?; } Ok(v)
 }
 

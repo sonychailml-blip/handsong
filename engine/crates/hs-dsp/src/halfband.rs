@@ -57,6 +57,40 @@ impl Os2 {
 
 impl Default for Os2 { fn default() -> Self { Self::new() } }
 
+/// A newest-first window of the last `k` values over a doubled ring (allocated once).
+#[derive(Clone)]
+struct WinN { h: Vec<f32>, p: usize, k: usize }
+impl WinN {
+    fn new(k: usize) -> Self { WinN { h: vec![0.0; 2 * k], p: 0, k } }
+    #[inline] fn push(&mut self, x: f32) { self.p = if self.p == 0 { self.k - 1 } else { self.p - 1 }; self.h[self.p] = x; self.h[self.p + self.k] = x; }
+    #[inline] fn s(&self) -> &[f32] { &self.h[self.p..self.p + self.k] }
+    #[inline] fn back(&self, i: usize) -> f32 { self.h[self.p + i] }
+}
+#[inline] fn dot_n(a: &[f32], b: &[f32]) -> f32 {
+    let mut acc = [0f32; 8];
+    for (x, y) in a.chunks_exact(8).zip(b.chunks_exact(8)) { for j in 0..8 { acc[j] += x[j] * y[j]; } }
+    acc.iter().sum()
+}
+
+/// The steep 2× pair: 127 taps (64 non-zero + the centre), so the transition band is half as wide as `Os2`'s
+/// (flat to ≈ 21.8 kHz at 48 kHz, > 90 dB down from ≈ 26 kHz). Latency 63 base samples. For high-quality modes.
+#[derive(Clone)]
+pub struct OsLong { c: Vec<f32>, centre: f32, up: WinN, de: WinN, dodd: WinN }
+impl OsLong {
+    pub const LATENCY: usize = 63;
+    pub fn new() -> Self {
+        let h = design(127, 9.0);
+        OsLong { c: (0..64).map(|k| h[2 * k]).collect(), centre: h[63], up: WinN::new(64), de: WinN::new(64), dodd: WinN::new(64) }
+    }
+    #[inline] pub fn up(&mut self, x: f32) -> [f32; 2] { self.up.push(x * 2.0); [dot_n(self.up.s(), &self.c), self.centre * self.up.back(31)] }
+    #[inline] pub fn down(&mut self, x: [f32; 2]) -> f32 {
+        self.de.push(x[0]);
+        let y = dot_n(self.de.s(), &self.c) + self.centre * self.dodd.back(31);
+        self.dodd.push(x[1]); y
+    }
+}
+impl Default for OsLong { fn default() -> Self { Self::new() } }
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,6 +104,25 @@ mod tests {
         let bin = 96000.0 / (1 << 14) as f64; let k = (38000.0 / bin) as usize;
         let img = s[k - 8..k + 8].iter().cloned().fold(-400.0, f64::max);
         assert!(img < -90.0, "image {img:.1} dB");
+    }
+    #[test]
+    fn the_long_pair_is_steeper_and_transparent() {
+        // the image of a 20 kHz tone (at 48 − 20 = 28 kHz in the 96 kHz stream): below −85 dB with 127 taps
+        let img = |hz: f64| { let mut os = OsLong::new(); let n = 1 << 14; let mut y = Vec::with_capacity(2 * n);
+            for i in 0..n { let x = (std::f64::consts::TAU * hz * i as f64 / 48000.0).sin() as f32; y.extend_from_slice(&os.up(x)); }
+            let s = spectrum_db(&y[1000..1000 + (1 << 14)]); let bin = 96000.0 / (1 << 14) as f64; let k = ((48000.0 - hz) / bin) as usize;
+            s[k - 8..k + 8].iter().cloned().fold(-400.0, f64::max) };
+        assert!(img(20000.0) < -85.0, "image of 20 kHz {:.1} dB", img(20000.0));
+        let mut short = Os2::new(); let n = 1 << 14; let mut y = Vec::with_capacity(2 * n);
+        for i in 0..n { let x = (std::f64::consts::TAU * 20000.0 * i as f64 / 48000.0).sin() as f32; y.extend_from_slice(&short.up(x)); }
+        let s = spectrum_db(&y[1000..1000 + (1 << 14)]); let k = (28000.0 / (96000.0 / (1 << 14) as f64)) as usize;
+        let short_img = s[k - 8..k + 8].iter().cloned().fold(-400.0, f64::max);
+        assert!(short_img > img(20000.0) + 30.0, "the control: the 63-tap pair leaks there ({short_img:.1} dB)");
+        let mut os = OsLong::new(); let n = 4000; let mut out = vec![0f32; n];
+        let x: Vec<f32> = (0..n).map(|i| (std::f64::consts::TAU * 3000.0 * i as f64 / 48000.0).sin() as f32).collect();
+        for i in 0..n { let u = os.up(x[i]); out[i] = os.down(u); }
+        let mut err = 0f32; for i in 500..n { err = err.max((out[i] - x[i - OsLong::LATENCY]).abs()); }
+        assert!(err < 1e-3, "round trip error {err}");
     }
     #[test]
     fn round_trip_is_transparent_in_band() {

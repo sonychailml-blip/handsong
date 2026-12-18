@@ -21,9 +21,10 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
   (`HS_HOME`, else `%APPDATA%\Handsong Studio`) holds `projects/<name>/`, the person's own timbres `timbres/u.<id>.json` and
   `studio.json` (the last project; `HS_PROJECT` = open this folder instead). The window: projects (open, new from a factory scene,
   save as), macros, layers, every timbre's settings (drawn from the timbre passport), timbre slots (choose, add, remove, keep as
-  mine), effect chains; undo/redo, save.
+  mine), effect chains (+ a chain preset, keep a chain as mine: `chains/u.<id>.json`), tempo; undo/redo, save.
 - `factory/timbres/*.json` — factory timbre records; `factory/scenes/*.json` — factory scenes (`scene.three-octaves`: the plugin's
-  and the window's; `scene.player`: the player's; `demo.*`: the renderer's — the scores stay in `render.rs`). File name = id.
+  and the window's; `scene.player`: the player's; `demo.*`: the renderer's — the scores stay in `render.rs`); `factory/chains/*.json`
+  — chain presets (`handsong/chain` v1: id, name, tags, `chain`; no side-chain key anywhere inside, refused). File name = id.
 
 ## A scene (`handsong/scene` v1)
 `buses` (id, `out` = "master" or a bus, `gain`, `chain`, `sends` [{to, level}]; built in the listed order wherever it allows, a loop
@@ -34,7 +35,18 @@ in their units, only those that differ from the defaults; a compressor or gate o
 (another bus it listens to: ducking) — that bus is processed first, so a key against the bus order is refused as a loop. A `split`
 holds `branches` (up to 8, each a chain; an empty branch = the clean signal), sums them and scales the sum by `out` (dB): clean +
 driven, two delays side by side; splits nest two deep, a branch takes no side-chain key; a branch's parameter edit rebuilds, the
-split's own `out` is live. Edit a `demo.*` file and run `render` again: no rebuild.
+split's own `out` is live. `tempo` (bpm, default 120) drives every synced delay, tremolo and LFO. Edit a `demo.*` file and run
+`render` again: no rebuild.
+
+## Latency compensation, quality, tempo
+An effect may delay its signal (`saturate`: 31 samples at 2×, 79 at 4×; every other effect 0). The builder aligns every path that
+meets: a split delays its faster branches; each bus waits for its slowest input (slot chains, other buses, sends), so a clean path and
+a saturated one sum without a comb; the master's total is the engine's latency, reported to the host (CLAP `latency`, VST3
+`getLatencySamples`) and shown in the window. `saturate.quality` (0 = 2×, 1 = 4× with a steeper 127-tap outer stage) and a timbre's
+`voice.quality: "high"` (FM oscillators at twice the rate, then a half-band downsampler; `bell.fm`, `keys.fm-tine`) are set once:
+changing them rebuilds, and no macro may move them. Tempo: `delay.sync_l/sync_r`, `tremolo.sync` (0 = off, else a division
+1/32 … 1/1 incl. triplets and dotted) and a timbre LFO's `sync` follow the scene's `tempo`; a live tempo change is an event; the plugin
+takes the host's tempo (CLAP transport, VST3 process context) whenever the host sends one.
 
 ## FM in a timbre
 Each of the four oscillators may be phase-modulated by another (`fm_from` 1..4, index `fm` in radians, modulation destination

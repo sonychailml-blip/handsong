@@ -105,7 +105,7 @@ impl IAudioProcessorTrait for Processor {
     unsafe fn canProcessSampleSize(&self, size: i32) -> tresult {
         if size as SymbolicSampleSizes == SymbolicSampleSizes_::kSample32 { kResultOk } else { kResultFalse }
     }
-    unsafe fn getLatencySamples(&self) -> u32 { 0 }
+    unsafe fn getLatencySamples(&self) -> u32 { self.sh.latency() }
     unsafe fn setupProcessing(&self, setup: *mut ProcessSetup) -> tresult { self.s().sr = (*setup).sampleRate; kResultOk }
     unsafe fn setProcessing(&self, state: TBool) -> tresult { if state != 0 { hs_dsp::math::denormals_off(); } kResultOk }
     unsafe fn process(&self, data: *mut ProcessData) -> tresult {
@@ -143,6 +143,7 @@ impl IAudioProcessorTrait for Processor {
                 if s.au.ev.len() < s.au.ev.capacity() { s.au.ev.push(Event::at(t, k)); }
             }
         }
+        if !d.processContext.is_null() && (*d.processContext).state & (ProcessContext_::StatesAndFlags_::kTempoValid as u32) != 0 { s.au.host_tempo(Some((*d.processContext).tempo)); }
         let flush_only = |s: &mut Inner| { if let Some(b) = s.au.built.as_mut() { b.engine.process(&s.au.ev, &mut [], &mut []); } }; // a parameter flush
         if d.numOutputs < 1 || d.outputs.is_null() || n == 0 { flush_only(s); return kResultOk; }
         let out = &mut *d.outputs;
@@ -158,7 +159,9 @@ impl IAudioProcessorTrait for Processor {
     unsafe fn getTailSamples(&self) -> u32 { kInfiniteTail }
 }
 
-impl IProcessContextRequirementsTrait for Processor { unsafe fn getProcessContextRequirements(&self) -> u32 { 0 } }
+impl IProcessContextRequirementsTrait for Processor {
+    unsafe fn getProcessContextRequirements(&self) -> u32 { IProcessContextRequirements_::Flags_::kNeedTempo as u32 } // synced effects follow the host
+}
 
 /// The eight macro parameters as the host sees them (names follow the loaded scene).
 struct Controller { sh: Shared }

@@ -1,5 +1,5 @@
 {"format":"handsong/timbre-va","version":1,"id":"keys.fm-tine","name":{"en":"FM tine piano","ru":"FM-пиано"},"tags":["keys","fm"],"author":"Handsong","licence":"own",
- "voice":{"mode":"poly","polyphony":16,"velocity":0.7},
+ "voice":{"mode":"poly","polyphony":16,"velocity":0.7,"quality":"high"},
  "osc":[{"shape":"sine","level":0.7,"fm_from":2,"fm":0.4},{"shape":"sine","level":0,"ratio":1},
         {"shape":"sine","level":0.18,"fm_from":4,"fm":0.0},{"shape":"sine","level":0,"ratio":14}],
  "filters":[{"kind":"off"}],

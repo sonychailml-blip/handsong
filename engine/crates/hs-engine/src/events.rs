@@ -20,6 +20,8 @@ pub enum EventKind {
     SendLevel { bus: u16, send: u8, level: f32 },
     /// A layer of a set: its ratio (for the next notes), level and pan (also for the notes sounding now).
     Layer { set: u16, layer: u8, ratio: f64, gain: f32, pan: f32 },
+    /// The tempo (beats per minute) for synced delays, tremolos and LFOs.
+    Tempo { bpm: f32 },
     AllNotesOff,
     Panic,
 }

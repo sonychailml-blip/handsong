@@ -18,6 +18,7 @@ const measure = async () => {
   return `round trip: median ${q(0.5)} ms · 95 % ${q(0.95)} ms · worst ${q(1)} ms`;
 };
 
+let DIV = []; // note values, from the view
 // ---- controls: a slider is heard while it moves (preview) and written once when let go (edit) ----
 const fmt = (v, unit) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)) + (unit ? ' ' + unit : '');
 // a «log» control moves in ratios (from 0: a cube curve); the slider runs 0..1000
@@ -25,6 +26,9 @@ const toPos = (v, k) => k.log ? (k.min > 0 ? Math.log(v / k.min) / Math.log(k.ma
 const fromPos = (x, k) => { let v = k.log ? (k.min > 0 ? k.min * (k.max / k.min) ** (x / 1000) : k.min + (k.max - k.min) * (x / 1000) ** 3) : +x;
   if (k.int) v = Math.round(v); return +v.toPrecision(5); };
 const num = (name, k, value, path) => {
+  // a note value (delay / tremolo sync): a menu of divisions, «off» = the free setting
+  if (k.unit === 'div' && DIV.length) { const s = el('select', {}, ...DIV.map((d, i) => new Option(d, i, false, i === Math.round(value))));
+    s.onchange = () => act(inv('edit', { path, value: +s.value })); return el('div', { className: 'ctl' }, el('span', { textContent: name }), s, el('span')); }
   const r = el('input', { type: 'range', min: k.log ? 0 : k.min, max: k.log ? 1000 : k.max, step: k.int ? 1 : k.log ? 1 : (k.max - k.min) / 400, value: toPos(value, k) });
   const out = el('span', { textContent: fmt(value, k.unit) });
   r.oninput = () => { const v = fromPos(r.value, k); out.textContent = fmt(v, k.unit); inv('preview', { path, value: v }).catch(() => {}); };
@@ -88,7 +92,9 @@ const timbreEditor = (t, V) => {
 // ---- the page from a view ----
 const open = new Set(); // timbre panels the person opened (kept across redraws)
 const draw = V => {
-  const S = V.scene;
+  const S = V.scene; DIV = V.divisions;
+  $('tempo').value = S.tempo ?? 120; $('tempo').onchange = () => act(inv('edit', { path: '/tempo', value: +$('tempo').value }));
+  $('lat').textContent = V.latency ? `· engine delay ${V.latency} samples (oversampling; every path waits for it)` : '';
   $('undo').disabled = !V.can_undo; $('redo').disabled = !V.can_redo;
   $('projHow').textContent = V.how ? `· last change: ${V.how}` : '';
   $('projDir').textContent = `folder: ${V.dir}` + (V.notes.length ? ` — ${V.notes.join('; ')}` : '');
@@ -131,7 +137,16 @@ const draw = V => {
   const addFx = (list, n, depth) => {
     const a = el('select', {}, new Option('+ effect', ''), ...V.kinds.filter(k => depth < 2 || k !== 'split').map(k => new Option(k, k)));
     a.onchange = () => { if (a.value) change({ op: 'insert', path: list, at: n, value: a.value === 'split' ? { kind: 'split', branches: [[], []] } : { kind: a.value } }); };
-    return a;
+    // a preset's effects added at the end; this list kept as a preset of one's own (name typed in place, Enter saves)
+    const pr = el('select', { title: 'add the effects of a chain preset' }, new Option('+ preset', ''),
+      ...V.chain_presets.map(c => new Option((c.mine ? '★ ' : '') + c.name, c.id)));
+    pr.onchange = () => { if (pr.value) act(inv('chain_insert', { list, at: n, preset: pr.value })); };
+    const keep = btn('keep as preset', 'save these effects as a chain preset of your own', () => {
+      const name = el('input', { placeholder: 'preset name', size: 14 });
+      name.onkeydown = e => { if (e.key === 'Enter') act(inv('chain_save_as', { list, name: name.value })); if (e.key === 'Escape') name.replaceWith(keep); };
+      keep.replaceWith(name); name.focus();
+    });
+    return el('span', {}, a, ' ', pr, ...(n ? [' ', keep] : []));
   };
   const fxList = (fxs, own, depth) => fxs.map((f, i) => {
     const b = el('b', { textContent: f.kind + ' ' });
@@ -271,6 +286,31 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       && qf.branches.length === 2 && qf.branches[1][0].kind === 'saturate' && qf.branches[1][0].list === `${qb}/branches/1` && JSON.stringify(q5.scene) === JSON.stringify(q0.scene);
     jr += qok ? `; split: two branches (clean + saturate), level live, branch parameter rebuilt, three deep refused, a note: ${qv} voices, undo ×4: OK`
               : `; split MISMATCH (${q1.how} ${q2.how} ${q3.how} ${q4.how} «${qbad}» voices ${qv})`;
+    {
+    // chain presets: a factory one onto the master (+2 effects), kept as one's own (keys stripped), that one into a bus; undo ×2
+    const r0 = await inv('project'); const rm = r0.scene.master.chain.length, rb = r0.scene.buses.find(b => b.id === 'layers').chain.length;
+    const r1 = await inv('chain_insert', { list: '/master/chain', at: rm, preset: 'chain.glue' });
+    const r2 = await inv('chain_save_as', { list: '/master/chain', name: 'My glue' });
+    const mine = r2.chain_presets.find(c => c.mine && c.name === 'My glue');
+    const r3 = mine ? await inv('chain_insert', { list: '/buses/layers/chain', at: rb, preset: mine.id }) : null;
+    await inv('undo'); const r4 = await inv('undo');
+    const rok = r1.how === 'rebuilt' && r1.scene.master.chain.length === rm + 2 && r1.scene.master.chain[rm].kind === 'compressor' && mine && r3
+      && r3.scene.buses.find(b => b.id === 'layers').chain.length === rb + rm + 2 && JSON.stringify(r4.scene) === JSON.stringify(r0.scene);
+    jr += rok ? `; chain presets: «Glue and safety» on the master (+2), kept as «My glue», put on a bus (+${rm + 2}), undo ×2: OK`
+              : `; chain presets MISMATCH (${r1.how} ${!!mine} ${r3 && r3.how})`;
+    }
+    { // tempo (live), a delay synced to a quarter (rebuilt), a 4× saturation: the engine's delay 79 samples; undo ×4
+      const t0 = await inv('project'); const tm = t0.scene.master.chain.length;
+      const t1 = await inv('edit', { path: '/tempo', value: 90 });
+      const t2 = await inv('change', { edit: { op: 'insert', path: '/master/chain', at: tm, value: { kind: 'delay', set: { sync_l: 9, mix: 0.2 } } } });
+      const t3 = await inv('change', { edit: { op: 'insert', path: '/master/chain', at: tm + 1, value: { kind: 'saturate', set: { quality: 1 } } } });
+      const t4 = await inv('edit', { path: `/master/chain/${tm + 1}/set/quality`, value: 0 });
+      for (let i = 0; i < 3; i++) await inv('undo'); const t5 = await inv('undo');
+      const tok = t1.how === 'live' && t1.scene.tempo === 90 && t2.how === 'rebuilt' && t3.latency === t0.latency + 79 && t4.how === 'rebuilt' && t4.latency === t0.latency + 31
+        && JSON.stringify(t5.scene) === JSON.stringify(t0.scene);
+      jr += tok ? `; tempo: 90 bpm live, a synced delay, a 4× saturation (delay +79 samples, back to 2×: +31, rebuilt), undo ×4: OK`
+                : `; tempo MISMATCH (${t1.how} ${t2.how} lat ${t0.latency}→${t3.latency}→${t4.latency} ${t4.how})`;
+    }
   } catch (e) { jr += 'ERROR ' + e + ' at ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
   inv('report', { text: `[studio selftest] ${ping}; chord: ${s.voices} voices sounding (expect 9 = 3 notes × 3 timbres), engine ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %; ${jr}; WebView ${navigator.userAgent.match(/Edg\/[\d.]+/)?.[0] || '?'}` });
 })();

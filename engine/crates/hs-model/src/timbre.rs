@@ -43,8 +43,17 @@ pub enum VoiceMode { Poly, Mono, Legato }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
-pub struct VoiceSettings { pub mode: VoiceMode, pub polyphony: u32, pub glide_ms: f32, pub velocity: f32 }
-impl Default for VoiceSettings { fn default() -> Self { VoiceSettings { mode: VoiceMode::Poly, polyphony: 16, glide_ms: 0.0, velocity: 0.6 } } }
+pub struct VoiceSettings {
+    pub mode: VoiceMode, pub polyphony: u32, pub glide_ms: f32, pub velocity: f32,
+    /// "high": the oscillators run at twice the rate (FM sidebands and hard waves alias far less; ≈ 2× the oscillator cost).
+    #[serde(skip_serializing_if = "Quality::is_normal")] pub quality: Quality,
+}
+impl Default for VoiceSettings { fn default() -> Self { VoiceSettings { mode: VoiceMode::Poly, polyphony: 16, glide_ms: 0.0, velocity: 0.6, quality: Quality::Normal } } }
+
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Quality { #[default] Normal, High }
+impl Quality { pub fn is_normal(&self) -> bool { *self == Quality::Normal } }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -124,8 +133,13 @@ pub enum LfoShape { Sine, Triangle, Sawup, Sawdown, Square, Samplehold, Smooth }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
-pub struct Lfo { pub shape: LfoShape, pub rate: f32, pub delay_ms: f32, pub fade_ms: f32, pub retrigger: bool }
-impl Default for Lfo { fn default() -> Self { Lfo { shape: LfoShape::Sine, rate: 5.0, delay_ms: 0.0, fade_ms: 0.0, retrigger: true } } }
+pub struct Lfo {
+    pub shape: LfoShape, pub rate: f32, pub delay_ms: f32, pub fade_ms: f32, pub retrigger: bool,
+    /// A note value to follow the tempo (`passport::DIVISIONS`); "off" = `rate` in Hz.
+    #[serde(skip_serializing_if = "is_off")] pub sync: String,
+}
+impl Default for Lfo { fn default() -> Self { Lfo { shape: LfoShape::Sine, rate: 5.0, delay_ms: 0.0, fade_ms: 0.0, retrigger: true, sync: "off".into() } } }
+fn is_off(s: &String) -> bool { s.is_empty() || s == "off" }
 
 /// One route of the modulation matrix: `src` → `dst` × depth (in the destination's unit: octaves, semitones, 0..1).
 #[derive(Clone, Debug, Serialize, Deserialize)]

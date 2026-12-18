@@ -72,10 +72,21 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   project v2 (the snapshot names its journal `journal-<n>.jsonl`; v1 opens); the Studio compacts > 2000 lines on open, keeps 500.
   Tests: depth 10 back + 3 forward kept, reopen, a stray journal ignored, a strange name refused. Demo `08-tables`; 01–07
   bit-identical to the committed build. cargo test 58; studio self-test ×3 9/9; CLAP 34/0/10, VST3 47/0; WASM 7/7, 38.2 %.
-- Next: the founder hears 08 and tries «own» waves and a split in the window; then E3 rest (latency compensation when a module
-  first declares lookahead), voice graphs, a 4× quality mode for saturation / FM, the window's design (after the parts exist).
+- `ENGINE-9` (2026-12-19, «бери следующий крупный блок»): latency compensation, quality modes, chain presets, tempo. (1) `Effect::latency`;
+  splits delay faster branches, each bus waits for its slowest input (`Comp`), engine latency → CLAP `latency` / VST3
+  `getLatencySamples`, shown in the window. Test: clean + saturated through a send and through a split sum to ×2 ±1 % (CONTROL without
+  alignment < 0.1 — the comb); saturate delay measured exact (31.25 / 79.125 samples, control ¼ sample off caught). (2) `saturate.quality`
+  4× (`hs-dsp::OsLong` 127 taps): worst alias −65.5 dB vs −41.6 dB; `voice.quality: high` (FM at 2× + half-band): folding below 19 kHz
+  > 35 dB lower, sidebands within 0.3 dB; both rebuild, no macro moves them; `bell.fm`, `keys.fm-tine` now high (1.85 %/voice).
+  (3) Chain presets `handsong/chain` v1 (`hs-model/src/chain.rs`, 4 factory, no keys inside); window «+ preset», «keep as preset».
+  (4) `scene.tempo`; delay/tremolo/LFO `sync` divisions; `Tempo` event; host tempo (CLAP transport, VST3 context). Demos 03, 05, 08
+  changed (alignment), 06 (FM high); 01, 02, 04, 07 bit-identical. cargo test 65; self-test ×3 11/11; CLAP 34/0/10, VST3 47/0; WASM 7/7.
+- Next: the founder reruns `install-plugin.bat`, hears 06 and 08, tries a preset and tempo in the window; then E5 needs the founder's
+  decisions (hands into the engine, the window's design); before that: voice graphs, more effects if wanted.
 
 ## Known limits
+- VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads
+  the new value at its next activation.
 - Shared mode is 10 ms; exclusive is 3 ms but silences other programs. ASIO: the SDK is GPLv3 or Steinberg's free proprietary agreement
   (the founder signs; only useful with an external card — Ampero, Scarlett — memory `founder-audio-devices`).
 - The UI↔engine round trip in the window is ~3 ms (Tauri IPC); hand intents at 30–60 fps tolerate it; measure Channels / raw

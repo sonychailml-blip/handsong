@@ -23,11 +23,14 @@ pub struct Scene {
     pub sets: Vec<LayerSet>,
     pub macros: Vec<SceneMacro>,
     pub timbres: Vec<Timbre>,
+    /// Beats per minute for everything that follows the tempo (synced delays, tremolos, LFOs); a host's tempo wins in a plugin.
+    #[serde(skip_serializing_if = "is_120")] pub tempo: f32,
 }
+fn is_120(t: &f32) -> bool { *t == 120.0 }
 impl Default for Scene {
     fn default() -> Self {
         Scene { format: SCENE_FORMAT.into(), version: SCENE_VERSION, id: String::new(), name: Names::new(), master: MasterRec::default(),
-                buses: vec![], slots: vec![], sets: vec![], macros: vec![], timbres: vec![] }
+                buses: vec![], slots: vec![], sets: vec![], macros: vec![], timbres: vec![], tempo: 120.0 }
     }
 }
 

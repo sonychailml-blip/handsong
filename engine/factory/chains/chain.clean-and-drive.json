@@ -1,0 +1,41 @@
+{
+ "format": "handsong/chain",
+ "version": 1,
+ "id": "chain.clean-and-drive",
+ "name": {
+  "en": "Clean + drive (parallel)",
+  "ru": "Чистый + перегруз (параллельно)"
+ },
+ "tags": [
+  "drive",
+  "parallel"
+ ],
+ "chain": [
+  {
+   "kind": "split",
+   "set": {
+    "out": -4
+   },
+   "branches": [
+    [],
+    [
+     {
+      "kind": "saturate",
+      "set": {
+       "drive": 20,
+       "shape": 1,
+       "quality": 1
+      }
+     },
+     {
+      "kind": "eq",
+      "set": {
+       "low_cut": 200,
+       "high_cut": 6000
+      }
+     }
+    ]
+   ]
+  }
+ ]
+}

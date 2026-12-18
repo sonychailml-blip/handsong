@@ -5,7 +5,7 @@
 //! Per-note tuning (CLAP note expression) moves a note by any amount: microtonal by design.
 //! The factory records are compiled into the plugin (it runs from the host's folder).
 #![allow(clippy::missing_safety_doc)]
-use clap_sys::{entry::*, events::*, ext::audio_ports::*, ext::note_ports::*, ext::params::*, ext::state::*, factory::plugin_factory::*, host::*, id::*,
+use clap_sys::{entry::*, events::*, ext::audio_ports::*, ext::latency::*, ext::note_ports::*, ext::params::*, ext::state::*, factory::plugin_factory::*, host::*, id::*,
                plugin::*, plugin_features::*, process::*, stream::*, version::*};
 use shared::{Audio, Shared, N_PARAMS};
 use hs_engine::{Event, EventKind};
@@ -95,6 +95,8 @@ unsafe extern "C" fn process(p: *const clap_plugin, pr: *const clap_process) -> 
     if m.au.built.is_none() || pr.audio_outputs_count < 1 { return CLAP_PROCESS_ERROR; }
     m.au.ev.clear();
     read_events(m, &*pr.in_events, pr.frames_count);
+    let tempo = if pr.transport.is_null() || (*pr.transport).flags & CLAP_TRANSPORT_HAS_TEMPO == 0 { None } else { Some((*pr.transport).tempo) };
+    m.au.host_tempo(tempo);
     let out = &*pr.audio_outputs;
     if out.channel_count < 1 || out.data32.is_null() { return CLAP_PROCESS_ERROR; }
     let l = std::slice::from_raw_parts_mut(*out.data32, n);
@@ -156,7 +158,16 @@ unsafe extern "C" fn st_load(p: *const clap_plugin, is: *const clap_istream) -> 
         if r < 0 { return false; } if r == 0 { break; } bytes.extend_from_slice(&buf[..r as usize]);
         if bytes.len() > 64 << 20 { return false; }
     }
+    let lat0 = m.sh.latency();
     if m.sh.load(&bytes, m.sr).is_err() { return false; }
+    // a new delay: while active the host restarts the plugin (it may change only when inactive), else it is told
+    if m.sh.latency() != lat0 && !m.host.is_null() {
+        if m.sr.is_some() { if let Some(rr) = (*m.host).request_restart { rr(m.host); } }
+        else if let Some(ge) = (*m.host).get_extension {
+            let hl = ge(m.host, CLAP_EXT_LATENCY.as_ptr()) as *const clap_host_latency;
+            if !hl.is_null() { if let Some(c) = (*hl).changed { c(m.host); } }
+        }
+    }
     // names may have changed with the scene; the host asks again
     if !m.host.is_null() {
         if let Some(ge) = (*m.host).get_extension {
@@ -175,12 +186,15 @@ static NOTE_PORTS: Ext<clap_plugin_note_ports> = Ext(clap_plugin_note_ports { co
 static PARAMS: Ext<clap_plugin_params> = Ext(clap_plugin_params { count: Some(pa_count), get_info: Some(pa_info), get_value: Some(pa_value),
     value_to_text: Some(pa_to_text), text_to_value: Some(pa_from_text), flush: Some(pa_flush) });
 static STATE: Ext<clap_plugin_state> = Ext(clap_plugin_state { save: Some(st_save), load: Some(st_load) });
+unsafe extern "C" fn lat_get(p: *const clap_plugin) -> u32 { me(p).sh.latency() }
+static LATENCY: Ext<clap_plugin_latency> = Ext(clap_plugin_latency { get: Some(lat_get) });
 unsafe extern "C" fn get_extension(_: *const clap_plugin, id: *const c_char) -> *const c_void {
     let id = CStr::from_ptr(id);
     if id == CLAP_EXT_AUDIO_PORTS { &AUDIO_PORTS.0 as *const _ as *const c_void }
     else if id == CLAP_EXT_NOTE_PORTS { &NOTE_PORTS.0 as *const _ as *const c_void }
     else if id == CLAP_EXT_PARAMS { &PARAMS.0 as *const _ as *const c_void }
     else if id == CLAP_EXT_STATE { &STATE.0 as *const _ as *const c_void }
+    else if id == CLAP_EXT_LATENCY { &LATENCY.0 as *const _ as *const c_void }
     else { std::ptr::null() }
 }
 unsafe extern "C" fn on_main_thread(p: *const clap_plugin) { me(p).sh.empty_trash(); }

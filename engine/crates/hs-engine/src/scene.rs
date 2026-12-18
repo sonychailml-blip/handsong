@@ -81,7 +81,7 @@ fn live_one(m: &Map, after: &Scene, e: &Edit, frame: u32, l: &mut LiveChange) ->
     let seg: Vec<&str> = path.trim_start_matches('/').split('/').collect();
     // a timbre's settings: its slots get a new program (the voice mode and count stay, else a rebuild)
     if let ["timbres", t, ref rest @ ..] = seg[..] {
-        if rest.is_empty() || rest[0] == "id" || (rest[0] == "voice" && (rest.len() == 1 || rest[1] == "mode" || rest[1] == "polyphony")) { return false; }
+        if rest.is_empty() || rest[0] == "id" || (rest[0] == "voice" && (rest.len() == 1 || rest[1] == "mode" || rest[1] == "polyphony" || rest[1] == "quality")) { return false; }
         let Some(i) = pick(t, after.timbres.len(), |i| after.timbres[i].id.as_str()) else { return false };
         let tm = &after.timbres[i];
         let Ok(p) = Program::compile(tm, m.sr) else { return false };
@@ -93,6 +93,7 @@ fn live_one(m: &Map, after: &Scene, e: &Edit, frame: u32, l: &mut LiveChange) ->
     }
     if !set { return false; } // every other insert or remove changes the structure
     match seg[..] {
+        ["tempo"] => { push(l, frame, EventKind::Tempo { bpm: after.tempo }); return true; }
         ["macros", mi, "value"] => {
             let Some(i) = pick(mi, after.macros.len().min(m.macros.len()), |_| "") else { return false };
             l.events.reserve(64); m.macros[i].events(after.macros[i].value, frame, &mut l.events); return true;
@@ -141,6 +142,7 @@ fn live_one(m: &Map, after: &Scene, e: &Edit, frame: u32, l: &mut LiveChange) ->
     let Some(rec) = recs.get(fxn) else { return false };
     let Some(pass) = fx::params_of(&rec.kind) else { return false };
     let Some(pi) = pass.iter().position(|p| p.key == key) else { return false };
+    if fx::REBUILDS.contains(&(rec.kind.as_str(), key)) { return false; } // it changes the latency: rebuild
     let v = rec.set.get(key).copied().unwrap_or(pass[pi].def); // unset → the default
     push(l, frame, EventKind::FxParam { chain, fx: fxn as u8, param: pi as u8, value: v });
     true
@@ -166,6 +168,7 @@ fn chain_of(recs: &[FxRec], sr: f32, at: &str) -> Result<Chain, String> {
         }
         if let Some(k) = r.set.keys().find(|k| !e.params().iter().any(|p| p.key == k.as_str())) { return Err(format!("{at}/{n}: «{}» has no parameter «{k}»", r.kind)); }
         for i in 0..e.params().len() { let p = e.params()[i]; if let Some(v) = r.set.get(p.key) { e.set(i, v.clamp(p.min, p.max)); } }
+        e.built();
         c.fx.push(e);
     }
     Ok(c)
@@ -247,10 +250,13 @@ pub fn build_scene(sc: &Scene, sr: f32, lib: &[Timbre]) -> Result<Built, String>
                 else { return Err(format!("macro {mi}: «{}» is not slot:, bus: or master", t.fx)); };
             let fx = e.chain(chain).and_then(|c| c.fx.get(fxn as usize)).ok_or_else(|| format!("macro {mi}: «{}»: no such effect", t.fx))?;
             let param = fx.params().iter().position(|p| p.key == t.param).ok_or_else(|| format!("macro {mi}: «{}» has no parameter «{}»", fx.kind(), t.param))?;
+            if fx::REBUILDS.contains(&(fx.kind(), t.param.as_str())) { return Err(format!("macro {mi}: «{}» of «{}» is set once, not moved by a macro", t.param, fx.kind())); }
             targets.push(Target::Fx { chain, fx: fxn, param: param as u8, from: t.from, to: t.to });
         }
         macros.push(MacroMap { name: m.name.clone(), value: m.value.clamp(0.0, 1.0), targets });
     }
+    e.align(); // every parallel path delayed to the slowest (latency compensation)
+    e.set_tempo(sc.tempo);
     let buses = ids.into_iter().skip(1).map(|(id, i)| (id, i as u16)).collect();
     let mut b = Built { engine: e, sets, slots, buses, macros };
     // scene macros start at their stored values
@@ -526,5 +532,134 @@ mod tests {
         assert!(live_change(&b.map(), &after, &ed("/master/chain/0/set/out"), 0).is_some(), "the split's level is live");
         let mut after = sc.clone(); after.master.chain[0].branches[0][0].set.insert("mix".into(), 0.5);
         assert!(live_change(&b.map(), &after, &ed("/master/chain/0/branches/0/0/set/mix"), 0).is_none(), "a branch parameter rebuilds");
+    }
+
+    #[test]
+    fn parallel_paths_are_aligned_so_clean_and_saturated_sum_without_a_comb() {
+        // 31 samples apart, two equal paths cancel at 48000 / 62 = 774 Hz; aligned they double
+        let hz = 48000.0 / 62.0;
+        let peak = |sc: &str, off: bool| {
+            let mut b = build_scene(&scene(sc), 48000.0, &[sine()]).unwrap(); if off { b.engine.align_off(); }
+            let m = b.set("m").unwrap(); let (mut l, mut r) = (vec![0f32; 19200], vec![0f32; 19200]);
+            b.engine.process(&[Event::at(0, EventKind::NoteOn { id: 1, set: m, hz: hz as f64, vel: 1.0 })], &mut l, &mut r);
+            (l[9600..].iter().fold(0f32, |m, v| m.max(v.abs())), b.engine.latency())
+        };
+        let sat = r#"{"kind":"saturate","set":{"drive":0}}"#;
+        let one = format!(r#"{{"format":"handsong/scene","version":1,"id":"t","slots":[{{"id":"a","timbre":"test.sine"}}],"sets":[{{"id":"m","layers":[{{"slot":"a","level":0.1}}]}}]}}"#);
+        // one signal on two paths: bus «src» straight to the master, and by a send through a saturating bus «y»
+        let two = format!(r#"{{"format":"handsong/scene","version":1,"id":"t","buses":[{{"id":"y","chain":[{sat}]}},{{"id":"src","sends":[{{"to":"y","level":1}}]}}],
+            "slots":[{{"id":"a","timbre":"test.sine","bus":"src"}}],"sets":[{{"id":"m","layers":[{{"slot":"a","level":0.1}}]}}]}}"#);
+        // a split on the master: clean + saturated
+        let split = format!(r#"{{"format":"handsong/scene","version":1,"id":"t","master":{{"chain":[{{"kind":"split","branches":[[],[{sat}]]}}]}},
+            "slots":[{{"id":"a","timbre":"test.sine"}}],"sets":[{{"id":"m","layers":[{{"slot":"a","level":0.1}}]}}]}}"#);
+        let (p1, l1) = peak(&one, false); let (p2, l2) = peak(&two, false); let (p2off, _) = peak(&two, true); let (ps, ls) = peak(&split, false);
+        assert_eq!((l1, l2, ls), (0, 31, 31), "latencies");
+        assert!((p2 / p1 - 2.0).abs() < 0.02 && (ps / p1 - 2.0).abs() < 0.02, "aligned paths double: bus {} split {}", p2 / p1, ps / p1);
+        assert!(p2off / p1 < 0.1, "the control: without compensation they cancel ({})", p2off / p1);
+        // the split's own control: its branches unaligned (never told it was built) cancel too
+        let mut x = fx::make("split", 48000.0).unwrap(); let bs = x.branches().unwrap();
+        bs.push(Chain::default()); bs.push(chain_of(&[FxRec { kind: "saturate".into(), set: [("drive".to_string(), 0.0)].into(), key: String::new(), branches: vec![] }], 48000.0, "t").unwrap());
+        let run = |x: &mut Box<dyn fx::Effect>| { let mut pk = 0f32; for b in 0..300 {
+            let mut l: Vec<f32> = (0..64).map(|i| 0.05 * (std::f64::consts::TAU * hz * (b * 64 + i) as f64 / 48000.0).sin() as f32).collect(); let mut r = l.clone();
+            x.process(&mut l, &mut r); if b > 150 { pk = l.iter().fold(pk, |m, v| m.max(v.abs())); } } pk };
+        let unaligned = run(&mut x); x.reset(); x.built(); let aligned = run(&mut x);
+        assert!(unaligned < 0.01 && (aligned - 0.1).abs() < 0.002, "split: unaligned {unaligned}, aligned {aligned}");
+        // whole delays add up: a bus and the master both saturating at 4×, a 4× branch in a split
+        let q = r#"{"kind":"saturate","set":{"quality":1}}"#;
+        let deep = format!(r#"{{"format":"handsong/scene","version":1,"id":"t","master":{{"chain":[{sat},{{"kind":"split","branches":[[],[{q}]]}}]}},"buses":[{{"id":"x","chain":[{q}]}}],
+            "slots":[{{"id":"a","timbre":"test.sine","bus":"x"}},{{"id":"b","timbre":"test.sine"}}],"sets":[{{"id":"m","layers":[{{"slot":"a"}}]}}]}}"#);
+        // (here slot b waits 79 samples on its way into the master: its path is the faster one)
+        assert_eq!(build_scene(&scene(&deep), 48000.0, &[sine()]).unwrap().engine.latency(), 79 + 31 + 79);
+        // the quality setting rebuilds (the latency changes); a macro may not move it
+        let mut top = scene(r#"{"format":"handsong/scene","version":1,"id":"t","master":{"chain":[{"kind":"saturate"}]}}"#); let bt = build_scene(&top, 48000.0, &[sine()]).unwrap();
+        top.master.chain[0].set.insert("quality".into(), 1.0);
+        assert!(live_change(&bt.map(), &top, &Edit::Set { path: "/master/chain/0/set/quality".into(), value: serde_json::json!(1.0) }, 0).is_none(), "quality rebuilds");
+        let m = build_scene(&scene(r#"{"format":"handsong/scene","version":1,"id":"t","master":{"chain":[{"kind":"saturate"}]},"macros":[{"to":[{"fx":"master/0","param":"quality","from":0,"to":1}]}]}"#), 48000.0, &[sine()]).err().unwrap_or_default();
+        assert!(m.contains("set once"), "«{m}»");
+    }
+
+    #[test]
+    fn a_high_quality_voice_cuts_fm_aliasing_and_keeps_the_note() {
+        // a 3 kHz carrier, an inharmonic 3.17 modulator at index 4: sidebands far past Nyquist
+        let (fc, fm) = (3000.0f64, 3000.0 * 3.17);
+        let spec = |q: &str| {
+            let t = Timbre::from_json(&format!(r#"{{"format":"handsong/timbre-va","version":1,"id":"t.fmq","voice":{{"quality":"{q}"}},
+                "osc":[{{"shape":"sine","level":0.5,"fm_from":2,"fm":4}},{{"shape":"sine","level":0,"ratio":3.17}}],"filters":[],"env":[{{"a":1,"d":50,"s":1,"r":20}}]}}"#)).unwrap();
+            let mut e = crate::Engine::new(48000.0); let s = e.add_timbre(&t, 0).unwrap();
+            let set = e.add_layer_set(&[crate::engine::LayerP { slot: s, ratio: 1.0, gain: 1.0, pan: 0.0 }]).unwrap();
+            let (mut l, mut r) = (vec![0f32; 24000], vec![0f32; 24000]);
+            e.process(&[Event::at(0, EventKind::NoteOn { id: 1, set, hz: fc, vel: 1.0 })], &mut l, &mut r);
+            hs_dsp::fft::spectrum_db(&l[24000 - 16384..])
+        };
+        let bin = 48000.0 / 16384.0;
+        // the true sidebands |fc + k·fm| below Nyquist; everything else (well away from them) is folded
+        let legit: Vec<f64> = (-12..=12).map(|k| (fc + k as f64 * fm).abs()).filter(|f| *f < 23000.0).collect();
+        // what folds into the audible band (below 19 kHz) — and, printed, the whole band (the downsampler's edge leaks above 20 kHz)
+        let worst = |sp: &[f64], top_hz: f64| { let top = sp[(fc / bin).round() as usize];
+            sp.iter().enumerate().skip(10).filter(|(i, _)| { let f = *i as f64 * bin; f < top_hz && legit.iter().all(|g| (f - g).abs() > 40.0) })
+              .map(|(_, v)| *v).fold(-300.0, f64::max) - top };
+        let (norm, high) = (spec("normal"), spec("high"));
+        let (wn, wh) = (worst(&norm, 19000.0), worst(&high, 19000.0));
+        println!("FM worst folded component below 19 kHz: normal {wn:.1} dB, high {wh:.1} dB; whole band: {:.1} / {:.1} dB", worst(&norm, 23000.0), worst(&high, 23000.0));
+        assert!(wn > -30.0, "the control: at normal quality the folding is plain ({wn:.1} dB)");
+        assert!(wh < wn - 35.0, "high quality: {wh:.1} dB vs {wn:.1} dB");
+        // the note itself: the first sidebands against the carrier, within 0.3 dB of normal (spectra are scaled to their own peak)
+        let c = (fc / bin).round() as usize;
+        for f in [(fc - fm).abs(), fc + fm, (fc - 2.0 * fm).abs()] { let k = (f / bin).round() as usize;
+            assert!(((norm[k] - norm[c]) - (high[k] - high[c])).abs() < 0.3, "{f} Hz: {} vs {}", norm[k] - norm[c], high[k] - high[c]); }
+    }
+
+    #[test]
+    fn every_factory_chain_preset_builds_anywhere() {
+        for c in hs_model::factory::chains() {
+            let fx = serde_json::to_string(&c.chain).unwrap();
+            for (place, json) in [("slot", format!(r#""slots":[{{"id":"x","timbre":"test.sine","chain":{fx}}}],"sets":[{{"id":"m","layers":[{{"slot":"x"}}]}}]"#)),
+                                  ("bus", format!(r#""buses":[{{"id":"b","chain":{fx}}}]"#)), ("master", format!(r#""master":{{"chain":{fx}}}"#)),
+                                  ("branch", format!(r#""master":{{"chain":[{{"kind":"split","branches":[[],{fx}]}}]}}"#))] {
+                let r = build_scene(&scene(&format!(r#"{{"format":"handsong/scene","version":1,"id":"t",{json}}}"#)), 48000.0, &[sine()]);
+                assert!(r.is_ok(), "{} in a {place}: {:?}", c.id, r.err());
+            }
+        }
+        assert!(hs_model::factory::chains().len() >= 4);
+    }
+
+    #[test]
+    fn synced_delays_tremolos_and_lfos_follow_the_tempo() {
+        // a delay synced to a quarter: the echo at 500 ms at 120 bpm, 666.7 ms at 90; the unsynced side keeps its ms
+        let echo = |bpm: f32, sync: f32| {
+            let mut d = fx::make("delay", 48000.0).unwrap();
+            for (k, v) in [("mix", 1.0), ("feedback", 0.0), ("wobble", 0.0), ("high_cut", 20000.0), ("low_cut", 20.0), ("sync_l", sync), ("time_l", 375.0)] { d.set_key(k, v); }
+            d.tempo(bpm); d.reset();
+            // one second of silence first (the time glides to its target), then the impulse
+            let n = 96000; let (mut l, mut r) = (vec![0f32; n], vec![0f32; n]); l[48000] = 1.0;
+            for c in (0..n).step_by(64) { let e = (c + 64).min(n); d.process(&mut l[c..e], &mut r[c..e]); }
+            (l.iter().enumerate().skip(48010).max_by(|a, b| a.1.abs().total_cmp(&b.1.abs())).unwrap().0 - 48000) as f32 / 48.0
+        };
+        let (q120, q90, free90) = (echo(120.0, 9.0), echo(90.0, 9.0), echo(90.0, 0.0));
+        assert!((q120 - 500.0).abs() < 0.5 && (q90 - 666.7).abs() < 0.5 && (free90 - 375.0).abs() < 0.5, "echo at {q120} / {q90} / unsynced {free90} ms");
+        assert_eq!(hs_model::passport::DIVISIONS.len(), 14, "the «div» parameters run 0..13");
+        for k in fx::KINDS { for p in fx::params_of(k).unwrap() { if p.unit == "div" { assert_eq!(p.max as usize, hs_model::passport::DIVISIONS.len() - 1, "{k}.{}", p.key); } } }
+        // an LFO synced to a quarter gating the level: a period of 500 ms at 120 bpm, 1 s at 60 (the tempo as an event)
+        let t = Timbre::from_json(r#"{"format":"handsong/timbre-va","version":1,"id":"t.sync","osc":[{"shape":"sine","level":0.5}],"filters":[],
+            "env":[{"a":1,"d":50,"s":1,"r":20}],"lfo":[{"shape":"square","sync":"1/4"}],"mods":[{"src":"lfo1","dst":"amp.level","depth":-0.5}]}"#).unwrap();
+        let cycles = |bpm: f32| {
+            let mut e = crate::Engine::new(48000.0); let s = e.add_timbre(&t, 0).unwrap();
+            let set = e.add_layer_set(&[crate::engine::LayerP { slot: s, ratio: 1.0, gain: 1.0, pan: 0.0 }]).unwrap();
+            let (mut l, mut r) = (vec![0f32; 192000], vec![0f32; 192000]);
+            e.process(&[Event::at(0, EventKind::Tempo { bpm }), Event::at(0, EventKind::NoteOn { id: 1, set, hz: 1000.0, vel: 1.0 })], &mut l, &mut r);
+            let rms: Vec<f32> = l.chunks(480).map(|c| (c.iter().map(|v| v * v).sum::<f32>() / 480.0).sqrt()).collect();
+            let mid = (rms.iter().cloned().fold(0f32, f32::max) + rms.iter().cloned().fold(1f32, f32::min)) / 2.0;
+            // the period from the first to the last rising edge, in ms (10 ms steps)
+            let up: Vec<usize> = rms.windows(2).enumerate().filter(|(_, w)| w[0] < mid && w[1] >= mid).map(|(i, _)| i).collect();
+            (up[up.len() - 1] - up[0]) as f32 * 10.0 / (up.len() - 1) as f32
+        };
+        let (p120, p60) = (cycles(120.0), cycles(60.0));
+        assert!((p120 - 500.0).abs() <= 10.0 && (p60 - 1000.0).abs() <= 10.0, "LFO period: {p120} ms at 120 bpm, {p60} ms at 60");
+        // a scene's tempo: built in, and its edit is a live event
+        let sc = scene(r#"{"format":"handsong/scene","version":1,"id":"t","tempo":90}"#); let b = build_scene(&sc, 48000.0, &[sine()]).unwrap();
+        assert_eq!(b.engine.tempo(), 90.0);
+        let mut after = sc.clone(); after.tempo = 140.0;
+        let lc = live_change(&b.map(), &after, &Edit::Set { path: "/tempo".into(), value: serde_json::json!(140.0) }, 0).unwrap();
+        assert!(matches!(lc.events[..], [Event { kind: EventKind::Tempo { bpm }, .. }] if bpm == 140.0));
     }
 }

@@ -22,7 +22,8 @@ pub struct OscP { pub table: TableKind, pub wave: Wave, pub level: f32, pub semi
 pub struct FilterP { pub kind: m::FilterKind, pub cutoff: f32, pub reso: f32, pub drive: f32, pub keytrack: f32 }
 
 #[derive(Clone, Copy, Debug)]
-pub struct LfoP { pub shape: LfoShape, pub rate: f32, pub delay_s: f32, pub fade_s: f32, pub retrigger: bool }
+/// `beats` > 0: one cycle per that many beats at the engine's tempo (instead of `rate` Hz).
+pub struct LfoP { pub shape: LfoShape, pub rate: f32, pub delay_s: f32, pub fade_s: f32, pub retrigger: bool, pub beats: f64 }
 
 #[derive(Clone, Debug)]
 pub struct Program {
@@ -31,6 +32,8 @@ pub struct Program {
     pub polyphony: usize,
     pub glide_s: f32,
     pub vel_sens: f32,
+    /// the oscillators at twice the rate, then down (voice quality «high»)
+    pub hq: bool,
     pub osc: Vec<OscP>,
     /// oscillators in render order (modulators first)
     pub order: Vec<usize>,
@@ -98,14 +101,15 @@ impl Program {
         for (i, e) in t.env.iter().take(N_ENV).enumerate() {
             env[i] = AdsrParams { attack: e.a.max(0.0) / 1000.0, decay: e.d.max(1.0) / 1000.0, sustain: e.s.clamp(0.0, 1.0), release: e.r.max(1.0) / 1000.0, curve: e.curve.clamp(0.0, 1.0) };
         }
-        let mut lfo = [LfoP { shape: LfoShape::Sine, rate: 1.0, delay_s: 0.0, fade_s: 0.0, retrigger: true }; N_LFO];
+        let mut lfo = [LfoP { shape: LfoShape::Sine, rate: 1.0, delay_s: 0.0, fade_s: 0.0, retrigger: true, beats: 0.0 }; N_LFO];
         for (i, l) in t.lfo.iter().take(N_LFO).enumerate() {
             let shape = match l.shape {
                 m::LfoShape::Sine => LfoShape::Sine, m::LfoShape::Triangle => LfoShape::Triangle, m::LfoShape::Sawup => LfoShape::SawUp,
                 m::LfoShape::Sawdown => LfoShape::SawDown, m::LfoShape::Square => LfoShape::Square, m::LfoShape::Samplehold => LfoShape::SampleHold,
                 m::LfoShape::Smooth => LfoShape::SmoothRandom,
             };
-            lfo[i] = LfoP { shape, rate: l.rate.max(0.0), delay_s: l.delay_ms.max(0.0) / 1000.0, fade_s: l.fade_ms.max(0.0) / 1000.0, retrigger: l.retrigger };
+            lfo[i] = LfoP { shape, rate: l.rate.max(0.0), delay_s: l.delay_ms.max(0.0) / 1000.0, fade_s: l.fade_ms.max(0.0) / 1000.0, retrigger: l.retrigger,
+                          beats: m::passport::beats_of(&l.sync).unwrap_or(0.0) };
         }
         let mut routes = vec![];
         for md in &t.mods {
@@ -120,7 +124,7 @@ impl Program {
             || routes.iter().any(|&(_, d, _)| d == D_PAN) && false; // pan is applied after the filters: still mono inside
         Ok(Program {
             id: t.id.clone(), mode: t.voice.mode, polyphony: (t.voice.polyphony as usize).clamp(1, 64), glide_s: t.voice.glide_ms.max(0.0) / 1000.0,
-            vel_sens: t.voice.velocity.clamp(0.0, 1.0), osc, order,
+            vel_sens: t.voice.velocity.clamp(0.0, 1.0), hq: t.voice.quality == m::Quality::High, osc, order,
             noise_color: match t.noise.color { m::NoiseColor::White => NoiseColor::White, m::NoiseColor::Pink => NoiseColor::Pink },
             noise_level: t.noise.level.max(0.0), noise_route: t.noise.route, filters, parallel: t.routing == m::Routing::Parallel,
             amp_level: t.amp.level.max(0.0), amp_pan: t.amp.pan.clamp(-1.0, 1.0), env, lfo, routes, macros, stereo,

@@ -25,6 +25,13 @@ const fn choice(key: &'static str, of: &'static [&'static str]) -> Field { Field
 
 pub const ROUTES: &[&str] = &["f1", "f2", "both", "dry"];
 /// The wavetable sets an oscillator may name (the engine builds each; its test checks the list), and "own".
+/// Note values a delay, a tremolo or an LFO can follow (index 0 = free, in its own unit); their length in beats
+/// (quarter notes). `t` = triplet, `d` = dotted.
+pub const DIVISIONS: &[&str] = &["off", "1/32", "1/16t", "1/16", "1/16d", "1/8t", "1/8", "1/8d", "1/4t", "1/4", "1/4d", "1/2", "1/2d", "1/1"];
+pub const DIVISION_BEATS: &[f64] = &[0.0, 0.125, 1.0 / 6.0, 0.25, 0.375, 1.0 / 3.0, 0.5, 0.75, 2.0 / 3.0, 1.0, 1.5, 2.0, 3.0, 4.0];
+/// The beats of a division by name (None = «off» or unknown).
+pub fn beats_of(name: &str) -> Option<f64> { DIVISIONS.iter().position(|d| *d == name).filter(|i| *i > 0).map(|i| DIVISION_BEATS[i]) }
+
 pub const WAVE_SETS: &[&str] = &["sine-saw", "organ", "vowel", "digital", "pwm", "own"];
 /// Own wavetable frames: at most this many frames of this many harmonics (the window draws them as bars).
 pub const OWN_FRAMES: usize = 2;
@@ -40,7 +47,7 @@ pub const MOD_DESTS: &[&str] = &["pitch", "osc*.pitch",
 
 pub const TIMBRE: &[Section] = &[
     Section { key: "voice", max: 0, fields: &[choice("mode", &["poly", "mono", "legato"]), int("polyphony", 1.0, 32.0),
-        log("glide_ms", 0.0, 2000.0, "ms"), num("velocity", 0.0, 1.0, "")] },
+        log("glide_ms", 0.0, 2000.0, "ms"), num("velocity", 0.0, 1.0, ""), choice("quality", &["normal", "high"])] },
     Section { key: "osc", max: 4, fields: &[choice("shape", &["sine", "saw", "square", "triangle", "pulse", "table"]),
         choice("table", WAVE_SETS), num("morph", 0.0, 1.0, ""), num("level", 0.0, 1.0, ""),
         int("octave", -3.0, 3.0), num("semi", -12.0, 12.0, "st"), num("cents", -100.0, 100.0, "ct"), num("width", 0.02, 0.98, ""),
@@ -53,7 +60,7 @@ pub const TIMBRE: &[Section] = &[
     Section { key: "env", max: 4, fields: &[log("a", 0.0, 10000.0, "ms"), log("d", 1.0, 10000.0, "ms"), num("s", 0.0, 1.0, ""),
         log("r", 1.0, 10000.0, "ms"), num("curve", 0.0, 1.0, "")] },
     Section { key: "lfo", max: 3, fields: &[choice("shape", &["sine", "triangle", "sawup", "sawdown", "square", "samplehold", "smooth"]),
-        log("rate", 0.01, 30.0, "Hz"), log("delay_ms", 0.0, 5000.0, "ms"), log("fade_ms", 0.0, 5000.0, "ms"), Field { key: "retrigger", kind: Kind::Bool }] },
+        log("rate", 0.01, 30.0, "Hz"), log("delay_ms", 0.0, 5000.0, "ms"), log("fade_ms", 0.0, 5000.0, "ms"), Field { key: "retrigger", kind: Kind::Bool }, choice("sync", DIVISIONS)] },
     Section { key: "mods", max: 32, fields: &[choice("src", MOD_SOURCES), choice("dst", MOD_DESTS), num("depth", -4.0, 4.0, "")] },
     Section { key: "macros", max: 8, fields: &[num("value", 0.0, 1.0, "")] },
 ];

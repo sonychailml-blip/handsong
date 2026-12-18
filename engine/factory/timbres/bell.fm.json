@@ -1,5 +1,5 @@
 {"format":"handsong/timbre-va","version":1,"id":"bell.fm","name":{"en":"FM bell","ru":"FM-колокол"},"tags":["bell","fm"],"author":"Handsong","licence":"own",
- "voice":{"mode":"poly","polyphony":12,"velocity":0.5},
+ "voice":{"mode":"poly","polyphony":12,"velocity":0.5,"quality":"high"},
  "osc":[{"shape":"sine","level":0.6,"fm_from":2,"fm":1.0},{"shape":"sine","level":0,"ratio":3.5},
         {"shape":"sine","level":0.25,"ratio":2.0,"cents":4,"fm_from":4,"fm":0.5},{"shape":"sine","level":0,"ratio":5.19}],
  "filters":[{"kind":"off"}],

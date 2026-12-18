@@ -1,0 +1,28 @@
+{
+ "format": "handsong/chain",
+ "version": 1,
+ "id": "chain.wide-space",
+ "name": {
+  "en": "Wide space",
+  "ru": "Широкое пространство"
+ },
+ "tags": [
+  "space"
+ ],
+ "chain": [
+  {
+   "kind": "chorus",
+   "set": {
+    "mix": 0.35
+   }
+  },
+  {
+   "kind": "reverb",
+   "set": {
+    "mix": 0.3,
+    "decay": 3.5,
+    "size": 0.8
+   }
+  }
+ ]
+}

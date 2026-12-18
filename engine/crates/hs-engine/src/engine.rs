@@ -2,6 +2,8 @@
 //! an output bus and sends) → the master chain → the master's safety stage. A layer set sounds several slots on one
 //! trigger, each with its own transpose, level and pan. Events are applied at their exact frame: the buffer is
 //! split at every event and at every BLOCK boundary. Setup methods allocate; `process` never does.
+//! Latency compensation (`align`): where paths meet (a bus's inputs), each is delayed to the slowest, so an
+//! oversampled saturation on one path never comb-filters against a clean one; `latency()` is the whole delay.
 use crate::events::{ChainRef, Event, EventKind};
 use crate::fx::{Chain, Effect};
 use crate::master::Master;
@@ -10,6 +12,7 @@ use crate::program::Program;
 use crate::tables::Tables;
 use crate::voice::Voice;
 use crate::BLOCK;
+use hs_dsp::delay::DelayLine;
 use hs_model::{Timbre, VoiceMode};
 use std::sync::Arc;
 
@@ -17,6 +20,17 @@ pub const MAX_LAYERS: usize = 8;
 pub const MAX_NOTES: usize = 256;
 /// Extra voices per poly slot for release tails beyond the timbre's polyphony.
 const TAIL_VOICES: usize = 4;
+
+/// A compensation delay on one path (stereo); 0 = none.
+pub struct Comp { pub d: usize, l: DelayLine, r: DelayLine }
+impl Comp {
+    fn new(d: usize) -> Self { Comp { d, l: DelayLine::new(d.max(1)), r: DelayLine::new(d.max(1)) } }
+    #[inline] fn run(&mut self, l: &mut [f32], r: &mut [f32]) {
+        if self.d == 0 { return; }
+        for i in 0..l.len() { self.l.push(l[i]); l[i] = self.l.tap(self.d); self.r.push(r[i]); r[i] = self.r.tap(self.d); }
+    }
+    fn clear(&mut self) { self.l.clear(); self.r.clear(); }
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct LayerP { pub slot: u16, pub ratio: f64, pub gain: f32, pub pan: f32 }
@@ -33,9 +47,12 @@ struct Slot {
     l: [f32; BLOCK],
     r: [f32; BLOCK],
     tail: u32, // sub-blocks the chain keeps running after the last voice (reverb/delay tails)
+    comp: Comp, // waits for the slowest path into its bus
 }
 
-pub struct Bus { pub chain: Chain, pub gain: f32, pub out: usize, pub sends: Vec<(usize, f32)>, l: [f32; BLOCK], r: [f32; BLOCK] }
+pub struct Bus { pub chain: Chain, pub gain: f32, pub out: usize, pub sends: Vec<(usize, f32)>, l: [f32; BLOCK], r: [f32; BLOCK],
+                 /// compensation: on the way to `out`, on each send, and the scratch they are applied in
+                 out_comp: Comp, send_comp: Vec<Comp>, tl: [f32; BLOCK], tr: [f32; BLOCK] }
 
 #[derive(Clone, Copy)]
 struct NoteRec { id: u64, set: u16, n: u8, v: [(u16, u16, u64, f64); MAX_LAYERS] } // (slot, voice, voice tag, layer ratio)
@@ -50,12 +67,14 @@ pub struct Engine {
     pub master: Master,
     tag: u64,
     pub dropped: u32, // notes refused because the note table was full
+    latency: usize,
+    bpm: f32,
 }
 
 impl Engine {
     pub fn new(sr: f32) -> Self {
         let mut e = Engine { sr, tables: Tables::new(sr), slots: vec![], sets: vec![], buses: vec![], notes: Vec::with_capacity(MAX_NOTES),
-                             master: Master::new(sr), tag: 0, dropped: 0 };
+                             master: Master::new(sr), tag: 0, dropped: 0, latency: 0, bpm: 120.0 };
         e.add_bus(0, 1.0); // bus 0 = master
         e
     }
@@ -65,7 +84,8 @@ impl Engine {
     /// A bus. `out` must be a lower index (bus 0 is the master), so one pass from the top down mixes everything.
     pub fn add_bus(&mut self, out: usize, gain: f32) -> usize {
         let i = self.buses.len();
-        self.buses.push(Bus { chain: Chain::default(), gain, out: out.min(i.saturating_sub(1)), sends: vec![], l: [0.0; BLOCK], r: [0.0; BLOCK] });
+        self.buses.push(Bus { chain: Chain::default(), gain, out: out.min(i.saturating_sub(1)), sends: vec![], l: [0.0; BLOCK], r: [0.0; BLOCK],
+                              out_comp: Comp::new(0), send_comp: vec![], tl: [0.0; BLOCK], tr: [0.0; BLOCK] });
         i
     }
     pub fn add_send(&mut self, from: usize, to: usize, level: f32) -> Result<(), String> {
@@ -78,10 +98,10 @@ impl Engine {
         let prog = Program::compile(t, self.sr)?;
         let n = voices_for(&prog);
         let base = self.slots.len() as u64 * 1000;
-        let voices = (0..n).map(|i| Voice::new(0x5eed ^ (base + i as u64))).collect();
+        let voices = (0..n).map(|i| Voice::new_for(0x5eed ^ (base + i as u64), prog.hq)).collect();
         let macros = prog.macros;
         self.slots.push(Slot { prog, voices, macros, chain: Chain::default(), bus: bus.min(self.buses.len() - 1), gain: 1.0,
-                               held: Vec::with_capacity(32), l: [0.0; BLOCK], r: [0.0; BLOCK], tail: 0 });
+                               held: Vec::with_capacity(32), l: [0.0; BLOCK], r: [0.0; BLOCK], tail: 0, comp: Comp::new(0) });
         Ok((self.slots.len() - 1) as u16)
     }
     /// Swap a slot's program in place, real-time safe: `p` gets the old one back (free it elsewhere). Refused (false)
@@ -90,7 +110,7 @@ impl Engine {
     pub fn swap_program(&mut self, slot: u16, p: &mut Program) -> bool {
         let sr = self.sr;
         let Some(s) = self.slots.get_mut(slot as usize) else { return false };
-        if p.mode != s.prog.mode || voices_for(p) != s.voices.len() { return false; }
+        if p.mode != s.prog.mode || p.hq != s.prog.hq || voices_for(p) != s.voices.len() { return false; }
         std::mem::swap(&mut s.prog, p); s.macros = s.prog.macros;
         for v in s.voices.iter_mut().filter(|v| v.active) { v.update(&s.prog, sr); }
         true
@@ -99,7 +119,9 @@ impl Engine {
     pub fn replace_timbre(&mut self, slot: u16, t: &Timbre) -> Result<(), String> {
         let prog = Program::compile(t, self.sr)?; let s = &mut self.slots[slot as usize];
         let n = voices_for(&prog);
-        if n != s.voices.len() { for v in s.voices.iter_mut() { v.active = false; } s.voices.resize_with(n, || Voice::new(0x5eed ^ slot as u64)); s.held.clear(); }
+        if n != s.voices.len() || prog.hq != s.prog.hq {
+            for v in s.voices.iter_mut() { v.active = false; } s.voices.clear(); s.voices.resize_with(n, || Voice::new_for(0x5eed ^ slot as u64, prog.hq)); s.held.clear();
+        }
         s.macros = prog.macros; s.prog = prog; Ok(())
     }
     pub fn slot_chain(&mut self, slot: u16) -> &mut Chain { &mut self.slots[slot as usize].chain }
@@ -116,6 +138,44 @@ impl Engine {
         if layers.iter().any(|l| l.slot as usize >= self.slots.len()) { return Err("a layer names a missing timbre slot".into()); }
         self.sets.push(layers.to_vec()); Ok((self.sets.len() - 1) as u16)
     }
+
+    /// Latency compensation, after the structure is set (allocates). Arrival delay at bus b = the latest of its
+    /// inputs (its slots' chains; each bus feeding it: that bus's arrival + chain); every input waits for that one.
+    /// Buses feed lower numbers only, so one pass from the top down settles every arrival.
+    pub fn align(&mut self) {
+        let nb = self.buses.len();
+        let mut at = vec![0usize; nb]; // arrival delay at each bus input
+        for s in &self.slots { at[s.bus] = at[s.bus].max(s.chain.latency()); }
+        for i in (1..nb).rev() {
+            let o = at[i] + self.buses[i].chain.latency();
+            let b = &self.buses[i];
+            at[b.out] = at[b.out].max(o);
+            for &(to, _) in &b.sends { at[to] = at[to].max(o); }
+        }
+        for s in self.slots.iter_mut() { let d = at[s.bus] - s.chain.latency(); s.comp = Comp::new(d); }
+        for i in (1..nb).rev() {
+            let o = at[i] + self.buses[i].chain.latency();
+            let (out, tos): (usize, Vec<usize>) = (self.buses[i].out, self.buses[i].sends.iter().map(|s| s.0).collect());
+            self.buses[i].out_comp = Comp::new(at[out] - o);
+            self.buses[i].send_comp = tos.iter().map(|&t| Comp::new(at[t] - o)).collect();
+        }
+        self.latency = at[0] + self.buses[0].chain.latency();
+    }
+    /// Tests only: every compensation off (the control that alignment is what makes paths sum).
+    #[cfg(test)]
+    pub fn align_off(&mut self) {
+        for s in self.slots.iter_mut() { s.comp = Comp::new(0); }
+        for b in self.buses.iter_mut() { b.out_comp = Comp::new(0); for c in b.send_comp.iter_mut() { *c = Comp::new(0); } }
+    }
+    /// The tempo, beats per minute (20..400): synced effects and LFOs follow at once. Also as the event `Tempo`.
+    pub fn set_tempo(&mut self, bpm: f32) {
+        let bpm = if bpm.is_finite() { bpm.clamp(20.0, 400.0) } else { 120.0 }; self.bpm = bpm;
+        for s in self.slots.iter_mut() { s.chain.tempo(bpm); }
+        for b in self.buses.iter_mut() { b.chain.tempo(bpm); }
+    }
+    pub fn tempo(&self) -> f32 { self.bpm }
+    /// The engine's whole delay in samples (what a host compensates): 0 unless an effect looks ahead or oversamples.
+    pub fn latency(&self) -> usize { self.latency }
 
     // ---- state ----
     pub fn active_voices(&self) -> usize { self.slots.iter().map(|s| s.voices.iter().filter(|v| v.active).count()).sum() }
@@ -139,15 +199,17 @@ impl Engine {
     fn render(&mut self, out_l: &mut [f32], out_r: &mut [f32]) {
         let n = out_l.len();
         for b in self.buses.iter_mut() { b.l[..n].fill(0.0); b.r[..n].fill(0.0); }
-        let tb = &*self.tables; let sr = self.sr;
+        let tb = &*self.tables; let sr = self.sr; let bpm = self.bpm;
         for s in self.slots.iter_mut() {
             let any = s.voices.iter().any(|v| v.active);
-            if !any && (s.chain.is_empty() || s.tail == 0) { continue; }
+            let after = !s.chain.is_empty() || s.comp.d > 0; // something that rings on after the last voice
+            if !any && (!after || s.tail == 0) { continue; }
             s.l[..n].fill(0.0); s.r[..n].fill(0.0);
             let (prog, macros) = (&s.prog, &s.macros);
-            for v in s.voices.iter_mut().filter(|v| v.active) { v.render(prog, tb, sr, macros, &mut s.l[..n], &mut s.r[..n]); }
-            if !s.chain.is_empty() {
+            for v in s.voices.iter_mut().filter(|v| v.active) { v.render(prog, tb, sr, bpm, macros, &mut s.l[..n], &mut s.r[..n]); }
+            if after {
                 s.chain.process(&mut s.l[..n], &mut s.r[..n]);
+                s.comp.run(&mut s.l[..n], &mut s.r[..n]);
                 // keep the chain alive ~12 s after the last voice, then until it falls silent
                 if any { s.tail = (12.0 * sr / BLOCK as f32) as u32; }
                 else { let quiet = s.l[..n].iter().chain(s.r[..n].iter()).all(|v| v.abs() < 1e-6); s.tail = if quiet { s.tail.saturating_sub(64) } else { s.tail.saturating_sub(1) }; }
@@ -162,8 +224,16 @@ impl Engine {
             // a side-chain key is a later bus (higher number): already processed this sub-block
             b.chain.process_keyed(&mut b.l[..n], &mut b.r[..n], |k| (k as usize).checked_sub(i + 1).and_then(|j| later.get(j)).map(|x| (&x.l[..n], &x.r[..n])));
             if i == 0 { for k in 0..n { out_l[k] = b.l[k] * b.gain; out_r[k] = b.r[k] * b.gain; } continue; }
-            for &(to, lv) in &b.sends { let t = &mut lo[to]; for k in 0..n { t.l[k] += b.l[k] * lv; t.r[k] += b.r[k] * lv; } }
+            for (j, &(to, lv)) in b.sends.iter().enumerate() {
+                let t = &mut lo[to];
+                match b.send_comp.get_mut(j).filter(|c| c.d > 0) {
+                    Some(c) => { b.tl[..n].copy_from_slice(&b.l[..n]); b.tr[..n].copy_from_slice(&b.r[..n]); c.run(&mut b.tl[..n], &mut b.tr[..n]);
+                                 for k in 0..n { t.l[k] += b.tl[k] * lv; t.r[k] += b.tr[k] * lv; } }
+                    None => for k in 0..n { t.l[k] += b.l[k] * lv; t.r[k] += b.r[k] * lv; },
+                }
+            }
             let t = &mut lo[b.out]; let g = b.gain;
+            if b.out_comp.d > 0 { b.out_comp.run(&mut b.l[..n], &mut b.r[..n]); }
             for k in 0..n { t.l[k] += b.l[k] * g; t.r[k] += b.r[k] * g; }
         }
     }
@@ -209,11 +279,12 @@ impl Engine {
                     let vo = &mut self.slots[s as usize].voices[v as usize]; if vo.note_id == tag { vo.layer_gain = gain; vo.layer_pan = pan; }
                 }
             }
+            EventKind::Tempo { bpm } => self.set_tempo(bpm),
             EventKind::AllNotesOff => { self.notes.clear(); for s in self.slots.iter_mut() { s.held.clear(); for v in s.voices.iter_mut() { v.release(); } } }
             EventKind::Panic => {
                 self.notes.clear();
-                for s in self.slots.iter_mut() { s.held.clear(); s.tail = 0; s.chain.reset(); for v in s.voices.iter_mut() { v.active = false; } }
-                for b in self.buses.iter_mut() { b.chain.reset(); }
+                for s in self.slots.iter_mut() { s.held.clear(); s.tail = 0; s.chain.reset(); s.comp.clear(); for v in s.voices.iter_mut() { v.active = false; } }
+                for b in self.buses.iter_mut() { b.chain.reset(); b.out_comp.clear(); for c in b.send_comp.iter_mut() { c.clear(); } }
             }
         }
     }

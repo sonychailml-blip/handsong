@@ -1,0 +1,30 @@
+{
+ "format": "handsong/chain",
+ "version": 1,
+ "id": "chain.tape-echo",
+ "name": {
+  "en": "Tape echo",
+  "ru": "Ленточное эхо"
+ },
+ "tags": [
+  "delay"
+ ],
+ "chain": [
+  {
+   "kind": "delay",
+   "set": {
+    "mix": 0.3,
+    "feedback": 0.45,
+    "wobble": 0.4,
+    "high_cut": 4500
+   }
+  },
+  {
+   "kind": "saturate",
+   "set": {
+    "drive": 4,
+    "mix": 0.5
+   }
+  }
+ ]
+}

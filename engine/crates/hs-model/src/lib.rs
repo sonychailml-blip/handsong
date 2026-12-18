@@ -5,8 +5,10 @@ pub mod scene;
 pub mod factory;
 pub mod project;
 pub mod passport;
+pub mod chain;
 pub use timbre::*;
 pub use scene::*;
+pub use chain::*;
 
 pub const TIMBRE_FORMAT: &str = "handsong/timbre-va";
 pub const TIMBRE_VERSION: u32 = 1;
