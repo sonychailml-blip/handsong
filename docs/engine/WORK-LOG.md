@@ -20,3 +20,11 @@
 - Exclusive output 3.00 ms (144 frames, 32-bit int 24 valid, 48 kHz) on the Realtek; load like shared.
 - Plugin: CLAP 20/0/24, VST3 47/0 (validators); Tauri window self-test round trip 3.1 ms median.
 - Licences: 252 crates PASS after the per-crate decisions (listed in `engine/THIRD-PARTY-CRATES.md`); LIC1 PASS (the Studio icon registered).
+
+# ENGINE-3 (ENGINE track, 2026-12-18): scenes, plugin macros and state — tree hashes: core b2239dbb153fad5a, apps/full 0148bb454440c3e3, apps/night 01e48ab7b26a947a, apps/light 0e63f269b74589a1, apps/space 9f935c6227ad1417 — unchanged (only `engine/` and docs)
+- Format `handsong/scene` v1 (`engine/crates/hs-model/src/scene.rs`, the unused `layer.rs` replaced); builder `engine/crates/hs-engine/src/scene.rs`; event `FxParam`; `hs-model::factory` compiles the factory records in.
+- Proof the builder equals the old code: the 5 demo WAVs bit-identical (`tools/.out/engine-3-render-before.txt` = `-after.txt`).
+- Plugin: `shared.rs` (scene, 8 macros, state, pending/trash hand-over), CLAP params + state extensions, VST3 parameters (controller) + component state; validators CLAP 34/0/10, VST3 47/0 (`tools/.out/engine-3-*-validator.txt`).
+- A test control caught a meaningless pass: two plays of one note differ by design (fresh phases); the test now compares fresh engines bit for bit.
+- `hs-play`: `--scene`, channel → set, mod wheel → scene macro 1, `late`/`over` counters, `--stall-test` control (exclusive: late 1–2/s, over 1–5/s; shared: one per 2 s).
+- Checks: cargo test 40 PASS (hs-dsp 19, hs-engine 15, hs-model 1, hs-plugin 3, licences 2); licences 252 crates PASS; static PASSED; data PASS 120/0; LIC1 PASS; studio self-test round trip median 2.7 ms, chord 9 voices.

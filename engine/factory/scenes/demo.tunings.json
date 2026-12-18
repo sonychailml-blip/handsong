@@ -1,0 +1,36 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "demo.tunings",
+ "name": {
+  "en": "One pluck, four tunings",
+  "ru": "Один щипок, четыре строя"
+ },
+ "buses": [],
+ "slots": [
+  {
+   "id": "pluck",
+   "timbre": "pluck.glass",
+   "gain": 0.7,
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "decay": 1.8,
+      "mix": 0.25
+     }
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "id": "main",
+   "layers": [
+    {
+     "slot": "pluck"
+    }
+   ]
+  }
+ ]
+}

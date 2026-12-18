@@ -1,0 +1,79 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "demo.strings",
+ "name": {
+  "en": "Wide strings and breath",
+  "ru": "Широкие струнные и дыхание"
+ },
+ "buses": [
+  {
+   "id": "verb",
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "decay": 5.0,
+      "mix": 1.0,
+      "size": 1.0,
+      "damping": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "strings",
+   "gain": 0.4,
+   "chain": [
+    {
+     "kind": "eq",
+     "set": {
+      "low_cut": 60.0,
+      "mid1_freq": 400.0,
+      "mid1_gain": -3.0,
+      "high_gain": 2.0
+     }
+    }
+   ],
+   "sends": [
+    {
+     "to": "verb",
+     "level": 0.45
+    }
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "id": "strings",
+   "timbre": "strings.wide",
+   "bus": "strings",
+   "gain": 0.55
+  },
+  {
+   "id": "breath",
+   "timbre": "air.breath",
+   "bus": "strings"
+  }
+ ],
+ "sets": [
+  {
+   "id": "strings",
+   "layers": [
+    {
+     "slot": "strings"
+    }
+   ]
+  },
+  {
+   "id": "breath",
+   "layers": [
+    {
+     "slot": "breath",
+     "octave": 1,
+     "level": 0.6
+    }
+   ]
+  }
+ ]
+}

@@ -15,6 +15,14 @@ pub fn factory() -> Vec<Timbre> {
 }
 pub fn timbre<'a>(f: &'a [Timbre], id: &str) -> &'a Timbre { f.iter().find(|t| t.id == id).unwrap_or_else(|| panic!("no factory timbre {id}")) }
 
+/// A factory scene from engine/factory/scenes (read from disk: edit the file, render again, no rebuild).
+pub fn scene(id: &str) -> hs_model::Scene {
+    let p = engine_dir().join("factory/scenes").join(format!("{id}.json"));
+    hs_model::Scene::from_json(&std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+/// Build a factory scene with the factory timbres.
+pub fn built(id: &str, sr: f32) -> hs_engine::Built { hs_engine::build_scene(&scene(id), sr, &factory()).unwrap_or_else(|e| panic!("scene {id}: {e}")) }
+
 /// Stereo WAV, 24-bit PCM, TPDF dither.
 pub fn write_wav(path: &Path, sr: u32, l: &[f32], r: &[f32]) -> std::io::Result<()> {
     let n = l.len(); let data = n * 6; let mut b = Vec::with_capacity(44 + data);

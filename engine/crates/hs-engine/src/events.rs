@@ -12,9 +12,15 @@ pub enum EventKind {
     /// Per-note retune (bend, slide); the layer ratios are kept.
     NoteHz { id: u64, hz: f64 },
     Macro { timbre: u16, index: u8, value: f32 },
+    /// An effect parameter (index into its passport), value in its unit, at its exact frame.
+    FxParam { chain: ChainRef, fx: u8, param: u8, value: f32 },
     AllNotesOff,
     Panic,
 }
+
+/// Which chain: a timbre slot's or a bus's (bus 0 = the master).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChainRef { Slot(u16), Bus(u16) }
 
 impl Event {
     pub fn at(frame: u32, kind: EventKind) -> Self { Event { frame, kind } }

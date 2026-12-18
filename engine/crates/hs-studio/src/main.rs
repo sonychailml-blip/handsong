@@ -3,35 +3,21 @@
 //! UI ↔ native round trip. Nothing goes over a network: the page is served from inside the program.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use hs_engine::engine::LayerP;
-use hs_engine::{fx, Engine, Event, EventKind};
+use hs_engine::{build_scene, Event, EventKind};
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Instant;
 
-const TIMBRES: [&str; 3] = [include_str!("../../../factory/timbres/pad.warm.json"), include_str!("../../../factory/timbres/keys.soft.json"),
-                            include_str!("../../../factory/timbres/pluck.glass.json")];
-
 struct Live { tx: Mutex<mpsc::Sender<EventKind>>, load: Arc<AtomicU32>, voices: Arc<AtomicUsize>, set: u16, sr: u32, frames: Arc<AtomicUsize> }
-
-fn build(sr: f32) -> (Engine, u16) {
-    let mut e = Engine::new(sr);
-    let verb = e.add_bus(0, 1.0); let mut rv = fx::make("reverb", sr).unwrap(); rv.set_key("mix", 1.0); rv.set_key("decay", 3.0); e.buses[verb].chain.fx.push(rv);
-    let lay = e.add_bus(0, 1.0); e.add_send(lay, verb, 0.3).unwrap();
-    let t: Vec<hs_model::Timbre> = TIMBRES.iter().map(|j| hs_model::Timbre::from_json(j).unwrap()).collect();
-    let pad = e.add_timbre(&t[0], lay).unwrap(); e.push_slot_fx(pad, fx::make("chorus", sr).unwrap());
-    let keys = e.add_timbre(&t[1], lay).unwrap();
-    let pl = e.add_timbre(&t[2], lay).unwrap(); let mut d = fx::make("delay", sr).unwrap(); d.set_key("mix", 0.25); e.push_slot_fx(pl, d);
-    let set = e.add_layer_set(&[LayerP { slot: pad, ratio: 0.5, gain: 0.4, pan: 0.0 }, LayerP { slot: keys, ratio: 1.0, gain: 0.35, pan: -0.2 },
-                                LayerP { slot: pl, ratio: 2.0, gain: 0.25, pan: 0.25 }]).unwrap();
-    (e, set)
-}
 
 fn start_audio(mute: bool) -> (Live, cpal::Stream) {
     let dev = cpal::default_host().default_output_device().expect("no audio output");
     let cfg: cpal::StreamConfig = dev.default_output_config().expect("no output config").config();
     let (sr, ch) = (cfg.sample_rate.0, cfg.channels as usize);
-    let (mut e, set) = build(sr as f32);
+    // the factory scene compiled into the program; its first layer set plays the keys
+    let scene = hs_model::factory::scene("scene.three-octaves").expect("factory scene");
+    let b = build_scene(&scene, sr as f32, &hs_model::factory::timbres()).expect("scene");
+    let set = b.sets[0].1; let mut e = b.engine;
     let (tx, rx) = mpsc::channel::<EventKind>();
     let (load, voices, frames) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
     let (l2, v2, f2) = (load.clone(), voices.clone(), frames.clone());

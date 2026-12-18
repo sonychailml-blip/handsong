@@ -1282,6 +1282,8 @@ dependencies = [
  "hs-dsp",
  "hs-engine",
  "hs-model",
+ "serde",
+ "serde_json",
  "vst3",
 ]
 

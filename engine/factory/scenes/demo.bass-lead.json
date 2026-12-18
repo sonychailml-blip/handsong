@@ -1,0 +1,76 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "demo.bass-lead",
+ "name": {
+  "en": "Acid bass and lead",
+  "ru": "Кислотный бас и соло"
+ },
+ "buses": [],
+ "slots": [
+  {
+   "id": "bass",
+   "timbre": "bass.acid",
+   "chain": [
+    {
+     "kind": "saturate",
+     "set": {
+      "drive": 9.0,
+      "mix": 0.7
+     }
+    },
+    {
+     "kind": "compressor",
+     "set": {
+      "threshold": -20.0,
+      "ratio": 4.0,
+      "makeup": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "lead",
+   "timbre": "lead.saw",
+   "chain": [
+    {
+     "kind": "delay",
+     "set": {
+      "time_l": 333.0,
+      "time_r": 333.0,
+      "feedback": 0.35,
+      "mix": 0.25,
+      "pingpong": 1.0
+     }
+    },
+    {
+     "kind": "reverb",
+     "set": {
+      "decay": 2.2,
+      "mix": 0.2
+     }
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "id": "bass",
+   "layers": [
+    {
+     "slot": "bass",
+     "octave": -1
+    }
+   ]
+  },
+  {
+   "id": "lead",
+   "layers": [
+    {
+     "slot": "lead",
+     "level": 0.8
+    }
+   ]
+  }
+ ]
+}

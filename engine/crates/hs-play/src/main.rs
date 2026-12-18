@@ -2,25 +2,29 @@
 //! every MIDI input, prints the audio thread's load once a second. The audio callback never allocates or locks:
 //! events arrive through a channel into a vector made once with room for them.
 //!
-//! cargo run --release -p hs-play -- [--demo] [--mute] [--secs N] [--edo N] [--buffer N]
+//! cargo run --release -p hs-play -- [--scene ID|FILE] [--demo] [--mute] [--secs N] [--edo N] [--buffer N]
+//!   --scene    a factory scene id (engine/factory/scenes) or a scene file; default scene.player
 //!   --demo     play a built-in phrase (no MIDI keyboard needed)
 //!   --mute     render everything but send silence (load measurement without sound)
 //!   --edo N    MIDI notes as N equal steps per octave from A4 = 440 Hz (12 by default)
 //!   --exclusive  WASAPI exclusive mode at the device's smallest period (other programs fall silent meanwhile)
 //!   --periods X  exclusive: X × the device's minimum period (default 1.0)
-//! MIDI channel 1 → the three-layer set (pad −1 oct, keys, pluck +1 oct); 2 → saw lead; 3 → acid bass.
-//! Mod wheel → macro 1 of every timbre; channel pressure → per-note pressure; pitch bend ±2 steps.
+//!   --stall-test every 200th callback sleeps 3 buffers (the control: `late` and `over` must count it)
+//! MIDI channel N → the scene's layer set N (the last set for higher channels); scene.player: 1 → the three-layer set
+//! (pad −1 oct, keys, pluck +1 oct), 2 → saw lead, 3 → acid bass. Mod wheel → scene macro 1; channel pressure →
+//! per-note pressure; pitch bend ±2 steps. Each second: load, voices, and `late` = callbacks that came over 1.8 buffers
+//! after the one before (the system was late: a likely dropout) and `over` = callbacks that took longer than their buffer.
 #[cfg(windows)]
 mod exclusive;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use hs_engine::engine::LayerP;
-use hs_engine::{fx, Engine, Event, EventKind};
+use hs_engine::scene::MacroMap;
+use hs_engine::{build_scene, Event, EventKind};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
 
-struct Stats { load_max: AtomicU32, load_sum: AtomicU32, calls: AtomicU32, voices: AtomicUsize, limiter: AtomicU32, frames: AtomicUsize }
+struct Stats { load_max: AtomicU32, load_sum: AtomicU32, calls: AtomicU32, voices: AtomicUsize, limiter: AtomicU32, frames: AtomicUsize, late: AtomicU32, over: AtomicU32 }
 
 /// The audio thread joins the system's «Pro Audio» class (MMCSS) and runs at time-critical priority.
 #[cfg(windows)]
@@ -39,45 +43,45 @@ fn realtime_priority() {}
 
 fn arg<T: std::str::FromStr>(args: &[String], k: &str) -> Option<T> { args.iter().position(|a| a == k).and_then(|i| args.get(i + 1)).and_then(|v| v.parse().ok()) }
 
-fn build(sr: f32) -> (Engine, [u16; 3]) {
-    let f = hs_tools::factory(); let t = |id| hs_tools::timbre(&f, id);
-    let mk = |k: &str, set: &[(&str, f32)]| { let mut e = fx::make(k, sr).unwrap(); for (p, v) in set { e.set_key(p, *v); } e };
-    let mut e = Engine::new(sr);
-    let verb = e.add_bus(0, 1.0); e.buses[verb].chain.fx.push(mk("reverb", &[("decay", 3.0), ("mix", 1.0), ("size", 0.8)]));
-    let lay = e.add_bus(0, 1.0); e.add_send(lay, verb, 0.35).unwrap();
-    let pad = e.add_timbre(t("pad.warm"), lay).unwrap(); e.push_slot_fx(pad, mk("chorus", &[("mix", 0.4)]));
-    let keys = e.add_timbre(t("keys.soft"), lay).unwrap();
-    let pl = e.add_timbre(t("pluck.glass"), lay).unwrap();
-    e.push_slot_fx(pl, mk("delay", &[("time_l", 375.0), ("time_r", 500.0), ("feedback", 0.35), ("mix", 0.25), ("pingpong", 1.0)]));
-    let lead = e.add_timbre(t("lead.saw"), lay).unwrap();
-    let bass = e.add_timbre(t("bass.acid"), 0).unwrap(); e.push_slot_fx(bass, mk("saturate", &[("drive", 8.0), ("mix", 0.6)]));
-    let s0 = e.add_layer_set(&[LayerP { slot: pad, ratio: 0.5, gain: 0.4, pan: 0.0 }, LayerP { slot: keys, ratio: 1.0, gain: 0.35, pan: -0.2 },
-                               LayerP { slot: pl, ratio: 2.0, gain: 0.25, pan: 0.25 }]).unwrap();
-    let s1 = e.add_layer_set(&[LayerP { slot: lead, ratio: 1.0, gain: 0.6, pan: 0.0 }]).unwrap();
-    let s2 = e.add_layer_set(&[LayerP { slot: bass, ratio: 0.5, gain: 0.6, pan: 0.0 }]).unwrap();
-    (e, [s0, s1, s2])
+/// The scene: a factory id, else a file.
+fn load_scene(name: &str) -> Result<hs_model::Scene, String> {
+    let p = hs_tools::engine_dir().join("factory/scenes").join(format!("{name}.json"));
+    let p = if p.exists() { p } else { std::path::PathBuf::from(name) };
+    let j = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+    hs_model::Scene::from_json(&j).map_err(|e| e.to_string())
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let has = |k: &str| args.iter().any(|a| a == k);
-    let secs: Option<f64> = arg(&args, "--secs"); let edo: f64 = arg(&args, "--edo").unwrap_or(12.0); let mute = has("--mute");
+    let secs: Option<f64> = arg(&args, "--secs"); let edo: f64 = arg(&args, "--edo").unwrap_or(12.0); let mute = has("--mute"); let stall = has("--stall-test");
     let (tx, rx) = mpsc::channel::<EventKind>();
-    let st = Arc::new(Stats { load_max: AtomicU32::new(0), load_sum: AtomicU32::new(0), calls: AtomicU32::new(0), voices: AtomicUsize::new(0), limiter: AtomicU32::new(0), frames: AtomicUsize::new(0) });
+    let scene = match load_scene(&arg::<String>(&args, "--scene").unwrap_or_else(|| "scene.player".into())) { Ok(s) => s, Err(e) => { eprintln!("scene: {e}"); return; } };
+    let lib = hs_tools::factory();
+    if let Err(e) = build_scene(&scene, 48000.0, &lib) { eprintln!("scene «{}»: {e}", scene.id); return; } // refuse before opening the output
+    println!("scene: {} — {}", scene.id, scene.name_in("en"));
+    let st = Arc::new(Stats { load_max: AtomicU32::new(0), load_sum: AtomicU32::new(0), calls: AtomicU32::new(0), voices: AtomicUsize::new(0), limiter: AtomicU32::new(0),
+                              frames: AtomicUsize::new(0), late: AtomicU32::new(0), over: AtomicU32::new(0) });
     let st2 = st.clone();
-    let (sets_tx, sets_rx) = mpsc::channel::<[u16; 3]>();
+    let (sets_tx, sets_rx) = mpsc::channel::<(Vec<(String, u16)>, Vec<MacroMap>)>();
     // the renderer, made once the rate is known: events from the channel, the engine, the load readout
     let make = move |sr: u32| {
-        let sr = sr as f32; let (mut engine, sets) = build(sr); let _ = sets_tx.send(sets);
-        let mut evbuf: Vec<Event> = Vec::with_capacity(1024); let mut first = true;
+        let sr = sr as f32; let b = build_scene(&scene, sr, &lib).expect("scene"); let _ = sets_tx.send((b.sets.clone(), b.macros.clone()));
+        let mut engine = b.engine;
+        let mut evbuf: Vec<Event> = Vec::with_capacity(1024); let mut first = true; let mut last: Option<Instant> = None; let mut calls = 0u32;
         move |l: &mut [f32], r: &mut [f32]| {
             if first { hs_dsp::math::denormals_off(); realtime_priority(); first = false; }
-            let t0 = Instant::now(); let n = l.len();
+            let t0 = Instant::now(); let n = l.len(); let dur = n as f64 / sr as f64;
+            if let Some(p) = last { if t0.duration_since(p).as_secs_f64() > 1.8 * dur { st2.late.fetch_add(1, Ordering::Relaxed); } }
+            last = Some(t0);
             evbuf.clear();
             while evbuf.len() < evbuf.capacity() { match rx.try_recv() { Ok(k) => evbuf.push(Event::at(0, k)), Err(_) => break } }
             engine.process(&evbuf, l, r);
+            calls = calls.wrapping_add(1);
+            if stall && calls % 200 == 0 { std::thread::sleep(Duration::from_secs_f64(3.0 * dur)); }
             if mute { l.fill(0.0); r.fill(0.0); }
             let load = (t0.elapsed().as_secs_f64() / (n as f64 / sr as f64) * 1000.0) as u32; // ‰ of the buffer's time
+            if load > 1000 { st2.over.fetch_add(1, Ordering::Relaxed); }
             st2.load_max.fetch_max(load, Ordering::Relaxed); st2.load_sum.fetch_add(load, Ordering::Relaxed); st2.calls.fetch_add(1, Ordering::Relaxed);
             st2.voices.store(engine.active_voices(), Ordering::Relaxed); st2.frames.store(n, Ordering::Relaxed);
             st2.limiter.fetch_max((engine.master.reduction_db * 10.0) as u32, Ordering::Relaxed);
@@ -114,7 +118,11 @@ fn main() {
         stream.play().expect("could not start the output");
         _keep = Some(stream);
     }
-    let sets = sets_rx.recv().expect("the engine was not built");
+    let (sets, macros) = sets_rx.recv().expect("the engine was not built");
+    for (k, (id, _)) in sets.iter().enumerate() { println!("  MIDI channel {} → set «{id}»", k + 1); }
+    let bass_set = sets.iter().find(|s| s.0 == "bass").map(|s| s.1).unwrap_or(sets.last().map(|s| s.1).unwrap_or(0));
+    let sets: Vec<u16> = sets.iter().map(|s| s.1).collect();
+    if sets.is_empty() { eprintln!("the scene has no layer set"); return; }
 
     // MIDI: every input port; the callback keeps per-channel bend and held notes
     let hz_of = move |note: u8, bend: f64| 440.0 * 2f64.powf((note as f64 - 69.0 + bend) / edo);
@@ -124,11 +132,11 @@ fn main() {
             let pname = probe.port_name(p).unwrap_or_default();
             let Ok(mi) = midir::MidiInput::new("handsong") else { continue };
             let Some(port) = mi.ports().get(pi).cloned() else { continue };
-            let tx = tx.clone();
+            let tx = tx.clone(); let sets = sets.clone(); let macros = macros.clone(); let mut mev: Vec<hs_engine::Event> = Vec::with_capacity(64);
             let mut bend = [0f64; 16]; let mut held: HashMap<(u8, u8), u64> = HashMap::new();
             match mi.connect(&port, "handsong-in", move |_, m, _| {
                 if m.is_empty() { return; }
-                let (kind, c) = (m[0] & 0xF0, m[0] & 0x0F); let set = sets[(c as usize).min(2)];
+                let (kind, c) = (m[0] & 0xF0, m[0] & 0x0F); let set = sets[(c as usize).min(sets.len() - 1)];
                 let id = |n: u8| ((c as u64) << 8) | n as u64;
                 match (kind, m.get(1).copied(), m.get(2).copied()) {
                     (0x90, Some(n), Some(v)) if v > 0 => { held.insert((c, n), id(n)); let _ = tx.send(EventKind::NoteOn { id: id(n), set, hz: hz_of(n, bend[c as usize]), vel: v as f32 / 127.0 }); }
@@ -137,7 +145,7 @@ fn main() {
                         bend[c as usize] = ((((hi as i32) << 7) | lo as i32) - 8192) as f64 / 8192.0 * 2.0;
                         for (&(cc, n), &nid) in held.iter() { if cc == c { let _ = tx.send(EventKind::NoteHz { id: nid, hz: hz_of(n, bend[c as usize]) }); } }
                     }
-                    (0xB0, Some(1), Some(v)) => { for t in 0..5 { let _ = tx.send(EventKind::Macro { timbre: t, index: 0, value: v as f32 / 127.0 }); } }
+                    (0xB0, Some(1), Some(v)) => { if let Some(m) = macros.first() { mev.clear(); m.events(v as f32 / 127.0, 0, &mut mev); for e in &mev { let _ = tx.send(e.kind); } } }
                     (0xB0, Some(123), _) => { let _ = tx.send(EventKind::AllNotesOff); }
                     (0xD0, Some(p), _) => { for (&(cc, _), &nid) in held.iter() { if cc == c { let _ = tx.send(EventKind::NoteExpr { id: nid, dim: 3, value: p as f32 / 127.0 }); } } }
                     _ => {}
@@ -159,16 +167,17 @@ fn main() {
             let set = sets[0]; let root = prog[(k as usize / 3) % prog.len()];
             let _ = tx.send(EventKind::NoteOn { id: 10_000 + k, set, hz: hz_of((57 + root + [0, 4, 7][k as usize % 3]) as u8, 0.0), vel: 0.8 });
             if k >= 3 { let _ = tx.send(EventKind::NoteOff { id: 10_000 + k - 3 }); }
-            if k % 2 == 0 { let _ = tx.send(EventKind::NoteOn { id: 20_000 + k, set: sets[2], hz: hz_of((45 + root) as u8, 0.0), vel: 0.9 }); }
+            if k % 2 == 0 { let _ = tx.send(EventKind::NoteOn { id: 20_000 + k, set: bass_set, hz: hz_of((45 + root) as u8, 0.0), vel: 0.9 }); }
             if k >= 1 && k % 2 == 1 { let _ = tx.send(EventKind::NoteOff { id: 20_000 + k - 1 }); }
             k += 1; next_note += 0.25;
         }
         if last.elapsed() >= Duration::from_secs(1) {
             last = Instant::now();
             let calls = st.calls.swap(0, Ordering::Relaxed).max(1);
-            println!("load avg {:5.1} %  max {:5.1} %  voices {:3}  buffer {:4} frames  limiter max {:4.1} dB",
+            println!("load avg {:5.1} %  max {:5.1} %  voices {:3}  buffer {:4} frames  limiter max {:4.1} dB  late {}  over {}",
                      st.load_sum.swap(0, Ordering::Relaxed) as f64 / calls as f64 / 10.0, st.load_max.swap(0, Ordering::Relaxed) as f64 / 10.0,
-                     st.voices.load(Ordering::Relaxed), st.frames.load(Ordering::Relaxed), st.limiter.swap(0, Ordering::Relaxed) as f64 / 10.0);
+                     st.voices.load(Ordering::Relaxed), st.frames.load(Ordering::Relaxed), st.limiter.swap(0, Ordering::Relaxed) as f64 / 10.0,
+                     st.late.swap(0, Ordering::Relaxed), st.over.swap(0, Ordering::Relaxed));
         }
         std::thread::sleep(Duration::from_millis(5));
     }

@@ -1,0 +1,157 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "scene.player",
+ "name": {
+  "en": "Player: layers, lead, bass",
+  "ru": "Плеер: слои, соло, бас"
+ },
+ "buses": [
+  {
+   "id": "verb",
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "decay": 3.0,
+      "mix": 1.0,
+      "size": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "layers",
+   "sends": [
+    {
+     "to": "verb",
+     "level": 0.35
+    }
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "id": "pad",
+   "timbre": "pad.warm",
+   "bus": "layers",
+   "chain": [
+    {
+     "kind": "chorus",
+     "set": {
+      "mix": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "keys",
+   "timbre": "keys.soft",
+   "bus": "layers"
+  },
+  {
+   "id": "pluck",
+   "timbre": "pluck.glass",
+   "bus": "layers",
+   "chain": [
+    {
+     "kind": "delay",
+     "set": {
+      "time_l": 375.0,
+      "time_r": 500.0,
+      "feedback": 0.35,
+      "mix": 0.25,
+      "pingpong": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "lead",
+   "timbre": "lead.saw",
+   "bus": "layers"
+  },
+  {
+   "id": "bass",
+   "timbre": "bass.acid",
+   "chain": [
+    {
+     "kind": "saturate",
+     "set": {
+      "drive": 8.0,
+      "mix": 0.6
+     }
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "id": "layers",
+   "name": {
+    "en": "Layers (MIDI channel 1)",
+    "ru": "Слои (MIDI канал 1)"
+   },
+   "layers": [
+    {
+     "slot": "pad",
+     "octave": -1,
+     "level": 0.4
+    },
+    {
+     "slot": "keys",
+     "level": 0.35,
+     "pan": -0.2
+    },
+    {
+     "slot": "pluck",
+     "octave": 1,
+     "level": 0.25,
+     "pan": 0.25
+    }
+   ]
+  },
+  {
+   "id": "lead",
+   "name": {
+    "en": "Lead (channel 2)",
+    "ru": "Соло (канал 2)"
+   },
+   "layers": [
+    {
+     "slot": "lead",
+     "level": 0.6
+    }
+   ]
+  },
+  {
+   "id": "bass",
+   "name": {
+    "en": "Bass (channel 3)",
+    "ru": "Бас (канал 3)"
+   },
+   "layers": [
+    {
+     "slot": "bass",
+     "octave": -1,
+     "level": 0.6
+    }
+   ]
+  }
+ ],
+ "macros": [
+  {
+   "name": {
+    "en": "Brightness",
+    "ru": "Яркость"
+   },
+   "value": 0.0,
+   "to": [
+    {
+     "slot": "pad",
+     "macro": 0
+    }
+   ]
+  }
+ ]
+}

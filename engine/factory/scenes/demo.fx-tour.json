@@ -1,0 +1,162 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "demo.fx-tour",
+ "name": {
+  "en": "Every effect, dry then wet",
+  "ru": "Каждый эффект: сухо, потом с эффектом"
+ },
+ "buses": [],
+ "slots": [
+  {
+   "id": "chorus",
+   "timbre": "keys.soft",
+   "gain": 0.6,
+   "chain": [
+    {
+     "kind": "chorus",
+     "set": {
+      "mix": 0.6,
+      "depth": 5.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "delay",
+   "timbre": "keys.soft",
+   "gain": 0.6,
+   "chain": [
+    {
+     "kind": "delay",
+     "set": {
+      "feedback": 0.5,
+      "mix": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "reverb",
+   "timbre": "keys.soft",
+   "gain": 0.6,
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "decay": 2.5,
+      "mix": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "eq",
+   "timbre": "keys.soft",
+   "gain": 0.6,
+   "chain": [
+    {
+     "kind": "eq",
+     "set": {
+      "mid1_freq": 1200.0,
+      "mid1_gain": 9.0,
+      "mid1_q": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "compressor",
+   "timbre": "keys.soft",
+   "gain": 0.6,
+   "chain": [
+    {
+     "kind": "compressor",
+     "set": {
+      "threshold": -30.0,
+      "ratio": 8.0,
+      "makeup": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "saturate",
+   "timbre": "keys.soft",
+   "gain": 0.6,
+   "chain": [
+    {
+     "kind": "saturate",
+     "set": {
+      "drive": 24.0,
+      "shape": 3.0,
+      "output": -6.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "dry",
+   "timbre": "keys.soft",
+   "gain": 0.6
+  }
+ ],
+ "sets": [
+  {
+   "id": "chorus",
+   "layers": [
+    {
+     "slot": "chorus"
+    }
+   ]
+  },
+  {
+   "id": "delay",
+   "layers": [
+    {
+     "slot": "delay"
+    }
+   ]
+  },
+  {
+   "id": "reverb",
+   "layers": [
+    {
+     "slot": "reverb"
+    }
+   ]
+  },
+  {
+   "id": "eq",
+   "layers": [
+    {
+     "slot": "eq"
+    }
+   ]
+  },
+  {
+   "id": "compressor",
+   "layers": [
+    {
+     "slot": "compressor"
+    }
+   ]
+  },
+  {
+   "id": "saturate",
+   "layers": [
+    {
+     "slot": "saturate"
+    }
+   ]
+  },
+  {
+   "id": "dry",
+   "layers": [
+    {
+     "slot": "dry"
+    }
+   ]
+  }
+ ]
+}

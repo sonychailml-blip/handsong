@@ -23,8 +23,17 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   `cargo tree` (resolver-2, no proc-macro edges) for «shipped»; 252 crates PASS; decided per crate, for the founder to confirm:
   `option-ext` MPL-2.0 (unmodified, via Tauri → dirs), ICU4X crates + `unicode-ident` Unicode-3.0 (notice only); MPL allowed for
   build-only crates. Studio's placeholder icon registered in `tools/licences.json` (own work, dev-only).
+- `ENGINE-3` (2026-12-18, founder away, autonomy as ENGINE-2): E4's first format + plugin parameters and state. (1) The scene record
+  `handsong/scene` v1 (hs-model; buses, slots with chains, layer sets, scene macros onto timbre macros or any effect parameter, optional
+  carried timbre copies — rule #37) and ONE builder `hs_engine::build_scene` (stable bus order, loops and every bad reference refused in
+  words; 3 tests). New event `FxParam` (sample-accurate effect parameter). (2) 7 factory scenes (`engine/factory/scenes/`); the renderer,
+  player, plugin and window all build from them — the four copies of `build()` are gone. Proof: the 5 demo WAVs are bit-identical
+  before and after. (3) Plugin: 8 automatable macros (Brightness, Space, Echo, Chorus on `scene.three-octaves`) and the state
+  (`handsong/plugin-state` v1: the self-contained scene + values; a state loaded while playing reaches the audio thread without waiting
+  or freeing there). clap-validator 34 passed / 0 failed / 10 skipped (was 20/0/24); VST3 validator 47/0. (4) `hs-play`: `--scene`,
+  MIDI channel N → set N, mod wheel → scene macro 1, `late` / `over` counters each second (control `--stall-test`: both count).
 - Next: the founder hears/plays (demo bats, Ableton, the window's camera); then E2 SIMD voices, E3 side-chain + latency compensation +
-  live graph swap, E4 formats + journal (a scene file shared by player, plugin and window), plugin parameters + state.
+  live graph swap, E4's command journal and project folders; a scene in hs-wasm.
 
 ## Known limits
 - Shared mode is 10 ms; exclusive is 3 ms but silences other programs. ASIO: the SDK is GPLv3 or Steinberg's free proprietary agreement
@@ -32,6 +41,8 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
 - The UI↔engine round trip in the window is ~3 ms (Tauri IPC); hand intents at 30–60 fps tolerate it; measure Channels / raw
   WebView2 messages / native hand tracking at E5.
 - Saturation aliasing −41.6 dB worst case (24 dB drive, 5.3 kHz; a plain tanh −14.8 dB); a 4× «high quality» mode later.
+- Each note draws fresh oscillator phases (by design), so two plays of one note differ; exact comparisons use fresh engines.
+- Offline renders show single slow buffers (60–200 % of their time) at random moments with no events: machine noise, not the engine.
 - Effect chains on slots run ~12 s after the last voice, then stop when silent; the reverb's own tail detection comes with E3.
 
 ## Open questions for the founder (PLAN §14)

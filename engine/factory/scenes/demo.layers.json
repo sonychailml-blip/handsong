@@ -1,0 +1,102 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "demo.layers",
+ "name": {
+  "en": "Three timbres on one key",
+  "ru": "Три тембра на одной клавише"
+ },
+ "buses": [
+  {
+   "id": "verb",
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "decay": 3.5,
+      "mix": 1.0,
+      "size": 0.8,
+      "predelay": 25.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "pads",
+   "sends": [
+    {
+     "to": "verb",
+     "level": 0.35
+    }
+   ]
+  },
+  {
+   "id": "plucks",
+   "sends": [
+    {
+     "to": "verb",
+     "level": 0.5
+    }
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "id": "pad",
+   "timbre": "pad.warm",
+   "bus": "pads",
+   "chain": [
+    {
+     "kind": "chorus",
+     "set": {
+      "mix": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "keys",
+   "timbre": "keys.soft"
+  },
+  {
+   "id": "pluck",
+   "timbre": "pluck.glass",
+   "bus": "plucks",
+   "chain": [
+    {
+     "kind": "delay",
+     "set": {
+      "time_l": 375.0,
+      "time_r": 500.0,
+      "feedback": 0.4,
+      "mix": 0.3,
+      "pingpong": 1.0
+     }
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "id": "main",
+   "layers": [
+    {
+     "slot": "pad",
+     "octave": -1,
+     "level": 0.5
+    },
+    {
+     "slot": "keys",
+     "level": 0.45,
+     "pan": -0.2
+    },
+    {
+     "slot": "pluck",
+     "octave": 1,
+     "level": 0.3,
+     "pan": 0.25
+    }
+   ]
+  }
+ ]
+}

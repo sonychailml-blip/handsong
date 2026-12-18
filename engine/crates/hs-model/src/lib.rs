@@ -1,9 +1,10 @@
 //! Handsong model: every record a person can make, as data with a permanent id (rule #37).
 //! Readers accept missing fields (defaults) and refuse a newer format version in words.
 pub mod timbre;
-pub mod layer;
+pub mod scene;
+pub mod factory;
 pub use timbre::*;
-pub use layer::*;
+pub use scene::*;
 
 pub const TIMBRE_FORMAT: &str = "handsong/timbre-va";
 pub const TIMBRE_VERSION: u32 = 1;

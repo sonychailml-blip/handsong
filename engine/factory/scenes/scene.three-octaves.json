@@ -1,0 +1,150 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "scene.three-octaves",
+ "name": {
+  "en": "Three octaves",
+  "ru": "Три октавы"
+ },
+ "buses": [
+  {
+   "id": "verb",
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "mix": 1.0,
+      "decay": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "layers",
+   "sends": [
+    {
+     "to": "verb",
+     "level": 0.3
+    }
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "id": "pad",
+   "timbre": "pad.warm",
+   "bus": "layers",
+   "chain": [
+    {
+     "kind": "chorus"
+    }
+   ]
+  },
+  {
+   "id": "keys",
+   "timbre": "keys.soft",
+   "bus": "layers"
+  },
+  {
+   "id": "pluck",
+   "timbre": "pluck.glass",
+   "bus": "layers",
+   "chain": [
+    {
+     "kind": "delay",
+     "set": {
+      "mix": 0.25,
+      "pingpong": 1.0
+     }
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "id": "main",
+   "name": {
+    "en": "Three octaves",
+    "ru": "Три октавы"
+   },
+   "layers": [
+    {
+     "slot": "pad",
+     "octave": -1,
+     "level": 0.4
+    },
+    {
+     "slot": "keys",
+     "level": 0.35,
+     "pan": -0.2
+    },
+    {
+     "slot": "pluck",
+     "octave": 1,
+     "level": 0.25,
+     "pan": 0.25
+    }
+   ]
+  }
+ ],
+ "macros": [
+  {
+   "name": {
+    "en": "Brightness",
+    "ru": "Яркость"
+   },
+   "value": 0.0,
+   "to": [
+    {
+     "slot": "pad",
+     "macro": 0
+    }
+   ]
+  },
+  {
+   "name": {
+    "en": "Space",
+    "ru": "Пространство"
+   },
+   "value": 0.2857,
+   "to": [
+    {
+     "fx": "bus:verb/0",
+     "param": "decay",
+     "from": 1.0,
+     "to": 8.0
+    }
+   ]
+  },
+  {
+   "name": {
+    "en": "Echo",
+    "ru": "Эхо"
+   },
+   "value": 0.4167,
+   "to": [
+    {
+     "fx": "slot:pluck/0",
+     "param": "mix",
+     "from": 0.0,
+     "to": 0.6
+    }
+   ]
+  },
+  {
+   "name": {
+    "en": "Chorus",
+    "ru": "Хорус"
+   },
+   "value": 0.5,
+   "to": [
+    {
+     "fx": "slot:pad/0",
+     "param": "mix",
+     "from": 0.0,
+     "to": 1.0
+    }
+   ]
+  }
+ ]
+}

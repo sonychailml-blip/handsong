@@ -5,15 +5,26 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
 ## Crates
 - `crates/hs-dsp` — DSP kernels: band-limited wavetables, unison oscillators, ZDF filters (SVF, ladder), envelopes, LFOs and a rotor,
   noise, delay lines, the 2× half-band oversampler, FFT for tests.
-- `crates/hs-model` — the file formats (timbre `handsong/timbre-va` v1, layers and layer sets), serde JSON.
+- `crates/hs-model` — the file formats (timbre `handsong/timbre-va` v1, scene `handsong/scene` v1), serde JSON; `factory.rs`
+  compiles the factory records into programs that run without this folder (a test keeps it equal to `factory/`).
 - `crates/hs-engine` — the runtime: compiled programs, voices (poly / mono / legato), timbre slots with chains, layer sets, buses with
-  sends, the master's safety stage, effects (delay, chorus, reverb, eq, compressor, saturate, utility).
+  sends, the master's safety stage, effects (delay, chorus, reverb, eq, compressor, saturate, utility); `scene.rs` builds an
+  engine from a scene (the one path of the player, plugin, window and renderer; every mistake refused in words).
 - `crates/hs-tools` — `render` (demo scenes → `out/*.wav`), `bench` (speed on this machine), `licences` (rule #32 over every crate).
 - `crates/hs-play` — the engine live: WASAPI shared (cpal) or exclusive (`--exclusive`, 3 ms on the built-in Realtek), MIDI in, load.
 - `crates/hs-wasm` — the engine as WebAssembly (SIMD128) for an AudioWorklet; `web/` holds its test page and the V8 bench.
-- `crates/hs-plugin` — the engine as a CLAP and VST3 instrument (one DLL, two entry points).
+- `crates/hs-plugin` — the engine as a CLAP and VST3 instrument (one DLL, two entry points); 8 automatable macro parameters and
+  the state (`handsong/plugin-state` v1: the scene with copies of its timbres + the macro values) in `shared.rs`.
 - `crates/hs-studio` — the desktop window spike (Tauri 2 + WebView2): our web UI in `ui/`, the engine native behind it.
-- `factory/timbres/*.json` — factory timbre records.
+- `factory/timbres/*.json` — factory timbre records; `factory/scenes/*.json` — factory scenes (`scene.three-octaves`: the plugin's
+  and the window's; `scene.player`: the player's; `demo.*`: the renderer's — the scores stay in `render.rs`). File name = id.
+
+## A scene (`handsong/scene` v1)
+`buses` (id, `out` = "master" or a bus, `gain`, `chain`, `sends` [{to, level}]; built in the listed order wherever it allows, a loop
+refused), `master` {gain, chain}, `slots` (id, `timbre` id, `bus`, `gain`, `chain`), `sets` (id, name, `layers` [{slot, octave, semi,
+cents, ratio, level, pan}]), `macros` (name, value 0..1, `to` [{slot + macro n} or {fx: "slot:<id>/<n>" | "bus:<id>/<n>" | "master/<n>",
+param, from, to}]), `timbres` (optional full copies; used before the library). A chain = [{kind, set: {param: value}}], parameters
+in their units, only those that differ from the defaults. Edit a `demo.*` file and run `render` again: no rebuild.
 
 ## Building on the founder's laptop (Windows, MSVC since ENGINE-2)
 The Microsoft Build Tools 2022 (MSVC 14.44, Windows SDK 10.0.26100, CMake) work since ENGINE-2 (a broken VC++ 14.42 registration was
@@ -26,7 +37,9 @@ cargo test --workspace                                   # every kernel, engine 
 cargo run --release -p hs-tools --bin render             # demo WAVs into engine/out/
 cargo run --release -p hs-tools --bin bench              # speed per voice, per effect, the PLAN §10 scene
 cargo run -p hs-tools --bin licences -- --write          # licence check; writes THIRD-PARTY-CRATES.md
-cargo run --release -p hs-play -- --demo [--exclusive]   # live; --mute measures without sound; --edo 19 for 19 equal
+cargo run --release -p hs-play -- --demo [--exclusive]   # live; --scene ID|FILE; --mute measures without sound; --edo 19 for 19 equal
+                                                         # each second: load, voices, late (a callback over 1.8 buffers late), over;
+                                                         # --stall-test proves both counters count
 cargo build --release -p hs-wasm --target wasm32-unknown-unknown && node web/bench.mjs
 cargo build --release -p hs-plugin                       # then bundle (below) and validate
 cargo build --release -p hs-studio && HS_SELFTEST=1 target/release/hs-studio.exe

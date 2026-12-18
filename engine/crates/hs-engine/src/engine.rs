@@ -2,7 +2,7 @@
 //! an output bus and sends) → the master chain → the master's safety stage. A layer set sounds several slots on one
 //! trigger, each with its own transpose, level and pan. Events are applied at their exact frame: the buffer is
 //! split at every event and at every BLOCK boundary. Setup methods allocate; `process` never does.
-use crate::events::{Event, EventKind};
+use crate::events::{ChainRef, Event, EventKind};
 use crate::fx::{Chain, Effect};
 use crate::master::Master;
 use crate::modmatrix::N_MACRO;
@@ -92,6 +92,9 @@ impl Engine {
         s.macros = prog.macros; s.prog = prog; Ok(())
     }
     pub fn slot_chain(&mut self, slot: u16) -> &mut Chain { &mut self.slots[slot as usize].chain }
+    pub fn chain(&mut self, c: ChainRef) -> Option<&mut Chain> {
+        match c { ChainRef::Slot(i) => self.slots.get_mut(i as usize).map(|s| &mut s.chain), ChainRef::Bus(i) => self.buses.get_mut(i as usize).map(|b| &mut b.chain) }
+    }
     pub fn push_slot_fx(&mut self, slot: u16, fx: Box<dyn Effect>) { self.slots[slot as usize].chain.fx.push(fx); }
     pub fn set_slot_gain(&mut self, slot: u16, g: f32) { self.slots[slot as usize].gain = g; }
     pub fn slot_count(&self) -> usize { self.slots.len() }
@@ -174,6 +177,11 @@ impl Engine {
                 }
             }
             EventKind::Macro { timbre, index, value } => { if let Some(s) = self.slots.get_mut(timbre as usize) { if (index as usize) < N_MACRO { s.macros[index as usize] = value.clamp(0.0, 1.0); } } }
+            EventKind::FxParam { chain, fx, param, value } => {
+                if let Some(e) = self.chain(chain).and_then(|c| c.fx.get_mut(fx as usize)) {
+                    if let Some(p) = e.params().get(param as usize).copied() { e.set(param as usize, value.clamp(p.min, p.max)); }
+                }
+            }
             EventKind::AllNotesOff => { self.notes.clear(); for s in self.slots.iter_mut() { s.held.clear(); for v in s.voices.iter_mut() { v.release(); } } }
             EventKind::Panic => {
                 self.notes.clear();
