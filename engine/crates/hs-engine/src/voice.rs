@@ -135,10 +135,12 @@ impl Voice {
             self.p_inc[i] = inc1; self.p_lvl[i] = lvl;
             let fm_path = o.is_mod || o.fm_from.is_some() || o.fb > 0.0;
             if lvl == 0.0 && l0 == 0.0 && !o.is_mod { continue; }
-            let wt: &WaveTable = match o.table { TableKind::Sine => &tb.sine, TableKind::Saw => &tb.saw, TableKind::Square => &tb.square, TableKind::Triangle => &tb.triangle };
+            let wt: &WaveTable = match o.table { TableKind::Sine => &tb.sine, TableKind::Saw => &tb.saw, TableKind::Square => &tb.square, TableKind::Triangle => &tb.triangle,
+                                                 TableKind::Custom => o.custom.as_deref().unwrap_or(&tb.sine) };
             let lv = wt.level_for(inc0.max(inc1) * sr as f64);
             let width = (o.width + d[D_OSC + i * OSC_D + 2]).clamp(0.02, 0.98);
-            let morph = d[D_OSC + i * OSC_D + 3];
+            // a wavetable set: the position 0..1 (+ modulation) across its frames; the classic tables have one frame
+            let morph = if o.table == TableKind::Custom { (o.morph + d[D_OSC + i * OSC_D + 3]).clamp(0.0, 1.0) * (wt.frames() - 1) as f32 } else { d[D_OSC + i * OSC_D + 3] };
             let (bl_, br_) = match (o.route, p.parallel) {
                 (Route::F1, _) => (&mut *f1l, &mut *f1r), (Route::F2, _) => (&mut *f2l, &mut *f2r),
                 (Route::Both, false) => (&mut *f1l, &mut *f1r), (Route::Both, true) => (&mut *bl, &mut *br), (Route::Dry, _) => (&mut *dl, &mut *dr),

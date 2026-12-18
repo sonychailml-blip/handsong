@@ -18,6 +18,10 @@ pub struct WaveTable {
     data: Vec<f32>, // [frame][level][STRIDE]
 }
 
+impl std::fmt::Debug for WaveTable {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { write!(f, "WaveTable({} frames, {} levels, {} Hz)", self.frames, self.levels, self.sr) }
+}
+
 impl WaveTable {
     /// Frames given as harmonic amplitudes: `frames[f][h-1] = (sin amp, cos amp)` of harmonic h.
     pub fn from_harmonics(frames: &[Vec<(f64, f64)>], sr: f32) -> Self {

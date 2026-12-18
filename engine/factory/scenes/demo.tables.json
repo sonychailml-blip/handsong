@@ -1,0 +1,121 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "demo.tables",
+ "name": {
+  "en": "Wavetables, and a split: clean + driven side by side",
+  "ru": "Волновые таблицы и развилка: чистый звук рядом с перегруженным"
+ },
+ "buses": [
+  {
+   "id": "room",
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "mix": 1,
+      "decay": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "pads",
+   "sends": [
+    {
+     "to": "room",
+     "level": 0.3
+    }
+   ]
+  },
+  {
+   "id": "grit",
+   "sends": [
+    {
+     "to": "room",
+     "level": 0.15
+    }
+   ],
+   "chain": [
+    {
+     "kind": "split",
+     "set": {
+      "out": -4
+     },
+     "branches": [
+      [],
+      [
+       {
+        "kind": "saturate",
+        "set": {
+         "drive": 22,
+         "shape": 1
+        }
+       },
+       {
+        "kind": "eq",
+        "set": {
+         "low_cut": 250,
+         "high_cut": 5000
+        }
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "id": "vowel",
+   "timbre": "pad.vowel",
+   "gain": 0.5,
+   "chain": [
+    {
+     "kind": "utility",
+     "set": {
+      "width": 1.3
+     }
+    }
+   ],
+   "bus": "pads"
+  },
+  {
+   "id": "organ",
+   "timbre": "keys.organ-table",
+   "gain": 0.45
+  },
+  {
+   "id": "grit",
+   "timbre": "keys.organ-table",
+   "bus": "grit",
+   "gain": 0.3
+  }
+ ],
+ "sets": [
+  {
+   "id": "vowel",
+   "layers": [
+    {
+     "slot": "vowel"
+    }
+   ]
+  },
+  {
+   "id": "organ",
+   "layers": [
+    {
+     "slot": "organ"
+    }
+   ]
+  },
+  {
+   "id": "grit",
+   "layers": [
+    {
+     "slot": "grit"
+    }
+   ]
+  }
+ ]
+}

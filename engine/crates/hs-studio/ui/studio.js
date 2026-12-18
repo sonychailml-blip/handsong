@@ -45,6 +45,24 @@ const field = (f, value, path) => f.kind.type === 'num' ? num(f.key, f.kind, val
 const btn = (t, title, fn, cls = 'small') => { const x = el('button', { className: cls, textContent: t, title }); x.onclick = fn; return x; };
 const change = edit => act(inv('change', { edit }));
 
+// ---- an own wave: harmonic bars per frame (drag to draw; one stroke = one change); morph moves between the frames ----
+const ownWave = (h, [nf, nh], path) => {
+  const fr = Array.from({ length: nf }, (_, f) => Array.from({ length: nh }, (_, k) => (h[f] ?? h[0] ?? [1])[k] ?? 0));
+  const W = 6, H = 48, box = el('div', { className: 'own' });
+  fr.forEach((bars, f) => {
+    const c = el('canvas', { width: nh * W, height: H, title: `frame ${f + 1}: harmonic amplitudes (drag)` }), g = c.getContext('2d');
+    const paint = () => { g.clearRect(0, 0, c.width, H); g.fillStyle = '#8ab'; bars.forEach((a, k) => g.fillRect(k * W + 1, H * (1 - a), W - 2, H * a)); };
+    const at = e => { const r = c.getBoundingClientRect(); const k = Math.floor((e.clientX - r.left) / r.width * nh);
+      if (k >= 0 && k < nh) { bars[k] = Math.round(Math.min(1, Math.max(0, 1 - (e.clientY - r.top) / r.height)) * 100) / 100; paint(); } };
+    let down = false;
+    c.onpointerdown = e => { down = true; c.setPointerCapture(e.pointerId); at(e); };
+    c.onpointermove = e => { if (down) at(e); };
+    c.onpointerup = () => { if (!down) return; down = false; act(inv('edit', { path, value: fr })); };
+    paint(); box.append(el('span', { textContent: `frame ${f + 1} ` }), c, ' ');
+  });
+  return box;
+};
+
 // ---- one timbre, every setting, drawn from the passport ----
 const NEW = { osc: { shape: 'saw' }, filters: { kind: 'lp' }, env: {}, lfo: {}, mods: { src: 'lfo1', dst: 'f1.cutoff', depth: 0 }, macros: { value: 0 } };
 const TITLE = { voice: 'Voice', osc: 'Oscillator', noise: 'Noise', filters: 'Filter', amp: 'Amp', env: 'Envelope', lfo: 'LFO', mods: 'Modulation', macros: 'Macro' };
@@ -57,7 +75,8 @@ const timbreEditor = (t, V) => {
     val.forEach((item, i) => {
       const h = el('b', { textContent: `${TITLE[sec.key]} ${i + 1}${sec.key === 'env' && i === 0 ? ' (volume)' : ''} ` },
         btn('×', 'remove', () => change({ op: 'remove', path: `${base}/${sec.key}`, at: i })));
-      box.append(el('div', { className: 'sec' }, h, ...sec.fields.map(f => field(f, item[f.key], `${base}/${sec.key}/${i}/${f.key}`))));
+      box.append(el('div', { className: 'sec' }, h, ...sec.fields.map(f => field(f, item[f.key], `${base}/${sec.key}/${i}/${f.key}`)),
+        ...(sec.key === 'osc' && item.shape === 'table' && item.table === 'own' ? [ownWave(item.harmonics, V.own, `${base}/osc/${i}/harmonics`)] : [])));
     });
     if (val.length < sec.max) box.append(el('div', { className: 'sec add' },
       btn(`+ ${TITLE[sec.key].toLowerCase()}`, 'add', () => change({ op: 'insert', path: `${base}/${sec.key}`, at: val.length, value: NEW[sec.key] }), '')));
@@ -108,25 +127,35 @@ const draw = V => {
   }));
   const add = el('select', {}, new Option('+ timbre', ''), ...libOpts(''));
   add.onchange = () => { if (add.value) act(inv('slot_add', { timbre: add.value })); }; $('timbres').append(add);
-  // effect chains
-  $('chains').replaceChildren(...V.chains.map(c => {
-    const a = el('select', {}, new Option('+ effect', ''), ...V.kinds.map(k => new Option(k, k)));
-    a.onchange = () => { if (a.value) change({ op: 'insert', path: c.base + '/chain', at: c.fx.length, value: { kind: a.value } }); };
-    const d = el('div', { className: 'chain' }, el('h3', {}, c.label + ' ', a));
-    c.fx.forEach((f, i) => {
-      const b = el('b', { textContent: f.kind + ' ' });
-      if (i > 0) b.append(btn('↑', 'earlier in the chain', () => act(inv('move_fx', { base: c.base, from: i, to: i - 1 }))));
-      b.append(btn('×', 'remove', () => change({ op: 'remove', path: c.base + '/chain', at: i })));
-      if (f.keyed) { // side-chain: listen to another bus instead of this one (ducking)
-        const own = c.base.split('/')[2];
-        const k = el('select', { title: 'side-chain: the bus this effect listens to' }, new Option('listens to itself', '', false, !f.key),
-          ...S.buses.filter(x => x.id !== own).map(x => new Option(`listens to «${x.id}»`, x.id, false, x.id === f.key)));
-        k.onchange = () => act(inv('edit', { path: `${c.base}/chain/${i}/key`, value: k.value })); b.append(' ', k);
-      }
-      d.append(el('div', { className: 'fx' }, b, ...f.params.map(p => num(p.key, p, p.value, p.path))));
-    });
+  // effect chains; a split's branches are lists of their own, drawn inside it (splits nest two deep)
+  const addFx = (list, n, depth) => {
+    const a = el('select', {}, new Option('+ effect', ''), ...V.kinds.filter(k => depth < 2 || k !== 'split').map(k => new Option(k, k)));
+    a.onchange = () => { if (a.value) change({ op: 'insert', path: list, at: n, value: a.value === 'split' ? { kind: 'split', branches: [[], []] } : { kind: a.value } }); };
+    return a;
+  };
+  const fxList = (fxs, own, depth) => fxs.map((f, i) => {
+    const b = el('b', { textContent: f.kind + ' ' });
+    if (i > 0) b.append(btn('↑', 'earlier in the chain', () => act(inv('move_fx', { list: f.list, from: i, to: i - 1 }))));
+    b.append(btn('×', 'remove', () => change({ op: 'remove', path: f.list, at: i })));
+    if (f.keyed) { // side-chain: listen to another bus instead of this one (ducking)
+      const k = el('select', { title: 'side-chain: the bus this effect listens to' }, new Option('listens to itself', '', false, !f.key),
+        ...S.buses.filter(x => x.id !== own).map(x => new Option(`listens to «${x.id}»`, x.id, false, x.id === f.key)));
+      k.onchange = () => act(inv('edit', { path: `${f.list}/${i}/key`, value: k.value })); b.append(' ', k);
+    }
+    const d = el('div', { className: 'fx' }, b, ...f.params.map(p => num(p.key, p, p.value, p.path)));
+    if (f.kind === 'split') { // parallel branches, summed; an empty branch = the clean signal
+      const at = `${f.list}/${i}/branches`;
+      d.append(btn('+ branch', 'another parallel branch (clean until you add effects)', () =>
+        change(f.branches.length ? { op: 'insert', path: at, at: f.branches.length, value: [] } : { op: 'set', path: at, value: [[]] })));
+      f.branches.forEach((br, bi) => d.append(el('div', { className: 'branch' },
+        el('i', {}, `branch ${bi + 1}${br.length ? '' : ' (clean)'} `, addFx(`${at}/${bi}`, br.length, depth + 1), ' ',
+          btn('× branch', 'remove this branch', () => change({ op: 'remove', path: at, at: bi }))),
+        ...fxList(br, own, depth + 1))));
+    }
     return d;
-  }));
+  });
+  $('chains').replaceChildren(...V.chains.map(c => el('div', { className: 'chain' }, el('h3', {}, c.label + ' ', addFx(c.base + '/chain', c.fx.length, 0)),
+    ...fxList(c.fx, c.base.split('/')[2], 0))));
   return V;
 };
 const act = p => p.then(draw).then(v => { $('projMsg').textContent = ''; return v; }).catch(e => { $('projMsg').textContent = String(e); throw e; });
@@ -162,7 +191,7 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
     const keysC = v0.chains.find(c => c.base === '/slots/keys'), n0 = keysC.fx.length, w0 = (await inv('stats')).swaps;
     const s1 = await inv('change', { edit: { op: 'insert', path: '/slots/keys/chain', at: n0, value: { kind: 'eq' } } });
     const s2 = await inv('change', { edit: { op: 'insert', path: '/slots/keys/chain', at: n0 + 1, value: { kind: 'utility' } } });
-    const s3 = await inv('move_fx', { base: '/slots/keys', from: n0 + 1, to: n0 });
+    const s3 = await inv('move_fx', { list: '/slots/keys/chain', from: n0 + 1, to: n0 });
     const order = s3.chains.find(c => c.base === '/slots/keys').fx.map(f => f.kind).join(',');
     const t1 = await inv('undo'); await inv('undo'); const t3 = await inv('undo');
     const n3 = t3.chains.find(c => c.base === '/slots/keys').fx.length;
@@ -215,6 +244,33 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
     const kok = k1.how === 'rebuilt' && k2.how === 'rebuilt' && k2.chains.find(c => c.base === '/master').fx[nm].key === 'layers' && /loop/.test(refused)
       && JSON.stringify(k3.scene) === JSON.stringify(k0.scene);
     jr += kok ? '; side-chain: master compressor keyed by «layers», a key against the bus order refused, undo ×2: OK' : `; side-chain MISMATCH (${k1.how} ${k2.how} «${refused}»)`;
+    // wavetables: the pad's first oscillator becomes a table (organ, morph), then an own wave drawn as bars — every step live; undo ×5
+    const v0w = await inv('project'), wt = v0w.scene.slots.find(x => x.id === 'pad').timbre, wo = `/timbres/${wt}/osc/0`;
+    const wa = [await inv('edit', { path: `${wo}/shape`, value: 'table' }), await inv('edit', { path: `${wo}/table`, value: 'organ' }),
+      await inv('edit', { path: `${wo}/morph`, value: 0.7 }), await inv('edit', { path: `${wo}/table`, value: 'own' }),
+      await inv('edit', { path: `${wo}/harmonics`, value: [[1, 0.5, 0.33, 0.25], [0, 1, 0, 0.5]] })];
+    inv('note_on', { id: 9300, key: 62, vel: 0.8 }); await wait(400); const wv = (await inv('stats')).voices; inv('note_off', { id: 9300 }); await wait(1200);
+    let wbad = ''; try { await inv('edit', { path: `${wo}/table`, value: 'nonsense' }); } catch (e) { wbad = String(e); }
+    for (let i = 0; i < 4; i++) await inv('undo'); const w6 = await inv('undo');
+    const wok = wa.every(x => x.how === 'live') && wv === 3 && wbad !== '' && JSON.stringify(w6.scene) === JSON.stringify(v0w.scene)
+      && wa[4].scene.timbres.find(x => x.id === wt).osc[0].harmonics.length === 2;
+    jr += wok ? `; wavetables: table, organ, morph, own, drawn harmonics — 5 live, a note: ${wv} voices, a bad set refused, undo ×5: OK`
+              : `; wavetables MISMATCH (${wa.map(x => x.how).join(',')} voices ${wv} «${wbad}»)`;
+    // split: on the master two branches (clean + saturate), its level live, a branch parameter rebuilt, three deep refused; undo ×4
+    const q0 = await inv('project'); const qn = q0.scene.master.chain.length, qb = `/master/chain/${qn}`;
+    const q1 = await inv('change', { edit: { op: 'insert', path: '/master/chain', at: qn, value: { kind: 'split', branches: [[], []] } } });
+    const q2 = await inv('change', { edit: { op: 'insert', path: `${qb}/branches/1`, at: 0, value: { kind: 'saturate' } } });
+    const q3 = await inv('edit', { path: `${qb}/set/out`, value: -3 });
+    const q4 = await inv('edit', { path: `${qb}/branches/1/0/set/drive`, value: 12 });
+    let qbad = ''; try { await inv('change', { edit: { op: 'insert', path: `${qb}/branches/0`, at: 0,
+      value: { kind: 'split', branches: [[{ kind: 'split', branches: [[]] }]] } } }); } catch (e) { qbad = String(e); }
+    inv('note_on', { id: 9400, key: 60, vel: 0.8 }); await wait(400); const qv = (await inv('stats')).voices; inv('note_off', { id: 9400 }); await wait(1200);
+    for (let i = 0; i < 3; i++) await inv('undo'); const q5 = await inv('undo');
+    const qf = q4.chains.find(c => c.base === '/master').fx[qn];
+    const qok = q1.how === 'rebuilt' && q2.how === 'rebuilt' && q3.how === 'live' && q4.how === 'rebuilt' && /two deep/.test(qbad) && qv === 3
+      && qf.branches.length === 2 && qf.branches[1][0].kind === 'saturate' && qf.branches[1][0].list === `${qb}/branches/1` && JSON.stringify(q5.scene) === JSON.stringify(q0.scene);
+    jr += qok ? `; split: two branches (clean + saturate), level live, branch parameter rebuilt, three deep refused, a note: ${qv} voices, undo ×4: OK`
+              : `; split MISMATCH (${q1.how} ${q2.how} ${q3.how} ${q4.how} «${qbad}» voices ${qv})`;
   } catch (e) { jr += 'ERROR ' + e + ' at ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
   inv('report', { text: `[studio selftest] ${ping}; chord: ${s.voices} voices sounding (expect 9 = 3 notes × 3 timbres), engine ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %; ${jr}; WebView ${navigator.userAgent.match(/Edg\/[\d.]+/)?.[0] || '?'}` });
 })();

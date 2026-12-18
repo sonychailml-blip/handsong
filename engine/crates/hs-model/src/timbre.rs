@@ -48,7 +48,7 @@ impl Default for VoiceSettings { fn default() -> Self { VoiceSettings { mode: Vo
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
-pub enum Shape { Sine, Saw, Square, Triangle, Pulse }
+pub enum Shape { Sine, Saw, Square, Triangle, Pulse, Table }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -74,9 +74,16 @@ pub struct Osc {
     pub fm_from: u32,
     pub fm: f32,
     pub feedback: f32,
+    /// `shape: table`: the wavetable set by name (factory) or "own" (then `harmonics`: per frame, the amplitudes of
+    /// harmonics 1..n), and the position across its frames 0..1 (modulation destination `oscN.morph`).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub table: String,
+    pub morph: f32,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub harmonics: Vec<Vec<f32>>,
 }
 impl Default for Osc {
-    fn default() -> Self { Osc { shape: Shape::Saw, level: 0.8, octave: 0, semi: 0.0, cents: 0.0, width: 0.5, unison: 1, detune: 0.0, spread: 0.0, phase_random: 1.0, route: Route::F1, ratio: 1.0, fm_from: 0, fm: 0.0, feedback: 0.0 } }
+    fn default() -> Self { Osc { shape: Shape::Saw, level: 0.8, octave: 0, semi: 0.0, cents: 0.0, width: 0.5, unison: 1, detune: 0.0, spread: 0.0, phase_random: 1.0, route: Route::F1, ratio: 1.0, fm_from: 0, fm: 0.0, feedback: 0.0, table: String::new(), morph: 0.0, harmonics: vec![] } }
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]

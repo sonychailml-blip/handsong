@@ -1,6 +1,7 @@
 //! Handsong engine (ENGINE track, docs/engine/PLAN.md §5). Knows sample time only; every input is an explicit event.
 //! The process path never allocates: voices, scratch buffers and tables are made when a program is compiled.
 pub mod tables;
+pub mod wavesets;
 pub mod modmatrix;
 pub mod program;
 pub mod voice;

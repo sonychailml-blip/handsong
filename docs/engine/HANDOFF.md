@@ -63,8 +63,17 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   bus/master chains — the key bus is built after its user, so it is processed first; a key against the bus order = a loop, refused.
   Test: a keyed pad falls > 20 dB under the solo, not without the key. Demos `06-fm-duck`, `07-fx-more`. Window: «listens to» choice.
   §10 scene 37.9 % native, 38.2 % WASM; CLAP 34/0/10, VST3 47/0; studio self-test all OK (side-chain block added).
-- Next: the founder hears 06/07 and the FM timbres; E3 rest (split nodes inside a chain, latency compensation when a module first
-  declares lookahead), wavetables from data, voice graphs, journal compaction, the window's design (after the parts exist).
+- `ENGINE-8` (2026-12-18, «бери большие блоки»): wavetables, split, journal compaction. (1) `shape: "table"`: five factory sets
+  (`sine-saw`, `organ` drawbars, `vowel`, `digital`, `pwm`; `hs-engine/src/wavesets.rs`, every frame at peak 1, built once per rate) or
+  `own` harmonics (window: 2 frames × 32 bars, drag = one change); `morph` + dst `oscN.morph`. Test: pwm 2nd harmonic < −60 dB at
+  morph 0, > −10 dB at 1. Timbres `pad.vowel` (macro «Vowel»), `keys.organ-table`. (2) Effect `split`: up to 8 parallel branches,
+  summed, `out` dB; nests two deep; no keys inside; branch edits rebuild, `out` live. Test: clean ×2 = +6 dB exactly, levels, 4
+  refusals. Window: branches drawn inside, «+ branch» / «× branch»; `move_fx` takes the list path. (3) `Project::compact(keep)`,
+  project v2 (the snapshot names its journal `journal-<n>.jsonl`; v1 opens); the Studio compacts > 2000 lines on open, keeps 500.
+  Tests: depth 10 back + 3 forward kept, reopen, a stray journal ignored, a strange name refused. Demo `08-tables`; 01–07
+  bit-identical to the committed build. cargo test 58; studio self-test ×3 9/9; CLAP 34/0/10, VST3 47/0; WASM 7/7, 38.2 %.
+- Next: the founder hears 08 and tries «own» waves and a split in the window; then E3 rest (latency compensation when a module
+  first declares lookahead), voice graphs, a 4× quality mode for saturation / FM, the window's design (after the parts exist).
 
 ## Known limits
 - Shared mode is 10 ms; exclusive is 3 ms but silences other programs. ASIO: the SDK is GPLv3 or Steinberg's free proprietary agreement

@@ -10,7 +10,7 @@ const SR: f32 = 48000.0;
 fn layers() -> (Engine, Score, f64) {
     let b = built("demo.layers", SR); let set = b.set("main").unwrap();
     let mut s = Score::default(); let a = 220.0;
-    // i вЂ“ vi вЂ“ IV вЂ“ V in A, 12 equal; each chord note is one trigger = three timbres
+    // i – vi – IV – V in A, 12 equal; each chord note is one trigger = three timbres
     let chords: [[i32; 3]; 4] = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]];
     let mut id = 1;
     for (c, ch) in chords.iter().enumerate() {
@@ -98,11 +98,29 @@ fn fx_more() -> (Engine, Score, f64) {
     (b.engine, s, t + 2.0)
 }
 
+/// Wavetables: a vowel pad whose vowel the macro walks (and a slow LFO sways), a drawbar organ whose attack is brighter;
+/// then the organ through a split — the clean signal beside a driven, band-limited copy.
+fn tables() -> (Engine, Score, f64) {
+    let b = built("demo.tables", SR); let (vs, os, gs) = (b.set("vowel").unwrap(), b.set("organ").unwrap(), b.set("grit").unwrap());
+    let vt = b.slot("vowel").unwrap();
+    let mut s = Score::default(); let d = 146.83; let mut id = 1;
+    for (k, n) in [0, 7, 12, 16].iter().enumerate() { s.note(id, vs, k as f64 * 0.1, 6.0, edo(d, *n, 12.0, 2.0), 0.7); id += 1; }
+    for i in 0..120 { s.at(0.5 + i as f64 * 0.045, EventKind::Macro { timbre: vt, index: 0, value: i as f32 / 120.0 }); }
+    let mut t = 7.5;
+    for set in [os, gs] {
+        for ch in [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]] {
+            for n in ch { s.note(id, set, t, 0.55, edo(d * 2.0, n, 12.0, 2.0), 0.8); id += 1; } t += 0.6;
+        }
+        t += 0.8;
+    }
+    (b.engine, s, t + 2.0)
+}
+
 fn main() {
     let want: Vec<String> = std::env::args().skip(1).collect();
-    let scenes: [(&str, fn() -> (Engine, Score, f64)); 7] =
+    let scenes: [(&str, fn() -> (Engine, Score, f64)); 8] =
         [("01-layers", layers), ("02-tunings", tunings), ("03-bass-lead", bass_lead), ("04-strings", strings), ("05-fx-tour", fx_tour),
-         ("06-fm-duck", fm_duck), ("07-fx-more", fx_more)];
+         ("06-fm-duck", fm_duck), ("07-fx-more", fx_more), ("08-tables", tables)];
     let out = engine_dir().join("out"); std::fs::create_dir_all(&out).unwrap();
     hs_dsp::math::denormals_off();
     for (name, make) in scenes {

@@ -32,10 +32,16 @@ impl Default for Scene {
 }
 
 /// One effect in a chain: its kind, the parameters that differ from the defaults (by key, in the parameter's unit),
-/// and for a compressor or gate on a bus or the master an optional side-chain `key`: the bus it listens to.
+/// for a compressor or gate on a bus or the master an optional side-chain `key` (the bus it listens to), and for a
+/// `split` its branches.
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 #[serde(default)]
-pub struct FxRec { pub kind: String, pub set: BTreeMap<String, f32>, #[serde(skip_serializing_if = "String::is_empty")] pub key: String }
+pub struct FxRec {
+    pub kind: String, pub set: BTreeMap<String, f32>,
+    #[serde(skip_serializing_if = "String::is_empty")] pub key: String,
+    /// A `split`: its parallel branches, each a chain (empty = the clean signal); summed.
+    #[serde(skip_serializing_if = "Vec::is_empty")] pub branches: Vec<Vec<FxRec>>,
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]

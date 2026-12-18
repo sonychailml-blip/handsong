@@ -10,7 +10,7 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
   `factory/`); `project.rs` — a project folder with its journal: every edit written at once, undo/redo across restarts.
 - `crates/hs-engine` — the runtime: compiled programs, voices (poly / mono / legato), timbre slots with chains, layer sets, buses with
   sends, the master's safety stage, effects (delay, chorus, reverb, eq, compressor, saturate, utility, flanger, phaser, tremolo,
-  gate, limiter; the compressor and the gate take a side-chain key); `scene.rs` builds an
+  gate, limiter, split with parallel branches; the compressor and the gate take a side-chain key), wavetable sets; `scene.rs` builds an
   engine from a scene (the one path of the player, plugin, window and renderer; every mistake refused in words).
 - `crates/hs-tools` — `render` (demo scenes → `out/*.wav`), `bench` (speed on this machine), `licences` (rule #32 over every crate).
 - `crates/hs-play` — the engine live: WASAPI shared (cpal) or exclusive (`--exclusive`, 3 ms on the built-in Realtek), MIDI in, load.
@@ -31,23 +31,36 @@ refused), `master` {gain, chain}, `slots` (id, `timbre` id, `bus`, `gain`, `chai
 cents, ratio, level, pan}]), `macros` (name, value 0..1, `to` [{slot + macro n} or {fx: "slot:<id>/<n>" | "bus:<id>/<n>" | "master/<n>",
 param, from, to}]), `timbres` (optional full copies; used before the library). A chain = [{kind, set: {param: value}}], parameters
 in their units, only those that differ from the defaults; a compressor or gate on a bus or the master may name a side-chain `key`
-(another bus it listens to: ducking) — that bus is processed first, so a key against the bus order is refused as a loop. Edit a
-`demo.*` file and run `render` again: no rebuild.
+(another bus it listens to: ducking) — that bus is processed first, so a key against the bus order is refused as a loop. A `split`
+holds `branches` (up to 8, each a chain; an empty branch = the clean signal), sums them and scales the sum by `out` (dB): clean +
+driven, two delays side by side; splits nest two deep, a branch takes no side-chain key; a branch's parameter edit rebuilds, the
+split's own `out` is live. Edit a `demo.*` file and run `render` again: no rebuild.
 
 ## FM in a timbre
 Each of the four oscillators may be phase-modulated by another (`fm_from` 1..4, index `fm` in radians, modulation destination
 `oscN.fm`), feed back on itself (`feedback`, radians) and run at an exact frequency `ratio`; any algorithm of the four, a loop
 refused. A modulator at level 0 is heard only through its carrier. Factory: `keys.fm-tine`, `bell.fm`, `bass.fm`.
 
-## A project (`handsong/project` v1)
-A folder: `project.json` (the scene + `journal_at`, written atomically) and `journal.jsonl` (one line per step, flushed at once:
+## Wavetables in a timbre
+An oscillator with `shape: "table"` plays a wavetable: `table` names a factory set (`sine-saw`, `organ` (drawbars), `vowel`, `digital`,
+`pwm`; five frames each) or `own` — the frames drawn as harmonic amplitudes in `harmonics` (up to 2 frames × 32 in the window,
+256 harmonics in the file; nothing drawn = a sine). `morph` 0..1 moves smoothly across the frames (destination `oscN.morph`). Every
+frame is scaled to a peak of 1, so a morph keeps its loudness. Built once per sample rate and shared (`hs-engine/src/wavesets.rs`).
+Factory: `pad.vowel` (macro «Vowel»), `keys.organ-table`; demo `08-tables` (with a split).
+
+## A project (`handsong/project` v2)
+A folder: `project.json` (the scene, the journal it goes with and `journal_at`, written atomically) and the journal (`journal.jsonl`,
+after a compaction `journal-<n>.jsonl`; version 1 = `journal.jsonl`; one line per step, flushed at once:
 `do` with the edit and its inverse, `undo`, `redo`). An edit is `set` / `unset` / `insert` / `remove` at a path in the scene — a segment
 names an object key, an array number or an array item's `id` (`/slots/pad/chain/0/set/mix`) — or a `group`. Opening = the snapshot +
 the lines after it, so nothing is lost in a crash; a cut-off last line is dropped with a note, a damaged line elsewhere is refused.
 Every edit is checked before it is written (the caller's check: «does it build?»). `scene::live_change` turns an edit into a live
 change when it only moves values — effect parameters, scene macros, slot / bus / master levels, sends, a layer's transpose, level and
 pan (events), or a timbre's settings (a new program per slot, swapped in place by `Engine::swap_program`, then the scene macros sent
-again) — each bit-identical to rebuilding; a timbre's voice mode or polyphony, ids and every other insert or remove ask for a rebuild.
+again) — each bit-identical to rebuilding; a timbre's voice mode or polyphony, ids and every other insert or remove ask for a rebuild. `compact(keep)` keeps the last `keep`
+undo steps and the redo tail: the new journal is written and flushed, then the snapshot switches to it in one rename, then the old
+one is removed — a stop at any moment leaves a whole pair; only the named journal is ever read. The Studio compacts a journal of more
+than 2000 lines on open (the last 500 steps stay).
 
 ## Building on the founder's laptop (Windows, MSVC since ENGINE-2)
 The Microsoft Build Tools 2022 (MSVC 14.44, Windows SDK 10.0.26100, CMake) work since ENGINE-2 (a broken VC++ 14.42 registration was

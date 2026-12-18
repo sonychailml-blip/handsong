@@ -23,3 +23,5 @@ details{margin:.3em 0}summary{cursor:pointer;opacity:.8}
 .timbre .sec{border-left:2px solid #334;padding-left:.5em}.timbre .sec b{font-weight:500;opacity:.75}
 .timbre .ctl{grid-template-columns:7em 10em 5em}
 .timbre .add{border:0;align-self:center}
+.branch{margin:.3em 0 .3em .8em;padding:.2em .6em;border-left:2px solid #446}.branch i{display:block;font-style:normal;opacity:.7;font-size:.85em}
+.own{margin:.3em 0}.own canvas{background:#1a1d24;border:1px solid #334;vertical-align:middle;cursor:crosshair}

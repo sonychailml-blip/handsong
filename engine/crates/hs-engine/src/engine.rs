@@ -75,7 +75,7 @@ impl Engine {
 
     /// A timbre slot on bus `bus`. Returns its index.
     pub fn add_timbre(&mut self, t: &Timbre, bus: usize) -> Result<u16, String> {
-        let prog = Program::compile(t)?;
+        let prog = Program::compile(t, self.sr)?;
         let n = voices_for(&prog);
         let base = self.slots.len() as u64 * 1000;
         let voices = (0..n).map(|i| Voice::new(0x5eed ^ (base + i as u64))).collect();
@@ -97,7 +97,7 @@ impl Engine {
     }
     /// Swap a slot's program (same voice mode keeps its voices; sounding notes go on with the new settings).
     pub fn replace_timbre(&mut self, slot: u16, t: &Timbre) -> Result<(), String> {
-        let prog = Program::compile(t)?; let s = &mut self.slots[slot as usize];
+        let prog = Program::compile(t, self.sr)?; let s = &mut self.slots[slot as usize];
         let n = voices_for(&prog);
         if n != s.voices.len() { for v in s.voices.iter_mut() { v.active = false; } s.voices.resize_with(n, || Voice::new(0x5eed ^ slot as u64)); s.held.clear(); }
         s.macros = prog.macros; s.prog = prog; Ok(())

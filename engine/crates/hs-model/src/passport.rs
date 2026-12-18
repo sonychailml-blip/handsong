@@ -24,6 +24,11 @@ const fn int(key: &'static str, min: f32, max: f32) -> Field { Field { key, kind
 const fn choice(key: &'static str, of: &'static [&'static str]) -> Field { Field { key, kind: Kind::Choice { of } } }
 
 pub const ROUTES: &[&str] = &["f1", "f2", "both", "dry"];
+/// The wavetable sets an oscillator may name (the engine builds each; its test checks the list), and "own".
+pub const WAVE_SETS: &[&str] = &["sine-saw", "organ", "vowel", "digital", "pwm", "own"];
+/// Own wavetable frames: at most this many frames of this many harmonics (the window draws them as bars).
+pub const OWN_FRAMES: usize = 2;
+pub const OWN_HARMONICS: usize = 32;
 /// Modulation sources and destinations by name (the engine resolves each; its test checks both lists).
 pub const MOD_SOURCES: &[&str] = &["env1", "env2", "env3", "env4", "lfo1", "lfo2", "lfo3", "velocity", "key", "random",
     "expr.x", "expr.y", "expr.z", "expr.pressure", "macro1", "macro2", "macro3", "macro4", "macro5", "macro6", "macro7", "macro8"];
@@ -36,7 +41,8 @@ pub const MOD_DESTS: &[&str] = &["pitch", "osc*.pitch",
 pub const TIMBRE: &[Section] = &[
     Section { key: "voice", max: 0, fields: &[choice("mode", &["poly", "mono", "legato"]), int("polyphony", 1.0, 32.0),
         log("glide_ms", 0.0, 2000.0, "ms"), num("velocity", 0.0, 1.0, "")] },
-    Section { key: "osc", max: 4, fields: &[choice("shape", &["sine", "saw", "square", "triangle", "pulse"]), num("level", 0.0, 1.0, ""),
+    Section { key: "osc", max: 4, fields: &[choice("shape", &["sine", "saw", "square", "triangle", "pulse", "table"]),
+        choice("table", WAVE_SETS), num("morph", 0.0, 1.0, ""), num("level", 0.0, 1.0, ""),
         int("octave", -3.0, 3.0), num("semi", -12.0, 12.0, "st"), num("cents", -100.0, 100.0, "ct"), num("width", 0.02, 0.98, ""),
         int("unison", 1.0, 16.0), num("detune", 0.0, 100.0, "ct"), num("spread", 0.0, 1.0, ""), num("phase_random", 0.0, 1.0, ""),
         choice("route", ROUTES), log("ratio", 0.125, 16.0, "×"), int("fm_from", 0.0, 4.0), num("fm", 0.0, 12.0, "rad"), num("feedback", 0.0, 3.0, "rad")] },
@@ -61,7 +67,7 @@ pub fn outside(t: &crate::Timbre) -> Vec<String> {
     fn one(bad: &mut Vec<String>, at: String, f: &Field, x: &serde_json::Value) { match f.kind {
         Kind::Num { min, max, int, .. } => { let n = x.as_f64().unwrap_or(f64::NAN) as f32;
             if !(n >= min && n <= max) || (int && n.fract() != 0.0) { bad.push(format!("{at}/{} = {x}", f.key)); } }
-        Kind::Choice { of } => if !x.as_str().is_some_and(|s| of.contains(&s)) { bad.push(format!("{at}/{} = {x}", f.key)); },
+        Kind::Choice { of } => if !x.as_str().is_some_and(|s| of.contains(&s) || (f.key == "table" && s.is_empty())) { bad.push(format!("{at}/{} = {x}", f.key)); },
         Kind::Bool => if !x.is_boolean() { bad.push(format!("{at}/{} = {x}", f.key)); },
     } }
     for s in TIMBRE {
@@ -92,7 +98,7 @@ mod tests {
                 "lfo" => serde_json::to_value(crate::Lfo::default()).unwrap(), "macros" => serde_json::to_value(crate::Macro::default()).unwrap(),
                 "mods" => serde_json::json!({"src": "env1", "dst": "pitch", "depth": 0.0}), _ => panic!("{k}") }) } else { x.clone() };
             for f in item.as_object().unwrap().keys() {
-                if k == "macros" && f == "name" { continue; }
+                if (k == "macros" && f == "name") || (k == "osc" && f == "harmonics") { continue; } // names and own waves: their own editors
                 assert!(s.fields.iter().any(|x| x.key == f), "{k}/{f} has no control");
             }
         }

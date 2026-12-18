@@ -1,7 +1,9 @@
-//! A project on disk, every change kept (PLAN §7, E4): a folder with `project.json` (a snapshot of the scene and where
-//! it stands in the journal) and `journal.jsonl` (one line per change, written and flushed the moment it is made).
+//! A project on disk, every change kept (PLAN §7, E4): a folder with `project.json` (a snapshot of the scene, the
+//! journal it goes with and where it stands in it) and the journal (`journal.jsonl`, after a compaction
+//! `journal-<n>.jsonl`; one line per change, written and flushed the moment it is made).
 //! Opening reads the snapshot and replays what came after it, so a crash loses nothing; the whole history stays, so
-//! undo and redo work after a restart. A change is an edit at a path in the scene (`/slots/pad/chain/0/set/mix`; a
+//! undo and redo work after a restart. A compaction (`compact`) keeps the last steps of the history and starts a new
+//! journal; the snapshot names it, so the switch is one atomic rename. A change is an edit at a path in the scene (`/slots/pad/chain/0/set/mix`; a
 //! segment names an array item by its `id` or by its number); its inverse is kept beside it.
 use crate::{ModelError, Scene};
 use serde::{Deserialize, Serialize};
@@ -10,7 +12,9 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 pub const PROJECT_FORMAT: &str = "handsong/project";
-pub const PROJECT_VERSION: u32 = 1;
+/// 2: the snapshot names its journal (ENGINE-8, compaction); a version-1 snapshot means `journal.jsonl`.
+pub const PROJECT_VERSION: u32 = 2;
+const JOURNAL: &str = "journal.jsonl";
 
 /// One edit of the scene.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -34,9 +38,11 @@ enum Line { Do { n: u64, edit: Edit, undo: Edit }, Undo { n: u64 }, Redo { n: u6
 impl Line { fn n(&self) -> u64 { match self { Line::Do { n, .. } | Line::Undo { n } | Line::Redo { n } => *n } } }
 
 #[derive(Serialize, Deserialize)]
-struct Snapshot { format: String, version: u32, scene: Scene, journal_at: u64 }
+struct Snapshot { format: String, version: u32, scene: Scene, journal_at: u64, #[serde(default = "journal0")] journal: String }
+fn journal0() -> String { JOURNAL.into() }
 
 fn err(m: impl Into<String>) -> ModelError { ModelError(m.into()) }
+fn append(p: &Path) -> Result<std::fs::File, ModelError> { std::fs::OpenOptions::new().create(true).append(true).open(p).map_err(|e| err(format!("journal: {e}"))) }
 
 /// Resolve one path segment inside `v`: an object key, an array number, or an array item's `id`.
 fn step<'a>(v: &'a mut Value, seg: &str, full: &str) -> Result<&'a mut Value, ModelError> {
@@ -108,6 +114,7 @@ pub struct Project {
     at: usize,                  // edits in effect = history[..at]
     n: u64,                     // lines written
     journal: std::fs::File,
+    jname: String,              // the journal's file name (the snapshot names it)
     /// Words about what opening found (a cut-off last line dropped, …).
     pub notes: Vec<String>,
     /// The edit the last step applied (an undo applies the inverse) — for the engine: live or rebuild.
@@ -126,8 +133,8 @@ impl Project {
     pub fn create(dir: &Path, scene: Scene) -> Result<Project, ModelError> {
         std::fs::create_dir_all(dir).map_err(|e| err(format!("{}: {e}", dir.display())))?;
         if dir.join("project.json").exists() { return Err(err(format!("{}: a project is already there", dir.display()))); }
-        let journal = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("journal.jsonl")).map_err(|e| err(format!("journal: {e}")))?;
-        let mut p = Project { dir: dir.into(), scene, history: vec![], at: 0, n: 0, journal, notes: vec![], applied: None };
+        let journal = append(&dir.join(JOURNAL))?;
+        let mut p = Project { dir: dir.into(), scene, history: vec![], at: 0, n: 0, journal, jname: JOURNAL.into(), notes: vec![], applied: None };
         p.save()?; Ok(p)
     }
 
@@ -137,7 +144,9 @@ impl Project {
             .map_err(|e| err(format!("project.json: {e}")))?;
         if snap.format != PROJECT_FORMAT { return Err(err(format!("not a Handsong project: «{}»", snap.format))); }
         if snap.version > PROJECT_VERSION { return Err(err(format!("project version {} is newer than this program ({PROJECT_VERSION}) — update Handsong", snap.version))); }
-        let text = std::fs::read_to_string(dir.join("journal.jsonl")).unwrap_or_default();
+        // only the journal the snapshot names (a file left by a compaction that stopped half-way is not read)
+        if snap.journal.contains(['/', '\\']) || !snap.journal.starts_with("journal") { return Err(err(format!("project.json: a strange journal name «{}»", snap.journal))); }
+        let text = std::fs::read_to_string(dir.join(&snap.journal)).unwrap_or_default();
         let mut lines = vec![]; let mut notes = vec![];
         let all: Vec<&str> = text.split('\n').filter(|l| !l.trim().is_empty()).collect();
         for (k, l) in all.iter().enumerate() {
@@ -165,10 +174,10 @@ impl Project {
         // rewrite the journal without a cut-off tail, so the next line starts clean
         if !notes.is_empty() {
             let mut t = String::new(); for l in &lines { t.push_str(&serde_json::to_string(l).unwrap()); t.push('\n'); }
-            std::fs::write(dir.join("journal.jsonl"), t).map_err(|e| err(format!("journal: {e}")))?;
+            std::fs::write(dir.join(&snap.journal), t).map_err(|e| err(format!("journal: {e}")))?;
         }
-        let journal = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("journal.jsonl")).map_err(|e| err(format!("journal: {e}")))?;
-        Ok(Project { dir: dir.into(), scene, history, at, n: lines.len() as u64, journal, notes, applied: None })
+        let journal = append(&dir.join(&snap.journal))?;
+        Ok(Project { dir: dir.into(), scene, history, at, n: lines.len() as u64, journal, jname: snap.journal, notes, applied: None })
     }
 
     fn write(&mut self, l: &Line) -> Result<(), ModelError> {
@@ -208,11 +217,41 @@ impl Project {
     }
 
     /// Write the snapshot (atomically: a temporary file, then a rename). The journal stays: undo still reaches past it.
-    pub fn save(&mut self) -> Result<(), ModelError> {
-        let snap = Snapshot { format: PROJECT_FORMAT.into(), version: PROJECT_VERSION, scene: self.scene.clone(), journal_at: self.n };
+    pub fn save(&mut self) -> Result<(), ModelError> { let (j, n) = (self.jname.clone(), self.n); self.snapshot(&j, n) }
+    fn snapshot(&self, journal: &str, at: u64) -> Result<(), ModelError> {
+        let snap = Snapshot { format: PROJECT_FORMAT.into(), version: PROJECT_VERSION, scene: self.scene.clone(), journal_at: at, journal: journal.into() };
         let tmp = self.dir.join("project.json.tmp");
-        std::fs::write(&tmp, serde_json::to_string_pretty(&snap).unwrap()).map_err(|e| err(format!("project.json: {e}")))?;
+        let mut f = std::fs::File::create(&tmp).map_err(|e| err(format!("project.json: {e}")))?;
+        f.write_all(serde_json::to_string_pretty(&snap).unwrap().as_bytes()).and_then(|_| f.sync_all()).map_err(|e| err(format!("project.json: {e}")))?;
+        drop(f);
         std::fs::rename(&tmp, self.dir.join("project.json")).map_err(|e| err(format!("project.json: {e}")))
+    }
+
+    /// Lines in the journal (every edit, undo and redo since the last compaction).
+    pub fn lines(&self) -> u64 { self.n }
+    /// Steps undo can reach now, and redo.
+    pub fn depth(&self) -> (usize, usize) { (self.at, self.history.len() - self.at) }
+
+    /// Keep the last `keep` steps of undo (and the whole redo tail), drop the older ones: a new journal holding just
+    /// them is written and flushed, then the snapshot (the scene as it is now) switches to it in one rename, then the
+    /// old journal is removed. A stop at any moment leaves the old pair or the new one, both whole.
+    pub fn compact(&mut self, keep: usize) -> Result<(), ModelError> {
+        let k = keep.min(self.at);
+        let kept = &self.history[self.at - k..];
+        let mut lines: Vec<Line> = kept.iter().enumerate().map(|(i, (e, u))| Line::Do { n: i as u64 + 1, edit: e.clone(), undo: u.clone() }).collect();
+        for _ in k..kept.len() { let n = lines.len() as u64 + 1; lines.push(Line::Undo { n }); } // the redo tail: done, then undone
+        let gen = self.jname.strip_prefix("journal-").and_then(|x| x.strip_suffix(".jsonl")).and_then(|x| x.parse::<u64>().ok()).unwrap_or(0) + 1;
+        let name = format!("journal-{gen}.jsonl"); let path = self.dir.join(&name);
+        let mut t = String::new(); for l in &lines { t.push_str(&serde_json::to_string(l).unwrap()); t.push('\n'); }
+        let mut f = std::fs::File::create(&path).map_err(|e| err(format!("journal: {e}")))?;
+        f.write_all(t.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| err(format!("journal: {e}")))?; drop(f);
+        let n = lines.len() as u64;
+        self.snapshot(&name, n)?; // the switch
+        let old = std::mem::replace(&mut self.jname, name);
+        self.journal = append(&path)?;
+        self.history = kept.to_vec(); self.at = k; self.n = n;
+        let _ = std::fs::remove_file(self.dir.join(old)); // a leftover would be harmless: only the named journal is read
+        Ok(())
     }
 }
 
@@ -305,6 +344,46 @@ mod tests {
         let t = std::fs::read_to_string(&j).unwrap(); let mut ls: Vec<&str> = t.lines().collect(); ls[0] = "{broken"; let t2 = ls.join("\n") + "\n";
         std::fs::write(&j, t2).unwrap();
         let m = Project::open(&d).err().unwrap(); assert!(m.0.contains("line 1") && m.0.contains("damaged"), "{}", m.0);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_compaction_keeps_the_last_steps_and_the_redo_tail_and_survives_a_restart() {
+        let d = dir("compact");
+        let mut p = Project::create(&d, scene()).unwrap();
+        for k in 0..30 { p.edit(Edit::Set { path: "/slots/pad/gain".into(), value: json!(k as f64 / 100.0) }, &ok).unwrap(); }
+        for _ in 0..3 { p.undo(&ok).unwrap(); } // gain 0.26, a redo tail of 3
+        let now = js(&p.scene); assert_eq!(p.lines(), 33);
+        p.compact(10).unwrap();
+        assert_eq!((js(&p.scene), p.depth(), p.lines()), (now.clone(), (10, 3), 16), "the same scene, 10 back, 3 forward, 16 lines");
+        assert!(!d.join("journal.jsonl").exists() && d.join("journal-1.jsonl").exists(), "the old journal removed, the new one named");
+        // a stray file (a compaction that stopped before its switch) is never read
+        std::fs::write(d.join("journal-2.jsonl"), "{broken\n").unwrap();
+        drop(p);
+        let mut q = Project::open(&d).unwrap();
+        assert_eq!((js(&q.scene), q.depth()), (now, (10, 3)), "after a restart: the same scene and the same reach");
+        for _ in 0..3 { q.redo(&ok).unwrap(); } assert_eq!(q.scene.slots[0].gain, 0.29, "the redo tail");
+        for _ in 0..13 { q.undo(&ok).unwrap(); } assert_eq!(q.scene.slots[0].gain, 0.16, "13 back: as far as kept");
+        assert!(q.undo(&ok).is_err(), "and no further (the control: the dropped steps are gone)");
+        // compact again (keep more than there is: nothing lost), edit, reopen
+        let before = (js(&q.scene), q.depth()); q.compact(1000).unwrap(); assert_eq!((js(&q.scene), q.depth()), before);
+        assert!(d.join("journal-2.jsonl").exists() && !d.join("journal-1.jsonl").exists());
+        q.edit(Edit::Set { path: "/slots/keys/gain".into(), value: json!(0.5) }, &ok).unwrap(); let now = js(&q.scene); drop(q);
+        let r = Project::open(&d).unwrap(); assert_eq!(js(&r.scene), now); assert_eq!(r.depth(), (1, 0), "a new edit drops the redo tail");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_version_1_project_opens_and_a_strange_journal_name_is_refused() {
+        let d = dir("v1"); std::fs::create_dir_all(&d).unwrap();
+        let sc = serde_json::to_value(scene()).unwrap();
+        std::fs::write(d.join("project.json"), json!({"format":"handsong/project","version":1,"scene":sc,"journal_at":0}).to_string()).unwrap();
+        let line = json!({"kind":"do","n":1,"edit":{"op":"set","path":"/slots/pad/gain","value":0.3},"undo":{"op":"set","path":"/slots/pad/gain","value":1.0}});
+        std::fs::write(d.join("journal.jsonl"), line.to_string() + "\n").unwrap();
+        let mut p = Project::open(&d).unwrap(); assert_eq!(p.scene.slots[0].gain, 0.3, "version 1 reads journal.jsonl");
+        p.undo(&ok).unwrap(); assert_eq!(p.scene.slots[0].gain, 1.0); drop(p);
+        std::fs::write(d.join("project.json"), json!({"format":"handsong/project","version":2,"scene":sc,"journal_at":0,"journal":"../x.jsonl"}).to_string()).unwrap();
+        let m = Project::open(&d).err().unwrap(); assert!(m.0.contains("strange journal"), "{}", m.0);
         let _ = std::fs::remove_dir_all(&d);
     }
 }

@@ -7,14 +7,16 @@ use hs_dsp::osc::Wave;
 use hs_model as m;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum TableKind { Sine, Saw, Square, Triangle }
+pub enum TableKind { Sine, Saw, Square, Triangle, Custom }
 
 #[derive(Clone, Debug)]
 pub struct OscP { pub table: TableKind, pub wave: Wave, pub level: f32, pub semis: f64, pub width: f32, pub unison: usize,
                   pub detune: f64, pub spread: f32, pub phase_random: f32, pub route: m::Route,
                   /// FM: frequency ratio, the modulating oscillator, index and self-feedback (radians), and whether another
                   /// oscillator reads this one (then it is rendered even at level 0)
-                  pub ratio: f64, pub fm_from: Option<usize>, pub fm: f32, pub fb: f32, pub is_mod: bool }
+                  pub ratio: f64, pub fm_from: Option<usize>, pub fm: f32, pub fb: f32, pub is_mod: bool,
+                  /// a named or own wavetable (TableKind::Custom) and the morph position 0..1 across its frames
+                  pub custom: Option<std::sync::Arc<hs_dsp::wavetable::WaveTable>>, pub morph: f32 }
 
 #[derive(Clone, Copy, Debug)]
 pub struct FilterP { pub kind: m::FilterKind, pub cutoff: f32, pub reso: f32, pub drive: f32, pub keytrack: f32 }
@@ -47,18 +49,26 @@ pub struct Program {
 }
 
 impl Program {
-    pub fn compile(t: &m::Timbre) -> Result<Program, String> {
+    /// Compile at sample rate `sr` (wavetables are built for it, through the cache).
+    pub fn compile(t: &m::Timbre, sr: f32) -> Result<Program, String> {
         if t.osc.len() > MAX_OSC { return Err(format!("timbre «{}»: at most {MAX_OSC} oscillators", t.id)); }
-        let osc: Vec<OscP> = t.osc.iter().map(|o| {
+        let mut custom = vec![];
+        for (i, o) in t.osc.iter().enumerate() {
+            custom.push(if o.shape == m::Shape::Table {
+                Some(crate::wavesets::table(if o.table.is_empty() { "sine-saw" } else { &o.table }, &o.harmonics, sr).map_err(|e| format!("timbre «{}», oscillator {}: {e}", t.id, i + 1))?)
+            } else { None });
+        }
+        let osc: Vec<OscP> = t.osc.iter().zip(custom).map(|(o, custom)| {
             let (table, wave) = match o.shape {
                 m::Shape::Sine => (TableKind::Sine, Wave::Table), m::Shape::Saw => (TableKind::Saw, Wave::Table),
                 m::Shape::Square => (TableKind::Square, Wave::Table), m::Shape::Triangle => (TableKind::Triangle, Wave::Table),
-                m::Shape::Pulse => (TableKind::Saw, Wave::Pulse),
+                m::Shape::Pulse => (TableKind::Saw, Wave::Pulse), m::Shape::Table => (TableKind::Custom, Wave::Table),
             };
             OscP { table, wave, level: o.level.max(0.0), semis: o.octave as f64 * 12.0 + o.semi as f64 + o.cents as f64 / 100.0,
                    width: o.width.clamp(0.02, 0.98), unison: (o.unison as usize).clamp(1, hs_dsp::osc::MAX_UNISON), detune: o.detune as f64,
                    spread: o.spread.clamp(0.0, 1.0), phase_random: o.phase_random.clamp(0.0, 1.0), route: o.route,
-                   ratio: if o.ratio > 0.0 && o.ratio.is_finite() { o.ratio } else { 1.0 }, fm_from: None, fm: o.fm.max(0.0), fb: o.feedback.max(0.0), is_mod: false }
+                   ratio: if o.ratio > 0.0 && o.ratio.is_finite() { o.ratio } else { 1.0 }, fm_from: None, fm: o.fm.max(0.0), fb: o.feedback.max(0.0), is_mod: false,
+                   custom, morph: o.morph.clamp(0.0, 1.0) }
         }).collect();
         let mut osc = osc;
         for (i, o) in t.osc.iter().enumerate() {

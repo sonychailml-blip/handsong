@@ -82,6 +82,12 @@ fn open_dir(dir: &Path, lib: &[Timbre], sr: f32) -> Result<Project, String> {
         }
     } else { new_in(dir, "scene.three-octaves", lib)? };
     if let Some(e) = carry_all(&p.scene, lib) { p.edit(e, &checker(sr, lib.to_vec())).map_err(|m| m.0)?; }
+    // a long journal is compacted on open: the last 500 steps of undo stay (and the redo tail)
+    if p.lines() > 2000 {
+        let n = p.lines();
+        match p.compact(500) { Ok(()) => p.notes.push(format!("the history was compacted: {n} journal lines → {}, the last 500 steps kept", p.lines())),
+                               Err(m) => p.notes.push(format!("the history could not be compacted ({}); the project is fine as it is", m.0)) }
+    }
     Ok(p)
 }
 fn remember(home: &Path, p: &Project) {
@@ -205,23 +211,29 @@ impl Live {
 /// What the page draws: the scene itself (timbres, layers, macros), every chain with its effects' passports, the timbre
 /// passport, the library, the projects, the history.
 #[derive(serde::Serialize)] struct ParamV { key: &'static str, unit: &'static str, min: f32, max: f32, value: f32, path: String }
-#[derive(serde::Serialize)] struct FxV { kind: String, params: Vec<ParamV>, keyed: bool, key: String }
+/// One effect: `list` = the path of the list it sits in (a chain, or a split's branch), `branches` = a split's branches.
+#[derive(serde::Serialize)] struct FxV { kind: String, params: Vec<ParamV>, keyed: bool, key: String, list: String, branches: Vec<Vec<FxV>> }
 #[derive(serde::Serialize)] struct ChainV { label: String, base: String, fx: Vec<FxV> }
 #[derive(serde::Serialize)] struct Item { id: String, name: String, mine: bool }
 #[derive(serde::Serialize)] struct View {
-    scene: Value, chains: Vec<ChainV>, kinds: &'static [&'static str], passport: &'static [hs_model::passport::Section], routing: hs_model::passport::Field,
+    scene: Value, chains: Vec<ChainV>, kinds: &'static [&'static str], passport: &'static [hs_model::passport::Section], routing: hs_model::passport::Field, own: (usize, usize),
     library: Vec<Item>, scenes: Vec<Item>, project: String, projects: Vec<String>,
     can_undo: bool, can_redo: bool, dir: String, notes: Vec<String>, how: String,
+}
+
+/// The effects of one list; a side-chain key is offered on bus and master chains only (a slot's chain runs before any
+/// bus; a branch takes no key), a split's branches are drawn as lists of their own.
+fn fx_list(keys: bool, list: &str, recs: &[hs_model::FxRec]) -> Vec<FxV> {
+    recs.iter().enumerate().map(|(i, r)| FxV { kind: r.kind.clone(), keyed: keys && fx::KEYED.contains(&r.kind.as_str()), key: r.key.clone(), list: list.into(),
+        params: fx::params_of(&r.kind).unwrap_or(&[]).iter().map(|pi| ParamV { key: pi.key, unit: pi.unit, min: pi.min, max: pi.max,
+            value: r.set.get(pi.key).copied().unwrap_or(pi.def), path: format!("{list}/{i}/set/{}", pi.key) }).collect(),
+        branches: r.branches.iter().enumerate().map(|(b, recs)| fx_list(false, &format!("{list}/{i}/branches/{b}"), recs)).collect() }).collect()
 }
 
 impl Live {
     fn view(&self, p: &Project, how: &str) -> View {
         let s = &p.scene;
-        // a side-chain key is offered on bus and master chains (a slot's chain runs before any bus)
-        let chain = |label: String, base: String, recs: &[hs_model::FxRec]| ChainV { label, base: base.clone(), fx: recs.iter().enumerate().map(|(i, r)| FxV { kind: r.kind.clone(),
-            keyed: !base.starts_with("/slots") && fx::KEYED.contains(&r.kind.as_str()), key: r.key.clone(),
-            params: fx::params_of(&r.kind).unwrap_or(&[]).iter().map(|pi| ParamV { key: pi.key, unit: pi.unit, min: pi.min, max: pi.max,
-                value: r.set.get(pi.key).copied().unwrap_or(pi.def), path: format!("{base}/chain/{i}/set/{}", pi.key) }).collect() }).collect() };
+        let chain = |label: String, base: String, recs: &[hs_model::FxRec]| ChainV { label, fx: fx_list(!base.starts_with("/slots"), &format!("{base}/chain"), recs), base };
         let mut chains = vec![];
         for sl in &s.slots { chains.push(chain(format!("timbre «{}»", sl.id), format!("/slots/{}", sl.id), &sl.chain)); }
         for b in &s.buses { chains.push(chain(format!("bus «{}»", b.id), format!("/buses/{}", b.id), &b.chain)); }
@@ -231,7 +243,7 @@ impl Live {
         let mut projects: Vec<String> = std::fs::read_dir(self.home.join("projects")).map(|rd| rd.filter_map(|e| e.ok())
             .filter(|e| e.path().join("project.json").exists()).map(|e| e.file_name().to_string_lossy().into_owned()).collect()).unwrap_or_default();
         projects.sort();
-        View { scene: serde_json::to_value(s).unwrap(), chains, kinds: fx::KINDS, passport: hs_model::passport::TIMBRE, routing: hs_model::passport::ROUTING,
+        View { scene: serde_json::to_value(s).unwrap(), chains, kinds: fx::KINDS, passport: hs_model::passport::TIMBRE, routing: hs_model::passport::ROUTING, own: (hs_model::passport::OWN_FRAMES, hs_model::passport::OWN_HARMONICS),
                library, scenes, project: p.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), projects,
                can_undo: p.can_undo(), can_redo: p.can_redo(), dir: p.dir.display().to_string(), notes: p.notes.clone(), how: how.into() }
     }
@@ -250,10 +262,10 @@ impl Live {
 #[tauri::command] fn edit(live: tauri::State<Live>, path: String, value: Value) -> Result<View, String> { live.commit(Edit::Set { path, value }) }
 /// Any edit the page builds (an effect, an oscillator, a layer added or removed), checked and written.
 #[tauri::command] fn change(live: tauri::State<Live>, edit: Edit) -> Result<View, String> { live.commit(edit) }
-/// Move effect `from` to place `to` in the chain at `base` (one step, undone as one).
-#[tauri::command] fn move_fx(live: tauri::State<Live>, base: String, from: usize, to: usize) -> Result<View, String> {
+/// Move effect `from` to place `to` in the effect list at `list` (a chain or a split's branch; one step, undone as one).
+#[tauri::command] fn move_fx(live: tauri::State<Live>, list: String, from: usize, to: usize) -> Result<View, String> {
     let mut v = serde_json::to_value(&live.project.lock().unwrap().scene).unwrap();
-    let path = format!("{base}/chain");
+    let path = list;
     // the record moved: what removing it would hand back
     let Edit::Insert { value, .. } = apply(&mut v, &Edit::Remove { path: path.clone(), at: from }).map_err(|m| m.0)? else { unreachable!() };
     live.commit(Edit::Group { edits: vec![Edit::Remove { path: path.clone(), at: from }, Edit::Insert { path, at: to, value }] })

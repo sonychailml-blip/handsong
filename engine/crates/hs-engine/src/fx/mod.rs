@@ -13,6 +13,7 @@ pub mod phaser;
 pub mod tremolo;
 pub mod gate;
 pub mod limiter;
+pub mod split;
 
 #[derive(Clone, Copy, Debug)]
 pub struct ParamInfo { pub key: &'static str, pub unit: &'static str, pub min: f32, pub max: f32, pub def: f32 }
@@ -36,6 +37,8 @@ pub trait Effect: Send {
     fn keyed(&self) -> bool { false }
     /// Process with a key signal (same length); effects without a key input ignore it.
     fn process_key(&mut self, l: &mut [f32], r: &mut [f32], _kl: &[f32], _kr: &[f32]) { self.process(l, r) }
+    /// A split's branches (setup only); None for every other effect.
+    fn branches(&mut self) -> Option<&mut Vec<Chain>> { None }
 }
 
 /// Dry and wet gains for a mix 0..1: the dry stays full up to the middle, the wet reaches full at the middle.
@@ -56,6 +59,7 @@ pub fn make(kind: &str, sr: f32) -> Option<Box<dyn Effect>> {
         "tremolo" => Box::new(tremolo::Tremolo::new(sr)),
         "gate" => Box::new(gate::Gate::new(sr)),
         "limiter" => Box::new(limiter::Limiter::new(sr)),
+        "split" => Box::new(split::Split::new()),
         _ => return None,
     };
     e.set_defaults();
@@ -66,10 +70,10 @@ pub fn make(kind: &str, sr: f32) -> Option<Box<dyn Effect>> {
 pub fn params_of(kind: &str) -> Option<&'static [ParamInfo]> {
     Some(match kind { "delay" => delay::P, "chorus" => chorus::P, "reverb" => reverb::P, "eq" => eq::P, "compressor" => comp::P,
                       "saturate" => saturate::P, "utility" => utility::P,
-                      "flanger" => flanger::P, "phaser" => phaser::P, "tremolo" => tremolo::P, "gate" => gate::P, "limiter" => limiter::P, _ => return None })
+                      "flanger" => flanger::P, "phaser" => phaser::P, "tremolo" => tremolo::P, "gate" => gate::P, "limiter" => limiter::P, "split" => split::P, _ => return None })
 }
 
-pub const KINDS: &[&str] = &["delay", "chorus", "reverb", "eq", "compressor", "saturate", "utility", "flanger", "phaser", "tremolo", "gate", "limiter"];
+pub const KINDS: &[&str] = &["delay", "chorus", "reverb", "eq", "compressor", "saturate", "utility", "flanger", "phaser", "tremolo", "gate", "limiter", "split"];
 /// The kinds that take a side-chain key.
 pub const KEYED: &[&str] = &["compressor", "gate"];
 

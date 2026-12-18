@@ -1,0 +1,9 @@
+{"format":"handsong/timbre-va","version":1,"id":"pad.vowel","name":{"en":"Vowel pad","ru":"Пэд «гласные»"},"tags":["pad","wavetable"],"author":"Handsong","licence":"own",
+ "voice":{"mode":"poly","polyphony":12,"velocity":0.3},
+ "osc":[{"shape":"table","table":"vowel","morph":0.2,"level":0.5,"unison":3,"detune":12,"spread":0.7},{"shape":"table","table":"sine-saw","morph":0.1,"level":0.3,"octave":-1}],
+ "filters":[{"kind":"lp","cutoff":4000,"reso":0.1,"keytrack":0.3}],
+ "amp":{"level":0.55},
+ "env":[{"a":500,"d":800,"s":0.85,"r":1500}],
+ "lfo":[{"shape":"sine","rate":0.15}],
+ "mods":[{"src":"lfo1","dst":"osc1.morph","depth":0.2},{"src":"macro1","dst":"osc1.morph","depth":0.6}],
+ "macros":[{"name":{"en":"Vowel","ru":"Гласная"},"value":0.0}]}

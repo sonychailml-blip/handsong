@@ -43,7 +43,7 @@ impl Built {
     pub fn macro_events(&self, i: usize, value: f32, frame: u32, out: &mut Vec<Event>) { if let Some(m) = self.macros.get(i) { m.events(value, frame, out); } }
 
     /// The names alone (cheap to keep on the UI side while the engine plays elsewhere).
-    pub fn map(&self) -> Map { Map { sets: self.sets.clone(), slots: self.slots.clone(), buses: self.buses.clone(), macros: self.macros.clone() } }
+    pub fn map(&self) -> Map { Map { sr: self.engine.sr, sets: self.sets.clone(), slots: self.slots.clone(), buses: self.buses.clone(), macros: self.macros.clone() } }
     /// An edit as live events, when it only moves values (effect parameters, macros, levels, layers); false: the
     /// engine is rebuilt from `after` (the scene with the edit made). A timbre edit is not taken here (see `live_change`).
     pub fn live_edit(&self, after: &Scene, e: &Edit, frame: u32, out: &mut Vec<Event>) -> bool {
@@ -53,7 +53,7 @@ impl Built {
 
 /// An engine's names: set, slot and bus ids → engine numbers, and the scene macros' targets.
 #[derive(Clone, Debug, Default)]
-pub struct Map { pub sets: Vec<(String, u16)>, pub slots: Vec<(String, u16)>, pub buses: Vec<(String, u16)>, pub macros: Vec<MacroMap> }
+pub struct Map { pub sr: f32, pub sets: Vec<(String, u16)>, pub slots: Vec<(String, u16)>, pub buses: Vec<(String, u16)>, pub macros: Vec<MacroMap> }
 
 /// What an edit needs to sound without a rebuild: events, and new programs for slots (`Engine::swap_program`, in this
 /// order: programs first, then the events — they put the scene macros back after a swap).
@@ -84,7 +84,7 @@ fn live_one(m: &Map, after: &Scene, e: &Edit, frame: u32, l: &mut LiveChange) ->
         if rest.is_empty() || rest[0] == "id" || (rest[0] == "voice" && (rest.len() == 1 || rest[1] == "mode" || rest[1] == "polyphony")) { return false; }
         let Some(i) = pick(t, after.timbres.len(), |i| after.timbres[i].id.as_str()) else { return false };
         let tm = &after.timbres[i];
-        let Ok(p) = Program::compile(tm) else { return false };
+        let Ok(p) = Program::compile(tm, m.sr) else { return false };
         for sl in after.slots.iter().filter(|s| s.timbre == tm.id) {
             let Some(n) = num_of(&m.slots, &sl.id) else { return false };
             l.programs.retain(|x| x.0 != n); l.programs.push((n, Box::new(p.clone())));
@@ -154,6 +154,16 @@ fn chain_of(recs: &[FxRec], sr: f32, at: &str) -> Result<Chain, String> {
             if !fx::KEYED.contains(&r.kind.as_str()) { return Err(format!("{at}/{n}: «{}» has no side-chain input", r.kind)); }
         }
         let mut e = fx::make(&r.kind, sr).ok_or_else(|| format!("{at}/{n}: no effect «{}»", r.kind))?;
+        if !r.branches.is_empty() {
+            let depth = at.matches("/branch").count();
+            let Some(bs) = e.branches() else { return Err(format!("{at}/{n}: only a split has branches")) };
+            if depth >= 2 { return Err(format!("{at}/{n}: splits nest two deep at most")); }
+            if r.branches.len() > 8 { return Err(format!("{at}/{n}: a split holds at most 8 branches")); }
+            for (bi, b) in r.branches.iter().enumerate() {
+                if b.iter().any(|f| !f.key.is_empty()) { return Err(format!("{at}/{n}/branch{bi}: a side-chain key works on a bus or the master")); }
+                bs.push(chain_of(b, sr, &format!("{at}/{n}/branch{bi}"))?);
+            }
+        }
         if let Some(k) = r.set.keys().find(|k| !e.params().iter().any(|p| p.key == k.as_str())) { return Err(format!("{at}/{n}: «{}» has no parameter «{k}»", r.kind)); }
         for i in 0..e.params().len() { let p = e.params()[i]; if let Some(v) = r.set.get(p.key) { e.set(i, v.clamp(p.min, p.max)); } }
         c.fx.push(e);
@@ -461,10 +471,10 @@ mod tests {
     fn fm_oscillators_are_ordered_and_loops_refused() {
         let t = |osc: &str| Timbre::from_json(&format!(r#"{{"format":"handsong/timbre-va","version":1,"id":"t.fm","osc":{osc},"filters":[],"env":[{{"a":1,"d":50,"s":1,"r":20}}]}}"#)).unwrap();
         use crate::program::Program;
-        let p = Program::compile(&t(r#"[{"shape":"sine","fm_from":2,"fm":1},{"shape":"sine","fm_from":3,"level":0},{"shape":"sine","level":0,"ratio":3}]"#)).unwrap();
+        let p = Program::compile(&t(r#"[{"shape":"sine","fm_from":2,"fm":1},{"shape":"sine","fm_from":3,"level":0},{"shape":"sine","level":0,"ratio":3}]"#), 48000.0).unwrap();
         assert_eq!(p.order, vec![2, 1, 0], "every modulator before its carrier");
         for (osc, want) in [(r#"[{"fm_from":2},{"fm_from":1}]"#, "loop"), (r#"[{"fm_from":1}]"#, "itself"), (r#"[{"fm_from":3}]"#, "does not exist")] {
-            let m = Program::compile(&t(osc)).err().unwrap_or_default(); assert!(m.contains(want), "{osc}: «{m}»");
+            let m = Program::compile(&t(osc), 48000.0).err().unwrap_or_default(); assert!(m.contains(want), "{osc}: «{m}»");
         }
         // an FM voice in the engine: sidebands at f ± 3f, gone at index 0 (the control)
         let side = |fm: f32| {
@@ -478,4 +488,43 @@ mod tests {
         assert!(side(1.0) > -12.0 && side(0.0) < -80.0, "sideband {} / without FM {}", side(1.0), side(0.0));
     }
 
+
+    #[test]
+    fn a_split_sums_its_branches_and_bad_splits_are_refused() {
+        // one sine through the master: plain / split(clean) / split(clean, clean) / split(clean, −6 dB utility) at out −6 dB
+        let peak = |master: &str| {
+            let sc = scene(&format!(r#"{{"format":"handsong/scene","version":1,"id":"t","master":{{"chain":[{master}]}},
+                "slots":[{{"id":"x","timbre":"test.sine"}}],"sets":[{{"id":"m","layers":[{{"slot":"x","level":0.25}}]}}]}}"#));
+            let mut b = build_scene(&sc, 48000.0, &[sine()]).unwrap(); let m = b.set("m").unwrap();
+            let (mut l, mut r) = (vec![0f32; 9600], vec![0f32; 9600]);
+            b.engine.process(&[Event::at(0, EventKind::NoteOn { id: 1, set: m, hz: 440.0, vel: 1.0 })], &mut l, &mut r);
+            l[4800..].iter().fold(0f32, |m, v| m.max(v.abs()))
+        };
+        let plain = peak("");
+        let one = peak(r#"{"kind":"split","branches":[[]]}"#);
+        let two = peak(r#"{"kind":"split","branches":[[],[]]}"#);
+        let mix = peak(r#"{"kind":"split","set":{"out":-6},"branches":[[],[{"kind":"utility","set":{"gain":-6}}]]}"#);
+        let none = peak(r#"{"kind":"split"}"#);
+        assert!(plain > 0.05, "a signal: {plain}");
+        assert!((one / plain - 1.0).abs() < 1e-4 && (none / plain - 1.0).abs() < 1e-4, "one clean branch = no branch = plain: {one} {none} {plain}");
+        assert!((two / plain - 2.0).abs() < 1e-3, "two clean branches sum: {}", two / plain);
+        let want = (1.0 + 10f32.powf(-6.0 / 20.0)) * 10f32.powf(-6.0 / 20.0);
+        assert!((mix / plain - want).abs() < 2e-3, "branch and out levels: {} vs {want}", mix / plain);
+        let bad = |master: &str, want: &str| {
+            let m = build_scene(&scene(&format!(r#"{{"format":"handsong/scene","version":1,"id":"t","master":{{"chain":[{master}]}},"buses":[{{"id":"b"}}]}}"#)), 48000.0, &[sine()]).err().unwrap_or_default();
+            assert!(m.contains(want), "{master}: «{m}» lacks «{want}»");
+        };
+        bad(r#"{"kind":"delay","branches":[[]]}"#, "only a split");
+        bad(r#"{"kind":"split","branches":[[{"kind":"split","branches":[[{"kind":"split","branches":[[]]}]]}]]}"#, "two deep");
+        bad(r#"{"kind":"split","branches":[[{"kind":"gate","key":"b"}]]}"#, "bus or the master");
+        bad(r#"{"kind":"split","branches":[[{"kind":"wah-wah"}]]}"#, "no effect");
+        // a branch's parameter is not a live event (it rebuilds); the split's own level is
+        let sc = scene(r#"{"format":"handsong/scene","version":1,"id":"t","master":{"chain":[{"kind":"split","branches":[[{"kind":"delay"}]]}]}}"#);
+        let b = build_scene(&sc, 48000.0, &[sine()]).unwrap();
+        let ed = |path: &str| Edit::Set { path: path.into(), value: serde_json::json!(-3.0) };
+        let mut after = sc.clone(); after.master.chain[0].set.insert("out".into(), -3.0);
+        assert!(live_change(&b.map(), &after, &ed("/master/chain/0/set/out"), 0).is_some(), "the split's level is live");
+        let mut after = sc.clone(); after.master.chain[0].branches[0][0].set.insert("mix".into(), 0.5);
+        assert!(live_change(&b.map(), &after, &ed("/master/chain/0/branches/0/0/set/mix"), 0).is_none(), "a branch parameter rebuilds");
+    }
 }
