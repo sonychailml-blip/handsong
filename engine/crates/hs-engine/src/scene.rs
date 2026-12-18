@@ -3,6 +3,7 @@
 use crate::engine::{Engine, LayerP};
 use crate::events::{ChainRef, Event, EventKind};
 use crate::fx::{self, Chain};
+use hs_model::project::Edit;
 use hs_model::{FxRec, Names, Scene, Timbre};
 
 /// The engine a scene built, with its names: set and slot ids → engine numbers, scene macros → their targets.
@@ -10,6 +11,7 @@ pub struct Built {
     pub engine: Engine,
     pub sets: Vec<(String, u16)>,
     pub slots: Vec<(String, u16)>,
+    pub buses: Vec<(String, u16)>,
     pub macros: Vec<MacroMap>,
 }
 
@@ -38,6 +40,58 @@ impl Built {
     pub fn slot(&self, id: &str) -> Option<u16> { self.slots.iter().find(|s| s.0 == id).map(|s| s.1) }
     /// The events that put scene macro `i` at `value` (0..1), each at `frame`. Real-time safe while `out` has room.
     pub fn macro_events(&self, i: usize, value: f32, frame: u32, out: &mut Vec<Event>) { if let Some(m) = self.macros.get(i) { m.events(value, frame, out); } }
+
+    /// An edit as live events, when it only moves an effect parameter or a scene macro (`after` = the scene with the
+    /// edit made). False: the edit changes the structure, so the engine is rebuilt from `after`. Needs only the names
+    /// (`map()`), so the UI thread can ask while the engine plays elsewhere.
+    pub fn live_edit(&self, after: &Scene, e: &Edit, frame: u32, out: &mut Vec<Event>) -> bool { live_edit(&self.slots, &self.buses, &self.macros, after, e, frame, out) }
+}
+
+/// See `Built::live_edit`: the same with the names given apart from the engine.
+pub fn live_edit(slots: &[(String, u16)], buses: &[(String, u16)], macros: &[MacroMap], after: &Scene, e: &Edit, frame: u32, out: &mut Vec<Event>) -> bool {
+    let start = out.len();
+    let ok = live_one(slots, buses, macros, after, e, frame, out);
+    if !ok { out.truncate(start); }
+    ok
+}
+fn pick<'a>(seg: &str, n: usize, id_of: impl Fn(usize) -> &'a str) -> Option<usize> { seg.parse().ok().filter(|i| *i < n).or_else(|| (0..n).find(|&i| id_of(i) == seg)) }
+fn live_one(slots: &[(String, u16)], buses: &[(String, u16)], macros: &[MacroMap], after: &Scene, e: &Edit, frame: u32, out: &mut Vec<Event>) -> bool {
+    let path = match e {
+        Edit::Group { edits } => return edits.iter().all(|x| live_one(slots, buses, macros, after, x, frame, out)),
+        Edit::Set { path, .. } | Edit::Unset { path } => path,
+        Edit::Insert { .. } | Edit::Remove { .. } => return false,
+    };
+    let seg: Vec<&str> = path.trim_start_matches('/').split('/').collect();
+    // a scene macro's value
+    if let ["macros", m, "value"] = seg[..] {
+        let Some(i) = pick(m, after.macros.len().min(macros.len()), |_| "") else { return false };
+        if out.capacity() - out.len() < 64 { return false; }
+        macros[i].events(after.macros[i].value, frame, out); return true;
+    }
+    // an effect parameter: (chain, its records in `after`, the rest of the path)
+    let (chain, recs, rest) = match seg[..] {
+        ["slots", sl, "chain", ref rest @ ..] => {
+            let Some(i) = pick(sl, after.slots.len(), |i| after.slots[i].id.as_str()) else { return false };
+            let Some(&(_, n)) = slots.iter().find(|x| x.0 == after.slots[i].id) else { return false };
+            (ChainRef::Slot(n), &after.slots[i].chain, rest)
+        }
+        ["buses", b, "chain", ref rest @ ..] => {
+            let Some(i) = pick(b, after.buses.len(), |i| after.buses[i].id.as_str()) else { return false };
+            let Some(&(_, n)) = buses.iter().find(|x| x.0 == after.buses[i].id) else { return false };
+            (ChainRef::Bus(n), &after.buses[i].chain, rest)
+        }
+        ["master", "chain", ref rest @ ..] => (ChainRef::Bus(0), &after.master.chain, rest),
+        _ => return false,
+    };
+    let [fxn, "set", key] = rest[..] else { return false };
+    let Ok(fxn) = fxn.parse::<usize>() else { return false };
+    let Some(rec) = recs.get(fxn) else { return false };
+    let Some(pass) = fx::params_of(&rec.kind) else { return false };
+    let Some(pi) = pass.iter().position(|p| p.key == key) else { return false };
+    let v = rec.set.get(key).copied().unwrap_or(pass[pi].def); // unset → the default
+    if out.len() == out.capacity() { return false; }
+    out.push(Event::at(frame, EventKind::FxParam { chain, fx: fxn as u8, param: pi as u8, value: v }));
+    true
 }
 
 fn chain_of(recs: &[FxRec], sr: f32, at: &str) -> Result<Chain, String> {
@@ -120,7 +174,8 @@ pub fn build_scene(sc: &Scene, sr: f32, lib: &[Timbre]) -> Result<Built, String>
         }
         macros.push(MacroMap { name: m.name.clone(), value: m.value.clamp(0.0, 1.0), targets });
     }
-    let mut b = Built { engine: e, sets, slots, macros };
+    let buses = ids.into_iter().skip(1).map(|(id, i)| (id, i as u16)).collect();
+    let mut b = Built { engine: e, sets, slots, buses, macros };
     // scene macros start at their stored values
     let mut ev = Vec::with_capacity(64);
     for i in 0..b.macros.len() { ev.clear(); let v = b.macros[i].value; b.macro_events(i, v, 0, &mut ev); b.engine.process(&ev, &mut [], &mut []); }
@@ -178,5 +233,37 @@ mod tests {
         b.engine.process(&ev, &mut l, &mut r);
         let loud = l[4800..].iter().fold(0f32, |m, v| m.max(v.abs()));
         assert!(quiet < 0.002 && (loud - 0.5).abs() < 0.01, "quiet {quiet} loud {loud}");
+    }
+
+    #[test]
+    fn a_live_parameter_edit_sounds_exactly_like_a_rebuild() {
+        use hs_model::project::apply;
+        let base = scene(r#"{"format":"handsong/scene","version":1,"id":"t","buses":[{"id":"verb","chain":[{"kind":"reverb","set":{"mix":1}}]},{"id":"dry","sends":[{"to":"verb","level":0.5}]}],
+            "slots":[{"id":"x","timbre":"test.sine","bus":"dry","chain":[{"kind":"chorus","set":{"mix":0.3}}]}],"sets":[{"id":"m","layers":[{"slot":"x"}]}]}"#);
+        let play = |b: &mut Built, pre: &[Event]| {
+            let set = b.set("m").unwrap(); let mut ev = pre.to_vec(); ev.push(Event::at(0, EventKind::NoteOn { id: 1, set, hz: 330.0, vel: 1.0 }));
+            let (mut l, mut r) = (vec![0f32; 24000], vec![0f32; 24000]); b.engine.process(&ev, &mut l, &mut r); l
+        };
+        for (path, value) in [("/buses/verb/chain/0/set/decay", serde_json::json!(7.0)), ("/slots/x/chain/0/set/mix", serde_json::json!(0.9)),
+                              ("/slots/0/chain/0/set/mix", serde_json::Value::Null)] {
+            let e = if value.is_null() { Edit::Unset { path: path.into() } } else { Edit::Set { path: path.into(), value } };
+            let mut v = serde_json::to_value(&base).unwrap(); apply(&mut v, &e).unwrap();
+            let after: Scene = serde_json::from_value(v).unwrap();
+            let mut live = build_scene(&base, 48000.0, &[sine()]).unwrap();
+            let mut ev = Vec::with_capacity(16);
+            assert!(live.live_edit(&after, &e, 0, &mut ev), "{path}: should go live");
+            let a = play(&mut live, &ev);
+            let b = play(&mut build_scene(&after, 48000.0, &[sine()]).unwrap(), &[]);
+            let c = play(&mut build_scene(&base, 48000.0, &[sine()]).unwrap(), &[]);
+            assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()), "{path}: live ≠ rebuilt");
+            assert!(b.iter().zip(&c).any(|(x, y)| x != y), "{path}: the control — the edit must change the sound");
+        }
+        // structural edits ask for a rebuild
+        let b = build_scene(&base, 48000.0, &[sine()]).unwrap(); let mut ev = Vec::with_capacity(16);
+        for e in [Edit::Insert { path: "/slots/x/chain".into(), at: 0, value: serde_json::json!({"kind":"eq"}) },
+                  Edit::Set { path: "/slots/x/gain".into(), value: serde_json::json!(0.5) },
+                  Edit::Set { path: "/slots/x/chain/0/kind".into(), value: serde_json::json!("delay") }] {
+            assert!(!b.live_edit(&base, &e, 0, &mut ev), "{e:?} must rebuild"); assert!(ev.is_empty());
+        }
     }
 }

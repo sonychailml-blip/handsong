@@ -5,7 +5,7 @@ use super::{dry_wet, Effect, ParamInfo};
 use hs_dsp::delay::DelayLine;
 use hs_dsp::lfo::Rotor;
 
-const P: &[ParamInfo] = &[
+pub const P: &[ParamInfo] = &[
     ParamInfo { key: "size", unit: "", min: 0.1, max: 1.0, def: 0.6 },
     ParamInfo { key: "decay", unit: "s", min: 0.1, max: 30.0, def: 2.5 },
     ParamInfo { key: "damping", unit: "", min: 0.0, max: 1.0, def: 0.5 },   // high-frequency decay = decay × (1 - 0.9·damping)

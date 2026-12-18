@@ -3,7 +3,7 @@ use super::{dry_wet, Effect, ParamInfo};
 use hs_dsp::delay::DelayLine;
 use hs_dsp::lfo::Rotor;
 
-const P: &[ParamInfo] = &[
+pub const P: &[ParamInfo] = &[
     ParamInfo { key: "rate", unit: "Hz", min: 0.05, max: 8.0, def: 0.6 },
     ParamInfo { key: "depth", unit: "ms", min: 0.0, max: 10.0, def: 3.0 },
     ParamInfo { key: "delay", unit: "ms", min: 2.0, max: 30.0, def: 12.0 },

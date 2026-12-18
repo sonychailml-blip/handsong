@@ -32,8 +32,18 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   (`handsong/plugin-state` v1: the self-contained scene + values; a state loaded while playing reaches the audio thread without waiting
   or freeing there). clap-validator 34 passed / 0 failed / 10 skipped (was 20/0/24); VST3 validator 47/0. (4) `hs-play`: `--scene`,
   MIDI channel N → set N, mod wheel → scene macro 1, `late` / `over` counters each second (control `--stall-test`: both count).
-- Next: the founder hears/plays (demo bats, Ableton, the window's camera); then E2 SIMD voices, E3 side-chain + latency compensation +
-  live graph swap, E4's command journal and project folders; a scene in hs-wasm.
+- `ENGINE-4` (2026-12-18, founder away): (1) Faster oscillators — table lookups once per block, not per sample; output bit-identical
+  (5 demo WAVs); PLAN §10 scene 41.9 → 37.7 % of one core native, 43.2 → 38.0 % WebAssembly. A full SIMD voice rewrite deferred: the
+  laptop's AVX has no gather (the table reads stay scalar), so the gain would be small for its risk. (2) E4 projects: `handsong/project`
+  v1 — a folder with a snapshot and a journal written at every edit; undo/redo survive a restart; a crash loses nothing; damage named
+  in words (4 tests). (3) `Built::live_edit`: an effect-parameter or macro edit plays live, bit-identical to a rebuild (test with
+  controls). (4) hs-wasm builds from a scene (`hs_scene`, `hs_macro`, errors in words); the browser test page plays
+  scene.three-octaves; `web/scene-check.mjs` PASS (5 checks). (5) The window works on a project (`%APPDATA%\Handsong Studio\projects\first`,
+  or `HS_PROJECT`): sliders for the macros and every effect parameter — heard while dragged, one journal line when let go; Undo / Redo
+  (Ctrl+Z / Ctrl+Y) / Save; a structural change would rebuild the engine and hand it over (fixed-size channels, nothing freed on the
+  audio thread; not yet reachable from the page). Self-test: edit live, macro live, undo ×2, redo — OK, twice on one folder.
+- Next: the founder hears/plays (demo bats, Ableton, the window: sliders, undo, close and reopen); then structure editing in the
+  window (add/remove/reorder effects, layers), E3 side-chain + latency compensation, E2 FM and voice graphs.
 
 ## Known limits
 - Shared mode is 10 ms; exclusive is 3 ms but silences other programs. ASIO: the SDK is GPLv3 or Steinberg's free proprietary agreement

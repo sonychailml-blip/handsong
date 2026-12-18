@@ -1,7 +1,7 @@
 //! Equaliser: low cut, low shelf, two peaks, high shelf, high cut (RBJ biquads); coefficients rebuilt only on change.
 use super::{biquad::{Biquad, Kind}, Effect, ParamInfo};
 
-const P: &[ParamInfo] = &[
+pub const P: &[ParamInfo] = &[
     ParamInfo { key: "low_cut", unit: "Hz", min: 10.0, max: 1000.0, def: 10.0 },
     ParamInfo { key: "low_freq", unit: "Hz", min: 30.0, max: 1000.0, def: 120.0 },
     ParamInfo { key: "low_gain", unit: "dB", min: -24.0, max: 24.0, def: 0.0 },

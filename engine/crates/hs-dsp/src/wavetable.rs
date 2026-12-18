@@ -4,7 +4,7 @@
 use crate::fft::fft;
 
 pub const LEN: usize = 4096;
-const STRIDE: usize = LEN + 3; // one guard sample before, two after (Hermite needs x[-1]..x[2])
+pub const STRIDE: usize = LEN + 3; // one guard sample before, two after (Hermite needs x[-1]..x[2])
 const BASE_HZ: f64 = 10.0; // top of level 0
 const MAX_HARM: usize = LEN / 2 - 1;
 
@@ -88,6 +88,20 @@ impl WaveTable {
         l.min(self.levels - 1)
     }
 
+    /// One frame's mip level with its guard samples, for a loop of `hermite` reads (no lookup per sample).
+    #[inline]
+    pub fn level_slice(&self, f: usize, lv: usize) -> &[f32; STRIDE] {
+        let b = (f.min(self.frames - 1) * self.levels + lv.min(self.levels - 1)) * STRIDE;
+        self.data[b..b + STRIDE].try_into().unwrap()
+    }
+    /// The morph position split once per block: (frame, blend toward the next frame) — exactly as `read_morph` splits it.
+    #[inline]
+    pub fn morph_split(&self, pos: f32) -> (usize, f32) {
+        if self.frames == 1 { return (0, 0.0); }
+        let p = pos.clamp(0.0, (self.frames - 1) as f32);
+        let f0 = (p as usize).min(self.frames - 2);
+        (f0, p - f0 as f32)
+    }
     /// Read frame `f`, level `lv` at `phase` in [0, 1).
     #[inline]
     pub fn read(&self, f: usize, lv: usize, phase: f64) -> f32 {
@@ -113,6 +127,20 @@ impl WaveTable {
         let a = self.read(f0, lv, phase);
         if t == 0.0 { a } else { a + t * (self.read(f0 + 1, lv, phase) - a) }
     }
+}
+
+/// 4-point Hermite read of one level at `phase` in [0, 1): the same arithmetic as `WaveTable::read`, with no bounds
+/// check (the index is masked below LEN and the slice holds LEN + 3).
+#[inline(always)]
+pub fn hermite(s: &[f32; STRIDE], phase: f64) -> f32 {
+    let x = phase * LEN as f64;
+    let i = x as usize & (LEN - 1);
+    let t = (x - x.floor()) as f32;
+    let (xm1, x0, x1, x2) = (s[i], s[i + 1], s[i + 2], s[i + 3]);
+    let c1 = 0.5 * (x1 - xm1);
+    let c2 = xm1 - 2.5 * x0 + 2.0 * x1 - 0.5 * x2;
+    let c3 = 0.5 * (x2 - xm1) + 1.5 * (x0 - x1);
+    ((c3 * t + c2) * t + c1) * t + x0
 }
 
 #[cfg(test)]

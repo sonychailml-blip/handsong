@@ -1,4 +1,4 @@
-// The test page: loads the module and two factory timbres, sends notes from the keyboard and the buttons.
+// The test page: loads the module and a factory scene (one key = three timbres in three octaves), sends notes.
 const $ = id => document.getElementById(id);
 const notes = [0, 2, 4, 5, 7, 9, 11, 12], keys = 'asdfghjk';
 let node, sets = [];
@@ -7,10 +7,10 @@ $('start').onclick = async () => {
   await ctx.audioWorklet.addModule('worklet.js');
   node = new AudioWorkletNode(ctx, 'hs-engine', { outputChannelCount: [2] }); node.connect(ctx.destination);
   const wasm = await (await fetch('../target/wasm32-unknown-unknown/release/hs_wasm.wasm')).arrayBuffer();
-  const t = async id => (await fetch(`../factory/timbres/${id}.json`)).text();
-  node.port.onmessage = ({ data }) => { if (data.ready) { sets = data.sets; $('stat').textContent = 'ready'; }
+  node.port.onmessage = ({ data }) => { if (data.ready) { sets = [0]; $('stat').textContent = `ready · ${data.sets} layer set(s)`; }
+    if (data.error) $('stat').textContent = `scene: ${data.error}`;
     if (data.load !== undefined) $('stat').textContent = `load ${(data.load * 100).toFixed(1)} % · voices ${data.voices}`; };
-  node.port.postMessage({ wasm, timbres: [[await t('keys.soft'), ['reverb'], 1, 0.5, 0], [await t('pad.warm'), ['chorus'], 0.5, 0.4, 0]] });
+  node.port.postMessage({ wasm, scene: await (await fetch('../factory/scenes/scene.three-octaves.json')).text() });
   $('start').disabled = true;
 };
 const on = k => { if (!node || !sets.length) return; const hz = 261.63 * 2 ** (notes[k] / 12); sets.forEach((s, i) => node.port.postMessage({ on: 1, id: k * 10 + i, set: s, hz, vel: 0.8 })); };

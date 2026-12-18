@@ -4,7 +4,7 @@
 use super::{dry_wet, Effect, ParamInfo};
 use hs_dsp::{delay::DelayLine, halfband::Os2, math::db_to_gain};
 
-const P: &[ParamInfo] = &[
+pub const P: &[ParamInfo] = &[
     ParamInfo { key: "drive", unit: "dB", min: 0.0, max: 36.0, def: 6.0 },
     ParamInfo { key: "shape", unit: "", min: 0.0, max: 3.0, def: 0.0 }, // 0 soft, 1 hard, 2 tube, 3 fold
     ParamInfo { key: "bias", unit: "", min: -0.5, max: 0.5, def: 0.0 },

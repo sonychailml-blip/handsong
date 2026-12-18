@@ -3,7 +3,7 @@ use super::{Effect, ParamInfo};
 use hs_dsp::math::{db_to_gain, pan_gains};
 use hs_dsp::smooth::Ramp;
 
-const P: &[ParamInfo] = &[
+pub const P: &[ParamInfo] = &[
     ParamInfo { key: "gain", unit: "dB", min: -60.0, max: 24.0, def: 0.0 },
     ParamInfo { key: "pan", unit: "", min: -1.0, max: 1.0, def: 0.0 },
     ParamInfo { key: "width", unit: "", min: 0.0, max: 2.0, def: 1.0 },

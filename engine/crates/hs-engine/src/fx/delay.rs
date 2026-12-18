@@ -5,7 +5,7 @@ use hs_dsp::delay::DelayLine;
 use hs_dsp::math::fast_tanh;
 use hs_dsp::smooth::OnePole;
 
-const P: &[ParamInfo] = &[
+pub const P: &[ParamInfo] = &[
     ParamInfo { key: "time_l", unit: "ms", min: 1.0, max: 2000.0, def: 375.0 },
     ParamInfo { key: "time_r", unit: "ms", min: 1.0, max: 2000.0, def: 500.0 },
     ParamInfo { key: "feedback", unit: "", min: 0.0, max: 0.98, def: 0.35 },

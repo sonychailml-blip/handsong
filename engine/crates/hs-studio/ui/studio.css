@@ -6,3 +6,9 @@ button{font:inherit;padding:.5em 1em;margin:.2em;border-radius:8px;border:1px so
 section{margin:1em 0}
 video{max-width:480px;margin-top:.5em;border-radius:8px}
 #stat{opacity:.7}
+h2{font-size:1.1em;margin:.2em 0}h2 small,#projDir,#projMsg{font-size:.8em;opacity:.6}
+.ctl{display:grid;grid-template-columns:9em 14em 6em;align-items:center;gap:.6em;margin:.15em 0}
+.ctl input{width:100%;accent-color:#ecc878}
+.chain{margin:.6em 0;padding:.4em .8em;border:1px solid #334;border-radius:8px}
+.chain h3{font-size:.9em;margin:.2em 0;opacity:.8;font-weight:500}
+.fx{display:inline-block;vertical-align:top;margin:0 1.2em .4em 0}.fx b{font-weight:500;opacity:.7}

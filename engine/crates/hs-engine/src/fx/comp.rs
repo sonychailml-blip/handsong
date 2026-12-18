@@ -3,7 +3,7 @@
 use super::{dry_wet, Effect, ParamInfo};
 use hs_dsp::math::{db_to_gain, gain_to_db};
 
-const P: &[ParamInfo] = &[
+pub const P: &[ParamInfo] = &[
     ParamInfo { key: "threshold", unit: "dB", min: -60.0, max: 0.0, def: -18.0 },
     ParamInfo { key: "ratio", unit: "", min: 1.0, max: 20.0, def: 4.0 },
     ParamInfo { key: "knee", unit: "dB", min: 0.0, max: 24.0, def: 6.0 },

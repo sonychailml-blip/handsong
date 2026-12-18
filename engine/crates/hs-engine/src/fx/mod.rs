@@ -48,6 +48,12 @@ pub fn make(kind: &str, sr: f32) -> Option<Box<dyn Effect>> {
     Some(e)
 }
 
+/// An effect kind's parameter passport, without making the effect (for the UI side and for live edits).
+pub fn params_of(kind: &str) -> Option<&'static [ParamInfo]> {
+    Some(match kind { "delay" => delay::P, "chorus" => chorus::P, "reverb" => reverb::P, "eq" => eq::P, "compressor" => comp::P,
+                      "saturate" => saturate::P, "utility" => utility::P, _ => return None })
+}
+
 pub const KINDS: &[&str] = &["delay", "chorus", "reverb", "eq", "compressor", "saturate", "utility"];
 
 /// An ordered list of effects.
@@ -70,6 +76,7 @@ mod tests {
         for k in KINDS {
             for corner in 0..3 {
                 let mut e = make(k, sr).unwrap();
+                assert_eq!(params_of(k).unwrap().len(), e.params().len(), "{k}: passport");
                 for i in 0..e.params().len() { let p = e.params()[i]; e.set(i, match corner { 0 => p.min, 1 => p.max, _ => p.def }); }
                 let (mut l, mut r) = (vec![0f32; 256], vec![0f32; 256]);
                 e.process(&mut l, &mut r);

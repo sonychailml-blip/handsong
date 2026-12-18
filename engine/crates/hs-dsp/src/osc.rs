@@ -2,7 +2,7 @@
 //! ramp linearly inside a sub-block, so pitch and level modulation never step.
 use crate::math::pan_gains;
 use crate::noise::Rng;
-use crate::wavetable::WaveTable;
+use crate::wavetable::{hermite, WaveTable, STRIDE};
 
 pub const MAX_UNISON: usize = 16;
 
@@ -50,23 +50,32 @@ impl UnisonOsc {
         let dinc = (inc1 - inc0) / len as f64;
         let dg = (g1 - g0) / len as f32;
         let w = width.clamp(0.02, 0.98) as f64;
+        let pw = 2.0 * w as f32 - 1.0;
+        // the morph split and the level slices once per block; the per-sample loop reads them directly
+        let (f0, mt) = wt.morph_split(morph);
+        let a: &[f32; STRIDE] = wt.level_slice(f0, level);
+        let b: &[f32; STRIDE] = wt.level_slice(f0 + (mt != 0.0) as usize, level);
+        #[inline(always)]
+        fn rd(a: &[f32; STRIDE], b: &[f32; STRIDE], mt: f32, ph: f64) -> f32 { let x = hermite(a, ph); if mt == 0.0 { x } else { x + mt * (hermite(b, ph) - x) } }
         for u in 0..self.n {
             let (r, gl, gr) = (self.ratio[u], self.gl[u], self.gr[u]);
             let mut ph = self.phase[u];
             let (mut inc, mut g) = (inc0 * r, g0);
             let dincu = dinc * r;
-            for i in 0..len {
-                let v = match wave {
-                    Wave::Table => wt.read_morph(morph, level, ph),
-                    Wave::Pulse => {
-                        let mut p2 = ph + w; if p2 >= 1.0 { p2 -= 1.0; }
-                        wt.read_morph(morph, level, ph) - wt.read_morph(morph, level, p2) + (2.0 * w as f32 - 1.0)
-                    }
-                };
-                let s = v * g;
-                out_l[i] += s * gl; out_r[i] += s * gr;
-                ph += inc; if ph >= 1.0 { ph -= 1.0; }
-                inc += dincu; g += dg;
+            match wave {
+                Wave::Table => for i in 0..len {
+                    let s = rd(a, b, mt, ph) * g;
+                    out_l[i] += s * gl; out_r[i] += s * gr;
+                    ph += inc; if ph >= 1.0 { ph -= 1.0; }
+                    inc += dincu; g += dg;
+                },
+                Wave::Pulse => for i in 0..len {
+                    let mut p2 = ph + w; if p2 >= 1.0 { p2 -= 1.0; }
+                    let s = (rd(a, b, mt, ph) - rd(a, b, mt, p2) + pw) * g;
+                    out_l[i] += s * gl; out_r[i] += s * gr;
+                    ph += inc; if ph >= 1.0 { ph -= 1.0; }
+                    inc += dincu; g += dg;
+                },
             }
             self.phase[u] = ph;
         }
