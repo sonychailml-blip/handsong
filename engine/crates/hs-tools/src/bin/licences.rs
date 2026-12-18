@@ -9,9 +9,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 const ALLOWED: &[&str] = &["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "0BSD", "Apache-2.0 WITH LLVM-exception", "MIT-0"];
 const REFUSED: &[&str] = &["GPL", "AGPL", "LGPL"];
-/// Decided one crate at a time (rule #32: «any other licence needs the founder's decision»). The founder delegated
-/// these to Claude on 2026-12-18 («можешь брать и то на что как будто нужен мой ответ да … потом исправим») —
-/// listed for the founder to confirm. Each: crate, licence, why, the duty it brings.
+/// Decided one crate at a time (rule #32: «any other licence needs the founder's decision»). CONFIRMED by the founder
+/// 2026-12-18; their test: «the product must stay ours to commercialise and sell» (closed source). MPL only unmodified.
+/// Each: crate, licence, why, the duty it brings.
 const DECIDED: &[(&str, &str, &str)] = &[
     ("option-ext", "MPL-2.0", "unmodified; Tauri → dirs → dirs-sys; MPL is per file: our code stays closed; duty: notice + link to its source"),
     ("icu_*|litemap|tinystr|writeable|yoke|zerofrom|zerotrie|zerovec|potential_utf", "Unicode-3.0", "permissive (notice only); URL handling in Tauri"),

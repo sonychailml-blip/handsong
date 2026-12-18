@@ -20,7 +20,7 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   VST3 on the `vst3` crate (MIT/Apache) — Steinberg's validator 47 passed / 0 failed, «Instrument|Synth». Not yet loaded in Ableton.
   (5) Desktop window (`hs-studio`, Tauri 2 + WebView2 159): our page with a strict CSP, the engine native; self-test: UI↔engine round
   trip median 3.1 ms, 95 % 4.6 ms, worst 9.2 ms; a chord = 9 voices. Camera not tried (founder away). (6) Licences: the check now uses
-  `cargo tree` (resolver-2, no proc-macro edges) for «shipped»; 252 crates PASS; decided per crate, for the founder to confirm:
+  `cargo tree` (resolver-2, no proc-macro edges) for «shipped»; 252 crates PASS; decided per crate, CONFIRMED by the founder 2026-12-18 (test: sellable as closed source):
   `option-ext` MPL-2.0 (unmodified, via Tauri → dirs), ICU4X crates + `unicode-ident` Unicode-3.0 (notice only); MPL allowed for
   build-only crates. Studio's placeholder icon registered in `tools/licences.json` (own work, dev-only).
 - `ENGINE-3` (2026-12-18, founder away, autonomy as ENGINE-2): E4's first format + plugin parameters and state. (1) The scene record
