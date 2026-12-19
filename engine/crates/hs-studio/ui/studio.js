@@ -196,21 +196,40 @@ const drawHands = async () => {
   const line = t => el('div', { textContent: t });
   const tgt = t => t.scene_macro ? `macro «${t.scene_macro}»` : t.macro !== undefined ? `timbre macro ${t.macro + 1} of «${t.slot}»` : t.fx ? `${t.param} of ${t.fx}` : `level of ${t.gain}`;
   const rows = [];
-  for (const p of R?.plays || []) rows.push(line(`${p.hand} hand, thumb + ${FING[p.finger]}: plays «${p.sets.join('» + «')}»` + (p.chord?.length ? `, chords (steps 0, ${p.chord.join(', ')})` : ', single notes')
+  const fc = c => c.family ? `Full's chord ${c.family} ${c.label}` : `the mode's own chord${c.seventh ? ' with the seventh' : ''}`;
+  for (const p of R?.plays || []) rows.push(line(`${p.hand} hand, thumb + ${FING[p.finger]}: plays «${p.sets.join('» + «')}»` + (p.full_chord ? `, ${fc(p.full_chord)}` : p.chord?.length ? `, chords (steps 0, ${p.chord.join(', ')})` : ', single notes')
     + ` · ${p.field.hi - p.field.lo + 1} cells along ${p.field.axis}` + (p.slide !== 'off' ? `, slide: ${p.slide}` : '') + (p.expr?.length ? ` · ${p.expr.map(x => `${x.axis} → expression ${x.dim}`).join(', ')}` : '')));
   for (const [i, c] of (R?.controls || []).entries()) rows.push(line(`${c.hand} hand` + (c.finger !== 'none' ? `, thumb + ${FING[c.finger]}` : '') + `, ${c.axis} (${c.mode === 'rel' ? 'grab' : 'follow'}) → `
     + c.targets.map(tgt).join(', ') + (H.values[i] !== undefined ? ` · now ${H.values[i].toFixed(2)}` : '')));
   for (const w of H.words) rows.push(el('div', { className: 'warn', textContent: w }));
-  // the field's mode and key (Full's modes): every play takes them; two periods across; chords by degrees 0, 2, 4
+  // the field's mode and key (Full's modes): every play takes them; two periods across. A chord play plays Full's chord
+  // there (a palette type, or the mode's own rule with or without the seventh; the chord mode where the mode has them);
+  // a mode without chords: degrees 0, 2, 4; no mode: semitones 0, 4, 7
   MODES ??= await inv('modes');
   const cur = R?.plays?.[0]?.field?.mode, ms = el('select', {}, new Option('12 equal steps (no mode)', ''), ...MODES.map(m => new Option(`${m.name} · ${m.tuning}`, m.id, false, m.id === cur?.id)));
   const ks = el('select', {}, ...['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].map((n, i) => new Option(n, i, false, i === (cur?.key ?? 0))));
-  const put = () => { if (!R) return; const m = MODES.find(x => x.id === ms.value); const rec = structuredClone(R);
-    for (const p of rec.plays) { if (m) { p.field = { ...p.field, mode: { id: m.id, key: +ks.value, a4: 440 }, lo: 0, hi: 2 * m.degrees - 1 }; if (p.chord?.length) p.chord = [2, 4]; }
-                                 else { delete p.field.mode; p.field.lo = 0; p.field.hi = 24; if (p.chord?.length) p.chord = [4, 7]; } }
+  const chordy = p => !!(p.chord?.length || p.full_chord);
+  const C = cur ? await inv('mode_chords', { id: cur.id, chordMode: cur.chord_mode ?? null }) : null;
+  const curC = R?.plays?.find(p => p.full_chord)?.full_chord;
+  const cms = el('select', {}, ...(C?.modes || []).map(([id, n]) => new Option(n, id, false, id === C.mode)));
+  const cs = el('select', {}, new Option('the mode\'s own chord', 'rule'), ...(C?.seventh ? [new Option('the mode\'s own chord + seventh', 'rule7')] : []),
+    ...(C?.families || []).flatMap(f => f.types.map(([k, n]) => new Option(`${f.name}: ${n}`, `${f.id}\u0000${k}`))));
+  cs.value = !curC ? 'rule' : curC.family ? `${curC.family}\u0000${curC.label}` : curC.seventh ? 'rule7' : 'rule';
+  const put = async (keepChord) => { if (!R) return; const m = MODES.find(x => x.id === ms.value); const rec = structuredClone(R);
+    const cm = m && m.id === cur?.id && C?.modes.length ? cms.value : undefined;
+    const D = m ? await inv('mode_chords', { id: m.id, chordMode: cm ?? null }) : null;
+    let want = { oct: 1 };
+    const known = v => v === 'rule' || (v === 'rule7' && D.seventh) || D.families.some(f => f.types.some(([k]) => `${f.id}\u0000${k}` === v));
+    if (D?.has) { const v = keepChord && known(cs.value) ? cs.value : (D.families[0] ? `${D.families[0].id}\u0000${D.families[0].types[0][0]}` : 'rule');
+      if (v === 'rule7') want.seventh = true; else if (v !== 'rule') { const [family, label] = v.split('\u0000'); want = { family, label, oct: 1 }; } }
+    for (const p of rec.plays) { const ch = chordy(p); delete p.full_chord;
+      if (m) { p.field = { ...p.field, mode: { id: m.id, key: +ks.value, a4: 440, ...(cm ? { chord_mode: cm } : {}) }, lo: 0, hi: 2 * m.degrees - 1 };
+               if (ch) { if (D.has) { p.chord = []; p.full_chord = want; } else p.chord = [2, 4]; } }
+      else { delete p.field.mode; p.field.lo = 0; p.field.hi = 24; if (ch) p.chord = [4, 7]; } }
     act(inv('edit', { path: '/hands', value: rec })); };
-  ms.onchange = ks.onchange = put;
-  rows.unshift(el('div', {}, 'Mode for the hands: ', ms, ' key ', ks));
+  ms.onchange = () => put(false); ks.onchange = cs.onchange = cms.onchange = () => put(true);
+  rows.unshift(el('div', {}, 'Mode for the hands: ', ms, ' key ', ks,
+    ...(C?.has && R?.plays?.some(chordy) ? [' chords ', cs, ...(C.modes.length ? [' as ', cms] : [])] : [])));
   $('hands').replaceChildren(...rows);
 };
 let MODES = null;
@@ -223,12 +242,14 @@ $('handsOn').onclick = async () => {
   $('handsOut').textContent = 'starting the camera and the hand model…';
   try {
     const T = await import('./tracker.js'); const cv = $('handsView'), g = cv.getContext('2d'); cv.hidden = false;
-    const R = (await inv('hands_view')).record; const cells = R?.plays?.[0] ? R.plays[0].field.hi - R.plays[0].field.lo + 1 : 0;
+    const R = (await inv('hands_view')).record, F = R?.plays?.[0]?.field; const cells = F ? F.hi - F.lo + 1 : 0;
+    const names = F?.mode ? await inv('mode_labels', { field: F.mode, lo: F.lo, hi: F.hi }) : [];
     let vals = []; const t0 = performance.now();
     const video = el('video', { muted: true, playsInline: true });
     TRACK = await T.start(video, f => inv('hands_frame', f).then(o => { vals = o.values; }), (r, hands) => {
       g.fillStyle = '#111'; g.fillRect(0, 0, cv.width, cv.height);
       g.strokeStyle = '#333'; for (let i = 1; i < cells; i++) { const x = i / cells * cv.width; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, cv.height); g.stroke(); }
+      g.fillStyle = '#777'; names.forEach((n, i) => g.fillText(n, ((F.flip ? cells - 1 - i : i) + 0.5) / cells * cv.width - 6, cv.height - 6));
       hands.forEach((h, side) => { if (!h.seen) return; const x = h.x * cv.width, y = h.y * cv.height;
         g.fillStyle = h.pinch.some(p => p) ? '#f59e0b' : side ? '#60a5fa' : '#34d399'; g.beginPath(); g.arc(x, y, 6 + 10 * h.z, 0, 7); g.fill();
         g.fillStyle = '#ddd'; g.fillText((side ? 'R ' : 'L ') + h.pinch.map((p, i) => p ? 'IMRL'[i] : '·').join(''), x + 14, y); });
@@ -579,6 +600,32 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       const mok = ml.length === 77 && py.tunable && e1.how === 'hands' && got === want && Math.abs(want / fromC - 1) > 1e-4 && JSON.stringify(mu[2].scene) === JSON.stringify(p0.scene);
       jr += mok ? `; modes: ${ml.length} of Full's modes for the hands, Pythagorean in C tuned from G: a pinch on step 3 recorded at ${want.toFixed(4)} Hz (Full's law; from C it would be ${fromC.toFixed(4)}), undo ×3: OK`
                 : `; modes MISMATCH (${ml.length} ${py?.tunable} ${e1.how} got ${got} want ${want} fromC ${fromC} undo ${JSON.stringify(mu[2].scene) === JSON.stringify(p0.scene)})`;
+    }
+    { // Full's chords by hand: the chromatic mode in C, the chord play set to Full's maj7 (a hands-only edit), a pinch on
+      // cell 4 records four notes in one group at exactly Full's frequencies; CONTROL: the m7 there differs; the panel's
+      // words for the chords; undo ×3
+      const H = (x, y, f = -1, seen = true) => ({ seen, x, y, z: 0.5, pinch: [0, 1, 2, 3].map(i => i === f) }), N = H(0, 0, -1, false);
+      let ht = 200; const fr = (l, r) => { ht += 0.033; return inv('hands_frame', { t: ht, hands: [l, r] }); };
+      const p0 = await inv('project'), hv = await inv('hands_view'), rec = structuredClone(hv.record);
+      const field = { id: 'chromatic', key: 0, a4: 440 }, maj7 = { family: 'maj', label: 'maj7', oct: 1 };
+      const cp = rec.plays.find(p => p.chord?.length), fing = ['index', 'middle', 'ring', 'little'].indexOf(cp.finger);
+      for (const p of rec.plays) { p.field = { ...p.field, mode: field, lo: 0, hi: 23 }; if (p === cp) { p.chord = []; p.full_chord = maj7; } }
+      const e1 = await inv('edit', { path: '/hands', value: rec });
+      const C = await inv('mode_chords', { id: 'chromatic', chordMode: null });
+      const t1 = await inv('song_track_add', { set: p0.scene.sets[0].id, name: 'Chords' }); const ct = t1.scene.song.tracks.at(-1).id;
+      await inv('rec_arm', { track: ct }); await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' }); await wait(200);
+      await fr(N, H(4.5 / 24, 0.5, fing)); await wait(250); await fr(N, H(4.5 / 24, 0.5)); await wait(100);
+      const st = await inv('transport', { cmd: 'stop' }); await inv('rec_arm', { track: null });
+      const got = (st.scene.song.tracks.find(t => t.id === ct).notes || []).map(n => [n.hz, n.group]);
+      const want = await inv('mode_chord_hz', { field, chord: maj7, step: 4 }), m7 = await inv('mode_chord_hz', { field, chord: { ...maj7, family: 'min', label: 'm7' }, step: 4 });
+      const srt = a => [...a].sort((x, y) => x - y), same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+      await drawHands(); const words = $('hands').textContent;
+      const names = await inv('mode_labels', { field, lo: 0, hi: 4 }), nok = names.join(' ') === 'C C# D D# E';
+      const cu = []; for (let i = 0; i < 3; i++) cu.push(await inv('undo'));
+      const cok = e1.how === 'hands' && got.length === 4 && got.every(g => g[1] && g[1] === got[0][1]) && same(srt(got.map(g => g[0])), srt(want)) && !same(srt(want), srt(m7))
+        && C.has && C.families.length === 4 && /Full's chord maj maj7/.test(words) && nok && JSON.stringify(cu[2].scene) === JSON.stringify(p0.scene);
+      jr += cok ? `; chords: Full's maj7 on C's step 4 by hand = 4 notes in group «${got[0][1]}» at Full's frequencies (${want.map(x => x.toFixed(2)).join(', ')} Hz; m7 would differ), 4 families in the panel, cells named ${names.join(' ')}, undo ×3: OK`
+                : `; chords MISMATCH (${e1.how} got ${JSON.stringify(got)} want ${JSON.stringify(want)} m7 ${JSON.stringify(m7)} has ${C.has} fams ${C.families.length} names ${names} words «${words.slice(0, 200)}» undo ${JSON.stringify(cu[2].scene) === JSON.stringify(p0.scene)})`;
     }
     { // the hand model loads from inside the program (no camera in a self-test): a blank picture has no hands; the pinch
       // maths: a pinch at 0.15 of the palm, held at 0.22 (between the thresholds) only when it was already held

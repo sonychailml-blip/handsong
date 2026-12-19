@@ -66,8 +66,13 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   code in node (`engine/tools/pitch-table.mjs`): 85 280 frequencies, 43 066 the same double, worst 4 ulp (bound 8: two `pow`
   implementations), 4 CONTROLS far outside. Hands fields may name a mode (`field.mode`); Studio: mode + key for the hands
   (`modes`, `mode_hz`). Still to port: Full's chords (palettes, ratio families, grids), names of degrees, the note layouts.
-- Next: the founder plays by hand (which hand is which, pinch feel, latency); then the new window (variants 2 + 1, timbre cards),
-  Full's chords and names, E6 on the same assignments; streaming long files.
+- `ENGINE-17` (2026-12-19, night): Full's chords and names in the engine — palettes, chord modes, `chordAtRoot` (Partch: the root
+  alone where a type does not fit), `chordNotesAt` in Full's gate order; 205 696 chords against Full's own code, the same note count
+  always, worst 4 ulp, 4 CONTROLS; names (degree, row, step, rule chord) 19 551 strings the same. Hands: `full_chord` (a palette type
+  or the mode's rule ± seventh), `field.mode.chord_mode`; Studio: chord and chord-mode choice, cells named in the camera picture
+  (`mode_chords`, `mode_chord_hz`, `mode_labels`); self-test block «chords». Still to port: Full's note layouts (rect grids).
+- Next: the founder plays by hand (which hand is which, pinch feel, latency, a mode and its chords); then the new window
+  (variants 2 + 1, timbre cards), E6 on the same assignments; streaming long files.
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

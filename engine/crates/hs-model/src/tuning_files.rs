@@ -100,3 +100,19 @@ pub const MODES: &[&str] = &[
     include_str!("../../../../core/data/modes/dorian-hexa.json"),
     include_str!("../../../../core/data/modes/mixolydian-hexa.json"),
 ];
+pub const PALETTES: &[&str] = &[
+    include_str!("../../../../core/data/palettes/chrom12.json"),
+    include_str!("../../../../core/data/palettes/edo31.json"),
+    include_str!("../../../../core/data/palettes/edo19.json"),
+    include_str!("../../../../core/data/palettes/partch.json"),
+    include_str!("../../../../core/data/palettes/bp.json"),
+    include_str!("../../../../core/data/palettes/bpsteps.json"),
+    include_str!("../../../../core/data/palettes/nat.json"),
+    include_str!("../../../../core/data/palettes/natfix.json"),
+];
+pub const CHORD_MODES: &[&str] = &[
+    include_str!("../../../../core/data/chordmodes/freeInstrument.json"),
+    include_str!("../../../../core/data/chordmodes/freeInstrumentBP.json"),
+    include_str!("../../../../core/data/chordmodes/stackPower.json"),
+    include_str!("../../../../core/data/chordmodes/justIntonation.json"),
+];

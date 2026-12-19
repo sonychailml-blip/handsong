@@ -97,7 +97,19 @@ Full's own `core/scales.js` in node (`engine/tools/pitch-table.mjs`) over 85 280
 3 A4s, every «tuned from», melody and bass, degrees −1..n+2, registers 0..3): half the same double, the worst 4 ulp (bound 8:
 V8's `Math.pow` and the platform's `powf` differ; 4 ulp ≈ 1e-12 cent); CONTROLS — key off by one, «tuned from» ignored, the
 key's cents dropped, the bass an octave pair too high — all far outside. A hands field may name a mode: `field.mode` {id, key,
-key_cents, tuned_from, a4}; its steps are the mode's degrees (chords as degree steps: 0, 2, 4 = a triad of the mode).
+key_cents, tuned_from, a4, chord_mode}; its steps are the mode's degrees.
+
+Chords and names are Full's too (ENGINE-17). The 8 palettes and 4 chord-mode sets are compiled in; a view carries its chord mode
+(`Library::with_chord_mode`; Full's view lays the chord mode's fields over the mode's). `chord_hz(deg, oct, seventh, type)` is
+Full's live path: the root's tuning index, the type that sounds there (`chord_at_root`: Partch «as on an instrument» plays the
+root alone where a type does not lie in its 43 pitches), then `chordNotesAt` with its gates in Full's order (a fixed grid's steps,
+ratios on a table's root or an adaptive non-octave tuning's, an equal tuning's steps; without a type the mode's rule in its
+nominal equal steps). Parity: 205 696 chords (every mode with chords, every chord mode, every palette type, the rule with and
+without the seventh, degrees −1..n+1, registers 0..3, keys, cents, A4, «tuned from»): the same note count always, the worst 4 ulp;
+CONTROLS — key, seventh, chord mode, root alone — none lands. Names: `degree_label`, `row_label`, `step_name`, `chord_label`
+(the two schemes of a view: pitches and degrees) — 19 551 strings against Full's, all the same; CONTROL key + 1. A hands play
+may play Full's chord (`full_chord` {family, label = the type's English label, seventh, oct}; none = the mode's rule); a slide to
+a root where the chord has another size attacks it anew in the same group.
 
 ## Latency compensation, quality, tempo
 An effect may delay its signal (`saturate`: 31 samples at 2×, 79 at 4×; every other effect 0). The builder aligns every path that

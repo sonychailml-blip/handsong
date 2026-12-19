@@ -32,7 +32,26 @@ pub enum Played { On { id: u64, hz: f64, vel: f32, group: u64 }, Off { id: u64 }
 
 struct PlayC { p: Play, sets: Vec<u16>, finger: usize, st: [Held; 2] }
 #[derive(Default)]
-struct Held { on: bool, cell: f64, ids: Vec<u64>, origin: [f32; 3], expr: Vec<f32>, lost: Option<f64> }
+struct Held { on: bool, cell: f64, ids: Vec<u64>, hz: Vec<f64>, vel: f32, group: u64, origin: [f32; 3], expr: Vec<f32>, lost: Option<f64> }
+
+/// The notes a play sounds on a cell: Full's chord in a field of Full's modes, else the cell and the chord's steps.
+fn notes(p: &Play, cell: f64) -> Vec<f64> {
+    match (&p.full_chord, &p.field.mode) {
+        (Some(c), Some(_)) => p.field.full_chord_hz(cell, c),
+        _ => std::iter::once(0).chain(p.chord.iter().copied()).map(|o| p.field.hz_at(cell + o as f64)).collect(),
+    }
+}
+/// Start one musical note through every layer set of the play.
+fn start(sets: &[u16], next: &mut u64, st: &mut Held, hz: f64, out: &mut Vec<Event>, played: &mut Vec<Played>) {
+    let first = *next;
+    for &set in sets {
+        let id = HAND_ID | *next; *next += 1;
+        out.push(Event::at(0, EventKind::NoteOn { id, set, hz, vel: st.vel }));
+        st.ids.push(id);
+    }
+    st.hz.push(hz);
+    played.push(Played::On { id: HAND_ID | first, hz, vel: st.vel, group: st.group });
+}
 
 struct CtlC { c: Control, finger: Option<usize>, targets: Vec<(Tgt, f32, f32)>, src: Option<usize>, gate: bool, lost: Option<f64>,
               goal: f32, val: f32, sent: f32, o_in: f32, o_val: f32 }
@@ -114,7 +133,7 @@ impl Resolver {
                 let down = h.pinch[pc.finger];
                 if down && !pc.st[hi].on { self.begin(pi, hi, &h, out, played); }
                 else if !down && pc.st[hi].on { Self::release(&mut self.plays[pi], hi, out, played); }
-                else if down { Self::hold(&mut self.plays[pi], hi, &h, out, played); }
+                else if down { Self::hold(&mut self.plays[pi], hi, &h, &mut self.next, out, played); }
             }
         }
         for c in &mut self.ctls { Self::control(c, f, dt, grace, out); }
@@ -126,36 +145,39 @@ impl Resolver {
     }
 
     fn begin(&mut self, pi: usize, hi: usize, h: &HandIn, out: &mut Vec<Event>, played: &mut Vec<Played>) {
-        if !self.plays[pi].p.chord.is_empty() { self.group += 1; }
-        let group = if self.plays[pi].p.chord.is_empty() { 0 } else { self.group };
+        let chordy = !self.plays[pi].p.chord.is_empty() || self.plays[pi].p.full_chord.is_some();
+        if chordy { self.group += 1; }
+        let group = if chordy { self.group } else { 0 };
         let next = &mut self.next;
         let pc = &mut self.plays[pi]; let p = &pc.p;
         let cell = cell_of(&p.field, h, p.slide == Slide::Glide);
         let vel = match p.vel.axis { Some(a) => p.vel.range[0] + (p.vel.range[1] - p.vel.range[0]) * h.axis(a, None).clamp(0.0, 1.0), None => p.vel.fixed };
         let st = &mut pc.st[hi];
-        st.on = true; st.cell = cell; st.ids.clear(); st.origin = [h.x, h.y, h.z]; st.expr = vec![0.0; p.expr.len()];
-        for o in std::iter::once(0).chain(p.chord.iter().copied()) {
-            let hz = p.field.hz_at(cell + o as f64);
-            let first = *next;
-            for &set in &pc.sets {
-                let id = HAND_ID | *next; *next += 1;
-                out.push(Event::at(0, EventKind::NoteOn { id, set, hz, vel }));
-                st.ids.push(id);
-            }
-            played.push(Played::On { id: HAND_ID | first, hz, vel, group });
-        }
+        st.on = true; st.cell = cell; st.ids.clear(); st.hz.clear(); st.vel = vel; st.group = group; st.origin = [h.x, h.y, h.z]; st.expr = vec![0.0; p.expr.len()];
+        for hz in notes(p, cell) { start(&pc.sets, next, st, hz, out, played); }
     }
 
-    fn hold(pc: &mut PlayC, hi: usize, h: &HandIn, out: &mut Vec<Event>, played: &mut Vec<Played>) {
+    fn hold(pc: &mut PlayC, hi: usize, h: &HandIn, next: &mut u64, out: &mut Vec<Event>, played: &mut Vec<Played>) {
         let p = &pc.p; let st = &mut pc.st[hi]; let ns = pc.sets.len();
         if p.slide != Slide::Off {
             let cell = cell_of(&p.field, h, p.slide == Slide::Glide);
             if (cell - st.cell).abs() > 1e-9 {
                 st.cell = cell;
-                for (j, o) in std::iter::once(0).chain(p.chord.iter().copied()).enumerate() {
-                    let hz = p.field.hz_at(cell + o as f64);
-                    for &id in &st.ids[j * ns..(j + 1) * ns] { out.push(Event::at(0, EventKind::NoteHz { id, hz })); }
-                    played.push(Played::Hz { id: st.ids[j * ns], hz });
+                let hzs = notes(p, cell);
+                if hzs.len() == st.hz.len() {
+                    for (j, &hz) in hzs.iter().enumerate() {
+                        if hz == st.hz[j] { continue; }
+                        st.hz[j] = hz;
+                        for &id in &st.ids[j * ns..(j + 1) * ns] { out.push(Event::at(0, EventKind::NoteHz { id, hz })); }
+                        played.push(Played::Hz { id: st.ids[j * ns], hz });
+                    }
+                } else {
+                    // a chord of another size on the new root (Full's Partch: the root alone where a type does not fit):
+                    // its notes are attacked anew, in the same group, carrying the expression already moved
+                    for (j, &id) in st.ids.iter().enumerate() { out.push(Event::at(0, EventKind::NoteOff { id })); if j % ns == 0 { played.push(Played::Off { id }); } }
+                    st.ids.clear(); st.hz.clear();
+                    for hz in hzs { start(&pc.sets, next, st, hz, out, played); }
+                    for (k, x) in p.expr.iter().enumerate() { if st.expr[k] != 0.0 { for &id in &st.ids { out.push(Event::at(0, EventKind::NoteExpr { id, dim: x.dim, value: st.expr[k] })); } } }
                 }
             }
         }
@@ -176,7 +198,7 @@ impl Resolver {
             out.push(Event::at(0, EventKind::NoteOff { id }));
             if j % ns == 0 { played.push(Played::Off { id }); }
         }
-        st.ids.clear(); st.on = false; st.lost = None;
+        st.ids.clear(); st.hz.clear(); st.on = false; st.lost = None;
     }
 
     fn control(c: &mut CtlC, f: &HandFrame, dt: f64, grace: f64, out: &mut Vec<Event>) {

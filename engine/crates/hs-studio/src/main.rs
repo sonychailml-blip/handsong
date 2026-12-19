@@ -451,6 +451,33 @@ impl Live {
         ModeV { id: m.id.clone(), name: m.name.get("en").cloned().unwrap_or_else(|| m.id.clone()), tuning: m.tuning.clone(), degrees: m.degrees.len(),
                 cents: v.key_by_one_one(), tunable: m.anchor == Anchor::Choice } }).collect()
 }
+/// A mode's chords in words, under chord mode `chord_mode` (none = its first): the chord modes, the rule, the palette's
+/// families with their types' keys (English labels) and names.
+#[derive(serde::Serialize)] struct FamV { id: String, name: String, types: Vec<(String, String)> }
+#[derive(serde::Serialize)] struct ChordsV { has: bool, mode: Option<String>, modes: Vec<(String, String)>, rule: String, seventh: bool, families: Vec<FamV> }
+#[tauri::command] fn mode_chords(id: String, chord_mode: Option<String>) -> Result<ChordsV, String> {
+    use hs_model::tuning::{Library, RuleKind, TunedFrom};
+    let lib = Library::shared();
+    let v = lib.view(&id, 0, 0, TunedFrom::Tonic, 440.0).map_err(|e| e.0)?;
+    let v = match &chord_mode { Some(c) => lib.with_chord_mode(v, c), None => v };
+    let en = |n: &hs_model::Names, or: &str| n.get("en").cloned().unwrap_or_else(|| or.to_string());
+    let modes = v.mode.chord_modes.as_deref().and_then(|s| lib.chord_mode_set(s)).map(|s| s.modes.iter()
+        .map(|m| (m.id.clone(), m.name_key.as_deref().map(|k| k.rsplit('.').next().unwrap_or(k).to_string()).unwrap_or_else(|| en(&m.name, &m.id)))).collect()).unwrap_or_default();
+    let k = v.chords.rule.kind;
+    Ok(ChordsV { has: v.has_chords(), mode: v.chords.mode.map(String::from), modes, rule: format!("{k:?}").to_lowercase(),
+        seventh: matches!(k, RuleKind::Tertian | RuleKind::Stack | RuleKind::Ratios),
+        families: v.palette().map(|p| p.families.iter().map(|f| FamV { id: f.id.clone(), name: en(&f.name, &f.id),
+            types: f.types.iter().map(|t| (t.key().to_string(), en(&t.full, t.key()))).collect() }).collect()).unwrap_or_default() })
+}
+/// Full's names of a mode field's cells lo..hi (the grid's degree labels, English where the tuning lists names).
+#[tauri::command] fn mode_labels(field: hs_model::ModeField, lo: i64, hi: i64) -> Vec<String> {
+    let f = hs_model::Field { mode: Some(field), ..Default::default() };
+    match f.view() { Some(v) => (lo..=hi).map(|k| v.degree_label(k.rem_euclid(v.degrees()), "en")).collect(), None => vec![] }
+}
+/// Full's chord on step `step` of a mode field, for checks.
+#[tauri::command] fn mode_chord_hz(field: hs_model::ModeField, chord: hs_model::FullChord, step: i64) -> Vec<f64> {
+    hs_model::Field { mode: Some(field), ..Default::default() }.full_chord_hz(step as f64, &chord)
+}
 /// Step `step` of a mode field (Full's pitch law), for checks and drawing.
 #[tauri::command] fn mode_hz(field: hs_model::ModeField, step: i64) -> Result<f64, String> {
     let f = hs_model::Field { mode: Some(field), ..Default::default() };
@@ -842,7 +869,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
                                                  slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as,
                                                  transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export, click, latency_test, latency_tap, latency_set,
-                                                 hands_frame, hands_view, peak_take, modes, mode_hz])
+                                                 hands_frame, hands_view, peak_take, modes, mode_hz, mode_chords, mode_chord_hz, mode_labels])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

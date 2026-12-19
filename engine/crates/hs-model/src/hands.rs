@@ -60,6 +60,9 @@ pub struct Play {
     /// Chords mode: steps of the field above (or below) the played step; empty = single notes. A chord's notes are
     /// one group (the editor moves them together); for the sound they are ordinary notes.
     #[serde(skip_serializing_if = "Vec::is_empty")] pub chord: Vec<i32>,
+    /// Chords mode in a field of Full's modes: Full's own chord on the played degree — a type of the mode's palette, or
+    /// the mode's rule (`chord` stays empty then).
+    #[serde(skip_serializing_if = "Option::is_none")] pub full_chord: Option<FullChord>,
     pub vel: Velocity,
     /// While held: off = the pitch stays; step = moving to another cell retunes to it; glide = continuous between cells.
     pub slide: Slide,
@@ -90,11 +93,25 @@ pub struct Field {
 }
 
 /// A field in one of Full's modes: its id, the key (0 = C), the key's cents (where the tuning takes them), the note a
-/// tunable grid is tuned from (none = the tonic) and A4.
+/// tunable grid is tuned from (none = the tonic), A4 and the chord mode (none = the mode's first).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct ModeField { pub id: String, pub key: i64, pub key_cents: i32, #[serde(skip_serializing_if = "Option::is_none")] pub tuned_from: Option<i64>, pub a4: f64 }
-impl Default for ModeField { fn default() -> Self { ModeField { id: String::new(), key: 0, key_cents: 0, tuned_from: None, a4: 440.0 } } }
+pub struct ModeField { pub id: String, pub key: i64, pub key_cents: i32, #[serde(skip_serializing_if = "Option::is_none")] pub tuned_from: Option<i64>, pub a4: f64,
+                       #[serde(skip_serializing_if = "Option::is_none")] pub chord_mode: Option<String> }
+impl Default for ModeField { fn default() -> Self { ModeField { id: String::new(), key: 0, key_cents: 0, tuned_from: None, a4: 440.0, chord_mode: None } } }
+
+/// Full's chord on a played degree: a palette type (its family id and its key — the English label), or none of them:
+/// the mode's own rule, with or without the seventh. `oct` = the chord register above the cell's register (Full's chords
+/// sit at A/2, so 1 puts the root on the cell's note in an octave tuning).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct FullChord {
+    #[serde(skip_serializing_if = "Option::is_none")] pub family: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")] pub label: Option<String>,
+    #[serde(skip_serializing_if = "is_false")] pub seventh: bool,
+    pub oct: i64,
+}
+impl Default for FullChord { fn default() -> Self { FullChord { family: None, label: None, seventh: false, oct: 1 } } }
 impl Default for Field {
     fn default() -> Self {
         Field { axis: Axis::X, base_hz: 261.6255653005986, period_cents: 1200.0, steps: (0..12).map(|i| i as f64 * 100.0).collect(), lo: 0, hi: 12,
@@ -106,7 +123,16 @@ impl Field {
     pub fn view(&self) -> Option<crate::tuning::View<'static>> {
         let m = self.mode.as_ref()?;
         let tf = m.tuned_from.map(crate::tuning::TunedFrom::Note).unwrap_or(crate::tuning::TunedFrom::Tonic);
-        crate::tuning::Library::shared().view(&m.id, m.key, m.key_cents, tf, m.a4).ok()
+        let lib = crate::tuning::Library::shared();
+        let v = lib.view(&m.id, m.key, m.key_cents, tf, m.a4).ok()?;
+        Some(match &m.chord_mode { Some(c) => lib.with_chord_mode(v, c), None => v })
+    }
+    /// Full's chord on the cell (rounded: a chord moves by steps): degree k mod n in register k div n + `oct`.
+    pub fn full_chord_hz(&self, cell: f64, c: &FullChord) -> Vec<f64> {
+        let Some(v) = self.view() else { return vec![] };
+        let k = cell.round() as i64; let n = v.degrees();
+        let ty = match (&c.family, &c.label) { (Some(f), Some(l)) => v.chord_type(f, l).map(|t| t.to_vec()), _ => None };
+        v.chord_hz(k.rem_euclid(n), k.div_euclid(n) + c.oct, c.seventh, ty.as_deref())
     }
     /// The frequency of step k (any integer, also outside lo..hi: chords reach past the edges).
     pub fn hz(&self, k: i64) -> f64 { match self.view() { Some(v) => v.step_hz(k, 0), None => self.hz_at(k as f64) } }
@@ -240,6 +266,26 @@ impl HandMap {
                 if lib.mode(&m.id).is_none() { return Err(w(&format!("the field's mode «{}» is not one of Full's modes", m.id))); }
                 if !(380.0..=480.0).contains(&m.a4) { return Err(w("A4: 380..480 Hz")); }
                 if !(-50..=50).contains(&m.key_cents) || m.tuned_from.is_some_and(|t| !(0..12).contains(&t)) { return Err(w("key cents -50..50, tuned from a note 0..11")); }
+                if let Some(c) = &m.chord_mode {
+                    let md = lib.mode(&m.id).unwrap();
+                    let ok = md.chord_modes.as_deref().and_then(|id| lib.chord_mode_set(id)).is_some_and(|s| s.modes.iter().any(|x| &x.id == c));
+                    if !ok { return Err(w(&format!("the mode «{}» has no chord mode «{c}»", m.id))); }
+                }
+            }
+            if let Some(c) = &p.full_chord {
+                let Some(v) = f.view() else { return Err(w("Full's chords need a field in one of Full's modes")) };
+                if !p.chord.is_empty() { return Err(w("a chord is either steps or Full's chord, not both")); }
+                if !v.has_chords() { return Err(w(&format!("the mode «{}» has no chords", v.mode.id))); }
+                if !(-2..=4).contains(&c.oct) { return Err(w("Full's chord register: -2..4 above the cell's")); }
+                match (&c.family, &c.label) {
+                    (Some(fa), Some(l)) => if v.chord_type(fa, l).is_none() { return Err(w(&format!("the mode «{}» has no chord type «{fa}» «{l}»", v.mode.id))); },
+                    (None, None) => {}
+                    _ => return Err(w("a chord type needs its family and its label")),
+                }
+                for k in [f.lo as i64, f.hi as i64 + (f.rows as i64 - 1) * f.row_shift as i64] {
+                    let hz = f.full_chord_hz(k as f64, c);
+                    if hz.is_empty() || hz.iter().any(|h| !(*h > 8.0 && *h < 20000.0)) { return Err(w(&format!("Full's chord on step {k} sounds {hz:.1?} Hz: within 8..20000 Hz"))); }
+                }
             }
             if f.steps.is_empty() || f.steps.len() > 256 { return Err(w("the field needs 1..256 steps")); }
             if !(f.period_cents > 0.0 && f.period_cents <= 4800.0) { return Err(w("period: above 0, at most 4800 cents")); }

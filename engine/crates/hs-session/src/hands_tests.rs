@@ -278,3 +278,49 @@ fn a_field_in_one_of_fulls_modes_plays_fulls_pitches() {
     assert!((got / c.step_hz(3, 0) - 1.0).abs() > 1e-4, "{got} {}", c.step_hz(3, 0));
     assert!(refused(r#""plays":[{"id":"p","finger":"index","sets":["main"],"field":{"mode":{"id":"nope"}}}]"#).contains("not one of Full's modes"));
 }
+
+#[test]
+fn fulls_chords_by_hand_are_fulls_own() {
+    use hs_model::tuning::{Library, TunedFrom};
+    let lib = Library::shared();
+    // the chromatic mode's palette: a maj7 on cell 4 (E) = Full's chord there, one group, its root on the cell's note
+    let mut r = res(r#""plays":[{"id":"p","finger":"index","sets":["main"],"full_chord":{"family":"maj","label":"maj7"},"field":{"axis":"x","lo":0,"hi":11,"mode":{"id":"chromatic","key":0}}}]"#);
+    let (e, p) = run(&mut r, fr(0.0, hand(mid(4, 12), 0.5, 0.5, P1), gone()));
+    let v = lib.view("chromatic", 0, 0, TunedFrom::Tonic, 440.0).unwrap();
+    let want = v.chord_hz(4, 1, false, Some(&[0.0, 4.0, 7.0, 11.0]));
+    assert_eq!(ons(&e).iter().map(|x| x.2).collect::<Vec<_>>(), want);
+    assert_eq!(want[0], v.step_hz(4, 0), "the root on the cell's note");
+    let groups: Vec<u64> = p.iter().filter_map(|x| match x { Played::On { group, .. } => Some(*group), _ => None }).collect();
+    assert!(groups.len() == 4 && groups[0] != 0 && groups.iter().all(|g| *g == groups[0]), "{groups:?}");
+    // the major mode's own rule with the seventh: four notes, Full's
+    let mut r = res(r#""plays":[{"id":"p","finger":"index","sets":["main"],"full_chord":{"seventh":true},"field":{"axis":"x","lo":0,"hi":6,"mode":{"id":"major","key":2}}}]"#);
+    let o = ons(&run(&mut r, fr(0.0, hand(mid(1, 7), 0.5, 0.5, P1), gone())).0);
+    let v = lib.view("major", 2, 0, TunedFrom::Tonic, 440.0).unwrap();
+    assert_eq!(o.iter().map(|x| x.2).collect::<Vec<_>>(), v.chord_hz(1, 1, true, None));
+    assert_eq!(o.len(), 4);
+    // Partch «as on an instrument»: where the otonal triad does not lie in the 43 pitches, the root sounds alone; sliding
+    // from a root where it fits to one where it does not attacks the root anew in the same group
+    let base = lib.view("partch-43", 0, 0, TunedFrom::Tonic, 440.0).unwrap();
+    let inst = lib.with_chord_mode(base, "instrument");
+    let o_ty = inst.chord_type("oton", "O").unwrap().to_vec();
+    let n = inst.degrees();
+    let k = (0..n - 1).find(|&k| inst.chord_fits(&o_ty, inst.tuning_index(k, true)) && !inst.chord_fits(&o_ty, inst.tuning_index(k + 1, true))).expect("a fitting root next to one that does not");
+    let j = format!(r#""plays":[{{"id":"p","finger":"index","sets":["main"],"slide":"step","full_chord":{{"family":"oton","label":"O"}},"field":{{"axis":"x","lo":0,"hi":{},"mode":{{"id":"partch-43","key":0,"chord_mode":"instrument"}}}}}}]"#, n - 1);
+    let mut r = res(&j);
+    let (e, p0) = run(&mut r, fr(0.0, hand(mid(k as usize, n as usize), 0.5, 0.5, P1), gone()));
+    assert_eq!(ons(&e).len(), 3);
+    let (e, p1) = run(&mut r, fr(0.03, hand(mid(k as usize + 1, n as usize), 0.5, 0.5, P1), gone()));
+    assert_eq!((offs(&e).len(), ons(&e).len()), (3, 1), "three notes off, the root alone on");
+    assert_eq!(ons(&e)[0].2, inst.chord_hz(k + 1, 1, false, Some(&o_ty))[0]);
+    let g = |p: &[Played]| p.iter().find_map(|x| match x { Played::On { group, .. } => Some(*group), _ => None }).unwrap();
+    assert_eq!(g(&p0), g(&p1), "the same chord group");
+    // CONTROL: the free chord mode builds the triad there too
+    let mut r = res(&j.replace(r#""chord_mode":"instrument""#, r#""chord_mode":"free""#));
+    assert_eq!(ons(&run(&mut r, fr(0.0, hand(mid(k as usize + 1, n as usize), 0.5, 0.5, P1), gone())).0).len(), 3);
+    // refusals
+    assert!(refused(r#""plays":[{"id":"p","finger":"index","sets":["main"],"full_chord":{}}]"#).contains("Full's modes"));
+    assert!(refused(r#""plays":[{"id":"p","finger":"index","sets":["main"],"full_chord":{"family":"maj","label":"nope"},"field":{"mode":{"id":"chromatic"}}}]"#).contains("no chord type"));
+    assert!(refused(r#""plays":[{"id":"p","finger":"index","sets":["main"],"chord":[4],"full_chord":{},"field":{"mode":{"id":"major"}}}]"#).contains("not both"));
+    assert!(refused(r#""plays":[{"id":"p","finger":"index","sets":["main"],"full_chord":{},"field":{"mode":{"id":"major","chord_mode":"power"}}}]"#).contains("no chord mode"));
+    assert!(refused(r#""plays":[{"id":"p","finger":"index","sets":["main"],"full_chord":{},"field":{"mode":{"id":"maqam-rast"}}}]"#).contains("has no chords"));
+}

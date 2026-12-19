@@ -1,6 +1,6 @@
 // Full's own pitch law over every mode, for the engine's parity test (hs-model tuning): imports core/scales.js as Handsong
 // Full runs it (read only; the data runner's way of loading core/data in node) and prints one JSON line per view and role:
-// {m, key, kc, a, tf, role, d0, d1, o0, o1, v: [f64 bits as 16 hex digits, degree-major]}. Run from anywhere:
+// {m, key, kc, a, tf, role, d0, d1, o0, o1, v: [f64 bits as 16 hex digits, degree-major]} — and chord lines (below). Run from anywhere:
 //   node engine/tools/pitch-table.mjs
 import { readFile } from 'node:fs/promises';
 const nativeFetch = globalThis.fetch;
@@ -29,6 +29,44 @@ for (const m of S.SCALES) {
       for (let d = -1; d <= n + 2; d++) for (let o = 0; o <= 3; o++) vals.push(bits(f(d, o, v)));
       out.push(JSON.stringify({ m: m.id, key: c.key, kc: c.kc, a: c.a, tf: c.tf, role, d0: -1, d1: n + 2, o0: 0, o1: 3, v: vals }));
     }
+  }
+}
+// chords: Full's live path (gestures → eng): root index of the degree, the type that sounds there (chordAtRoot), chordFreqsAt.
+// One line per view, chord mode and type (or the rule with/without the seventh): {c:1, …, cm, fam, lab, sev, v: [[bits…] per (degree, register)]}.
+for (const m of S.SCALES) {
+  if (m.noChords) continue;
+  const n = m.iv.length, ones = S.keyByOneOne(m), cms = m.chordModes ? m.chordModes.map(x => x.id) : [undefined];
+  const cases = [];
+  for (const key of [0, 7, 14]) for (const kc of ones ? [0, 17] : [0]) cases.push({ key, kc, a: 440, tf: 'T' });
+  cases.push({ key: 2, kc: 0, a: 415.3, tf: 'T' });
+  if (m.tunable) for (const tf of [0, 7]) for (const key of [0, 9]) cases.push({ key, kc: 0, a: 440, tf });
+  for (const c of cases) for (const cm of cms) {
+    st.setARef(c.a);
+    const v = S.scaleView(m, c.tf, cm, c.key, c.kc);
+    const kinds = [{ fam: null, lab: null, ty: null, sev: false }, { fam: null, lab: null, ty: null, sev: true }];
+    if (S.typedChords(v)) for (const f of S.chordFams(v)) for (const t of f.types) kinds.push({ fam: f.id, lab: typeof t.label === 'string' ? t.label : t.label.en, ty: t.iv, sev: false });
+    for (const k of kinds) {
+      const vals = [];
+      for (let d = -1; d <= n + 1; d++) for (let o = 0; o <= 3; o++) {
+        const ti = S.tuningIndexOf(d, v, true);
+        vals.push(S.chordFreqsAt(ti, o, v, k.sev, S.chordAtRoot(k.ty, ti, v)).map(bits));
+      }
+      out.push(JSON.stringify({ c: 1, m: m.id, key: c.key, kc: c.kc, a: c.a, tf: c.tf, cm: cm ?? null, fam: k.fam, lab: k.lab, sev: k.sev, d0: -1, d1: n + 1, o0: 0, o1: 3, v: vals }));
+    }
+  }
+}
+// names: Full's labels per view (keys 0, 5, 14; every chord mode): the degree label as Full's grid draws it (the scheme's
+// dispatch of views/common.js noteLbl, written with Full's own exported pieces — that module needs a browser), the row
+// label, step names, the rule chord's label with and without the seventh. {nm:1, …, lang, deg, row, step0, step, chord, chord7}.
+const I = await import('../../core/i18n.js');
+for (const m of S.SCALES) {
+  const n = m.iv.length, cms = m.chordModes ? m.chordModes.map(x => x.id) : [undefined];
+  for (const key of [0, 5, 14]) for (const cm of cms) {
+    const v = S.scaleView(m, 'T', cm, key, 0), d = S.namingOf(v).deg, ivx = S.IVX(v);
+    const lbl = g => d === 'list' ? S.listLbl(g, v) : d === 'ordinal' ? (ivx[g] % v.edo === 0 ? '\u0422' : String(g + 1)) : S.rowLabel(g, v);
+    const degs = [...Array(n + 1).keys()], s0 = -3, steps = [...Array(2 * v.edo + 5).keys()].map(i => i + s0);
+    out.push(JSON.stringify({ nm: 1, m: m.id, key, cm: cm ?? null, lang: I.lang, deg: degs.map(lbl), row: degs.map(g => S.rowLabel(g, v)), step0: s0, step: steps.map(x => S.stepName(x, v)),
+      chord: degs.slice(0, n).map(g => S.chordLabel(g, v, false)), chord7: degs.slice(0, n).map(g => S.chordLabel(g, v, true)) }));
   }
 }
 st.setARef(440);
