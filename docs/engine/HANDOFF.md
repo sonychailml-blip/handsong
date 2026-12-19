@@ -115,8 +115,18 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   inside itself and ending first can't be told apart in MIDI: said in words. Studio: «Import MIDI» (an empty song takes the
   file's tempo), «Export MIDI»; self-test block «midi»; the «song» block's count of songs taken over now waits (max 1 s) for
   the audio thread's next buffer (it raced: 2 of 3 runs read 2). cargo test 89; self-test ×3 14/14.
-- Next: the take's latency test, clip editing in the window (move, trim, fade handles), streaming long files from disk;
-  E5 needs the founder's decisions (hands, the window's design).
+- `ENGINE-14` (2026-12-19, night): the click and the recording delay. `hs-session::click` (a pure function of song frames:
+  exact at buffers 1/7/480/4096, through a ramp and the seam; CONTROL one frame late caught), `Player::set_click/click/wraps`;
+  `hs-session::latency` (median of the taps after 2 warm-ups, at least 8, middle half within 30 ms; CONTROL ±150 ms refused).
+  Studio: «click», «recording delay» (tap test with its own click at 100 bpm, or by hand; per output device in `studio.json`);
+  a take = the playhead minus the delay, round the loop to its end once playing has gone round (`now()` also wraps its
+  one-buffer guess at the seam). Found by the new block: since ENGINE-11 a stop wrote the take and DISARMED the track while
+  the page still showed it armed — the track now stays armed; a removed armed track disarms with words. Self-test ×3 15/15.
+- The founder's E5 answers (2026-12-19): gestures stay (three axes + thumb pinch); anything can be assigned to any finger and
+  axis (effect parameters, one or several timbres per finger); the window's design: several variants first (Light as a
+  possible base; effects as blocks; a chain on one timbre, a group or everything).
+- Next: the Studio design variants (mockups for the founder's choice), then the assignment model (source -> target) and the
+  window built on the chosen design; streaming long files from disk; clip editing lands in the new design.
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

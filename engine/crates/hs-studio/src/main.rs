@@ -23,15 +23,18 @@ use std::sync::{mpsc, Arc, Mutex};
 use std::time::Instant;
 
 enum Tr { Play, Stop, Seek(i64) }
-enum Msg { Ev(EventKind), Swap(Box<Built>, Box<Compiled>), Prog(u16, Box<Program>), Song(Box<Compiled>), Transport(Tr) }
+enum Msg { Ev(EventKind), Swap(Box<Built>, Box<Compiled>), Prog(u16, Box<Program>), Song(Box<Compiled>), Transport(Tr), Click(f32), Tap(bool) }
 /// What the audio thread hands back to be freed here.
 #[allow(dead_code)]
 enum Old { Engine(Box<Built>), Prog(Box<Program>), Song(Box<Compiled>) }
 
 /// A take being recorded: notes played on the keys while the song plays, written as one step when it stops.
-struct Rec { track: String, held: Vec<(u64, f64, f64, f32)>, notes: Vec<(f64, f64, f64, f32)> } // (id, beat, hz, vel), (beat, len, hz, vel)
+struct Rec { track: String, held: Vec<(u64, f64, f64, f32)>, notes: Vec<(f64, f64, f64, f32)>, w0: u64 } // (id, beat, hz, vel), (beat, len, hz, vel); the loop's wraps when playing began
 /// The song's time as the window reads it: the clock, the bars, the loop brace (beats), the rate.
-struct Time { clock: Clock, metre: Metre, brace: Option<(f64, f64)>, sr: f64 }
+struct Time { clock: Clock, metre: Metre, brace: Option<(f64, f64)>, frames: Option<(i64, i64)>, sr: f64 }
+/// The tap test's click: its own steady tempo (the song does not play), a click every 0.6 s.
+const TAP_BPM: f64 = 100.0;
+const CLICK_GAIN: f32 = 0.3;
 /// Audio files read once (they are never rewritten: an import makes a new file), by path.
 type Cache = Arc<Mutex<HashMap<PathBuf, Arc<Media>>>>;
 /// The clips' media: files of the project's `media/` folder, read through the cache.
@@ -51,6 +54,10 @@ struct Live {
     // the song: where it plays (frames, at the audio thread's last buffer start, and when that was), songs taken over
     pos: Arc<AtomicI64>, at: Arc<AtomicU64>, playing: Arc<AtomicBool>, songs: Arc<AtomicU32>, t0: Instant,
     time: Mutex<Time>, rec: Mutex<Option<Rec>>, play_set: AtomicU32, media: Cache, peak: Arc<AtomicU32>,
+    // the loop's wraps; the click; the tap test (its click's frame at the last buffer start, the taps' offsets in s);
+    // the recording delay (s) for this output device; the device's own report of its output delay (us)
+    wraps: Arc<AtomicU64>, click_on: AtomicBool, testing: AtomicBool, tpos: Arc<AtomicI64>, taps: Mutex<Vec<f64>>,
+    rec_lat: Mutex<f64>, out_lat: Arc<AtomicU32>, device: String,
 }
 
 // ---- the Studio home: projects/<name>/, timbres/<id>.json, studio.json (the last project) ----
@@ -104,7 +111,7 @@ fn song_of(s: &Scene, m: &Map, media: &dyn Fn(&str) -> Option<Arc<Media>>) -> Co
 }
 fn time_of(c: &Compiled, s: &Scene) -> Time {
     let brace = s.song.as_ref().and_then(|g| g.brace).filter(|b| b.on).map(|b| (b.from, b.to));
-    Time { clock: c.clock.clone(), metre: c.metre.clone(), brace, sr: c.sr() }
+    Time { clock: c.clock.clone(), metre: c.metre.clone(), brace, frames: c.brace(), sr: c.sr() }
 }
 /// An edit that touches only the song (paths under /song): the engine stays, the song is compiled again.
 fn song_only(e: &Edit) -> bool {
@@ -150,20 +157,29 @@ fn open_dir(dir: &Path, lib: &[Timbre], sr: f32, cache: &Cache) -> Result<Projec
     }
     Ok(p)
 }
+/// `studio.json`: the last project, and the recording delay measured per output device.
+fn prefs(home: &Path) -> Value {
+    std::fs::read_to_string(home.join("studio.json")).ok().and_then(|j| serde_json::from_str::<Value>(&j).ok()).filter(|v| v.is_object()).unwrap_or(json!({}))
+}
+fn prefs_put(home: &Path, f: impl FnOnce(&mut Value)) {
+    let mut v = prefs(home); f(&mut v);
+    let tmp = home.join("studio.json.tmp");
+    let _ = std::fs::write(&tmp, v.to_string()).and_then(|_| std::fs::rename(&tmp, home.join("studio.json")));
+}
 fn remember(home: &Path, p: &Project) {
     let name = p.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let _ = std::fs::write(home.join("studio.json"), json!({ "last": name }).to_string());
+    prefs_put(home, |v| v["last"] = json!(name));
 }
 /// The project to open at start: HS_PROJECT (a folder), else the last one, else «first».
 fn start_dir(home: &Path) -> PathBuf {
     if let Some(d) = std::env::var_os("HS_PROJECT") { return PathBuf::from(d); }
-    let last = std::fs::read_to_string(home.join("studio.json")).ok().and_then(|j| serde_json::from_str::<Value>(&j).ok())
-        .and_then(|v| v["last"].as_str().map(String::from)).filter(|n| name_ok(n).is_ok() && home.join("projects").join(n).join("project.json").exists());
+    let last = prefs(home)["last"].as_str().map(String::from).filter(|n| name_ok(n).is_ok() && home.join("projects").join(n).join("project.json").exists());
     home.join("projects").join(last.unwrap_or_else(|| "first".into()))
 }
 
 fn start_audio(mute: bool) -> (Live, cpal::Stream) {
     let dev = cpal::default_host().default_output_device().expect("no audio output");
+    let device = dev.name().unwrap_or_else(|_| "output".into());
     let cfg: cpal::StreamConfig = dev.default_output_config().expect("no output config").config();
     let (sr, ch) = (cfg.sample_rate.0, cfg.channels as usize);
     let home = home(); let _ = std::fs::create_dir_all(home.join("projects"));
@@ -187,14 +203,18 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
     let (pos, at, playing, songs) = (Arc::new(AtomicI64::new(0)), Arc::new(AtomicU64::new(0)), Arc::new(AtomicBool::new(false)), Arc::new(AtomicU32::new(0)));
     let (pos2, at2, pl2, sg2) = (pos.clone(), at.clone(), playing.clone(), songs.clone()); let t0 = Instant::now();
     let peak = Arc::new(AtomicU32::new(0)); let pk2 = peak.clone();
+    let (wraps, tpos, out_lat) = (Arc::new(AtomicU64::new(0)), Arc::new(AtomicI64::new(0)), Arc::new(AtomicU32::new(0)));
+    let (wr2, tp2, ol2) = (wraps.clone(), tpos.clone(), out_lat.clone());
+    let (tclock, tmetre) = (Clock::constant(TAP_BPM), Metre::new(&[])); let mut tap: Option<i64> = None; let mut cl = vec![0f32; 16384];
     let (mut l, mut r) = (vec![0f32; 16384], vec![0f32; 16384]); let mut ev: Vec<Event> = Vec::with_capacity(4096); let mut first = true;
     // old engines and programs wait in fixed slots until the trash channel has room; a newer engine waits in `waiting`
     let mut olds: [Option<Old>; 16] = [(); 16].map(|_| None);
     let mut waiting: Option<(Box<Built>, Box<Compiled>)> = None;
-    let stream = dev.build_output_stream(&cfg, move |data: &mut [f32], _: &cpal::OutputCallbackInfo| {
+    let stream = dev.build_output_stream(&cfg, move |data: &mut [f32], info: &cpal::OutputCallbackInfo| {
         if first { hs_dsp::math::denormals_off(); first = false; }
         let tb = Instant::now(); let n = (data.len() / ch).min(l.len());
         at2.store(tb.duration_since(t0).as_nanos() as u64, Ordering::Relaxed);
+        let ts = info.timestamp(); if let Some(d) = ts.playback.duration_since(&ts.callback) { ol2.store(d.as_micros() as u32, Ordering::Relaxed); }
         for o in olds.iter_mut() { if let Some(x) = o.take() { if let Err(mpsc::TrySendError::Full(x)) = trash_tx.try_send(x) { *o = Some(x); } } }
         let put_old = |x: Old, olds: &mut [Option<Old>; 16]| {
             match olds.iter_mut().find(|o| o.is_none()) { Some(o) => *o = Some(x), None => std::mem::forget(x) } // never freed here (all full: kept forever)
@@ -210,6 +230,8 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
                     None => { let old = player.swap_box(ns); put_old(Old::Song(old), &mut olds); sg2.fetch_add(1, Ordering::Relaxed); }
                 },
                 Ok(Msg::Transport(t)) => match t { Tr::Play => player.play(), Tr::Stop => player.stop(), Tr::Seek(f) => player.seek(f) },
+                Ok(Msg::Click(g)) => player.set_click(g),
+                Ok(Msg::Tap(on)) => tap = if on { Some(0) } else { None },
                 Ok(Msg::Prog(slot, mut p)) => {
                     let e = match waiting.as_mut() { Some(w) => &mut w.0.engine, None => &mut b.engine };
                     if e.swap_program(slot, &mut p) { pg2.fetch_add(1, Ordering::Relaxed); }
@@ -225,8 +247,16 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
         // the live events first (a call of no length applies them), then the song, buffer by buffer as it allows
         b.engine.process(&ev, &mut l[..0], &mut r[..0]);
         let mut done = 0;
-        while done < n { let k = player.process(n - done); b.engine.process_fed(player.events(), player.feeds(), &mut l[done..done + k], &mut r[done..done + k]); done += k; }
-        pos2.store(player.position(), Ordering::Relaxed); pl2.store(player.playing(), Ordering::Relaxed);
+        while done < n {
+            let k = player.process(n - done); b.engine.process_fed(player.events(), player.feeds(), &mut l[done..done + k], &mut r[done..done + k]);
+            if player.click_gain() > 0.0 { for (i, c) in player.click()[..k].iter().enumerate() { l[done + i] += c; r[done + i] += c; } } // after the engine: never in an export
+            done += k;
+        }
+        if let Some(tf) = tap.as_mut() { // the tap test's click on its own steady clock
+            tp2.store(*tf, Ordering::Relaxed); cl[..n].fill(0.0); hs_session::click::add(&tclock, &tmetre, sr as f64, *tf, *tf + n as i64, 0.5, &mut cl[..n]);
+            for i in 0..n { l[i] += cl[i]; r[i] += cl[i]; } *tf += n as i64;
+        }
+        pos2.store(player.position(), Ordering::Relaxed); pl2.store(player.playing(), Ordering::Relaxed); wr2.store(player.wraps(), Ordering::Relaxed);
         pk2.store(l[..n].iter().chain(r[..n].iter()).fold(0f32, |m, v| m.max(v.abs())).to_bits(), Ordering::Relaxed); // before the self-test's mute
         if mute { l[..n].fill(0.0); r[..n].fill(0.0); }
         for i in 0..n { let f = &mut data[i * ch..(i + 1) * ch]; f[0] = l[i]; if ch > 1 { f[1] = r[i]; } for x in f.iter_mut().skip(2) { *x = 0.0; } }
@@ -235,7 +265,9 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
     }, |err| eprintln!("audio: {err}"), None).expect("could not open the output");
     stream.play().expect("could not start the output");
     (Live { lat, tx: Mutex::new(tx), trash: Mutex::new(trash_rx), load, voices, sr, frames, swaps, progs, project: Mutex::new(project), map: Mutex::new(map),
-            lib: Mutex::new(lib), home, pos, at, playing, songs, t0, time: Mutex::new(time), rec: Mutex::new(None), play_set: AtomicU32::new(0), media: cache, peak }, stream)
+            rec_lat: Mutex::new(prefs(&home)["latency"][&device].as_f64().unwrap_or(0.0) / 1000.0),
+            lib: Mutex::new(lib), home, pos, at, playing, songs, t0, time: Mutex::new(time), rec: Mutex::new(None), play_set: AtomicU32::new(0), media: cache, peak,
+            wraps, click_on: AtomicBool::new(false), testing: AtomicBool::new(false), tpos, taps: Mutex::new(vec![]), out_lat, device }, stream)
 }
 
 impl Live {
@@ -273,23 +305,42 @@ impl Live {
         self.tx.lock().unwrap().try_send(Msg::Swap(Box::new(b), Box::new(c))).map_err(|_| "the audio thread is busy — try again".to_string())
     }
     fn transport(&self, t: Tr) { let _ = self.tx.lock().unwrap().try_send(Msg::Transport(t)); }
-    /// Where the song plays now (frames), from the audio thread's last buffer and the time since it began.
-    fn frame_now(&self) -> i64 {
-        let p = self.pos.load(Ordering::Relaxed);
-        if !self.playing.load(Ordering::Relaxed) { return p; }
-        let since = self.t0.elapsed().as_nanos() as u64 - self.at.load(Ordering::Relaxed).min(self.t0.elapsed().as_nanos() as u64);
-        p + ((since as f64 * 1e-9 * self.sr as f64) as i64).min(self.frames.load(Ordering::Relaxed) as i64)
+    /// Frames since the audio thread's last buffer began (at most one buffer).
+    fn since(&self) -> i64 {
+        let now = self.t0.elapsed().as_nanos() as u64; let s = now - self.at.load(Ordering::Relaxed).min(now);
+        ((s as f64 * 1e-9 * self.sr as f64) as i64).min(self.frames.load(Ordering::Relaxed) as i64)
     }
+    /// Where the song plays now (frames) and the loop's wraps by then: the last buffer's start and the time since,
+    /// round the loop when that crosses its end.
+    fn now(&self) -> (i64, u64) {
+        let (p, w) = (self.pos.load(Ordering::Relaxed), self.wraps.load(Ordering::Relaxed));
+        if !self.playing.load(Ordering::Relaxed) { return (p, w); }
+        let f = p + self.since();
+        match self.time.lock().unwrap().frames { Some((a, b)) if p < b && f >= b => (a + (f - b), w + 1), _ => (f, w) }
+    }
+    fn frame_now(&self) -> i64 { self.now().0 }
     /// The beat now (inside the loop brace when it is on).
-    fn beat_now(&self) -> f64 { let t = self.time.lock().unwrap(); t.clock.beat(self.frame_now() as f64 / t.sr) }
+    fn beat_now(&self) -> f64 { let f = self.frame_now(); let t = self.time.lock().unwrap(); t.clock.beat(f as f64 / t.sr) }
+    /// The beat a key pressed now belongs to: the recording delay earlier (what the person heard when they played).
+    /// Just after the loop's seam that is the loop's end — unless playing has not gone round since the take began
+    /// (`w0`): then the loop's start.
+    fn beat_rec(&self, w0: u64) -> f64 {
+        let (f, w) = self.now(); let lat = *self.rec_lat.lock().unwrap();
+        let t = self.time.lock().unwrap(); let mut g = f - (lat * t.sr).round() as i64;
+        if let Some((a, b)) = t.frames { if f >= a && g < a { g = if w > w0 { b - (a - g) } else { a }; } }
+        t.clock.beat(g.max(0) as f64 / t.sr)
+    }
     /// Write the take being recorded (notes still held end now) as one step; nothing when it is empty.
+    /// The track stays armed for the next take.
     fn finish_take(&self) -> Result<Option<View>, String> {
-        let Some(mut rec) = self.rec.lock().unwrap().take() else { return Ok(None) };
+        let Some(mut rec) = self.rec.lock().unwrap().as_mut().map(|r| Rec { track: r.track.clone(), held: std::mem::take(&mut r.held), notes: std::mem::take(&mut r.notes), w0: r.w0 }) else { return Ok(None) };
         let now = self.beat_now(); let brace = self.time.lock().unwrap().brace;
         for (_, b, hz, v) in rec.held.drain(..) { rec.notes.push((b, now - b, hz, v)); }
         if rec.notes.is_empty() { return Ok(None); }
         let s = self.project.lock().unwrap().scene.clone();
-        let t = s.song.as_ref().and_then(|g| g.track(&rec.track)).ok_or_else(|| format!("no track «{}»", rec.track))?;
+        let Some(t) = s.song.as_ref().and_then(|g| g.track(&rec.track)) else {
+            *self.rec.lock().unwrap() = None; return Err(format!("the armed track «{}» is gone: the take was not written", rec.track));
+        };
         // one Set of the whole list: an empty list is not written to the file, so the key may be absent
         let mut k = t.notes.len() + 1; let mut all = t.notes.clone(); let n0 = all.len();
         for (b, len, hz, vel) in rec.notes {
@@ -321,24 +372,29 @@ impl Live {
 #[tauri::command] fn note_on(live: tauri::State<Live>, id: u64, key: f64, vel: f32) {
     let hz = 440.0 * ((key - 69.0) / 12.0).exp2(); // key may be fractional: any tuning
     live.send(EventKind::NoteOn { id, set: live.play_set.load(Ordering::Relaxed) as u16, hz, vel });
-    if live.playing.load(Ordering::Relaxed) { let b = live.beat_now(); if let Some(r) = live.rec.lock().unwrap().as_mut() { r.held.push((id, b, hz, vel)); } }
+    if live.playing.load(Ordering::Relaxed) { let w0 = live.rec.lock().unwrap().as_ref().map(|r| r.w0);
+        if let Some(w0) = w0 { let b = live.beat_rec(w0); if let Some(r) = live.rec.lock().unwrap().as_mut() { r.held.push((id, b, hz, vel)); } } }
 }
 #[tauri::command] fn note_off(live: tauri::State<Live>, id: u64) {
     live.send(EventKind::NoteOff { id });
-    let b = live.beat_now();
+    let Some(w0) = live.rec.lock().unwrap().as_ref().map(|r| r.w0) else { return };
+    let b = live.beat_rec(w0);
     if let Some(r) = live.rec.lock().unwrap().as_mut() { if let Some(i) = r.held.iter().position(|h| h.0 == id) { let h = r.held.remove(i); r.notes.push((h.1, b - h.1, h.2, h.3)); } }
 }
 /// HS_SELFTEST=1: the page measures itself, reports through `report`, and the program ends (sound muted).
 #[tauri::command] fn selftest() -> bool { std::env::var("HS_SELFTEST").is_ok() }
 #[tauri::command] fn report(app: tauri::AppHandle, text: String) { println!("{text}"); if std::env::var("HS_SELFTEST").is_ok() { app.exit(0); } }
 #[derive(serde::Serialize)] struct Stat { load: f32, voices: usize, sr: u32, frames: usize, swaps: u32, progs: u32, songs: u32,
-    playing: bool, beat: f64, bar: i64, in_bar: f64, bpm: f64, recording: String, take: usize, peak: f32 }
+    playing: bool, beat: f64, bar: i64, in_bar: f64, bpm: f64, recording: String, take: usize, peak: f32,
+    click: bool, testing: bool, taps: usize, rec_latency_ms: f64, out_latency_ms: f64, device: String }
 #[tauri::command] fn stats(live: tauri::State<Live>) -> Stat {
     let beat = live.beat_now(); let t = live.time.lock().unwrap(); let (bar, in_bar, ..) = t.metre.bar_beat(beat); let bpm = t.clock.bpm(beat); drop(t);
     let (recording, take) = live.rec.lock().unwrap().as_ref().map(|r| (r.track.clone(), r.notes.len() + r.held.len())).unwrap_or_default();
     Stat { load: live.load.load(Ordering::Relaxed) as f32 / 10.0, voices: live.voices.load(Ordering::Relaxed), sr: live.sr, frames: live.frames.load(Ordering::Relaxed),
            swaps: live.swaps.load(Ordering::Relaxed), progs: live.progs.load(Ordering::Relaxed), songs: live.songs.load(Ordering::Relaxed),
-           playing: live.playing.load(Ordering::Relaxed), beat, bar, in_bar, bpm, recording, take, peak: f32::from_bits(live.peak.load(Ordering::Relaxed)) }
+           playing: live.playing.load(Ordering::Relaxed), beat, bar, in_bar, bpm, recording, take, peak: f32::from_bits(live.peak.load(Ordering::Relaxed)),
+           click: live.click_on.load(Ordering::Relaxed), testing: live.testing.load(Ordering::Relaxed), taps: live.taps.lock().unwrap().len(),
+           rec_latency_ms: (*live.rec_lat.lock().unwrap() * 1e4).round() / 10.0, out_latency_ms: live.out_lat.load(Ordering::Relaxed) as f64 / 1000.0, device: live.device.clone() }
 }
 
 // ---- the song: transport, a track, a take recorded from the keys, export ----
@@ -346,7 +402,8 @@ impl Live {
 /// play / stop / seek (to `beat`). Stop writes the take being recorded (one step) and returns the view.
 #[tauri::command] fn transport(live: tauri::State<Live>, cmd: String, beat: Option<f64>) -> Result<View, String> {
     match cmd.as_str() {
-        "play" => live.transport(Tr::Play),
+        "play" => { if live.testing.load(Ordering::Relaxed) { return Err("the tap test is running: finish it first".into()); }
+                    live.transport(Tr::Play); if let Some(r) = live.rec.lock().unwrap().as_mut() { r.w0 = live.now().1; } }
         "stop" => { live.transport(Tr::Stop); if let Some(v) = live.finish_take()? { return Ok(v); } }
         "seek" => { let b = beat.ok_or("seek needs a beat")?.max(0.0); let t = live.time.lock().unwrap(); let f = t.clock.frame(b, t.sr); drop(t);
                     live.pos.store(f, Ordering::Relaxed); live.transport(Tr::Seek(f)); }
@@ -356,7 +413,7 @@ impl Live {
 }
 /// Record the keys into `track` (none: stop recording; the take so far is written). The keys then play that track's set.
 #[tauri::command] fn rec_arm(live: tauri::State<Live>, track: Option<String>) -> Result<View, String> {
-    if let Some(v) = live.finish_take()? { if track.is_none() { return Ok(v); } }
+    let took = live.finish_take()?;
     let set = match &track {
         Some(id) => { let s = live.project.lock().unwrap().scene.clone();
             let t = s.song.as_ref().and_then(|g| g.track(id)).ok_or_else(|| format!("no track «{id}»"))?;
@@ -364,7 +421,8 @@ impl Live {
         None => 0,
     };
     live.play_set.store(set as u32, Ordering::Relaxed);
-    *live.rec.lock().unwrap() = track.map(|t| Rec { track: t, held: vec![], notes: vec![] });
+    let w0 = live.now().1; *live.rec.lock().unwrap() = track.map(|t| Rec { track: t, held: vec![], notes: vec![], w0 });
+    if let Some(v) = took { return Ok(v); }
     let p = live.project.lock().unwrap(); Ok(live.view(&p, ""))
 }
 /// A new note track playing layer set `set` (the scene's song is made when there is none).
@@ -397,6 +455,49 @@ impl Live {
                     "clips": [{ "id": "c1", "media": name, "beat": 0.0, "len": m.secs(), "fade_in": 0.005, "fade_out": 0.005 }] });
     live.commit(if s.song.is_some() { Edit::Insert { path: "/song/tracks".into(), at: n, value: t } }
                 else { Edit::Set { path: "/song".into(), value: json!({ "id": "song", "tracks": [t] }) } })
+}
+/// The click on every beat while the song plays (heard only here: never in an export).
+#[tauri::command] fn click(live: tauri::State<Live>, on: bool) {
+    live.click_on.store(on, Ordering::Relaxed); let _ = live.tx.lock().unwrap().try_send(Msg::Click(if on { CLICK_GAIN } else { 0.0 }));
+}
+#[derive(serde::Serialize)] struct LatencyV { ms: f64, spread_ms: f64, taps: usize, device: String }
+/// The tap test: «start» (the song stops; a steady click alone), «stop» (measured from the taps; kept for this
+/// output device when they were even), «cancel».
+#[tauri::command] fn latency_test(live: tauri::State<Live>, cmd: String) -> Result<LatencyV, String> {
+    let tx = |on| { let _ = live.tx.lock().unwrap().try_send(Msg::Tap(on)); };
+    match cmd.as_str() {
+        "start" => {
+            if live.rec.lock().unwrap().is_some() && live.playing.load(Ordering::Relaxed) { return Err("a take is being recorded: stop it first".into()); }
+            live.transport(Tr::Stop); live.taps.lock().unwrap().clear(); live.tpos.store(0, Ordering::Relaxed);
+            live.testing.store(true, Ordering::Relaxed); tx(true);
+            Ok(LatencyV { ms: 0.0, spread_ms: 0.0, taps: 0, device: live.device.clone() })
+        }
+        "stop" | "cancel" => {
+            live.testing.store(false, Ordering::Relaxed); tx(false);
+            let taps = std::mem::take(&mut *live.taps.lock().unwrap());
+            if cmd == "cancel" { return Ok(LatencyV { ms: 0.0, spread_ms: 0.0, taps: taps.len(), device: live.device.clone() }); }
+            let (d, sp) = hs_session::latency::measure(&taps)?;
+            set_latency(&live, d);
+            Ok(LatencyV { ms: (d * 1e4).round() / 10.0, spread_ms: (sp * 1e4).round() / 10.0, taps: taps.len(), device: live.device.clone() })
+        }
+        _ => Err(format!("«{cmd}»: start, stop or cancel")),
+    }
+}
+/// A tap during the test: how far it lies from the nearest click (as the click was put into the output).
+#[derive(serde::Serialize)] struct Tap { n: usize, ms: f64 }
+#[tauri::command] fn latency_tap(live: tauri::State<Live>) -> Tap {
+    if !live.testing.load(Ordering::Relaxed) { return Tap { n: 0, ms: 0.0 }; }
+    let f = live.tpos.load(Ordering::Relaxed) + live.since(); let o = hs_session::latency::offset(f as f64 / live.sr as f64, 60.0 / TAP_BPM);
+    let mut t = live.taps.lock().unwrap(); t.push(o); Tap { n: t.len(), ms: o * 1000.0 }
+}
+/// Set the recording delay by hand (ms, 0..500), kept for this output device.
+#[tauri::command] fn latency_set(live: tauri::State<Live>, ms: f64) -> Result<f64, String> {
+    if !(0.0..=500.0).contains(&ms) { return Err("a delay of 0 to 500 ms".into()); }
+    set_latency(&live, ms / 1000.0); Ok(ms)
+}
+fn set_latency(live: &Live, s: f64) {
+    *live.rec_lat.lock().unwrap() = s; let dev = live.device.clone();
+    prefs_put(&live.home, |v| { if !v["latency"].is_object() { v["latency"] = json!({}); } v["latency"][&dev] = json!((s * 1e4).round() / 10.0); });
 }
 #[derive(serde::Serialize)] struct MidiIn { view: View, words: Vec<String> }
 /// Bring a MIDI file's notes into the song (one step): a note track per file track (per channel in format 0), playing
@@ -629,7 +730,7 @@ fn main() {
     tauri::Builder::default().manage(live)
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
                                                  slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as,
-                                                 transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export])
+                                                 transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export, click, latency_test, latency_tap, latency_set])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

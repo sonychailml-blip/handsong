@@ -27,8 +27,10 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
   to start, the position (bar, beat, tempo), the loop brace, tracks (mute, solo, set or bus, level), a take recorded from the keys
   into an armed track (written as one step when playing stops), a WAV imported as an audio track (copied into the project's
   `media/`), the notes and clips drawn over time (click: play from there), «Export WAV» (16 / 24-bit dithered, 32-bit float; into
-  the project's `exports/`, with its LUFS and true peak), «Import MIDI» / «Export MIDI» (tuned notes as pitch bends). A song-only
-  edit swaps the song in; the engine is not rebuilt.
+  the project's `exports/`, with its LUFS and true peak), «Import MIDI» / «Export MIDI» (tuned notes as pitch bends), a click on every beat
+  (`hs-session::click`, after the engine: never in an export), the recording delay (a tap test or by hand; kept per output device
+  in `studio.json`; a take moves back by it, round the loop's seam to its end). A song-only edit swaps the song in; the engine is
+  not rebuilt.
 - `factory/timbres/*.json` — factory timbre records; `factory/scenes/*.json` — factory scenes (`scene.three-octaves`: the plugin's
   and the window's; `scene.player`: the player's; `demo.*`: the renderer's — the scores stay in `render.rs`); `factory/chains/*.json`
   — chain presets (`handsong/chain` v1: id, name, tags, `chain`; no side-chain key anywhere inside, refused). File name = id.

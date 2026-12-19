@@ -211,7 +211,16 @@ pub struct Player {
     next_id: u64,
     /// Events that found no room (a bug if ever above 0; checked by the tests).
     pub dropped: u32,
+    /// The click's gain (0: off) and its sound for the last `process` (frames from its start), sized once.
+    click_gain: f32, click: Vec<f32>,
+    /// Times playing went round the loop (from the loop's end to its start).
+    wraps: u64,
     #[cfg(test)] pub(crate) no_chase: bool,
+}
+
+/// The click for buffer frames o0..o1 (buffer frame 0 = song frame `base`).
+fn render_click(c: &Compiled, out: &mut [f32], gain: f32, o0: i64, o1: i64, base: i64) {
+    if gain > 0.0 && o1 > o0 { crate::click::add(&c.clock, &c.metre, c.sr, base + o0, base + o1, gain, &mut out[o0 as usize..o1 as usize]); }
 }
 
 /// The clips' sound for buffer frames o0..o1, where buffer frame 0 is song frame `base`, added into their feeds.
@@ -298,7 +307,7 @@ fn chase(c: &mut Compiled, s: i64, f: u32, next_id: &mut u64, dropped: &mut u32)
 impl Player {
     pub fn new(c: Compiled) -> Player {
         Player { c: Box::new(c), pos: 0, playing: false, chase: false, carry: false, cursor: 0, next_tick: 0, next_id: 1, dropped: 0,
-                 #[cfg(test)] no_chase: false }
+                 click_gain: 0.0, click: vec![0.0; FEED], wraps: 0, #[cfg(test)] no_chase: false }
     }
     pub fn playing(&self) -> bool { self.playing }
     /// The play position in song frames.
@@ -311,6 +320,12 @@ impl Player {
     pub fn events(&self) -> &[Event] { &self.c.ev }
     /// The clips' sound for that buffer, per bus (none without audio tracks): give both to `Engine::process_fed`.
     pub fn feeds(&self) -> &[BusFeed] { &self.c.feeds }
+    /// The click (on while its gain is above 0): its sound for the frames `process` just covered, from index 0.
+    pub fn set_click(&mut self, gain: f32) { self.click_gain = gain.max(0.0); }
+    pub fn click_gain(&self) -> f32 { self.click_gain }
+    pub fn click(&self) -> &[f32] { &self.click }
+    /// Times playing has gone round the loop.
+    pub fn wraps(&self) -> u64 { self.wraps }
 
     fn take_ev(&mut self) { if !self.carry { self.c.ev.clear(); } self.carry = true; }
     pub fn play(&mut self) { if !self.playing { self.playing = true; self.chase = true; self.next_tick = ceil_tick(self.pos); } }
@@ -364,8 +379,10 @@ impl Player {
     pub fn process(&mut self, n: usize) -> usize {
         let c = &mut *self.c;
         if !self.carry { c.ev.clear(); } self.carry = false;
-        let n = if c.feeds.is_empty() { n } else { n.min(FEED) };
+        let g = self.click_gain;
+        let n = if c.feeds.is_empty() && g == 0.0 { n } else { n.min(FEED) };
         for f in c.feeds.iter_mut() { f.l[..n].fill(0.0); f.r[..n].fill(0.0); }
+        if g > 0.0 { self.click[..n].fill(0.0); }
         if !self.playing || n == 0 { return n; }
         let n = n as i64; let mut base = self.pos; let mut o = 0i64; let mut seg = 0i64;
         #[cfg(test)] let no_chase = self.no_chase;
@@ -377,10 +394,10 @@ impl Player {
             let wr = match c.brace { Some((_, b)) if base + o <= b => b - base, _ => i64::MAX };
             let f = it.min(tk).min(wr).max(o);
             if f >= n { break; }
-            if f > 0 && c.ev.len() + 2 * c.bound > c.ev.capacity() { render_clips(c, seg, f, base); self.pos = base + f; return f as usize; }
+            if f > 0 && c.ev.len() + 2 * c.bound > c.ev.capacity() { render_clips(c, seg, f, base); render_click(c, &mut self.click, g, seg, f, base); self.pos = base + f; return f as usize; }
             o = f;
             if f == wr {
-                render_clips(c, seg, f, base); seg = f;
+                render_clips(c, seg, f, base); render_click(c, &mut self.click, g, seg, f, base); seg = f; self.wraps += 1;
                 offs_all(c, f as u32, &mut self.dropped);
                 let a = c.brace.unwrap().0; base = a - f;
                 self.cursor = c.items.partition_point(|x| x.at < a); self.next_tick = ceil_tick(a);
@@ -410,7 +427,7 @@ impl Player {
                 while self.next_tick <= base + f { self.next_tick += CTRL; }
             }
         }
-        render_clips(c, seg, n, base);
+        render_clips(c, seg, n, base); render_click(c, &mut self.click, g, seg, n, base);
         self.pos = base + n; n as usize
     }
 }

@@ -309,3 +309,37 @@ fn a_clip_across_the_loop_seam_fades_instead_of_clicking() {
     let j = r#"{"format":"handsong/scene","version":1,"id":"c","song":{"tracks":[{"id":"au","kind":"audio","clips":[{"id":"c","media":"../x","len":1}]}]}}"#;
     assert!(Scene::from_json(j).unwrap_err().0.contains("a file name of the project's media folder"));
 }
+
+fn clicks_over(p: &mut Player, frames: usize, buf: usize) -> Vec<f32> {
+    let mut out = vec![]; let mut done = 0;
+    while done < frames { let k = p.process(buf.min(frames - done)); out.extend_from_slice(&p.click()[..k]); done += k; }
+    out
+}
+
+#[test]
+fn the_click_starts_on_every_beat_frame_at_any_buffer_size_and_across_the_seam() {
+    let sr = SR as f64; let len = (crate::click::LEN * sr) as usize;
+    // a tempo ramp moves the beats' frames
+    let sc = scene(RAMP_SONG); let b = built(&sc); let clock = comp(&sc, &b).clock.clone();
+    let run = |buf: usize| { let mut p = Player::new(comp(&sc, &b)); p.set_click(0.5); p.play(); clicks_over(&mut p, 10 * 48000, buf) };
+    let whole = run(480);
+    for buf in [1, 7, 4096] { assert!(run(buf) == whole, "the click at buffers of {buf} differs"); }
+    let starts = |x: &[f32], f: usize| x[f] == 0.0 && x[f - 1] == 0.0 && x[f + 1].abs() > 0.01; // sine phase 0 on the beat, sounding the next frame, silence before
+    let mut k = 1; while clock.sec(k as f64) < 9.9 { assert!(starts(&whole, clock.frame(k as f64, sr) as usize), "beat {k}"); k += 1; }
+    // CONTROL: the same clicks one frame late fail the check
+    let mut late = vec![0f32; whole.len()]; crate::click::add(&clock, &crate::Metre::new(&[]), sr, -1, whole.len() as i64 - 1, 0.5, &mut late);
+    assert!((1..k).any(|k| !starts(&late, clock.frame(k as f64, sr) as usize)), "CONTROL: a click a frame late went unnoticed");
+    // a bar's first beat is higher and louder
+    let pk = |f: usize| whole[f..f + len].iter().fold(0f32, |m, v| m.max(v.abs()));
+    assert!(pk(clock.frame(4.0, sr) as usize) > 1.5 * pk(clock.frame(5.0, sr) as usize));
+    // off: silence
+    let mut q = Player::new(comp(&sc, &b)); q.play(); assert!(clicks_over(&mut q, 48000, 480).iter().all(|v| *v == 0.0));
+
+    // the loop 2..6 at 120 bpm: at the seam the click of beat 2 begins whole, and the loop's wraps are counted
+    let sc = scene(r#"{"brace":{"from":2,"to":6,"on":true},"tracks":[{"id":"k","set":"main","notes":[{"id":"A","beat":0,"len":1,"hz":220,"vel":0.8}]}]}"#);
+    let b = built(&sc); let mut p = Player::new(comp(&sc, &b)); p.set_click(0.5); p.play();
+    let x = clicks_over(&mut p, 8 * 48000, 7);
+    assert_eq!(p.wraps(), 3, "wraps at 3, 5 and 7 s");
+    assert_eq!(&x[144000..144000 + len], &x[48000..48000 + len], "the click at the seam is beat 2's");
+    assert!(x[144000 - 1].abs() < 0.02, "beat 5's click ended long before the seam");
+}

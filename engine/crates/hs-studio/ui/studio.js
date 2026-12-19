@@ -10,7 +10,10 @@ const on = k => { if (held.has(k)) return; const id = 1000 + k; held.set(k, id);
 const off = k => { const id = held.get(k); if (id === undefined) return; held.delete(k); $('keys').children[k].classList.remove('on'); inv('note_off', { id }); };
 steps.forEach((_, k) => { const b = el('button', { textContent: keys[k].toUpperCase() });
   b.onpointerdown = () => on(k); b.onpointerup = b.onpointerleave = () => off(k); $('keys').append(b); });
-addEventListener('keydown', e => { if (typing() || e.ctrlKey) return; const k = keys.indexOf(e.key); if (k >= 0 && !e.repeat) on(k); });
+// during the tap test a key taps (no note): how late after its click it comes is the recording delay
+let TESTING = false;
+const tap = async () => { const { n } = await inv('latency_tap'); const o = $('latOut'); if (o) o.textContent = ` ${n} taps`; if (n >= 14) $('latBtn')?.click(); };
+addEventListener('keydown', e => { if (typing() || e.ctrlKey) return; if (TESTING) { if (!e.repeat && (keys.includes(e.key) || e.key === ' ')) { e.preventDefault(); tap(); } return; } const k = keys.indexOf(e.key); if (k >= 0 && !e.repeat) on(k); });
 addEventListener('keyup', e => { const k = keys.indexOf(e.key); if (k >= 0) off(k); });
 const measure = async () => {
   const t = []; for (let i = 0; i < 500; i++) { const a = performance.now(); await inv('ping', { t: a }); t.push(performance.now() - a); }
@@ -40,12 +43,24 @@ const drawSong = V => {
   const exp = btn('Export WAV', 'render the song offline into the project folder', async () => { out.textContent = ' rendering...';
     try { const x = await inv('song_export', { format: fmtSel.value }); out.textContent = ` ${x.path}: ${x.secs.toFixed(1)} s, ${x.lufs} LUFS, true peak ${x.true_peak} dBTP`; }
     catch (e) { out.textContent = ' ' + e; } }, '');
+  const clk = el('input', { type: 'checkbox', checked: !!NOW.click, title: 'a click on every beat while playing (heard here only, never in an export)' });
+  clk.onchange = () => inv('click', { on: clk.checked });
+  const latOut = el('span', { id: 'latOut' });
+  const latBtn = el('button', { id: 'latBtn', textContent: TESTING ? 'Done' : 'Measure', title: 'tap A..K or the space bar with the click (14 taps); the delay is kept for this output' });
+  latBtn.onclick = async () => {
+    if (!TESTING) { await inv('latency_test', { cmd: 'start' }); TESTING = true; latBtn.textContent = 'Done'; latOut.textContent = ' tap with the click...'; return; }
+    TESTING = false; latBtn.textContent = 'Measure';
+    try { const x = await inv('latency_test', { cmd: 'stop' }); latOut.textContent = ` measured ${x.ms} ms (spread ${x.spread_ms} ms, ${x.taps} taps)`; latIn.value = x.ms; }
+    catch (e) { latOut.textContent = ' ' + e; } };
+  const latIn = el('input', { type: 'number', min: 0, max: 500, step: 1, value: NOW.rec_latency_ms ?? 0, style: 'width:4.5em', title: 'the recording delay in ms (a take is moved this much earlier)' });
+  latIn.onchange = () => inv('latency_set', { ms: +latIn.value }).catch(e => { latOut.textContent = ' ' + e; });
   const mexp = btn('Export MIDI', 'the playing note tracks as a MIDI file (tuned notes as pitch bends) in the project folder', async () => {
     try { const x = await inv('midi_export'); out.textContent = ` ${x.path}: ${x.words.join('; ')}`; } catch (e) { out.textContent = ' ' + e; } }, '');
   $('transport').replaceChildren(btn('Play', 'play the song', () => quiet(inv('transport', { cmd: 'play' })), ''),
     btn('Stop', 'stop (a take being recorded is written)', () => quiet(inv('transport', { cmd: 'stop' })), ''),
     btn('To start', 'back to beat 0', () => quiet(inv('transport', { cmd: 'seek', beat: 0 })), ''),
-    ' ', el('span', { id: 'pos' }), ' ', rec, ' · loop ', loop, ' beats ', from, ' to ', to, ' · ', fmtSel, exp, mexp, out);
+    ' ', el('span', { id: 'pos' }), ' ', rec, ' · loop ', loop, ' beats ', from, ' to ', to, ' · click ', clk, ' · ', fmtSel, exp, mexp, out,
+    el('div', {}, 'recording delay ', latIn, ' ms ', latBtn, latOut, el('span', { id: 'outLat' })));
   const add = el('select', { title: 'the layer set the new track plays' }, ...S.sets.map(x => new Option(`+ track playing «${x.id}»`, x.id)));
   const addBtn = btn('Add', 'a new note track', () => quiet(inv('song_track_add', { set: add.value, name: '' })));
   const file = el('input', { placeholder: 'path to a .wav or .mid file', size: 40, title: 'the file is copied into the project; the original is never touched' });
@@ -100,6 +115,7 @@ $('roll').onclick = e => { const r = $('roll').getBoundingClientRect(); quiet(in
 setInterval(async () => {
   const s = await inv('stats'); const moved = s.playing || s.beat !== NOW.beat; NOW = s;
   const p = $('pos'); if (p) p.textContent = `bar ${s.bar} beat ${(s.in_bar + 1).toFixed(2)} · ${s.bpm.toFixed(1)} bpm${s.recording ? ` · recording (${s.take})` : ''}`;
+  const ol = $('outLat'); if (ol) ol.textContent = ` · the output «${s.device}» reports ${s.out_latency_ms.toFixed(1)} ms`;
   if (moved) paintRoll();
 }, 80);
 // ---- controls: a slider is heard while it moves (preview) and written once when let go (edit) ----
@@ -442,6 +458,30 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       const muk = JSON.stringify(mu[2].scene) === JSON.stringify(z0.scene);
       jr += mok && muk ? `; midi: a tuned track (31 to the octave, a bend) written (${mx.words[0]}), read back as «${back.name.en}»: beats exact, pitch within ${Math.max(...bn.map((n, i) => cents(n.hz, mn[i].hz))).toFixed(4)} cents, undo ×3: OK`
                        : `; midi MISMATCH (${mx.notes} ${JSON.stringify(bn.map(n => [n.beat, n.len, n.hz, n.vel, n.bend]))} words ${mi.words.join(' / ')} undo ${muk})`;
+      // the click: heard while playing an empty track, silent when off
+      const l1 = await inv('song_track_add', { set: set0, name: 'Delay' }); const lt = l1.scene.song.tracks.at(-1).id;
+      const peakFor = async ms => { let pk = 0; const t = performance.now(); while (performance.now() - t < ms) { pk = Math.max(pk, (await inv('stats')).peak); await wait(20); } return pk; };
+      await inv('click', { on: true }); await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' }); const pkOn = await peakFor(700);
+      await inv('click', { on: false }); const pkOff = await peakFor(700); await inv('transport', { cmd: 'stop' });
+      // the tap test: one tap finds where the click lies, then 13 taps 40 ms after the clicks; CONTROL: taps 150 ms either side are refused
+      const taps = async late => {
+        await inv('latency_test', { cmd: 'start' }); await wait(400);
+        const first = await inv('latency_tap'); const t0 = performance.now() - first.ms; // a click's time on this clock
+        for (let i = 1; i <= 13; i++) { const at = t0 + i * 600 + late(i); while (performance.now() < at) await wait(Math.min(5, at - performance.now())); await inv('latency_tap'); }
+        return inv('latency_test', { cmd: 'stop' }).then(x => x, e => ({ err: String(e) }));
+      };
+      const even = await taps(() => 40), uneven = await taps(i => 40 + (i % 2 ? 150 : -150));
+      // a take moves back by the delay: the same playing with 0 and 100 ms (0.2 beats at 120 bpm)
+      await inv('rec_arm', { track: lt });
+      const take = async ms => { await inv('latency_set', { ms }); await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' }); await wait(400);
+        inv('note_on', { id: 9600, key: 62, vel: 0.7 }); await wait(150); inv('note_off', { id: 9600 }); await wait(100); const v = await inv('transport', { cmd: 'stop' });
+        return v.scene.song.tracks.find(t => t.id === lt).notes.at(-1).beat; };
+      const bA = await take(0), bB = await take(100); await inv('latency_set', { ms: 0 }); await inv('rec_arm', { track: null });
+      const lu = []; for (let i = 0; i < 3; i++) lu.push(await inv('undo'));
+      const lok = pkOn > 0.05 && pkOff < 0.01 && !even.err && Math.abs(even.ms - 40) < 25 && even.spread_ms < 30 && /uneven/.test(uneven.err || '')
+        && Math.abs(bA - bB - 0.2) < 0.1 && JSON.stringify(lu[2].scene) === JSON.stringify(z0.scene);
+      jr += lok ? `; latency: the click heard (peak ${pkOn.toFixed(3)}, off ${pkOff.toFixed(3)}), taps 40 ms late read ${even.ms} ms (spread ${even.spread_ms}), uneven taps refused, a take with 100 ms moved ${(bA - bB).toFixed(3)} beats earlier, undo ×3: OK`
+                : `; latency MISMATCH (click ${pkOn} / ${pkOff}, even ${JSON.stringify(even)}, uneven ${JSON.stringify(uneven)}, takes ${bA} ${bB}, undo ${JSON.stringify(lu[2].scene) === JSON.stringify(z0.scene)})`;
     }
   } catch (e) { jr += 'ERROR ' + e + ' at ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
   inv('report', { text: `[studio selftest] ${ping}; chord: ${s.voices} voices sounding (expect 9 = 3 notes × 3 timbres), engine ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %; ${jr}; WebView ${navigator.userAgent.match(/Edg\/[\d.]+/)?.[0] || '?'}` });
