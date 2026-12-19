@@ -76,13 +76,13 @@
  "slots": [
   {
    "id": "lh",
-   "timbre": "lead.saw",
+   "timbre": "lead.supersaw",
    "bus": "left",
    "gain": 0.6
   },
   {
    "id": "rh",
-   "timbre": "lead.saw",
+   "timbre": "lead.supersaw",
    "bus": "right",
    "gain": 0.6
   }

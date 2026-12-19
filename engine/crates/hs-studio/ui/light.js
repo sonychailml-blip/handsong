@@ -83,3 +83,18 @@ export function change(st, what, v, H) {
   else if (what === 'oct') s[H].oct = Math.max(OCT_MIN, Math.min(OCT_MAX, v | 0));
   return s;
 }
+
+// Light's sound sheet: the groups in Light's order (lead · keys · winds · strings · pads · bass · more), a group from a timbre's
+// id family; the person's own timbres (u.*) last. A bass plays an octave lower: picking one moves the hand's octave to −1, and
+// leaving it moves it back — only while the octave is still the old sound's own (an octave the person chose stays; Light's rule).
+export const SOUND_GROUPS = [
+  { id: 'lead', en: 'Lead', ru: 'Лид' }, { id: 'keys', en: 'Keys', ru: 'Клавишные' }, { id: 'winds', en: 'Winds', ru: 'Духовые' },
+  { id: 'strings', en: 'Strings', ru: 'Струнные' }, { id: 'pads', en: 'Pads', ru: 'Пэды' }, { id: 'bass', en: 'Bass', ru: 'Бас' },
+  { id: 'other', en: 'More', ru: 'Ещё' }, { id: 'mine', en: 'Mine', ru: 'Мои' }];
+const FAMILY = { lead: 'lead', keys: 'keys', winds: 'winds', strings: 'strings', pad: 'pads', air: 'pads', bass: 'bass' };
+export const soundGroup = id => /^u\./.test(id || '') ? 'mine' : FAMILY[String(id || '').split('.')[0]] || 'other';
+export const soundOct = id => soundGroup(id) === 'bass' ? -1 : 0;
+/** The state after hand `H` changes its sound from `from` to `to` (only the octave can change). */
+export function pickSound(st, H, from, to) {
+  return st[H].oct === soundOct(from) ? change(st, 'oct', soundOct(to), H) : st;
+}

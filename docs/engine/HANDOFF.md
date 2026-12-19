@@ -105,9 +105,15 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   Play window (`ui/light.js`: Light state ↔ hands record in one edit): key + A4, scale (Light's 19 + all of Full's), a sound per
   hand, each hand effects / notes / hold / theremin, octave arrows, bands / rows. (4) Names spelled by theory (`ui/spelling.js`,
   Light's code). (5) Light's rings (melting 0.5 s, effect colours) and the bars in the knuckles' order.
-- Next: ENGINE-23 — Light's sound groups on the new engine (drafts of nine new timbres: supersaw, soft lead, flute, reed, brass,
-  nylon guitar, glass pad, plucked bass, kalimba; the Sound sheet by Light's groups; the Light scene's slots poly); then the
-  sensitivity sheet (hand setup, travel, effect strength), Light's lesson, languages (en / ru first).
+- `ENGINE-23` (2026-12-19): Light's sounds. Nine new factory timbres (supersaw, soft lead, flute, reed, brass, nylon guitar,
+  glass pad, plucked bass, kalimba) — with the old ones every one of Light's 17 has a counterpart (22 in all). A new test
+  plays middle C on each: finite, true peak < 0 dBTP, loudest 400 ms within 6 dB of the median (CONTROL: the median one +12 dB
+  fails); the new nine levelled to within 0.25 dB, `air.breath` +3 dB and `pluck.glass` +2 dB brought inside. The Light scenes'
+  hands play the poly supersaw (the mono saw had merged the fingers). The Sound sheet lists Light's groups in Light's order;
+  picking a bass moves the hand an octave down and leaving it moves it back, only while the octave is the sound's own
+  (Light's rule). `portrait::middle_c` is the card's sound and the loudness check's.
+- Next: ENGINE-24 — the sensitivity sheet (hand setup, travel, effect strength), the controls hiding while the hands play,
+  Light's lesson, languages (en / ru first).
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

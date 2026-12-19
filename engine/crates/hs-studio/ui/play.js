@@ -8,7 +8,7 @@
 // function and octave, the field. The points are one camera frame with the picture: the tracker hands over the very
 // snapshot the hands were found on (as Night and Light, rule #8), so the points never trail the fingers.
 import * as T from './tracker.js';
-import { isLightScene, lightRecord, readLight, change, FNS, A4_CHIPS, OCT_MIN, OCT_MAX } from './light.js';
+import { isLightScene, lightRecord, readLight, change, FNS, A4_CHIPS, OCT_MIN, OCT_MAX, SOUND_GROUPS, soundGroup, pickSound, soundOct } from './light.js';
 import { LIGHT_MODES, LIGHT_GROUPS } from './lightmodes.js';
 import { namerOf, semisOf, keyNameIn, octaveOf } from './spelling.js';
 const inv = (c, a) => window.__TAURI__.core.invoke(c, a);
@@ -123,8 +123,17 @@ async function openSheet(kind) {
     for (const H of hands) {
       const slot = H === 'L' ? 'lh' : 'rh', now = SCENE.slots.find(s => s.id === slot)?.timbre, c = el('div', 'col');
       if (hands.length > 1) c.append(el('h4', null, H === 'L' ? 'Left hand' : 'Right hand'));
-      const fam = new Map(); for (const t of LIB) { const f = t.id.includes('.') ? t.id.split('.')[0] : 'mine'; if (!fam.has(f)) fam.set(f, []); fam.get(f).push(t); }
-      for (const [f, list] of fam) { c.append(el('p', 'lbl', f)); for (const t of list) { const b = item(t.name, t.id === now, async () => { try { await inv('slot_timbre', { slot, timbre: t.id }); } catch (e) { say(String(e)); } await load(); }); b.dataset.id = t.id; c.append(b); } }
+      const pick = id => async () => {   // the sound, then Light's bass octave (only while the octave is the old sound's own)
+        try { await inv('slot_timbre', { slot, timbre: id }); } catch (e) { say(String(e)); await load(); return; }
+        await load(); const next = pickSound(LST, H, now, id); if (next !== LST) await applyLight(next);
+        if (SHEET === 'sound') openSheet('sound');
+      };
+      for (const g of SOUND_GROUPS) {
+        const list = LIB.filter(t => soundGroup(t.id) === g.id); if (!list.length) continue;
+        const sec = el('div', 'grp'); sec.dataset.group = g.id; sec.append(el('p', 'lbl', g.en + (g.id === 'bass' ? ' · an octave lower' : '')));
+        for (const t of list) { const b = item(t.name, t.id === now, pick(t.id)); b.dataset.id = t.id; sec.append(b); }
+        c.append(sec);
+      }
       cols.append(c);
     }
     B.append(cols);
@@ -348,7 +357,7 @@ const selftest = async () => {
   // Light's menus through the engine, on the scene «Play like Light»: the record round trip (CONTROL: a changed state reads
   // back changed); both hands notes (mirrored levels; a left pinch sounds the left hand); the right hand a theremin (one
   // voice on any finger); rows an octave up (the index at the bottom = the tonic of register 1); a sound per hand (the other
-  // hand's kept); the key menu's own button spells and sets D♭; five edits, five undos
+  // hand's kept) and Light's sound groups with the bass octave; the key menu's own button spells and sets D♭; eleven edits, eleven undos
   const light = await (async () => {
     const r = [];
     await likeLight(); if (!LST) return ['the scene «Play like Light» did not open as Light'];
@@ -374,23 +383,36 @@ const selftest = async () => {
     const rp = REC.plays.find(p => p.hand === 'right' && p.finger === 'index'), lo = rp?.field?.lo;
     const k1 = await inv('hands_frame', frame(off, at(.6, .995, [true, false, false, false]), tt += 1)); await inv('hands_frame', frame(off, off, tt += 1));
     if (!(rp && rp.field.layout !== 'bands' && lo === n && k1.held.length === 1 && Math.round(k1.held[0].cell) === n)) r.push(`rows: lo ${lo}, held ${JSON.stringify(k1.held)} (the tonic of register 1 = step ${n})`);
-    // a sound per hand
-    const before = SCENE.slots.find(s => s.id === 'rh').timbre, other2 = LIB.find(x => x.id !== before)?.id;
-    await inv('slot_timbre', { slot: 'rh', timbre: other2 }); await load();
-    const rhNow = SCENE.slots.find(s => s.id === 'rh').timbre, lhNow = SCENE.slots.find(s => s.id === 'lh').timbre;
-    if (!(rhNow === other2 && lhNow === before)) r.push(`sound per hand: rh ${rhNow}, lh ${lhNow}`);
+    // the sound sheet: Light's groups in Light's order; a bass picked by its own button lowers the hand an octave (the other
+    // hand's sound kept), a lead brings it back; CONTROL: an octave the person chose (+2) stays when a bass is picked
+    const slotOf = id => SCENE.slots.find(s => s.id === id).timbre, lhWas = slotOf('lh');
+    const until = async (f, ms = 3000) => { for (let i = 0; i < ms / 50 && !f(); i++) await new Promise(res => setTimeout(res, 50)); return f(); };
+    const press = async (group, id) => { await openSheet('sound'); const b = $('sheetBody').querySelector(id ? `.item[data-id="${id}"]` : `.grp[data-group="${group}"] .item`); b?.click(); return b?.dataset.id; };
+    if (!await applyLight({ ...LST, R: { fn: 'note', oct: 0 } })) return [...r, 'sound: octave 0 refused'];
+    await openSheet('sound');
+    const order = [...$('sheetBody').querySelectorAll('.grp')].map(g => g.dataset.group).join(' ');
+    const want = SOUND_GROUPS.map(g => g.id).filter(g => LIB.some(t => soundGroup(t.id) === g)).join(' ');
+    if (order !== want || !$('sheetBody').querySelector('.grp[data-group="lead"] .item[data-id="lead.supersaw"]')) r.push(`sound groups «${order}» (want «${want}»)`);
+    const bass = await press('bass'); await until(() => slotOf('rh') === bass && LST?.R.oct === -1);
+    if (!(soundGroup(bass) === 'bass' && slotOf('rh') === bass && LST.R.oct === -1 && slotOf('lh') === lhWas)) r.push(`bass: rh ${slotOf('rh')}, octave ${LST?.R.oct}, lh ${slotOf('lh')}`);
+    await press('lead', 'lead.supersaw'); await until(() => slotOf('rh') === 'lead.supersaw' && LST?.R.oct === 0);
+    if (!(slotOf('rh') === 'lead.supersaw' && LST.R.oct === 0)) r.push(`back to a lead: rh ${slotOf('rh')}, octave ${LST?.R.oct}`);
+    if (!await applyLight({ ...LST, R: { fn: 'note', oct: 2 } })) return [...r, 'sound: octave 2 refused'];
+    await press('bass'); await until(() => slotOf('rh') === bass); await new Promise(res => setTimeout(res, 400));
+    if (!(slotOf('rh') === bass && LST.R.oct === 2 && soundOct(bass) === -1)) r.push(`CONTROL: the chosen octave 2 became ${LST?.R.oct}`);
+    closeSheet();
     // the key menu: D♭ in major (the menu's own button drives the change)
     await openSheet('key'); const btn = [...$('sheetBody').querySelectorAll('.keys .item')][1], label = btn?.textContent; btn?.click();
     for (let i = 0; i < 40 && FIELD?.mode?.key !== 1; i++) await new Promise(res => setTimeout(res, 50));
     if (!(label === 'D♭' && FIELD?.mode?.key === 1 && $('keyName').textContent === 'D♭')) r.push(`key menu: «${label}», key ${FIELD?.mode?.key}, shown «${$('keyName').textContent}»`);
     closeSheet();
-    for (let i = 0; i < 5; i++) await inv('undo').catch(e => r.push(`undo ${i}: ${e}`));
+    for (let i = 0; i < 11; i++) await inv('undo').catch(e => r.push(`undo ${i}: ${e}`));
     return r;
   })();
   bad.push(...light);
   const fonts = await document.fonts.load('16px Inter').then(f => f.length > 0).catch(() => false); if (!fonts) bad.push('font');
   await inv('win_report', { win: 'play', text: bad.length ? `play window MISMATCH (${bad.join('; ')})`
-    : `play window: Full's crop of a 4:3 camera in a 16:9 window (12 % of the frame outside the picture on every side: 0.76 × 0.57 shown, the visible part read back to 0..1), the picture = the very snapshot the hands were found on (a stale one dropped and closed, the old one closed after the next; CONTROL: the live source at drawing time draws another frame), Full's bands of C major named C D E F / G A B C and 31 equal over a register band, D♭ major spelled D♭ E♭ F G♭ / A♭ B♭ C D♭ (Pythagorean keeps Full's names), the held band lit in amber (a held other band leaves it unlit), Light's rings at a sounding finger melting in 0.5 s, the bars in the knuckles' order, the engine's held note on a pinch and none after; Light's menus on «Play like Light»: the record round trip, both hands playing with mirrored levels, a theremin (one voice on any finger), rows an octave up, a sound per hand, the key menu's D♭, five undos; Light's font: OK` });
+    : `play window: Full's crop of a 4:3 camera in a 16:9 window (12 % of the frame outside the picture on every side: 0.76 × 0.57 shown, the visible part read back to 0..1), the picture = the very snapshot the hands were found on (a stale one dropped and closed, the old one closed after the next; CONTROL: the live source at drawing time draws another frame), Full's bands of C major named C D E F / G A B C and 31 equal over a register band, D♭ major spelled D♭ E♭ F G♭ / A♭ B♭ C D♭ (Pythagorean keeps Full's names), the held band lit in amber (a held other band leaves it unlit), Light's rings at a sounding finger melting in 0.5 s, the bars in the knuckles' order, the engine's held note on a pinch and none after; Light's menus on «Play like Light»: the record round trip, both hands playing with mirrored levels, a theremin (one voice on any finger), rows an octave up, the sound sheet in Light's groups (a bass an octave lower, a lead back; CONTROL: a chosen octave stays), the key menu's D♭, eleven undos; Light's font: OK` });
 };
 
 fit();

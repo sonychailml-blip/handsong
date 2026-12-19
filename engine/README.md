@@ -125,7 +125,8 @@ names, degrees, each degree's cents and the period) and `hands_frame`'s `held`.
 Light's menus in the Play window (ENGINE-22; `ui/light.js`, pure): a Light STATE (mode, key, A4, field bands / rows, each hand's
 function effects / notes / hold / theremin and octave) becomes the scene's hands record in one `/hands` edit, and reads back from it.
 Sheets: Key (12 keys spelled by theory in the mode in play — `ui/spelling.js`, Light's spelling copied —, A4 432 / 440 / 442 and ±),
-Scale (Light's 19 modes by Full's groups — `ui/lightmodes.js` — and all of Full's modes under them), Sound (a timbre per playing hand:
+Scale (Light's 19 modes by Full's groups — `ui/lightmodes.js` — and all of Full's modes under them), Sound (a timbre per playing hand,
+in Light's groups and order — `light.js SOUND_GROUPS`; a bass moves the hand an octave down while the octave is the sound's own;
 `slot_timbre` on lh / rh), Hands (functions, octave arrows with the range named, the field). They drive a scene laid out like Light
 (slots lh / rh, sets left / right, a reverb bus per hand, chorus / tremolo / delay / eq on the master); any other scene gets the key
 and scale menus and an offer to open «Play like Light». The field's names are spelled by theory where the mode is 12-note.
@@ -137,6 +138,8 @@ that place's chain from IN to OUT as pedals (knobs: drag up or down, double-clic
 side-chain choice); under a knob the hand that moves it (from the hands record); below, the whole path of each timbre in words to
 the speakers. Every change is one journal step (undo / redo).
 
+Every factory timbre stands at one loudness: the same C4 (`portrait::middle_c`) measured — loudest 400 ms within 6 dB of the factory's
+median, true peak under 0 dBTP (test `every_factory_timbre_stands_at_one_loudness`).
 A **timbre card** is the picture of a timbre's own sound: `hs-session::portrait` plays one C4 note of the timbre alone, offline
 (1 s held, 1.6 s rendered at 48 kHz), and measures 40 frames × 24 log bands (60 Hz–12 kHz, FFT 2048, Hann, 60 dB range), the
 loudness per frame and the spectral centroid; the window draws it (`ui/cards.js`: glow = spectrum over time, line = loudness,

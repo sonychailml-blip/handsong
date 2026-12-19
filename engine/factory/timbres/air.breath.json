@@ -3,7 +3,7 @@
  "osc":[{"shape":"sine","level":0.25}],
  "noise":{"color":"pink","level":0.8,"route":"f1"},
  "filters":[{"kind":"bp","cutoff":800,"reso":0.85,"keytrack":1.0}],
- "amp":{"level":0.9},
+ "amp":{"level":1.271},
  "env":[{"a":250,"d":600,"s":0.8,"r":900}],
  "lfo":[{"shape":"smooth","rate":0.7}],
  "mods":[{"src":"lfo1","dst":"f1.cutoff","depth":0.4},{"src":"lfo1","dst":"amp.pan","depth":0.5}]}
