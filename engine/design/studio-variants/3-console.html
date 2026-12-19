@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handsong Studio - console</title>
+<style>
+@font-face{font-family:Inter;font-weight:100 900;src:url(../../../apps/light/fonts/inter/inter-latin.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:300;src:url(../../../apps/light/fonts/literata/literata-300-latin.woff2) format("woff2")}
+
+<style>
+body{margin:0;background:#f4efe6}
+a{color:#8a4a06}a:hover{color:#5f3304}
+button{font:inherit}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:14px}
+.t th,.t td{border-bottom:1px solid #e2d9ca;padding:10px 12px;text-align:left;vertical-align:middle}
+.t thead th{background:#ece4d6;font-size:12px;letter-spacing:.06em;color:#5a5046}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+
+</style>
+</head>
+<body>
+
+
+<div style="min-height: 900px; width: 100%; box-sizing: border-box; background: #f4efe6; color: #1f1b16; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 24px; background: #fbf8f2; border-bottom: 1px solid #e2d9ca">
+<div style="font-family: Literata, Georgia, serif; font-weight: 300; font-size: 24px; letter-spacing: .04em">Handsong Studio</div>
+<div style="color: #5a5046">Night forest sketch · 96 bpm · 4/4</div>
+<div style="flex-grow: 1"></div>
+<button aria-label="Play" style="width: 44px; height: 44px; border-radius: 999px; border: 0; background: #1f1b16; color: #fbf8f2; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"></path></svg></button>
+<div style="font-variant-numeric: tabular-nums; font-weight: 600">12 . 3 . 1</div>
+<button style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #cfc3b0; background: transparent; color: #1f1b16">Undo</button>
+<button style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #8a4a06; color: #fff">Export</button>
+</header>
+
+<section aria-label="Mixer" style="padding: 18px 24px 8px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: baseline; gap: 12px"><h1 style="margin: 0; font-family: Literata, Georgia, serif; font-weight: 300; font-size: 28px">Sound</h1><span style="color: #5a5046">each strip has its own chain of blocks; groups and buses are strips too</span></div>
+<div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px">
+
+<div style="flex: 0 0 132px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #fbf8f2; box-shadow: 0 0 0 1px #e2d9ca; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #175e55">TIMBRE</div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Firefly</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Saturate</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Delay</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: transparent; border: 1px dashed #cfc3b0; color: #6b6055; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: transparent"></span>+ block</div>
+
+<div style="font-size: 12px; color: #5a5046">to Everything</div>
+<div style="display: flex; justify-content: center; gap: 10px; height: 110px; padding-top: 4px">
+<div style="position: relative; width: 6px; border-radius: 999px; background: #e2d9ca"><div style="position: absolute; left: -9px; width: 24px; height: 12px; border-radius: 4px; background: #1f1b16; bottom: 70px"></div></div>
+<div style="width: 6px; border-radius: 999px; background: #e2d9ca; display: flex; align-items: flex-end"><div style="width: 6px; border-radius: 999px; height: 55%; background: #1f7a6e"></div></div>
+</div>
+</div>
+
+<div style="flex: 0 0 132px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #fbf8f2; box-shadow: 0 0 0 1px #e2d9ca; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #175e55">TIMBRE</div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Tine keys</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: transparent; border: 1px dashed #cfc3b0; color: #6b6055; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: transparent"></span>+ block</div>
+
+<div style="font-size: 12px; color: #5a5046">to Everything</div>
+<div style="display: flex; justify-content: center; gap: 10px; height: 110px; padding-top: 4px">
+<div style="position: relative; width: 6px; border-radius: 999px; background: #e2d9ca"><div style="position: absolute; left: -9px; width: 24px; height: 12px; border-radius: 4px; background: #1f1b16; bottom: 64px"></div></div>
+<div style="width: 6px; border-radius: 999px; background: #e2d9ca; display: flex; align-items: flex-end"><div style="width: 6px; border-radius: 999px; height: 30%; background: #1f7a6e"></div></div>
+</div>
+</div>
+
+<div style="flex: 0 0 132px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #fbf8f2; box-shadow: 0 0 0 1px #e2d9ca; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #175e55">TIMBRE</div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Glass bell</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: transparent; border: 1px dashed #cfc3b0; color: #6b6055; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: transparent"></span>+ block</div>
+
+<div style="font-size: 12px; color: #5a5046">to Pads</div>
+<div style="display: flex; justify-content: center; gap: 10px; height: 110px; padding-top: 4px">
+<div style="position: relative; width: 6px; border-radius: 999px; background: #e2d9ca"><div style="position: absolute; left: -9px; width: 24px; height: 12px; border-radius: 4px; background: #1f1b16; bottom: 60px"></div></div>
+<div style="width: 6px; border-radius: 999px; background: #e2d9ca; display: flex; align-items: flex-end"><div style="width: 6px; border-radius: 999px; height: 42%; background: #1f7a6e"></div></div>
+</div>
+</div>
+
+<div style="flex: 0 0 132px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #fbf8f2; box-shadow: 0 0 0 1px #e2d9ca; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #175e55">TIMBRE</div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Sub bass</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Compressor</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: transparent; border: 1px dashed #cfc3b0; color: #6b6055; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: transparent"></span>+ block</div>
+
+<div style="font-size: 12px; color: #5a5046">to Everything</div>
+<div style="display: flex; justify-content: center; gap: 10px; height: 110px; padding-top: 4px">
+<div style="position: relative; width: 6px; border-radius: 999px; background: #e2d9ca"><div style="position: absolute; left: -9px; width: 24px; height: 12px; border-radius: 4px; background: #1f1b16; bottom: 74px"></div></div>
+<div style="width: 6px; border-radius: 999px; background: #e2d9ca; display: flex; align-items: flex-end"><div style="width: 6px; border-radius: 999px; height: 66%; background: #1f7a6e"></div></div>
+</div>
+</div>
+
+<div style="flex: 0 0 132px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #fbf8f2; box-shadow: 0 0 0 1px #e2d9ca; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #175e55">TIMBRE</div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pad vowel</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Filter</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: transparent; border: 1px dashed #cfc3b0; color: #6b6055; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: transparent"></span>+ block</div>
+
+<div style="font-size: 12px; color: #5a5046">to Pads</div>
+<div style="display: flex; justify-content: center; gap: 10px; height: 110px; padding-top: 4px">
+<div style="position: relative; width: 6px; border-radius: 999px; background: #e2d9ca"><div style="position: absolute; left: -9px; width: 24px; height: 12px; border-radius: 4px; background: #1f1b16; bottom: 58px"></div></div>
+<div style="width: 6px; border-radius: 999px; background: #e2d9ca; display: flex; align-items: flex-end"><div style="width: 6px; border-radius: 999px; height: 48%; background: #1f7a6e"></div></div>
+</div>
+</div>
+
+<div style="flex: 0 0 132px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 2px #b5650d; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #7a4206">GROUP</div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pads</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Phaser</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Delay 1/8</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Split</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: transparent; border: 1px dashed #cfc3b0; color: #6b6055; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: transparent"></span>+ block</div>
+
+<div style="font-size: 12px; color: #5a5046">send 30 % to Verb</div>
+<div style="display: flex; justify-content: center; gap: 10px; height: 110px; padding-top: 4px">
+<div style="position: relative; width: 6px; border-radius: 999px; background: #e2d9ca"><div style="position: absolute; left: -9px; width: 24px; height: 12px; border-radius: 4px; background: #1f1b16; bottom: 66px"></div></div>
+<div style="width: 6px; border-radius: 999px; background: #e2d9ca; display: flex; align-items: flex-end"><div style="width: 6px; border-radius: 999px; height: 60%; background: #1f7a6e"></div></div>
+</div>
+</div>
+
+<div style="flex: 0 0 132px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #fbf8f2; box-shadow: 0 0 0 1px #e2d9ca; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #45358f">BUS</div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Verb</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Plate reverb</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: transparent; border: 1px dashed #cfc3b0; color: #6b6055; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: transparent"></span>+ block</div>
+
+<div style="font-size: 12px; color: #5a5046">to Everything</div>
+<div style="display: flex; justify-content: center; gap: 10px; height: 110px; padding-top: 4px">
+<div style="position: relative; width: 6px; border-radius: 999px; background: #e2d9ca"><div style="position: absolute; left: -9px; width: 24px; height: 12px; border-radius: 4px; background: #1f1b16; bottom: 52px"></div></div>
+<div style="width: 6px; border-radius: 999px; background: #e2d9ca; display: flex; align-items: flex-end"><div style="width: 6px; border-radius: 999px; height: 35%; background: #1f7a6e"></div></div>
+</div>
+</div>
+
+<div style="flex: 0 0 132px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #fbf8f2; box-shadow: 0 0 0 1px #e2d9ca; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #45358f">BUS</div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Echo</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Delay 3/16</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: transparent; border: 1px dashed #cfc3b0; color: #6b6055; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: transparent"></span>+ block</div>
+
+<div style="font-size: 12px; color: #5a5046">to Everything</div>
+<div style="display: flex; justify-content: center; gap: 10px; height: 110px; padding-top: 4px">
+<div style="position: relative; width: 6px; border-radius: 999px; background: #e2d9ca"><div style="position: absolute; left: -9px; width: 24px; height: 12px; border-radius: 4px; background: #1f1b16; bottom: 48px"></div></div>
+<div style="width: 6px; border-radius: 999px; background: #e2d9ca; display: flex; align-items: flex-end"><div style="width: 6px; border-radius: 999px; height: 22%; background: #1f7a6e"></div></div>
+</div>
+</div>
+
+<div style="flex: 0 0 132px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #fbf8f2; box-shadow: 0 0 0 1px #e2d9ca; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #1f1b16">ALL</div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Everything</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Compressor</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #f5e3c8; border: 0; color: #7a4206; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #b5650d"></span>Limiter</div>
+
+<div style="height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: transparent; border: 1px dashed #cfc3b0; color: #6b6055; font-size: 12px; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: transparent"></span>+ block</div>
+
+<div style="font-size: 12px; color: #5a5046">to speakers</div>
+<div style="display: flex; justify-content: center; gap: 10px; height: 110px; padding-top: 4px">
+<div style="position: relative; width: 6px; border-radius: 999px; background: #e2d9ca"><div style="position: absolute; left: -9px; width: 24px; height: 12px; border-radius: 4px; background: #1f1b16; bottom: 80px"></div></div>
+<div style="width: 6px; border-radius: 999px; background: #e2d9ca; display: flex; align-items: flex-end"><div style="width: 6px; border-radius: 999px; height: 72%; background: #1f7a6e"></div></div>
+</div>
+</div>
+
+</div>
+</section>
+
+<section aria-label="Hands" style="padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-family: Literata, Georgia, serif; font-weight: 300; font-size: 28px">Hands</h2><span style="color: #5a5046">every row: one finger and one way of moving it, sent to one thing</span><div style="flex-grow: 1"></div><button style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #b5650d; background: transparent; color: #8a4a06">+ Assign (or move a finger)</button></div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 900px; background: #fbf8f2; font-size: 14px">
+<thead><tr>
+<th scope="col" style="width: 9%">HAND</th><th scope="col" style="width: 10%">FINGER</th><th scope="col" style="width: 9%">MOVE</th><th scope="col" style="width: 30%">GOES TO</th><th scope="col" style="width: 14%">RANGE</th><th scope="col" style="width: 10%">CURVE</th><th scope="col" style="width: 18%">NOW</th>
+</tr></thead>
+<tbody>
+<tr><td>Right</td><th scope="row" style="font-weight: 600">Index</th><td>X</td><td><span style="padding: 3px 9px; border-radius: 8px; background: #f5e3c8; color: #7a4206">Pads · Delay · mix</span></td><td>10 to 80 %</td><td>soft</td><td><div style="height: 6px; border-radius: 999px; background: #e2d9ca"><div style="height: 6px; width: 62%; border-radius: 999px; background: #b5650d"></div></div></td></tr>
+<tr><td>Right</td><th scope="row" style="font-weight: 600">Index</th><td>Y</td><td><span style="padding: 3px 9px; border-radius: 8px; background: #f5e3c8; color: #7a4206">Pad vowel · Filter · cutoff</span></td><td>300 Hz to 6 kHz</td><td>by pitch</td><td><div style="height: 6px; border-radius: 999px; background: #e2d9ca"><div style="height: 6px; width: 40%; border-radius: 999px; background: #b5650d"></div></div></td></tr>
+<tr><td>Right</td><th scope="row" style="font-weight: 600">Index</th><td>pinch</td><td><span style="padding: 3px 9px; border-radius: 8px; background: #d6ece7; color: #175e55">plays Firefly + Glass bell</span></td><td>velocity 40 to 100 %</td><td>straight</td><td><div style="height: 6px; border-radius: 999px; background: #e2d9ca"><div style="height: 6px; width: 0%; border-radius: 999px; background: #1f7a6e"></div></div></td></tr>
+<tr><td>Right</td><th scope="row" style="font-weight: 600">Middle</th><td>depth</td><td><span style="padding: 3px 9px; border-radius: 8px; background: #e4def7; color: #45358f">Bus Verb · size</span></td><td>0 to 100 %</td><td>straight</td><td><div style="height: 6px; border-radius: 999px; background: #e2d9ca"><div style="height: 6px; width: 55%; border-radius: 999px; background: #5b49b0"></div></div></td></tr>
+<tr><td>Right</td><th scope="row" style="font-weight: 600">Middle</th><td>pinch</td><td><span style="padding: 3px 9px; border-radius: 8px; background: #d6ece7; color: #175e55">plays Sub bass</span></td><td>velocity 60 to 100 %</td><td>straight</td><td><div style="height: 6px; border-radius: 999px; background: #e2d9ca"><div style="height: 6px; width: 0%; border-radius: 999px; background: #1f7a6e"></div></div></td></tr>
+<tr><td>Left</td><th scope="row" style="font-weight: 600">Little</th><td>X</td><td><span style="padding: 3px 9px; border-radius: 8px; background: #f5e3c8; color: #7a4206">Pads · Phaser · rate</span></td><td>0.1 to 4 Hz</td><td>soft</td><td><div style="height: 6px; border-radius: 999px; background: #e2d9ca"><div style="height: 6px; width: 30%; border-radius: 999px; background: #b5650d"></div></div></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+
+</body>
+</html>

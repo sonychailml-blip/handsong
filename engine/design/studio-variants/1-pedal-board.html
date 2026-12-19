@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handsong Studio - pedal board</title>
+<style>
+@font-face{font-family:Inter;font-weight:100 900;src:url(../../../apps/light/fonts/inter/inter-latin.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:300;src:url(../../../apps/light/fonts/literata/literata-300-latin.woff2) format("woff2")}
+
+<style>
+body{margin:0;background:#0f0d0b}
+a{color:#ffb44a}a:hover{color:#ffc46a}
+button{font:inherit;cursor:pointer}
+</style>
+
+</style>
+</head>
+<body>
+
+
+<div style="min-height: 900px; width: 100%; box-sizing: border-box; background: #0f0d0b; color: #f6f1e8; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid rgba(246,241,232,.12)">
+<div style="font-family: Literata, Georgia, serif; font-weight: 300; font-size: 24px; letter-spacing: .04em">Handsong Studio</div>
+<div style="color: rgba(246,241,232,.66)">Night forest sketch</div>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; gap: 8px; align-items: center; background: #1d1a17; border-radius: 999px; padding: 6px 8px">
+<button aria-label="Play" style="width: 44px; height: 44px; border-radius: 999px; border: 0; background: #ffb44a; color: #1b1408; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"></path></svg></button>
+<button aria-label="Record" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(246,241,232,.2); background: transparent; color: #ff7a6a; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"></circle></svg></button>
+<div style="font-variant-numeric: tabular-nums; padding: 0 10px; font-weight: 600">12 . 3</div>
+<div style="color: rgba(246,241,232,.66); padding-right: 10px">96 bpm · 4/4 · click</div>
+</div>
+<button style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(246,241,232,.2); background: transparent; color: #f6f1e8">Export</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; flex-grow: 1; min-height: 0">
+
+<nav aria-label="Where the chain lives" style="flex: 1 1 240px; max-width: 280px; box-sizing: border-box; padding: 20px 16px; border-right: 1px solid rgba(246,241,232,.12); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: .08em; color: rgba(246,241,232,.66); padding: 0 10px 6px">SOUND</div>
+
+<button style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 12px; border-radius: 12px; border: 0; text-align: left; background: transparent; color: #f6f1e8; box-shadow: none">
+<span style="width: 10px; height: 10px; border-radius: 999px; background: #f6f1e8; flex-shrink: 0"></span>
+<span style="flex-grow: 1">Everything</span>
+<span style="font-size: 12px; color: rgba(246,241,232,.66)">2 blocks</span>
+</button>
+
+<button style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 26px; border-radius: 12px; border: 0; text-align: left; background: rgba(255,180,74,.16); color: #f6f1e8; box-shadow: inset 0 0 0 1px rgba(255,180,74,.7)">
+<span style="width: 10px; height: 10px; border-radius: 999px; background: #ffb44a; flex-shrink: 0"></span>
+<span style="flex-grow: 1">Pads</span>
+<span style="font-size: 12px; color: rgba(246,241,232,.66)">3 blocks</span>
+</button>
+
+<button style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 42px; border-radius: 12px; border: 0; text-align: left; background: transparent; color: #f6f1e8; box-shadow: none">
+<span style="width: 10px; height: 10px; border-radius: 999px; background: #6fd3c1; flex-shrink: 0"></span>
+<span style="flex-grow: 1">Pad vowel</span>
+<span style="font-size: 12px; color: rgba(246,241,232,.66)">1 block</span>
+</button>
+
+<button style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 42px; border-radius: 12px; border: 0; text-align: left; background: transparent; color: #f6f1e8; box-shadow: none">
+<span style="width: 10px; height: 10px; border-radius: 999px; background: #6fd3c1; flex-shrink: 0"></span>
+<span style="flex-grow: 1">Glass bell</span>
+<span style="font-size: 12px; color: rgba(246,241,232,.66)">-</span>
+</button>
+
+<button style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 26px; border-radius: 12px; border: 0; text-align: left; background: transparent; color: #f6f1e8; box-shadow: none">
+<span style="width: 10px; height: 10px; border-radius: 999px; background: #6fd3c1; flex-shrink: 0"></span>
+<span style="flex-grow: 1">Firefly</span>
+<span style="font-size: 12px; color: rgba(246,241,232,.66)">2 blocks</span>
+</button>
+
+<button style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 26px; border-radius: 12px; border: 0; text-align: left; background: transparent; color: #f6f1e8; box-shadow: none">
+<span style="width: 10px; height: 10px; border-radius: 999px; background: #6fd3c1; flex-shrink: 0"></span>
+<span style="flex-grow: 1">Tine keys</span>
+<span style="font-size: 12px; color: rgba(246,241,232,.66)">-</span>
+</button>
+
+<button style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 26px; border-radius: 12px; border: 0; text-align: left; background: transparent; color: #f6f1e8; box-shadow: none">
+<span style="width: 10px; height: 10px; border-radius: 999px; background: #6fd3c1; flex-shrink: 0"></span>
+<span style="flex-grow: 1">Sub bass</span>
+<span style="font-size: 12px; color: rgba(246,241,232,.66)">1 block</span>
+</button>
+
+<button style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 12px; border-radius: 12px; border: 0; text-align: left; background: transparent; color: #f6f1e8; box-shadow: none">
+<span style="width: 10px; height: 10px; border-radius: 999px; background: #b9a3ff; flex-shrink: 0"></span>
+<span style="flex-grow: 1">Bus: Verb</span>
+<span style="font-size: 12px; color: rgba(246,241,232,.66)">1 block</span>
+</button>
+
+<button style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 12px; border-radius: 12px; border: 0; text-align: left; background: transparent; color: #f6f1e8; box-shadow: none">
+<span style="width: 10px; height: 10px; border-radius: 999px; background: #b9a3ff; flex-shrink: 0"></span>
+<span style="flex-grow: 1">Bus: Echo</span>
+<span style="font-size: 12px; color: rgba(246,241,232,.66)">1 block</span>
+</button>
+
+<div style="margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px dashed rgba(246,241,232,.22); color: rgba(246,241,232,.7); font-size: 13px; line-height: 1.45">A chain can live on everything, on a group, on one timbre or on a bus. Pick where on the left; the blocks on the right are that place's chain.</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 22px 28px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px">
+<div style="color: rgba(246,241,232,.66)">Everything  ›</div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-weight: 300; font-size: 34px; letter-spacing: .03em">Pads</h1>
+<div style="color: rgba(246,241,232,.7)">group of Pad vowel and Glass bell · 3 blocks</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0; padding: 26px 20px; border-radius: 22px; background: #17140f; box-shadow: inset 0 0 0 1px rgba(246,241,232,.08)">
+<div style="width: 54px; text-align: center; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: rgba(246,241,232,.66)">IN</div>
+
+<div style="width: 22px; height: 2px; background: #ffb44a"></div>
+<div style="width: 156px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #1d1a17; box-shadow: inset 0 0 0 1px rgba(246,241,232,.1); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 8px; height: 8px; border-radius: 999px; background: #ffb44a"></span>
+<span style="font-weight: 600; flex-grow: 1">Phaser</span>
+</div>
+<div style="display: flex; justify-content: space-between">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(246,241,232,.14)" stroke-width="4"></circle><circle cx="22" cy="22" r="18" fill="none" stroke="#ffb44a" stroke-width="4" stroke-linecap="round" stroke-dasharray="40 113" transform="rotate(-90 22 22)"></circle></svg>
+<div style="font-size: 12px; color: rgba(246,241,232,.72)">rate</div>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(246,241,232,.14)" stroke-width="4"></circle><circle cx="22" cy="22" r="18" fill="none" stroke="#ffb44a" stroke-width="4" stroke-linecap="round" stroke-dasharray="68 113" transform="rotate(-90 22 22)"></circle></svg>
+<div style="font-size: 12px; color: rgba(246,241,232,.72)">depth</div>
+</div>
+
+</div>
+
+</div>
+
+<div style="width: 22px; height: 2px; background: #ffb44a"></div>
+<div style="width: 156px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #241e15; box-shadow: inset 0 0 0 1px rgba(255,180,74,.7); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 8px; height: 8px; border-radius: 999px; background: #ffb44a"></span>
+<span style="font-weight: 600; flex-grow: 1">Delay 1/8</span>
+</div>
+<div style="display: flex; justify-content: space-between">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(246,241,232,.14)" stroke-width="4"></circle><circle cx="22" cy="22" r="18" fill="none" stroke="#ffb44a" stroke-width="4" stroke-linecap="round" stroke-dasharray="51 113" transform="rotate(-90 22 22)"></circle></svg>
+<div style="font-size: 12px; color: rgba(246,241,232,.72)">mix</div>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(246,241,232,.14)" stroke-width="4"></circle><circle cx="22" cy="22" r="18" fill="none" stroke="#ffb44a" stroke-width="4" stroke-linecap="round" stroke-dasharray="34 113" transform="rotate(-90 22 22)"></circle></svg>
+<div style="font-size: 12px; color: rgba(246,241,232,.72)">feedback</div>
+</div>
+
+</div>
+
+<div style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #1b1408; background: #ffb44a; border-radius: 999px; padding: 3px 10px">Right index · X</div>
+
+</div>
+
+<div style="width: 22px; height: 2px; background: #ffb44a"></div>
+<div style="width: 156px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #1d1a17; box-shadow: inset 0 0 0 1px rgba(246,241,232,.1); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 8px; height: 8px; border-radius: 999px; background: #ffb44a"></span>
+<span style="font-weight: 600; flex-grow: 1">Split</span>
+</div>
+<div style="display: flex; justify-content: space-between">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(246,241,232,.14)" stroke-width="4"></circle><circle cx="22" cy="22" r="18" fill="none" stroke="#6fd3c1" stroke-width="4" stroke-linecap="round" stroke-dasharray="79 113" transform="rotate(-90 22 22)"></circle></svg>
+<div style="font-size: 12px; color: rgba(246,241,232,.72)">clean</div>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(246,241,232,.14)" stroke-width="4"></circle><circle cx="22" cy="22" r="18" fill="none" stroke="#b9a3ff" stroke-width="4" stroke-linecap="round" stroke-dasharray="45 113" transform="rotate(-90 22 22)"></circle></svg>
+<div style="font-size: 12px; color: rgba(246,241,232,.72)">saturate</div>
+</div>
+
+</div>
+
+</div>
+
+<div style="width: 22px; height: 2px; background: #ffb44a"></div>
+<button aria-label="Add a block" style="width: 56px; height: 56px; border-radius: 16px; border: 1px dashed rgba(255,180,74,.6); background: transparent; color: #ffb44a; font-size: 26px">+</button>
+<div style="width: 22px; height: 2px; background: rgba(246,241,232,.2)"></div>
+<div style="width: 54px; text-align: center; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: rgba(246,241,232,.66)">OUT</div>
+</div>
+
+<section aria-label="Where the sound goes" style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: .08em; color: rgba(246,241,232,.66)">THE WHOLE PATH</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div style="width: 150px; color: rgba(246,241,232,.78)">Pad vowel</div>
+
+<div style="padding: 6px 12px; border-radius: 10px; background: rgba(255,180,74,.16); color: #ffd08a; font-size: 13px">Pad vowel: Filter</div>
+
+<div style="padding: 6px 12px; border-radius: 10px; background: rgba(111,211,193,.14); color: #9fe6d8; font-size: 13px">→ Pads</div>
+
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div style="width: 150px; color: rgba(246,241,232,.78)">Pads</div>
+
+<div style="padding: 6px 12px; border-radius: 10px; background: rgba(255,180,74,.16); color: #ffd08a; font-size: 13px">Phaser</div>
+
+<div style="padding: 6px 12px; border-radius: 10px; background: rgba(255,180,74,.16); color: #ffd08a; font-size: 13px">Delay</div>
+
+<div style="padding: 6px 12px; border-radius: 10px; background: rgba(255,180,74,.16); color: #ffd08a; font-size: 13px">Split</div>
+
+<div style="padding: 6px 12px; border-radius: 10px; background: rgba(185,163,255,.16); color: #d4c7ff; font-size: 13px">send 30 % → Verb</div>
+
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div style="width: 150px; color: rgba(246,241,232,.78)">Everything</div>
+
+<div style="padding: 6px 12px; border-radius: 10px; background: rgba(255,180,74,.16); color: #ffd08a; font-size: 13px">Compressor</div>
+
+<div style="padding: 6px 12px; border-radius: 10px; background: rgba(255,180,74,.16); color: #ffd08a; font-size: 13px">Limiter</div>
+
+<div style="padding: 6px 12px; border-radius: 10px; background: rgba(246,241,232,.08); color: #f6f1e8; font-size: 13px">→ speakers</div>
+
+</div>
+
+</section>
+
+<section aria-label="Song" style="margin-top: auto; padding: 14px 16px; border-radius: 18px; background: #17140f; display: flex; flex-direction: column; gap: 8px">
+
+<div style="display: flex; align-items: center; gap: 12px; height: 26px">
+<div style="width: 110px; font-size: 13px; color: rgba(246,241,232,.78)">Firefly</div>
+<div style="position: relative; flex-grow: 1; height: 18px; border-radius: 6px; background: rgba(246,241,232,.05)">
+
+<div style="position: absolute; top: 3px; height: 12px; left: 2%; width: 9%; border-radius: 4px; background: #6fd3c1"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 14%; width: 6%; border-radius: 4px; background: #6fd3c1"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 24%; width: 12%; border-radius: 4px; background: #6fd3c1"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 40%; width: 8%; border-radius: 4px; background: #6fd3c1"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 55%; width: 10%; border-radius: 4px; background: #6fd3c1"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 70%; width: 7%; border-radius: 4px; background: #6fd3c1"></div>
+
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 26px">
+<div style="width: 110px; font-size: 13px; color: rgba(246,241,232,.78)">Pads</div>
+<div style="position: relative; flex-grow: 1; height: 18px; border-radius: 6px; background: rgba(246,241,232,.05)">
+
+<div style="position: absolute; top: 3px; height: 12px; left: 0%; width: 30%; border-radius: 4px; background: #ffb44a"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 32%; width: 30%; border-radius: 4px; background: #ffb44a"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 64%; width: 30%; border-radius: 4px; background: #ffb44a"></div>
+
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 26px">
+<div style="width: 110px; font-size: 13px; color: rgba(246,241,232,.78)">Sub bass</div>
+<div style="position: relative; flex-grow: 1; height: 18px; border-radius: 6px; background: rgba(246,241,232,.05)">
+
+<div style="position: absolute; top: 3px; height: 12px; left: 0%; width: 6%; border-radius: 4px; background: #b9a3ff"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 8%; width: 6%; border-radius: 4px; background: #b9a3ff"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 16%; width: 6%; border-radius: 4px; background: #b9a3ff"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 32%; width: 6%; border-radius: 4px; background: #b9a3ff"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 40%; width: 6%; border-radius: 4px; background: #b9a3ff"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 48%; width: 6%; border-radius: 4px; background: #b9a3ff"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 64%; width: 6%; border-radius: 4px; background: #b9a3ff"></div>
+
+<div style="position: absolute; top: 3px; height: 12px; left: 72%; width: 6%; border-radius: 4px; background: #b9a3ff"></div>
+
+</div>
+</div>
+
+</section>
+</main>
+
+<aside aria-label="Hands" style="flex: 1 1 300px; max-width: 340px; box-sizing: border-box; padding: 20px; border-left: 1px solid rgba(246,241,232,.12); display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: .08em; color: rgba(246,241,232,.66)">HANDS</div>
+<div style="display: flex; gap: 8px"><button style="flex: 1; min-height: 44px; border-radius: 999px; border: 0; background: #ffb44a; color: #1b1408; font-weight: 600">Right</button><button style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid rgba(246,241,232,.2); background: transparent; color: #f6f1e8">Left</button></div>
+
+<div style="padding: 10px 12px; border-radius: 14px; background: #1d1a17; display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 600">Index</div>
+
+<div style="display: flex; gap: 8px; font-size: 13px; align-items: center">
+<span style="width: 38px; color: rgba(246,241,232,.66)">X</span>
+<span style="padding: 2px 8px; border-radius: 8px; background: rgba(255,180,74,.16); color: #ffd08a">Pads · Delay · mix</span>
+</div>
+
+<div style="display: flex; gap: 8px; font-size: 13px; align-items: center">
+<span style="width: 38px; color: rgba(246,241,232,.66)">Y</span>
+<span style="padding: 2px 8px; border-radius: 8px; background: rgba(255,180,74,.16); color: #ffd08a">Pad vowel · cutoff</span>
+</div>
+
+<div style="display: flex; gap: 8px; font-size: 13px; align-items: center">
+<span style="width: 38px; color: rgba(246,241,232,.66)">pinch</span>
+<span style="padding: 2px 8px; border-radius: 8px; background: rgba(111,211,193,.14); color: #9fe6d8">plays Firefly + Glass bell</span>
+</div>
+
+</div>
+
+<div style="padding: 10px 12px; border-radius: 14px; background: #1d1a17; display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 600">Middle</div>
+
+<div style="display: flex; gap: 8px; font-size: 13px; align-items: center">
+<span style="width: 38px; color: rgba(246,241,232,.66)">depth</span>
+<span style="padding: 2px 8px; border-radius: 8px; background: rgba(185,163,255,.16); color: #d4c7ff">Verb · size</span>
+</div>
+
+<div style="display: flex; gap: 8px; font-size: 13px; align-items: center">
+<span style="width: 38px; color: rgba(246,241,232,.66)">pinch</span>
+<span style="padding: 2px 8px; border-radius: 8px; background: rgba(111,211,193,.14); color: #9fe6d8">plays Sub bass</span>
+</div>
+
+</div>
+
+<div style="padding: 10px 12px; border-radius: 14px; background: #1d1a17; display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 600">Ring</div>
+
+<div style="display: flex; gap: 8px; font-size: 13px; align-items: center">
+<span style="width: 38px; color: rgba(246,241,232,.66)">pinch</span>
+<span style="padding: 2px 8px; border-radius: 8px; background: rgba(111,211,193,.14); color: #9fe6d8">plays Pads</span>
+</div>
+
+</div>
+
+<div style="padding: 10px 12px; border-radius: 14px; background: #1d1a17; display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 600">Little</div>
+
+<div style="display: flex; gap: 8px; font-size: 13px; align-items: center">
+<span style="width: 38px; color: rgba(246,241,232,.66)">X</span>
+<span style="padding: 2px 8px; border-radius: 8px; background: rgba(255,180,74,.16); color: #ffd08a">Phaser · rate</span>
+</div>
+
+</div>
+
+<div style="font-size: 13px; line-height: 1.45; color: rgba(246,241,232,.7)">To assign: touch any knob or timbre, then pinch the finger you want, or drop it on a finger here.</div>
+</aside>
+</div>
+</div>
+
+</body>
+</html>
