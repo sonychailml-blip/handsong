@@ -88,7 +88,7 @@ keeps what a hand holds through dropped frames. `hs-session::hands::Resolver` co
 refused in words; two controls on one target are named) and turns each frame into engine events plus `Played` notes for the
 recorder. A scene without its own uses `hands::basic` (right hand plays, middle finger chords; left hand grabs the first two macros).
 
-The Studio's **Hands window** (ENGINE-18, design variant 2 «hand at the centre»; `ui/hands.html`, opened by `open_hands`) edits this
+The Studio's **Hands window** (ENGINE-18, design variant 2 «hand at the centre»; `ui/hands.html`, opened by `open_window`) edits this
 record: per finger of the chosen hand four slots — X, Y, depth and the pinch — and the whole hand's X, Y, depth (finger none).
 A pinch slot is the play of that hand and finger (the sounds it plays), an axis slot the control of that hand, finger and axis
 (its targets with their ranges). The things to assign come from `hand_targets` (layer sets; scene macros, timbre macros, levels,
@@ -97,6 +97,19 @@ click; the chosen slot's settings on the right (control: range per target, follo
 stays / goes back, invert; play: axis, scale and key, cells, single notes / Full's chord / steps, slide, loudness). Each change is
 one `/hands` edit (undo); the engine's check refuses a wrong record in words. Light's fonts are served by the program from
 `apps/light/fonts` (`hsv://…/fonts/`, no copy).
+
+The Studio's **Sound window** (ENGINE-19, design variant 1 «pedal board»; `ui/sound.html`, opened by `open_window`) edits the
+chains: on the left every place a chain lives — everything (the master), each bus, each timbre with its card —; in the middle
+that place's chain from IN to OUT as pedals (knobs: drag up or down, double-click to type, arrow keys; heard while moving through
+`preview`, written once when let go through `edit`; note values as a menu; a split's branches inside it; add, move, remove, the
+side-chain choice); under a knob the hand that moves it (from the hands record); below, the whole path of each timbre in words to
+the speakers. Every change is one journal step (undo / redo).
+
+A **timbre card** is the picture of a timbre's own sound: `hs-session::portrait` plays one C4 note of the timbre alone, offline
+(1 s held, 1.6 s rendered at 48 kHz), and measures 40 frames × 24 log bands (60 Hz–12 kHz, FFT 2048, Hann, 60 dB range), the
+loudness per frame and the spectral centroid; the window draws it (`ui/cards.js`: glow = spectrum over time, line = loudness,
+colour = brightness) and keeps it as a PNG in the Studio home, `cards/<id>-<hash of the timbre>.png` (an edited timbre gets a new
+card). Commands `timbre_portrait`, `timbre_card`, `timbre_card_save` (a PNG signature, under 4 MB, written atomically).
 
 ## Tunings and modes (Handsong Full's, `hs-model::tuning`)
 Full's 18 tunings and 77 modes are read from `core/data` (compiled in, never changed: `tuning_files.rs` follows `core/data/index.json`,

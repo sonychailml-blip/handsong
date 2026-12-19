@@ -500,19 +500,50 @@ impl Live {
     } }
     HandTargets { sets: s.sets.iter().map(|x| (x.id.clone(), en(&x.name, &x.id))).collect(), targets: t }
 }
-/// The Hands window (design variant 2): opened once, brought forward after (made in an async command, as window
-/// creation must be on Windows).
-#[tauri::command] async fn open_hands(app: tauri::AppHandle) -> Result<(), String> {
+/// The Hands window (design variant 2) or the Sound window (variant 1): opened once, brought forward after (made in an
+/// async command, as window creation must be on Windows).
+#[tauri::command] async fn open_window(app: tauri::AppHandle, name: String) -> Result<(), String> {
     use tauri::Manager;
-    if let Some(w) = app.get_webview_window("hands") { let _ = w.set_focus(); return Ok(()); }
-    tauri::WebviewWindowBuilder::new(&app, "hands", tauri::WebviewUrl::App("hands.html".into()))
-        .title("Handsong Studio · Hands").inner_size(1320.0, 860.0).build().map_err(|e| e.to_string())?;
+    let (page, title) = match name.as_str() { "hands" => ("hands.html", "Handsong Studio · Hands"), "sound" => ("sound.html", "Handsong Studio · Sound"), _ => return Err(format!("no window «{name}»")) };
+    if let Some(w) = app.get_webview_window(&name) { let _ = w.set_focus(); return Ok(()); }
+    tauri::WebviewWindowBuilder::new(&app, &name, tauri::WebviewUrl::App(page.into())).title(title).inner_size(1320.0, 860.0).build().map_err(|e| e.to_string())?;
     Ok(())
 }
-/// The Hands window's self-test result, handed to the main window (which alone ends a self-test).
-static HANDS_REPORT: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
-#[tauri::command] fn hands_report(text: String) { *HANDS_REPORT.lock().unwrap() = Some(text); }
-#[tauri::command] fn hands_report_take() -> Option<String> { HANDS_REPORT.lock().unwrap().take() }
+/// A window's self-test result, handed to the main window (which alone ends a self-test).
+static WIN_REPORT: std::sync::Mutex<Vec<(String, String)>> = std::sync::Mutex::new(Vec::new());
+#[tauri::command] fn win_report(win: String, text: String) { WIN_REPORT.lock().unwrap().push((win, text)); }
+#[tauri::command] fn win_report_take(win: String) -> Option<String> {
+    let mut r = WIN_REPORT.lock().unwrap(); let i = r.iter().position(|x| x.0 == win)?; Some(r.remove(i).1)
+}
+
+// ---- timbre cards: the picture of a timbre's own sound (its portrait, drawn by the window, kept as a PNG in the Studio
+// home: `cards/<id>-<the timbre's hash>.png`, so an edited timbre gets a new card) ----
+fn timbre_of(live: &Live, id: &str) -> Option<Timbre> {
+    let s = live.project.lock().unwrap().scene.clone();
+    s.timbres.iter().find(|t| t.id == id).cloned().or_else(|| live.lib().into_iter().find(|t| t.id == id))
+}
+fn card_path(t: &Timbre) -> PathBuf {
+    // FNV-1a over the timbre's record: the same settings, the same card
+    let h = serde_json::to_string(t).unwrap().bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3));
+    let safe: String = t.id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' }).collect();
+    home().join("cards").join(format!("{safe}-{h:016x}.png"))
+}
+#[tauri::command(async)] fn timbre_portrait(live: tauri::State<'_, Live>, id: String) -> Result<hs_session::portrait::Portrait, String> {
+    let t = timbre_of(&live, &id).ok_or_else(|| format!("no timbre «{id}»"))?;
+    hs_session::portrait::portrait(&t, &live.lib())
+}
+#[tauri::command] fn timbre_card(live: tauri::State<Live>, id: String) -> Result<Option<Vec<u8>>, String> {
+    let t = timbre_of(&live, &id).ok_or_else(|| format!("no timbre «{id}»"))?;
+    Ok(std::fs::read(card_path(&t)).ok())
+}
+#[tauri::command] fn timbre_card_save(live: tauri::State<Live>, id: String, png: Vec<u8>) -> Result<String, String> {
+    let t = timbre_of(&live, &id).ok_or_else(|| format!("no timbre «{id}»"))?;
+    if png.len() > 4 << 20 || !png.starts_with(b"\x89PNG\r\n\x1a\n") { return Err("a card is a PNG picture under 4 MB".into()); }
+    let f = card_path(&t); std::fs::create_dir_all(f.parent().unwrap()).map_err(|e| e.to_string())?;
+    let tmp = f.with_extension("png.tmp");
+    std::fs::write(&tmp, &png).and_then(|_| std::fs::rename(&tmp, &f)).map_err(|e| format!("could not write {}: {e}", f.display()))?;
+    Ok(f.display().to_string())
+}
 /// Full's names of a mode field's cells lo..hi (the grid's degree labels, English where the tuning lists names).
 #[tauri::command] fn mode_labels(field: hs_model::ModeField, lo: i64, hi: i64) -> Vec<String> {
     let f = hs_model::Field { mode: Some(field), ..Default::default() };
@@ -921,7 +952,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
                                                  slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as,
                                                  transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export, click, latency_test, latency_tap, latency_set,
-                                                 hands_frame, hands_view, peak_take, modes, mode_hz, mode_chords, mode_chord_hz, mode_labels, hand_targets, open_hands, hands_report, hands_report_take])
+                                                 hands_frame, hands_view, peak_take, modes, mode_hz, mode_chords, mode_chord_hz, mode_labels, hand_targets, open_window, win_report, win_report_take, timbre_portrait, timbre_card, timbre_card_save])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

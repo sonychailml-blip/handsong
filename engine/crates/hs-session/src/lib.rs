@@ -10,6 +10,7 @@ pub mod smf;
 pub mod click;
 pub mod latency;
 pub mod hands;
+pub mod portrait;
 #[cfg(test)] mod tests;
 #[cfg(test)] mod hands_tests;
 

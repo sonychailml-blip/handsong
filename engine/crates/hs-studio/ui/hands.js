@@ -264,9 +264,9 @@ const selftest = async () => {
   const back = JSON.stringify(u[2].scene) === JSON.stringify(p0.scene);
   const ok = !!set && !!fx && lp?.hand === 'left' && lp.sets[0] === set && /drop a sound on a pinch/.test(wrong) && rc?.targets?.[0]?.from === fx.min && rc.targets[0].to === fx.max
     && rc2?.targets?.[0]?.to === mid && words.includes(slabel(set)) && words.includes(fx.label) && f1.sounding > 0 && f2.sounding === 0 && fonts && back;
-  await inv('hands_report', { text: ok
+  await inv('win_report', { win: 'hands', text: ok
     ? `hands window: a sound dropped on the left ring pinch plays (${f1.sounding} voices, none after), «${fx.label}» on the right index Y with its range ${fx.min}..${fx.max} then to ${+mid.toFixed(3)}, a sound refused on an axis in words, Light's font loaded, undo ×3: OK`
     : `hands window MISMATCH (set ${set} fx ${fx?.label} play ${JSON.stringify(lp)} wrong «${wrong}» ctl ${JSON.stringify(rc)} → ${JSON.stringify(rc2?.targets)} words ${words.includes(slabel(set))}/${words.includes(fx?.label)} sounding ${f1.sounding}/${f2.sounding} fonts ${fonts} undo ${back})` });
 };
 
-(async () => { await load(); if (await inv('selftest')) selftest().catch(e => inv('hands_report', { text: `hands window ERROR ${e}` })); })();
+(async () => { await load(); if (await inv('selftest')) selftest().catch(e => inv('win_report', { win: 'hands', text: `hands window ERROR ${e}` })); })();

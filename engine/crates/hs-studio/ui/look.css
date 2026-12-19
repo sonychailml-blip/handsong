@@ -1,0 +1,24 @@
+/* The Studio's windows (Hands, Sound): Handsong Light's look — its fonts, served by the program from Light's own folder */
+@font-face{font-family:Inter;font-weight:100 900;src:url(http://hsv.localhost/fonts/inter/inter-latin.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:300;src:url(http://hsv.localhost/fonts/literata/literata-300-latin.woff2) format("woff2")}
+:root{--bg:#0f0d0b;--ink:#f6f1e8;--soft:rgba(246,241,232,.66);--faint:rgba(246,241,232,.16);--panel:rgba(16,15,14,.62);
+  --amber:#ffb44a;--amber-ink:#1b1408;--teal:#9fe6d8;--teal-bg:rgba(111,211,193,.14);--fx:#ffd08a;--fx-bg:rgba(255,180,74,.16);
+  --lilac:#d6c2ff;--lilac-bg:rgba(180,150,255,.14);--warn:#f0a070}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(60% 55% at 50% 45%,#2a221a,var(--bg) 72%) fixed;color:var(--ink);
+  font:14px Inter,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 24px}
+.brand{font-family:Literata,Georgia,serif;font-weight:300;font-size:24px;letter-spacing:.04em}
+.grow{flex-grow:1}
+.quiet{color:var(--soft);font-size:12px}
+.pills{display:flex;gap:6px;background:rgba(16,15,14,.56);border-radius:999px;padding:5px}
+.pills button{min-height:38px;padding:0 18px;border-radius:999px;border:0;background:transparent;color:var(--soft);cursor:pointer}
+.pills button.on{background:var(--amber);color:var(--amber-ink);font-weight:600}
+button.ghost{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:rgba(246,241,232,.08);cursor:pointer}
+button.outline{min-height:42px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,180,74,.7);background:transparent;color:var(--amber);cursor:pointer}
+button.outline.on{background:var(--amber);color:var(--amber-ink)}
+#msg{position:fixed;left:24px;bottom:16px;max-width:60vw;color:var(--warn);font-size:13px}
+.head{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--soft)}
+input:not([type]),input[type=number],select{min-height:36px;padding:0 10px;border-radius:12px;border:1px solid var(--faint);background:rgba(246,241,232,.05)}
+select option{background:#221c16}

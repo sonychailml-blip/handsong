@@ -76,8 +76,14 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   drag or click onto a slot; the slot's settings on the right; camera in the window (bars move, the pinched tip lights). Opened
   by `open_hands`; Light's fonts served from `apps/light/fonts`. Self-test block «hands window» (the window runs its own test
   through its drop and setting functions; `hands_report`). Not yet seen by the founder; no screenshot (a native window).
-- Next: the founder plays by hand and looks at the Hands window; then the Sound window (variant 1, pedal board) with timbre
-  cards, E6 on the same assignments; streaming long files.
+- `ENGINE-19` (2026-12-19): the Sound window (variant 1, pedal board) and timbre cards. Places on the left (everything, buses,
+  timbres with their cards), the chosen chain as pedals IN → OUT (knobs heard while dragged, one journal step when let go; add,
+  move, remove, splits, side-chain), the hand that moves each knob, the whole path in words. A card = the timbre's own sound
+  (`hs-session::portrait`: one C4 note offline, 40 frames × 24 log bands, loudness, centroid), drawn by `ui/cards.js`, kept as
+  `cards/<id>-<hash>.png`. Windows now opened by `open_window(name)`, results by `win_report`; shared look `ui/look.css`.
+  Self-test block «sound window». Not yet seen by the founder (a native window).
+- Next: the founder looks at both windows and plays by hand; then E6 (the timbre builder on the same assignments); effects in
+  batches; streaming long files.
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

@@ -10,6 +10,6 @@ publish.workspace = true
 hs-dsp = { path = "../hs-dsp" }
 hs-model = { path = "../hs-model" }
 hs-engine = { path = "../hs-engine" }
-
-[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
