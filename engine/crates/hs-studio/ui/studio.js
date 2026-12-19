@@ -40,14 +40,19 @@ const drawSong = V => {
   const exp = btn('Export WAV', 'render the song offline into the project folder', async () => { out.textContent = ' rendering...';
     try { const x = await inv('song_export', { format: fmtSel.value }); out.textContent = ` ${x.path}: ${x.secs.toFixed(1)} s, ${x.lufs} LUFS, true peak ${x.true_peak} dBTP`; }
     catch (e) { out.textContent = ' ' + e; } }, '');
+  const mexp = btn('Export MIDI', 'the playing note tracks as a MIDI file (tuned notes as pitch bends) in the project folder', async () => {
+    try { const x = await inv('midi_export'); out.textContent = ` ${x.path}: ${x.words.join('; ')}`; } catch (e) { out.textContent = ' ' + e; } }, '');
   $('transport').replaceChildren(btn('Play', 'play the song', () => quiet(inv('transport', { cmd: 'play' })), ''),
     btn('Stop', 'stop (a take being recorded is written)', () => quiet(inv('transport', { cmd: 'stop' })), ''),
     btn('To start', 'back to beat 0', () => quiet(inv('transport', { cmd: 'seek', beat: 0 })), ''),
-    ' ', el('span', { id: 'pos' }), ' ', rec, ' · loop ', loop, ' beats ', from, ' to ', to, ' · ', fmtSel, exp, out);
+    ' ', el('span', { id: 'pos' }), ' ', rec, ' · loop ', loop, ' beats ', from, ' to ', to, ' · ', fmtSel, exp, mexp, out);
   const add = el('select', { title: 'the layer set the new track plays' }, ...S.sets.map(x => new Option(`+ track playing «${x.id}»`, x.id)));
   const addBtn = btn('Add', 'a new note track', () => quiet(inv('song_track_add', { set: add.value, name: '' })));
-  const file = el('input', { placeholder: 'path to a .wav file', size: 40, title: 'the file is copied into the project; the original is never touched' });
+  const file = el('input', { placeholder: 'path to a .wav or .mid file', size: 40, title: 'the file is copied into the project; the original is never touched' });
   const imp = btn('Import WAV', 'a new audio track playing this file from the start', () => quiet(inv('audio_import', { path: file.value })));
+  const mimp = btn('Import MIDI', 'note tracks from a MIDI file, playing the chosen layer set (an empty song takes its tempo too)', async () => { let w = null;
+    await quiet(inv('midi_import', { path: file.value, set: add.value }).then(x => { w = x.words; return x.view; }));
+    if (w) $('songOut').textContent = ' ' + w.join('; '); });
   $('tracks').replaceChildren(...tr.map((x, i) => {
     const base = `/song/tracks/${x.id}`;
     if (x.kind === 'audio') {
@@ -67,7 +72,7 @@ const drawSong = V => {
       'plays', set, chk('mute', 'silent'), chk('solo', 'only the solo tracks play'), el('span', { textContent: `${(x.notes || []).length} notes` }),
       btn('clear', 'remove every note of this track (one step)', () => quiet(inv('edit', { path: `${base}/notes`, value: [] }))),
       btn('×', 'remove this track', () => quiet(inv('change', { edit: { op: 'remove', path: '/song/tracks', at: i } }))));
-  }), el('div', {}, add, addBtn, ' · ', file, imp));
+  }), el('div', {}, add, addBtn, ' · ', file, imp, mimp, el('span', { id: 'songOut' })));
   paintRoll();
 };
 // the notes of every track over beats (pitch upwards), the loop brace, the play position
@@ -403,7 +408,9 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       // 200 ms held at 120 bpm = 0.4 beats; the timers and one audio buffer move it a little
       const nok = tk.length === 3 && tk.every((n, i) => Math.abs(n.hz - hz[i]) < 1e-6 && n.len > 0.2 && n.len < 0.8 && (i === 0 || n.beat > tk[i - 1].beat + 0.4));
       const ex = await inv('song_export', { format: '24' });
-      const a3 = await inv('edit', { path: `/song/tracks/${tid}/mute`, value: true }); const c1 = await inv('stats');
+      const a3 = await inv('edit', { path: `/song/tracks/${tid}/mute`, value: true });
+      // the audio thread takes a song at its next buffer: wait for the third, at most 1 s (then the check below fails)
+      let c1 = await inv('stats'); for (let i = 0; i < 50 && c1.songs - c0.songs < 3; i++) { await wait(20); c1 = await inv('stats'); }
       await inv('undo'); await inv('undo'); const a4 = await inv('undo');
       const zok = nok && sp.playing && sp.beat > 1.5 && a1.how === 'song' && a2.how === 'song' && a3.how === 'song' && c1.swaps === c0.swaps && c1.songs - c0.songs >= 3
         && Number.isFinite(ex.lufs) && ex.lufs > -60 && ex.lufs < 0 && /exports/.test(ex.path) && JSON.stringify(a4.scene) === JSON.stringify(z0.scene);
@@ -419,6 +426,22 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
         && pk > 0.01 && Math.abs(ex2.lufs - ex.lufs) < 0.1 && JSON.stringify(b2.scene) === JSON.stringify(z0.scene);
       jr += aok ? `; audio: the export imported as an audio track (${at.clips[0].len.toFixed(2)} s), heard (peak ${pk.toFixed(3)}), exported again at ${ex2.lufs} LUFS (was ${ex.lufs}), undo: OK`
                 : `; audio MISMATCH (${b1.how} ${at.kind} ${at.clips?.length} len ${at.clips?.[0]?.len} vs ${ex.secs} peak ${pk} lufs ${ex2.lufs} vs ${ex.lufs})`;
+      // a tuned track out as a MIDI file and back: beats exact, pitch within half a 14-bit bend step at +/-2 semitones
+      const set0 = z0.scene.sets[0].id, m1 = await inv('song_track_add', { set: set0, name: 'Tuned' }); const mt = m1.scene.song.tracks.at(-1).id;
+      const mn = [{ id: 'a', beat: 0, len: 1, hz: 261.6255653, vel: 100 / 127 }, { id: 'b', beat: 1, len: 1, hz: 261.6255653 * 2 ** (10 / 31), vel: 0.5 },
+                  { id: 'c', beat: 1.5, len: 2, hz: 261.6255653 * 2 ** (18 / 31), vel: 0.9, bend: [[0.5, 25]] }];
+      await inv('edit', { path: `/song/tracks/${mt}/notes`, value: mn });
+      const mx = await inv('midi_export'); const mi = await inv('midi_import', { path: mx.path, set: set0 });
+      const back = mi.view.scene.song.tracks.at(-1), bn = [...(back.notes || [])].sort((p, q) => p.beat - q.beat);
+      const cents = (x, y) => Math.abs(1200 * Math.log2(x / y));
+      const mok = mx.path.endsWith('.mid') && mx.notes === 3 && back.id !== mt && back.set === set0 && bn.length === 3
+        && bn.every((n, i) => n.beat === mn[i].beat && n.len === mn[i].len && cents(n.hz, mn[i].hz) <= 200 / 16384 + 1e-9 && Math.round(n.vel * 127) === Math.round(mn[i].vel * 127))
+        && bn[2].bend?.length === 1 && bn[2].bend[0][0] === 0.5 && Math.abs(bn[2].bend[0][1] - 25) <= 200 / 8192 + 1e-9
+        && mi.words.some(w => /keeps its own tempo/.test(w));
+      const mu = []; for (let i = 0; i < 3; i++) mu.push(await inv('undo'));
+      const muk = JSON.stringify(mu[2].scene) === JSON.stringify(z0.scene);
+      jr += mok && muk ? `; midi: a tuned track (31 to the octave, a bend) written (${mx.words[0]}), read back as «${back.name.en}»: beats exact, pitch within ${Math.max(...bn.map((n, i) => cents(n.hz, mn[i].hz))).toFixed(4)} cents, undo ×3: OK`
+                       : `; midi MISMATCH (${mx.notes} ${JSON.stringify(bn.map(n => [n.beat, n.len, n.hz, n.vel, n.bend]))} words ${mi.words.join(' / ')} undo ${muk})`;
     }
   } catch (e) { jr += 'ERROR ' + e + ' at ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
   inv('report', { text: `[studio selftest] ${ping}; chord: ${s.voices} voices sounding (expect 9 = 3 notes × 3 timbres), engine ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %; ${jr}; WebView ${navigator.userAgent.match(/Edg\/[\d.]+/)?.[0] || '?'}` });

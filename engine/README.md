@@ -13,7 +13,7 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
   gate, limiter, split with parallel branches; the compressor and the gate take a side-chain key), wavetable sets; `scene.rs` builds an
   engine from a scene (the one path of the player, plugin, window and renderer; every mistake refused in words).
 - `crates/hs-session` — the session above the engine (PLAN §7): the clock (tempo map, metre), the song player, offline render,
-  loudness (BS.1770 / EBU R 128, true peak) and WAV files (16/24-bit with dither, 32-bit float; read any PCM/float).
+  loudness (BS.1770 / EBU R 128, true peak), WAV files (16/24-bit with dither, 32-bit float; read any PCM/float), MIDI files.
 - `crates/hs-tools` — `render` (demo scenes → `out/*.wav`), `bench` (speed on this machine), `licences` (rule #32 over every crate).
 - `crates/hs-play` — the engine live: WASAPI shared (cpal) or exclusive (`--exclusive`, 3 ms on the built-in Realtek), MIDI in, load.
 - `crates/hs-wasm` — the engine as WebAssembly (SIMD128) for an AudioWorklet; `web/` holds its test page and the V8 bench.
@@ -27,7 +27,8 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
   to start, the position (bar, beat, tempo), the loop brace, tracks (mute, solo, set or bus, level), a take recorded from the keys
   into an armed track (written as one step when playing stops), a WAV imported as an audio track (copied into the project's
   `media/`), the notes and clips drawn over time (click: play from there), «Export WAV» (16 / 24-bit dithered, 32-bit float; into
-  the project's `exports/`, with its LUFS and true peak). A song-only edit swaps the song in; the engine is not rebuilt.
+  the project's `exports/`, with its LUFS and true peak), «Import MIDI» / «Export MIDI» (tuned notes as pitch bends). A song-only
+  edit swaps the song in; the engine is not rebuilt.
 - `factory/timbres/*.json` — factory timbre records; `factory/scenes/*.json` — factory scenes (`scene.three-octaves`: the plugin's
   and the window's; `scene.player`: the player's; `demo.*`: the renderer's — the scores stay in `render.rs`); `factory/chains/*.json`
   — chain presets (`handsong/chain` v1: id, name, tags, `chain`; no side-chain key anywhere inside, refused). File name = id.
@@ -60,6 +61,14 @@ The player computes each clip sample from the file at its exact frame (no state:
 another rate is read through `hs-dsp::resample::Sinc` (windowed sinc, 32 zero crossings: 44.1 → 48 kHz error < −90 dB below
 15 kHz, gain within 0.1 dB at 19 kHz; 96 → 48 kHz: 30 kHz falls under −85 dB); a clip across the loop's seam fades over 64 frames each side.
 The clips reach their bus through `Engine::process_fed`. A missing file leaves its clip silent and named (`Compiled::missing`).
+
+MIDI files (`hs-session::smf`, from the published SMF 1.0 specification): `read` takes format 0 and 1 (PPQ or SMPTE time, running
+status, sysex skipped) into the tempo map, the metre (time signatures on bar lines) and one note track per file track (per channel
+in format 0); keys are tuned from A4, the channel's pitch bend (range from RPN 0) goes into the note's pitch and its `bend`; offs pair
+first in, first out. `write` gives format 1 at 960 ticks a beat: a ramp as tempo steps of 1/16 beat that each last exactly as long as
+the ramp does there (time error: the microsecond rounding, at most 0.5 us a beat); a track in equal temperament takes one channel, a
+tuned track rotates its notes over channels of their own with a pitch bend each (range +/-2 semitones or what the bends need), so a
+tuning comes back within half a bend step (0.0122 cents). Everything left out or changed is said in words (`words`).
 
 ## Latency compensation, quality, tempo
 An effect may delay its signal (`saturate`: 31 samples at 2×, 79 at 4×; every other effect 0). The builder aligns every path that

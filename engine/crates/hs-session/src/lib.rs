@@ -6,6 +6,7 @@ pub mod player;
 pub mod loudness;
 pub mod wav;
 pub mod media;
+pub mod smf;
 #[cfg(test)] mod tests;
 
 pub use clock::{Clock, Metre};

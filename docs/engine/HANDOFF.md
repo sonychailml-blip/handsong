@@ -106,8 +106,17 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   37…4096, chase exact, seam fades 64 frames, missing media silent and named); `Engine::process_fed` takes the clips' bus feeds.
   Studio: «Import WAV» (copied into `media/`), clips drawn; self-test block «audio»: the song's export imported back, heard
   while playing, exported again within 0.1 LU, undo exact. cargo test 86.
-- Next: MIDI files (import/export), the take's latency test, clip editing in the window (move, trim, fade handles), streaming
-  long files from disk; E5 needs the founder's decisions (hands, the window's design).
+- `ENGINE-13` (2026-12-19, night): MIDI files, `hs-session::smf` (own code from the SMF 1.0 specification). Read: format 0/1,
+  PPQ or SMPTE, running status, tempo map, time signatures on bar lines, bend range by RPN 0; a track per file track (format 1;
+  tuned notes rotate channels, so a first version that split per channel gave 7 tracks for one) or per channel (format 0). Write:
+  format 1, 960 ticks, a ramp as 1/16-beat tempo steps of exact length, tuned tracks over their own channels with a bend each.
+  Round trip: beats exact, pitch 0.0118 cents (allowed: half a 14-bit step at +/-2 st = 0.0122), bends 0.0088 (0.0244), time
+  within the microsecond rounding; CONTROLS: a ramp as one tempo 0.76 s off, tuning dropped 16 cents off. A key struck again
+  inside itself and ending first can't be told apart in MIDI: said in words. Studio: «Import MIDI» (an empty song takes the
+  file's tempo), «Export MIDI»; self-test block «midi»; the «song» block's count of songs taken over now waits (max 1 s) for
+  the audio thread's next buffer (it raced: 2 of 3 runs read 2). cargo test 89; self-test ×3 14/14.
+- Next: the take's latency test, clip editing in the window (move, trim, fade handles), streaming long files from disk;
+  E5 needs the founder's decisions (hands, the window's design).
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

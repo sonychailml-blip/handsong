@@ -205,7 +205,7 @@ impl Song {
         Ok(())
     }
 
-    /// The last beat anything happens (a note's end, a lane point).
+    /// The last beat a note ends or a lane point lies (clips last seconds, not beats: the compiled song's `end` counts them).
     pub fn end_beat(&self) -> f64 {
         self.tracks.iter().flat_map(|t| t.notes.iter().map(|n| n.beat + n.len).chain(t.lanes.iter().filter_map(|l| l.pts.last().map(|p| p[0]))))
             .fold(0.0, f64::max)

@@ -398,6 +398,46 @@ impl Live {
     live.commit(if s.song.is_some() { Edit::Insert { path: "/song/tracks".into(), at: n, value: t } }
                 else { Edit::Set { path: "/song".into(), value: json!({ "id": "song", "tracks": [t] }) } })
 }
+#[derive(serde::Serialize)] struct MidiIn { view: View, words: Vec<String> }
+/// Bring a MIDI file's notes into the song (one step): a note track per file track (per channel in format 0), playing
+/// `set`. An empty song takes the file's tempo and metre too; a song with tracks keeps its own. Keys tuned from A4 = 440 Hz
+/// (the window's keys play the same).
+#[tauri::command] fn midi_import(live: tauri::State<Live>, path: String, set: String) -> Result<MidiIn, String> {
+    let src = PathBuf::from(path.trim().trim_matches('"'));
+    let bytes = std::fs::read(&src).map_err(|e| format!("could not read {}: {e}", src.display()))?;
+    let mut m = hs_session::smf::read(&bytes, 440.0)?;
+    let s = live.project.lock().unwrap().scene.clone();
+    if !s.sets.iter().any(|x| x.id == set) { return Err(format!("no layer set «{set}»")); }
+    let taken = |id: &str| s.song.as_ref().map_or(false, |g| g.track(id).is_some());
+    let mut k = 1;
+    for t in &mut m.tracks { while taken(&format!("m{k}")) { k += 1; } t.id = format!("m{k}"); t.set = set.clone(); k += 1; }
+    let tracks: Vec<Value> = m.tracks.iter().map(|t| serde_json::to_value(t).unwrap()).collect();
+    let (tempo, metre) = (serde_json::to_value(&m.tempo).unwrap(), serde_json::to_value(&m.metre).unwrap());
+    let edits = match &s.song {
+        None => vec![Edit::Set { path: "/song".into(), value: json!({ "id": "song", "tempo": tempo, "metre": metre, "tracks": tracks }) }],
+        Some(g) => {
+            let mut e = vec![];
+            if g.tracks.is_empty() { e.push(Edit::Set { path: "/song/tempo".into(), value: tempo }); e.push(Edit::Set { path: "/song/metre".into(), value: metre }); }
+            else { m.words.push("the song keeps its own tempo and metre (only an empty song takes the file's)".into()); }
+            let n = g.tracks.len();
+            e.extend(tracks.into_iter().enumerate().map(|(i, t)| Edit::Insert { path: "/song/tracks".into(), at: n + i, value: t })); e
+        }
+    };
+    Ok(MidiIn { view: live.commit(Edit::Group { edits })?, words: m.words })
+}
+#[derive(serde::Serialize)] struct MidiOut { path: String, notes: usize, words: Vec<String> }
+/// Write the song's playing note tracks as a MIDI file (format 1) into the project's `exports/` folder.
+#[tauri::command] fn midi_export(live: tauri::State<Live>) -> Result<MidiOut, String> {
+    let (s, dir) = { let p = live.project.lock().unwrap(); (p.scene.clone(), p.dir.clone()) };
+    let g = s.song.as_ref().ok_or("there is no song yet")?;
+    let w = hs_session::smf::write(g, s.tempo as f64, 440.0)?;
+    let out = dir.join("exports"); std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+    let stem = dir.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_else(|| "song".into());
+    let file = (1..).map(|k| out.join(format!("{stem}-{k}.mid"))).find(|x| !x.exists()).unwrap();
+    let tmp = file.with_extension("mid.tmp");
+    std::fs::write(&tmp, &w.bytes).and_then(|_| std::fs::rename(&tmp, &file)).map_err(|e| format!("could not write {}: {e}", file.display()))?;
+    Ok(MidiOut { path: file.display().to_string(), notes: w.notes, words: w.words })
+}
 #[derive(serde::Serialize)] struct Exported { path: String, secs: f64, lufs: f64, short_max: f64, true_peak: f64, sample_peak: f64 }
 /// Render the song offline (a fresh engine, faster than real time, off the window's thread) to the project's
 /// `exports/` folder: 24-bit (dithered), 16-bit (dithered) or 32-bit float; with its loudness.
@@ -589,7 +629,7 @@ fn main() {
     tauri::Builder::default().manage(live)
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
                                                  slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as,
-                                                 transport, rec_arm, song_track_add, song_export, audio_import])
+                                                 transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }
