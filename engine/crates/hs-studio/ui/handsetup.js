@@ -2,13 +2,13 @@
 // two seconds; depth then counts from there — `handcal.js`, core's routine), LIGHT-9 (offered once, after about a minute of
 // playing, when the hands leave the view and nothing else is open) and its sensitivity sheet's hand travel. Kept on this
 // computer in the window's own storage: the travel and, per camera (its name hashed — never kept), the near size and the
-// hold's noise. Numbers only (rule #33). Texts: Light's own English.
+// hold's noise. Numbers only (rule #33). Texts: Light's own, English and Russian.
 import { createCalRun, calKey, calOk } from './handcal.js';
 import { setDepth } from './tracker.js';
 
 const STORE = 'handsong.studio.depth', OFFERED = 'handsong.studio.depthOffered', KEY = /^[0-9a-f]{8}$/;
 export const OFFER = Object.freeze({ afterMs: 60e3, idleMs: 1500, stepMs: 100 });
-export const TX = Object.freeze({
+const EN = Object.freeze({
   offerT: 'Set up your hand?', offer: 'One step, about 10 seconds: show the camera the hand you play with. Then the reverb follows its movement more closely.',
   set: 'Set up', skip: 'Later', near: 'The nearest point',
   wait: 'Hold your playing hand at the closest point it reaches while you play, the whole hand in the frame. From there it moves away.',
@@ -19,6 +19,19 @@ export const TX = Object.freeze({
   failT: 'Not measured', fail: 'The measurement didn’t work. Try again, holding your hand still.', again: 'Set up again',
   ok: 'Your hand is set up', none: 'Your hand isn’t set up', okBtn: 'OK',
 });
+const RU = Object.freeze({   // Light's own Russian rows
+  offerT: 'Настроить руку?', offer: 'Один шаг, около 10 секунд: покажите камере руку, которой играете. Тогда ревер будет точнее следовать за её движением.',
+  set: 'Настроить', skip: 'Потом', near: 'Ближняя точка',
+  wait: 'Держите играющую руку в самой близкой к камере точке, до которой она доходит во время игры, — вся рука в кадре. Отсюда она будет отходить.',
+  hold: 'Хорошо. Держите руку неподвижно…', back: 'Рука не помещается в кадр. Отодвиньте её чуть дальше от камеры.',
+  closer: 'Камера плохо видит руку с такого расстояния. Подвиньтесь ближе.',
+  still: 'Рука двигается. Подержите её пару секунд — можно опереться локтем о стол.',
+  cancel: 'Отмена', doneT: 'Готово', done: 'Рука запомнена. Ближе к камере — звук рядом и суше; дальше — больше ревера.',
+  failT: 'Не измерено', fail: 'Замер не получился. Попробуйте ещё раз и держите руку неподвижно.', again: 'Настроить заново',
+  ok: 'Рука настроена', none: 'Рука не настроена', okBtn: 'OK',
+});
+/** The texts in the language in force (lang.js). */
+export const TX = new Proxy({}, { get: (_, k) => (window.HL?.lang === 'ru' ? RU : EN)[k] });   // an empty target: a frozen one may not answer otherwise
 const $ = id => document.getElementById(id);
 const store = () => { try { return window.localStorage; } catch (e) { return null; } };
 const clampT = v => Math.max(-1, Math.min(1, Math.round(100 * (+v || 0)) / 100));

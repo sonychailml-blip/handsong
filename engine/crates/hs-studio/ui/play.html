@@ -5,22 +5,23 @@
 <!-- the controls: only while no hand is in view, or while a menu is open (Light's law) -->
 <div id="ctl">
   <div class="top">
-    <button id="key" class="key glass" title="the key and A4"><span id="keyName"></span><sup id="keyHz"></sup></button>
-    <button id="sub" class="sub glass" title="the scale"></button>
+    <button id="key" class="key glass" title="the key and A4" data-ru-title="тональность и A4"><span id="keyName"></span><sup id="keyHz"></sup></button>
+    <button id="sub" class="sub glass" title="the scale" data-ru-title="лад"></button>
   </div>
   <div class="dock glass">
-    <button id="soundBtn" class="round"><b>Sound</b>a sound for each hand</button>
-    <button id="handsBtn" class="round"><b>Hands</b>what each hand does</button>
-    <button id="sensBtn" class="round"><b>Sensitivity</b>hand set-up, travel, effects</button>
-    <button id="light" class="round" title="a project with the scene «Play like Light»: right hand plays the bands, left hand the effects"><b>Like Light</b>open the scene</button>
+    <button id="soundBtn" class="round" data-ru="<b>Звук</b>свой у каждой руки"><b>Sound</b>a sound for each hand</button>
+    <button id="handsBtn" class="round" data-ru="<b>Руки</b>что делает каждая рука"><b>Hands</b>what each hand does</button>
+    <button id="sensBtn" class="round" data-ru="<b>Чувствительность</b>настройка руки, ход, эффекты"><b>Sensitivity</b>hand set-up, travel, effects</button>
+    <button id="light" class="round" title="a project with the scene «Play like Light»: right hand plays the bands, left hand the effects" data-ru-title="проект со сценой «Играть как Light»: правая рука играет полосы, левая — эффекты" data-ru="<b>Как Light</b>открыть сцену"><b>Like Light</b>open the scene</button>
     <span class="sep"></span>
-    <button id="handsWin" class="round small"><b>Hands window</b>every finger, every axis</button>
-    <button id="soundWin" class="round small"><b>Sound window</b>effects and timbres</button>
+    <button id="handsWin" class="round small" data-ru="<b>Окно «Руки»</b>каждый палец, каждая ось"><b>Hands window</b>every finger, every axis</button>
+    <button id="soundWin" class="round small" data-ru="<b>Окно «Звук»</b>эффекты и тембры"><b>Sound window</b>effects and timbres</button>
+    <button id="langBtn" class="round small" title="language" data-ru-title="язык" data-ru="<b>English</b>language"><b>Русский</b>язык</button>
   </div>
   <div id="info" class="info"></div>
 </div>
 <div id="sheet" class="sheet glass" role="dialog" aria-labelledby="sheetTitle" hidden>
-  <div class="sheet-head"><h3 id="sheetTitle"></h3><button id="sheetX" class="x" title="Close (Esc)">✕</button></div>
+  <div class="sheet-head"><h3 id="sheetTitle"></h3><button id="sheetX" class="x" title="Close (Esc)" data-ru-title="Закрыть (Esc)">✕</button></div>
   <div id="sheetBody" class="sheet-body"></div>
 </div>
 <!-- the hand set-up (Light's LIGHT-4): offer, measure, done, failed -->
@@ -31,5 +32,6 @@
 </div>
 <p id="tip" class="tip glass" hidden></p>
 <div id="msg"></div>
+<script src="lang.js"></script>
 <script type="module" src="play.js"></script>
 </body></html>

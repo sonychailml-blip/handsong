@@ -6,9 +6,10 @@
 const inv = (c, a) => window.__TAURI__.core.invoke(c, a);
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const FINGERS = ['index', 'middle', 'ring', 'little'], NAME = { index: 'Index', middle: 'Middle', ring: 'Ring', little: 'Little', none: 'Whole hand' };
-const AXES = [['x', 'X'], ['y', 'Y'], ['z', 'depth']];
-const GROUPS = [['set', 'SOUNDS (a pinch plays them)'], ['timbre', 'TIMBRE MACROS'], ['effect', 'EFFECT PARAMETERS'], ['scene', 'SCENE MACROS'], ['level', 'LEVELS']];
+// the words in the language in force (lang.js): functions, since the language is known only once the window has asked
+const FINGERS = ['index', 'middle', 'ring', 'little'], NAME = () => ({ index: tr('Index', 'Указательный'), middle: tr('Middle', 'Средний'), ring: tr('Ring', 'Безымянный'), little: tr('Little', 'Мизинец'), none: tr('Whole hand', 'Вся рука') });
+const AXES = () => [['x', 'X'], ['y', 'Y'], ['z', tr('depth', 'глубина')]];
+const GROUPS = () => [['set', tr('SOUNDS (a pinch plays them)', 'ЗВУКИ (их играет щипок)')], ['timbre', tr('TIMBRE MACROS', 'МАКРОСЫ ТЕМБРОВ')], ['effect', tr('EFFECT PARAMETERS', 'ПАРАМЕТРЫ ЭФФЕКТОВ')], ['scene', tr('SCENE MACROS', 'МАКРОСЫ СЦЕНЫ')], ['level', tr('LEVELS', 'УРОВНИ')]];
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
 let HAND = 'right', REC = null, FROM = '', T = { sets: [], targets: [] }, VALUES = [], SEL = { finger: 'index', axis: 'pinch' }, MODES = null, PICK = null;
@@ -38,12 +39,12 @@ const save = async rec => {
 const assign = async (item, slot) => {
   if (!REC) return; const rec = structuredClone(REC), f = slot.finger;
   if (slot.axis === 'pinch') {
-    if (item.kind !== 'set') return say('A pinch plays sounds: drop a sound there. Effects and macros go on X, Y or depth.');
+    if (item.kind !== 'set') return say(tr('A pinch plays sounds: drop a sound there. Effects and macros go on X, Y or depth.', 'Щипок играет звуки: положите туда звук. Эффекты и макросы — на X, Y или глубину.'));
     let p = playOf(rec, f);
     if (!p) { const tmpl = rec.plays[0]?.field; p = { id: uid(rec, `${HAND}-${f}`), hand: HAND, finger: f, sets: [], field: tmpl ? structuredClone(tmpl) : { axis: 'x', lo: 0, hi: 24 } }; rec.plays.push(p); }
     if (!p.sets.includes(item.id)) p.sets.push(item.id);
   } else {
-    if (item.kind === 'set') return say('An axis moves things: drop a sound on a pinch.');
+    if (item.kind === 'set') return say(tr('An axis moves things: drop a sound on a pinch.', 'Ось двигает параметры: звук кладите на щипок.'));
     let c = ctlOf(rec, f, slot.axis);
     if (!c) { c = { id: uid(rec, `${HAND}-${f}-${slot.axis}`), hand: HAND, finger: f, axis: slot.axis, mode: 'abs', targets: [] }; rec.controls.push(c); }
     if (!c.targets.some(t => tkey(t) === tkey(item.target))) c.targets.push({ ...item.target, from: item.min, to: item.max });
@@ -65,7 +66,7 @@ const withSel = async fn => {
 
 // ---- the left: everything that can be assigned, found by words ----
 const chip = (item, text) => {
-  const c = el('div', { className: `chip ${item.kind === 'set' ? 'set' : item.group}`, textContent: text, draggable: true, tabIndex: 0, title: 'drag onto a slot, or click to put it on the chosen slot' });
+  const c = el('div', { className: `chip ${item.kind === 'set' ? 'set' : item.group}`, textContent: text, draggable: true, tabIndex: 0, title: tr('drag onto a slot, or click to put it on the chosen slot', 'перетащите на ячейку или нажмите, чтобы положить на выбранную') });
   c.ondragstart = e => { PICK = item; e.dataTransfer.setData('text/plain', text); };
   c.onclick = c.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; assign(item, SEL); };
   return c;
@@ -73,7 +74,7 @@ const chip = (item, text) => {
 const drawThings = () => {
   const q = $('find').value.trim().toLowerCase(), hit = s => !q || s.toLowerCase().includes(q);
   const items = [...T.sets.map(([id, name]) => ({ kind: 'set', group: 'set', id, label: name })), ...T.targets.map(t => ({ kind: 'target', ...t }))];
-  $('lists').replaceChildren(...GROUPS.map(([g, title]) => {
+  $('lists').replaceChildren(...GROUPS().map(([g, title]) => {
     const xs = items.filter(i => i.group === g && hit(i.label)); if (!xs.length) return '';
     return el('div', { className: 'group' }, el('div', { className: 'head', textContent: title }), el('div', { className: 'chips' }, ...xs.map(i => chip(i, i.label))));
   }));
@@ -82,7 +83,7 @@ const drawThings = () => {
 // ---- the centre: the hand and its fingers' slots ----
 const slotEl = (finger, axis, label) => {
   const isP = axis === 'pinch', x = isP ? playOf(REC, finger) : ctlOf(REC, finger, axis);
-  const what = !x ? 'drop here' : isP ? x.sets.map(slabel).join(' + ') : x.targets.map(tlabel).join(', ');
+  const what = !x ? tr('drop here', 'положите сюда') : isP ? x.sets.map(slabel).join(' + ') : x.targets.map(tlabel).join(', ');
   const s = el('div', { className: 'slot' + (x ? ' full' : '') + (SEL.finger === finger && SEL.axis === axis ? ' sel' : ''), tabIndex: 0 },
     el('span', { className: 'ax', textContent: label }), el('span', { className: 'what' + (x ? '' : ' empty'), textContent: what, title: what }));
   if (x && !isP) { const i = REC.controls.indexOf(x), b = el('div', { className: 'bar' }, el('i')); s.append(b); BARS.set(i, [...(BARS.get(i) || []), b.firstChild]); }
@@ -93,13 +94,13 @@ const slotEl = (finger, axis, label) => {
   return s;
 };
 const card = (finger, n) => el('div', { className: 'card' },
-  el('div', { className: 'top' }, el('span', { className: 'num', textContent: n }), el('span', { textContent: NAME[finger] })),
-  ...AXES.map(([a, l]) => slotEl(finger, a, l)), slotEl(finger, 'pinch', 'pinch'));
+  el('div', { className: 'top' }, el('span', { className: 'num', textContent: n }), el('span', { textContent: NAME()[finger] })),
+  ...AXES().map(([a, l]) => slotEl(finger, a, l)), slotEl(finger, 'pinch', tr('pinch', 'щипок')));
 const SVGNS = 'http://www.w3.org/2000/svg';
 const sv = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
 const drawHandPic = () => {
   // a right hand seen from its back (palm away, as the camera sees the person's hand on a mirrored picture); the left mirrored
-  const svg = sv('svg', { width: 300, height: 410, viewBox: '0 0 340 460', role: 'img', 'aria-label': `The ${HAND} hand: each fingertip is a pinch` });
+  const svg = sv('svg', { width: 300, height: 410, viewBox: '0 0 340 460', role: 'img', 'aria-label': tr(`The ${HAND} hand: each fingertip is a pinch`, `${HAND === 'left' ? 'Левая' : 'Правая'} рука: каждый кончик пальца — щипок`) });
   const g = sv('g', { transform: HAND === 'left' ? 'translate(340 0) scale(-1 1)' : '' });
   const body = sv('g', { fill: 'rgba(246,241,232,.045)', stroke: 'rgba(246,241,232,.5)', 'stroke-width': 2 });
   [[70, 210, 196, 200, 78], [66, 118, 40, 140, 20], [114, 66, 44, 180, 22], [166, 44, 46, 196, 23], [220, 80, 42, 166, 21]].forEach(([x, y, w, h, r]) => body.append(sv('rect', { x, y, width: w, height: h, rx: r })));
@@ -123,8 +124,8 @@ const drawStage = () => {
   const [a, b] = HAND === 'right' ? [outer, inner] : [inner.slice().reverse(), outer.slice().reverse()];
   $('sideA').replaceChildren(...a.map(f => card(f, FINGERS.indexOf(f) + 1)));
   $('sideB').replaceChildren(...b.map(f => card(f, FINGERS.indexOf(f) + 1)));
-  $('whole').replaceChildren(el('div', { className: 'card' }, el('div', { className: 'top' }, el('span', { textContent: 'Whole hand (no pinch needed)' })),
-    ...AXES.map(([ax, l]) => slotEl('none', ax, l))));
+  $('whole').replaceChildren(el('div', { className: 'card' }, el('div', { className: 'top' }, el('span', { textContent: tr('Whole hand (no pinch needed)', 'Вся рука (щипок не нужен)') })),
+    ...AXES().map(([ax, l]) => slotEl('none', ax, l))));
   drawHandPic(); paintBars();
 };
 const paintBars = () => { for (const [i, bs] of BARS) for (const b of bs) b.style.width = `${(VALUES[i] ?? 0) * 100}%`; };
@@ -140,34 +141,34 @@ const pick = (label, opts, v, set) => { const s = el('select', {}, ...opts.map((
 const btns = (...bs) => el('div', { className: 'btns' }, ...bs.map(([t, f, on]) => { const b = el('button', { textContent: t, className: on ? 'on' : '' }); b.onclick = f; return b; }));
 const inspectCtl = c => {
   const i = REC.controls.indexOf(c), box = [];
-  box.push(el('div', { className: 'row' }, el('label', { textContent: 'Now' }), el('div', { className: 'bar' }, el('i', { style: `width:${(VALUES[i] ?? 0) * 100}%` }))));
+  box.push(el('div', { className: 'row' }, el('label', { textContent: tr('Now', 'Сейчас') }), el('div', { className: 'bar' }, el('i', { style: `width:${(VALUES[i] ?? 0) * 100}%` }))));
   BARS.set(i, [...(BARS.get(i) || []), box[0].querySelector('i')]);
   for (const [k, t] of c.targets.entries()) {
     const inf = tinfo(t), lo = inf?.min ?? 0, hi = inf?.max ?? 1;
     box.push(el('div', { className: 'tg' }, el('div', { className: 'row' }, el('b', { textContent: tlabel(t) }), el('span', { className: 'grow' }),
       btns(['×', () => withSel((x, rec) => { x.targets.splice(k, 1); if (!x.targets.length) rec.controls.splice(rec.controls.indexOf(x), 1); })])),
-      el('div', { className: 'quiet', textContent: `range ${pct(t.from, lo, hi).toFixed(0)} % to ${pct(t.to, lo, hi).toFixed(0)} % of ${lo}..${hi}` }),
-      num('from', t.from, { min: lo, max: hi, 'data-k': k, 'data-end': 'from' }, v => withSel(x => { x.targets[k].from = v; })),
-      num('to', t.to, { min: lo, max: hi, 'data-k': k, 'data-end': 'to' }, v => withSel(x => { x.targets[k].to = v; }))));
+      el('div', { className: 'quiet', textContent: tr(`range ${pct(t.from, lo, hi).toFixed(0)} % to ${pct(t.to, lo, hi).toFixed(0)} % of ${lo}..${hi}`, `диапазон от ${pct(t.from, lo, hi).toFixed(0)} % до ${pct(t.to, lo, hi).toFixed(0)} % из ${lo}..${hi}`) }),
+      num(tr('from', 'от'), t.from, { min: lo, max: hi, 'data-k': k, 'data-end': 'from' }, v => withSel(x => { x.targets[k].from = v; })),
+      num(tr('to', 'до'), t.to, { min: lo, max: hi, 'data-k': k, 'data-end': 'to' }, v => withSel(x => { x.targets[k].to = v; }))));
   }
   const grab = c.mode === 'rel';
-  box.push(btns(['Follow', () => withSel(x => { x.mode = 'abs'; }), !grab], ...(c.finger !== 'none' ? [['Grab', () => withSel(x => { x.mode = 'rel'; }), grab]] : [])),
-    el('div', { className: 'quiet', textContent: grab ? 'Grab: pinch to take hold; the value moves with the hand from where it stands.' : c.finger === 'none' ? 'Follow: the value is where the hand is.' : 'Follow: while the pinch holds, the value is where the hand is.' }),
-    range('Smoothing', c.smooth_ms ?? 30, 0, 500, 5, v => `${v} ms`, v => withSel(x => { x.smooth_ms = v; })),
-    range('Dead zone', (c.dead ?? 0) * 100, 0, 45, 1, v => `${v} %`, v => withSel(x => { x.dead = v / 100; })),
-    range('Curve', c.curve ?? 0, -4, 4, 0.25, v => v === 0 ? 'straight' : v > 0 ? `slow start ${v}` : `fast start ${-v}`, v => withSel(x => { x.curve = v; })),
-    range('Starts at', (c.start ?? 0) * 100, 0, 100, 1, v => `${v} %`, v => withSel(x => { x.start = v / 100; })),
-    ...(!grab && c.finger !== 'none' ? [btns(['Stays when let go', () => withSel(x => { delete x.rest; }), c.rest == null], ['Goes back to its start', () => withSel(x => { x.rest = x.start ?? 0; }), c.rest != null])] : []),
-    btns(['Invert', () => withSel(x => { for (const t of x.targets) [t.from, t.to] = [t.to, t.from]; })], ['Clear', () => clearSlot(SEL)]),
-    el('div', { className: 'quiet', textContent: 'The bar moves as you move the hand: you see what the hand sends before you hear it.' }));
+  box.push(btns([tr('Follow', 'Следовать'), () => withSel(x => { x.mode = 'abs'; }), !grab], ...(c.finger !== 'none' ? [[tr('Grab', 'Взять'), () => withSel(x => { x.mode = 'rel'; }), grab]] : [])),
+    el('div', { className: 'quiet', textContent: grab ? tr('Grab: pinch to take hold; the value moves with the hand from where it stands.', 'Взять: щипком берёте значение, и оно движется с рукой от того места, где стоит.') : c.finger === 'none' ? tr('Follow: the value is where the hand is.', 'Следовать: значение там, где рука.') : tr('Follow: while the pinch holds, the value is where the hand is.', 'Следовать: пока щипок держится, значение там, где рука.') }),
+    range(tr('Smoothing', 'Сглаживание'), c.smooth_ms ?? 30, 0, 500, 5, v => `${v} ms`, v => withSel(x => { x.smooth_ms = v; })),
+    range(tr('Dead zone', 'Мёртвая зона'), (c.dead ?? 0) * 100, 0, 45, 1, v => `${v} %`, v => withSel(x => { x.dead = v / 100; })),
+    range(tr('Curve', 'Кривая'), c.curve ?? 0, -4, 4, 0.25, v => v === 0 ? tr('straight', 'прямая') : v > 0 ? tr(`slow start ${v}`, `медленный старт ${v}`) : tr(`fast start ${-v}`, `быстрый старт ${-v}`), v => withSel(x => { x.curve = v; })),
+    range(tr('Starts at', 'Начинается с'), (c.start ?? 0) * 100, 0, 100, 1, v => `${v} %`, v => withSel(x => { x.start = v / 100; })),
+    ...(!grab && c.finger !== 'none' ? [btns([tr('Stays when let go', 'Остаётся, когда отпустили'), () => withSel(x => { delete x.rest; }), c.rest == null], [tr('Goes back to its start', 'Возвращается к началу'), () => withSel(x => { x.rest = x.start ?? 0; }), c.rest != null])] : []),
+    btns([tr('Invert', 'Перевернуть'), () => withSel(x => { for (const t of x.targets) [t.from, t.to] = [t.to, t.from]; })], [tr('Clear', 'Очистить'), () => clearSlot(SEL)]),
+    el('div', { className: 'quiet', textContent: tr('The bar moves as you move the hand: you see what the hand sends before you hear it.', 'Полоска движется вместе с рукой: видно, что рука посылает, ещё до того, как это слышно.') }));
   return box;
 };
 const inspectPlay = async p => {
   const box = [], m = p.field.mode, md = m && MODES.find(x => x.id === m.id);
   box.push(el('div', { className: 'chips' }, ...p.sets.map((id, k) => { const c = el('div', { className: 'chip set', textContent: slabel(id) });
     c.append(el('span', { className: 'x', textContent: '×', onclick: () => withSel((x, rec) => { x.sets.splice(k, 1); if (!x.sets.length) rec.plays.splice(rec.plays.indexOf(x), 1); }) })); return c; })));
-  box.push(pick('Notes along', [['x', 'X (left ↔ right)'], ['y', 'Y (up ↕ down)'], ['z', 'depth (far ↔ near)']], p.field.axis, v => withSel(x => { x.field.axis = v; })));
-  box.push(pick('Scale', [['', '12 equal steps'], ...MODES.map(x => [x.id, `${x.name} · ${x.tuning}`])], m?.id ?? '', async v => {
+  box.push(pick(tr('Notes along', 'Ноты вдоль'), [['x', tr('X (left ↔ right)', 'X (влево ↔ вправо)')], ['y', tr('Y (up ↕ down)', 'Y (вверх ↕ вниз)')], ['z', tr('depth (far ↔ near)', 'глубина (далеко ↔ близко)')]], p.field.axis, v => withSel(x => { x.field.axis = v; })));
+  box.push(pick(tr('Scale', 'Лад'), [['', tr('12 equal steps', '12 равных ступеней')], ...MODES.map(x => [x.id, `${HL.nm(x.names) || x.name} · ${x.tuning}`])], m?.id ?? '', async v => {
     // a chord play stays a chord play: Full's own chord where the new scale has chords, degrees 0, 2, 4 where it has none
     const nm = MODES.find(y => y.id === v), D = nm ? await inv('mode_chords', { id: nm.id, chordMode: null }) : null;
     await withSel(x => {
@@ -176,40 +177,40 @@ const inspectPlay = async p => {
       else { delete x.field.mode; x.field.lo = 0; x.field.hi = 24; if (ch) x.chord = [4, 7]; }
     });
   }));
-  if (m) box.push(pick('Key', KEYS.map((k, i) => [String(i), k]), String(m.key ?? 0), v => withSel(x => { x.field.mode.key = +v; })));
-  box.push(num('Cells', p.field.hi - p.field.lo + 1, { min: 1, max: 96, step: 1 }, v => withSel(x => { x.field.hi = x.field.lo + Math.max(1, Math.round(v)) - 1; }), 1));
+  if (m) box.push(pick(tr('Key', 'Тональность'), KEYS.map((k, i) => [String(i), k]), String(m.key ?? 0), v => withSel(x => { x.field.mode.key = +v; })));
+  box.push(num(tr('Cells', 'Ячеек'), p.field.hi - p.field.lo + 1, { min: 1, max: 96, step: 1 }, v => withSel(x => { x.field.hi = x.field.lo + Math.max(1, Math.round(v)) - 1; }), 1));
   // chords: Full's chord in a mode with chords (a palette type, or the mode's own chord ± seventh); semitone steps elsewhere
   const C = m ? await inv('mode_chords', { id: m.id, chordMode: m.chord_mode ?? null }) : null;
   const cur = p.full_chord ? (p.full_chord.family ? `t\u0000${p.full_chord.family}\u0000${p.full_chord.label}` : p.full_chord.seventh ? 'rule7' : 'rule') : p.chord?.length ? 'steps' : 'single';
-  const opts = [['single', 'single notes'], ...(C?.has ? [['rule', 'the scale\'s own chord'], ...(C.seventh ? [['rule7', 'the scale\'s own chord + seventh']] : []),
-    ...C.families.flatMap(f => f.types.map(([k, n]) => [`t\u0000${f.id}\u0000${k}`, `${f.name}: ${n}`]))] : [['steps', m ? 'chords: degrees 0, 2, 4' : 'chords: major triad (0, 4, 7)']])];
-  box.push(pick('Plays', opts, cur, v => withSel(x => {
+  const opts = [['single', tr('single notes', 'отдельные ноты')], ...(C?.has ? [['rule', tr('the scale\'s own chord', 'собственный аккорд лада')], ...(C.seventh ? [['rule7', tr('the scale\'s own chord + seventh', 'собственный аккорд лада + септима')]] : []),
+    ...C.families.flatMap(f => f.types.map(([k, n]) => [`t\u0000${f.id}\u0000${k}`, `${f.name}: ${n}`]))] : [['steps', m ? tr('chords: degrees 0, 2, 4', 'аккорды: ступени 0, 2, 4') : tr('chords: major triad (0, 4, 7)', 'аккорды: мажорное трезвучие (0, 4, 7)')]])];
+  box.push(pick(tr('Plays', 'Играет'), opts, cur, v => withSel(x => {
     delete x.full_chord; x.chord = [];
     if (v === 'steps') x.chord = m ? [2, 4] : [4, 7];
     else if (v === 'rule' || v === 'rule7') x.full_chord = { oct: 1, ...(v === 'rule7' ? { seventh: true } : {}) };
     else if (v.startsWith('t\u0000')) { const [, family, label] = v.split('\u0000'); x.full_chord = { family, label, oct: 1 }; }
   })));
-  if (C?.modes?.length) box.push(pick('Chords as', C.modes, C.mode, v => withSel(x => { x.field.mode.chord_mode = v; if (x.full_chord?.family) x.full_chord = { oct: 1 }; })));
-  box.push(btns(...['off', 'step', 'glide'].map(s => [s === 'off' ? 'Pitch stays' : s === 'step' ? 'Slides by steps' : 'Glides', () => withSel(x => { x.slide = s; }), (p.slide ?? 'off') === s])));
+  if (C?.modes?.length) box.push(pick(tr('Chords as', 'Аккорды как'), C.modes, C.mode, v => withSel(x => { x.field.mode.chord_mode = v; if (x.full_chord?.family) x.full_chord = { oct: 1 }; })));
+  box.push(btns(...['off', 'step', 'glide'].map(s => [s === 'off' ? tr('Pitch stays', 'Высота стоит') : s === 'step' ? tr('Slides by steps', 'Идёт по ступеням') : tr('Glides', 'Скользит'), () => withSel(x => { x.slide = s; }), (p.slide ?? 'off') === s])));
   const va = p.vel?.axis;
-  box.push(btns(['Fixed loudness', () => withSel(x => { x.vel = { ...(x.vel || {}), axis: null }; delete x.vel.axis; }), !va], ['Loudness from depth', () => withSel(x => { x.vel = { ...(x.vel || {}), axis: 'z' }; }), va === 'z']));
-  if (!va) box.push(range('Loudness', (p.vel?.fixed ?? 0.8) * 100, 0, 100, 1, v => `${v} %`, v => withSel(x => { x.vel = { ...(x.vel || {}), fixed: v / 100 }; })));
-  box.push(btns(['Clear', () => clearSlot(SEL)]));
-  if (md) box.push(el('div', { className: 'quiet', textContent: `${md.name}: ${md.degrees} degrees, Full's own tuning and chords.` }));
+  box.push(btns([tr('Fixed loudness', 'Постоянная громкость'), () => withSel(x => { x.vel = { ...(x.vel || {}), axis: null }; delete x.vel.axis; }), !va], [tr('Loudness from depth', 'Громкость от глубины'), () => withSel(x => { x.vel = { ...(x.vel || {}), axis: 'z' }; }), va === 'z']));
+  if (!va) box.push(range(tr('Loudness', 'Громкость'), (p.vel?.fixed ?? 0.8) * 100, 0, 100, 1, v => `${v} %`, v => withSel(x => { x.vel = { ...(x.vel || {}), fixed: v / 100 }; })));
+  box.push(btns([tr('Clear', 'Очистить'), () => clearSlot(SEL)]));
+  if (md) box.push(el('div', { className: 'quiet', textContent: tr(`${md.name}: ${md.degrees} degrees, Full's own tuning and chords.`, `${HL.nm(md.names) || md.name}: ступеней ${md.degrees}, строй и аккорды Full.`) }));
   return box;
 };
 const drawInspect = async () => {
   const isP = SEL.axis === 'pinch', x = isP ? playOf(REC, SEL.finger) : ctlOf(REC, SEL.finger, SEL.axis);
-  const title = `${NAME[SEL.finger].toUpperCase()} · ${isP ? 'PINCH' : (AXES.find(a => a[0] === SEL.axis)?.[1] ?? SEL.axis).toUpperCase()}`;
-  const head = [el('h3', { textContent: title }), el('div', { className: 'big', textContent: !x ? 'Empty' : isP ? x.sets.map(slabel).join(' + ') : x.targets.map(tlabel).join(', ') })];
-  if (!x) return $('inspect').replaceChildren(...head, el('p', { className: 'quiet', textContent: isP ? 'Drop a sound here: this pinch will play it, notes along an axis.' : SEL.finger === 'none' ? 'Drop anything here: the whole hand moves it, no pinch needed.' : 'Drop anything here: while this pinch holds, the hand moves it.' }));
+  const title = `${NAME()[SEL.finger].toUpperCase()} · ${isP ? tr('PINCH', 'ЩИПОК') : (AXES().find(a => a[0] === SEL.axis)?.[1] ?? SEL.axis).toUpperCase()}`;
+  const head = [el('h3', { textContent: title }), el('div', { className: 'big', textContent: !x ? tr('Empty', 'Пусто') : isP ? x.sets.map(slabel).join(' + ') : x.targets.map(tlabel).join(', ') })];
+  if (!x) return $('inspect').replaceChildren(...head, el('p', { className: 'quiet', textContent: isP ? tr('Drop a sound here: this pinch will play it, notes along an axis.', 'Положите сюда звук: этот щипок будет его играть, ноты вдоль оси.') : SEL.finger === 'none' ? tr('Drop anything here: the whole hand moves it, no pinch needed.', 'Положите сюда что угодно: вся рука двигает это, щипок не нужен.') : tr('Drop anything here: while this pinch holds, the hand moves it.', 'Положите сюда что угодно: пока щипок держится, рука двигает это.') }));
   $('inspect').replaceChildren(...head, ...(isP ? await inspectPlay(x) : inspectCtl(x)));
   paintBars();
 };
 
 const draw = () => {
   for (const b of $('handPick').children) b.classList.toggle('on', b.dataset.hand === HAND);
-  $('from').textContent = FROM === 'scene' ? 'this scene\'s own assignments' : FROM === 'basic' ? 'the basic assignments (the scene has none of its own yet; the first change makes them its own)' : '';
+  $('from').textContent = FROM === 'scene' ? tr('this scene\'s own assignments', 'назначения этой сцены') : FROM === 'basic' ? tr('the basic assignments (the scene has none of its own yet; the first change makes them its own)', 'базовые назначения (своих у сцены пока нет; первое изменение сделает их своими)') : '';
   drawThings(); drawStage(); drawInspect();
 };
 
@@ -223,9 +224,9 @@ addEventListener('focus', () => load());
 // ---- the camera: frames to the engine, the bars and the pinched fingertips move ----
 let TRACK = null;
 $('cam').onclick = async () => {
-  if (TRACK) { TRACK.stop(); TRACK = null; $('cam').classList.remove('on'); $('cam').textContent = 'Try it with the camera'; $('camView').hidden = true;
+  if (TRACK) { TRACK.stop(); TRACK = null; $('cam').classList.remove('on'); $('cam').textContent = tr('Try it with the camera', 'Попробовать с камерой'); $('camView').hidden = true;
     await inv('hands_frame', { t: performance.now() / 1000 + 10, hands: [0, 1].map(() => ({ seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] })) }); return; }
-  $('camOut').textContent = 'starting the camera and the hand model…';
+  $('camOut').textContent = tr('starting the camera and the hand model…', 'запускаются камера и модель рук…');
   try {
     const Tr = await import('./tracker.js'); const cv = $('camView'), g = cv.getContext('2d'); cv.hidden = false; const t0 = performance.now();
     const video = el('video', { muted: true, playsInline: true });
@@ -236,10 +237,10 @@ $('cam').onclick = async () => {
       const h = hands[HAND === 'left' ? 0 : 1];
       for (const t of $('handPic').querySelectorAll('.tip')) t.classList.toggle('on', !!(h.seen && h.pinch[FINGERS.indexOf(t.dataset.f)]));
       const secs = (performance.now() - t0) / 1000;
-      $('camOut').textContent = `${(TRACK ? TRACK.frames() / Math.max(secs, 0.001) : 0).toFixed(0)} frames/s · the picture stays on this computer`;
+      { const fps = (TRACK ? TRACK.frames() / Math.max(secs, 0.001) : 0).toFixed(0); $('camOut').textContent = tr(`${fps} frames/s · the picture stays on this computer`, `${fps} кадров/с · картинка остаётся на этом компьютере`); }
     });
-    $('cam').classList.add('on'); $('cam').textContent = 'Stop the camera';
-  } catch (e) { $('camOut').textContent = 'camera: ' + e; TRACK = null; }
+    $('cam').classList.add('on'); $('cam').textContent = tr('Stop the camera', 'Остановить камеру');
+  } catch (e) { $('camOut').textContent = tr('camera: ', 'камера: ') + e; TRACK = null; }
 };
 
 // ---- self-test (HS_SELFTEST, when the main window opens this one for it): the same functions a drop and the settings
@@ -262,11 +263,15 @@ const selftest = async () => {
   const u = []; for (let i = 0; i < 3; i++) u.push(await inv('undo'));
   await load();
   const back = JSON.stringify(u[2].scene) === JSON.stringify(p0.scene);
-  const ok = !!set && !!fx && lp?.hand === 'left' && lp.sets[0] === set && /drop a sound on a pinch/.test(wrong) && rc?.targets?.[0]?.from === fx.min && rc.targets[0].to === fx.max
+  // the languages (ENGINE-25): this window in Russian, a card's finger and the undo button; CONTROL: the same in English
+  const lw = () => [$('stage').textContent.includes(NAME().index), NAME().index, $('undo').textContent];
+  const en = lw(); HL.setDbg('ru'); draw(); const ru = lw(); HL.setDbg('en'); draw();
+  const langs = en[0] && en[1] === 'Index' && en[2] === 'Undo' && ru[0] && ru[1] === 'Указательный' && ru[2] === 'Отменить';
+  const ok = langs && !!set && !!fx && lp?.hand === 'left' && lp.sets[0] === set && /drop a sound on a pinch/.test(wrong) && rc?.targets?.[0]?.from === fx.min && rc.targets[0].to === fx.max
     && rc2?.targets?.[0]?.to === mid && words.includes(slabel(set)) && words.includes(fx.label) && f1.sounding > 0 && f2.sounding === 0 && fonts && back;
   await inv('win_report', { win: 'hands', text: ok
-    ? `hands window: a sound dropped on the left ring pinch plays (${f1.sounding} voices, none after), «${fx.label}» on the right index Y with its range ${fx.min}..${fx.max} then to ${+mid.toFixed(3)}, a sound refused on an axis in words, Light's font loaded, undo ×3: OK`
-    : `hands window MISMATCH (set ${set} fx ${fx?.label} play ${JSON.stringify(lp)} wrong «${wrong}» ctl ${JSON.stringify(rc)} → ${JSON.stringify(rc2?.targets)} words ${words.includes(slabel(set))}/${words.includes(fx?.label)} sounding ${f1.sounding}/${f2.sounding} fonts ${fonts} undo ${back})` });
+    ? `hands window: a sound dropped on the left ring pinch plays (${f1.sounding} voices, none after), «${fx.label}» on the right index Y with its range ${fx.min}..${fx.max} then to ${+mid.toFixed(3)}, a sound refused on an axis in words, Light's font loaded, undo ×3, the window in Russian (a finger's card, Undo; CONTROL: English): OK`
+    : `hands window MISMATCH (set ${set} fx ${fx?.label} play ${JSON.stringify(lp)} wrong «${wrong}» ctl ${JSON.stringify(rc)} → ${JSON.stringify(rc2?.targets)} words ${words.includes(slabel(set))}/${words.includes(fx?.label)} sounding ${f1.sounding}/${f2.sounding} fonts ${fonts} undo ${back} languages ${JSON.stringify([en, ru])})` });
 };
 
-(async () => { await load(); if (await inv('selftest')) selftest().catch(e => inv('win_report', { win: 'hands', text: `hands window ERROR ${e}` })); })();
+(async () => { await HL.ready; await load(); if (await inv('selftest')) selftest().catch(e => inv('win_report', { win: 'hands', text: `hands window ERROR ${e}` })); })();

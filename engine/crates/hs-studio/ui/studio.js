@@ -30,40 +30,40 @@ const tname = x => x.name?.en || x.id;
 const drawSong = V => {
   const S = V.scene, g = S.song; SONG = g || null; SCENE_BPM = S.tempo ?? 120; const tr = g?.tracks || [];
   if (REC && !tr.some(x => x.id === REC)) REC = '';
-  const rec = el('select', { title: 'record the keys into a track (the take is written when playing stops)' },
-    new Option('record: off', ''), ...tr.map(x => new Option(`record into «${tname(x)}»`, x.id)));
+  const rec = el('select', { title: Tr('record the keys into a track (the take is written when playing stops)', 'записывать клавиши в дорожку (дубль пишется, когда игра остановится)') },
+    new Option(Tr('record: off', 'запись: выкл.'), ''), ...tr.map(x => new Option(Tr(`record into «${tname(x)}»`, `писать в «${tname(x)}»`), x.id)));
   rec.value = REC; rec.onchange = () => { REC = rec.value; quiet(inv('rec_arm', { track: REC || null })); };
   const br = g?.brace || { from: 0, to: 16, on: false };
-  const loop = el('input', { type: 'checkbox', checked: !!br.on, disabled: !g, title: 'loop between the two beats' });
+  const loop = el('input', { type: 'checkbox', checked: !!br.on, disabled: !g, title: Tr('loop between the two beats', 'повтор между двумя долями') });
   const nb = v => el('input', { type: 'number', value: v, step: 1, min: 0, style: 'width:4em', disabled: !g });
   const from = nb(br.from), to = nb(br.to);
   loop.onchange = from.onchange = to.onchange = () => quiet(inv('edit', { path: '/song/brace', value: { from: +from.value, to: +to.value, on: loop.checked } }));
   const fmtSel = el('select', {}, new Option('24-bit', '24'), new Option('16-bit', '16'), new Option('32-bit float', '32f'));
   const out = el('span', { id: 'exportOut' });
-  const exp = btn('Export WAV', 'render the song offline into the project folder', async () => { out.textContent = ' rendering...';
+  const exp = btn(Tr('Export WAV', 'Экспорт WAV'), Tr('render the song offline into the project folder', 'просчитать песню в папку проекта'), async () => { out.textContent = Tr(' rendering...', ' просчёт...');
     try { const x = await inv('song_export', { format: fmtSel.value }); out.textContent = ` ${x.path}: ${x.secs.toFixed(1)} s, ${x.lufs} LUFS, true peak ${x.true_peak} dBTP`; }
     catch (e) { out.textContent = ' ' + e; } }, '');
-  const clk = el('input', { type: 'checkbox', checked: !!NOW.click, title: 'a click on every beat while playing (heard here only, never in an export)' });
+  const clk = el('input', { type: 'checkbox', checked: !!NOW.click, title: Tr('a click on every beat while playing (heard here only, never in an export)', 'щелчок на каждой доле во время игры (слышен только здесь, в экспорт не попадает)') });
   clk.onchange = () => inv('click', { on: clk.checked });
   const latOut = el('span', { id: 'latOut' });
-  const latBtn = el('button', { id: 'latBtn', textContent: TESTING ? 'Done' : 'Measure', title: 'tap A..K or the space bar with the click (14 taps); the delay is kept for this output' });
+  const latBtn = el('button', { id: 'latBtn', textContent: TESTING ? Tr('Done', 'Готово') : Tr('Measure', 'Измерить'), title: Tr('tap A..K or the space bar with the click (14 taps); the delay is kept for this output', 'стучите A..K или пробелом вместе со щелчком (14 ударов); задержка запоминается для этого выхода') });
   latBtn.onclick = async () => {
-    if (!TESTING) { await inv('latency_test', { cmd: 'start' }); TESTING = true; latBtn.textContent = 'Done'; latOut.textContent = ' tap with the click...'; return; }
-    TESTING = false; latBtn.textContent = 'Measure';
+    if (!TESTING) { await inv('latency_test', { cmd: 'start' }); TESTING = true; latBtn.textContent = Tr('Done', 'Готово'); latOut.textContent = Tr(' tap with the click...', ' стучите со щелчком...'); return; }
+    TESTING = false; latBtn.textContent = Tr('Measure', 'Измерить');
     try { const x = await inv('latency_test', { cmd: 'stop' }); latOut.textContent = ` measured ${x.ms} ms (spread ${x.spread_ms} ms, ${x.taps} taps)`; latIn.value = x.ms; }
     catch (e) { latOut.textContent = ' ' + e; } };
-  const latIn = el('input', { type: 'number', min: 0, max: 500, step: 1, value: NOW.rec_latency_ms ?? 0, style: 'width:4.5em', title: 'the recording delay in ms (a take is moved this much earlier)' });
+  const latIn = el('input', { type: 'number', min: 0, max: 500, step: 1, value: NOW.rec_latency_ms ?? 0, style: 'width:4.5em', title: Tr('the recording delay in ms (a take is moved this much earlier)', 'задержка записи в мс (дубль сдвигается на столько раньше)') });
   latIn.onchange = () => inv('latency_set', { ms: +latIn.value }).catch(e => { latOut.textContent = ' ' + e; });
-  const mexp = btn('Export MIDI', 'the playing note tracks as a MIDI file (tuned notes as pitch bends) in the project folder', async () => {
+  const mexp = btn(Tr('Export MIDI', 'Экспорт MIDI'), Tr('the playing note tracks as a MIDI file (tuned notes as pitch bends) in the project folder', 'нотные дорожки как MIDI-файл (настроенные ноты — питч-бендами) в папку проекта'), async () => {
     try { const x = await inv('midi_export'); out.textContent = ` ${x.path}: ${x.words.join('; ')}`; } catch (e) { out.textContent = ' ' + e; } }, '');
-  $('transport').replaceChildren(btn('Play', 'play the song', () => quiet(inv('transport', { cmd: 'play' })), ''),
-    btn('Stop', 'stop (a take being recorded is written)', () => quiet(inv('transport', { cmd: 'stop' })), ''),
-    btn('To start', 'back to beat 0', () => quiet(inv('transport', { cmd: 'seek', beat: 0 })), ''),
-    ' ', el('span', { id: 'pos' }), ' ', rec, ' · loop ', loop, ' beats ', from, ' to ', to, ' · click ', clk, ' · ', fmtSel, exp, mexp, out,
-    el('div', {}, 'recording delay ', latIn, ' ms ', latBtn, latOut, el('span', { id: 'outLat' })));
-  const add = el('select', { title: 'the layer set the new track plays' }, ...S.sets.map(x => new Option(`+ track playing «${x.id}»`, x.id)));
-  const addBtn = btn('Add', 'a new note track', () => quiet(inv('song_track_add', { set: add.value, name: '' })));
-  const file = el('input', { placeholder: 'path to a .wav or .mid file', size: 40, title: 'the file is copied into the project; the original is never touched' });
+  $('transport').replaceChildren(btn(Tr('Play', 'Играть'), Tr('play the song', 'играть песню'), () => quiet(inv('transport', { cmd: 'play' })), ''),
+    btn(Tr('Stop', 'Стоп'), Tr('stop (a take being recorded is written)', 'стоп (записываемый дубль сохраняется)'), () => quiet(inv('transport', { cmd: 'stop' })), ''),
+    btn(Tr('To start', 'В начало'), Tr('back to beat 0', 'назад к доле 0'), () => quiet(inv('transport', { cmd: 'seek', beat: 0 })), ''),
+    ' ', el('span', { id: 'pos' }), ' ', rec, Tr(' · loop ', ' · повтор '), loop, Tr(' beats ', ' доли '), from, Tr(' to ', ' до '), to, Tr(' · click ', ' · щелчок '), clk, ' · ', fmtSel, exp, mexp, out,
+    el('div', {}, Tr('recording delay ', 'задержка записи '), latIn, ' ms ', latBtn, latOut, el('span', { id: 'outLat' })));
+  const add = el('select', { title: Tr('the layer set the new track plays', 'набор слоёв, который играет новая дорожка') }, ...S.sets.map(x => new Option(Tr(`+ track playing «${x.id}»`, `+ дорожка с «${x.id}»`), x.id)));
+  const addBtn = btn(Tr('Add', 'Добавить'), Tr('a new note track', 'новая нотная дорожка'), () => quiet(inv('song_track_add', { set: add.value, name: '' })));
+  const file = el('input', { placeholder: Tr('path to a .wav or .mid file', 'путь к файлу .wav или .mid'), size: 40, title: Tr('the file is copied into the project; the original is never touched', 'файл копируется в проект; оригинал не трогается') });
   const imp = btn('Import WAV', 'a new audio track playing this file from the start', () => quiet(inv('audio_import', { path: file.value })));
   const mimp = btn('Import MIDI', 'note tracks from a MIDI file, playing the chosen layer set (an empty song takes its tempo too)', async () => { let w = null;
     await quiet(inv('midi_import', { path: file.value, set: add.value }).then(x => { w = x.words; return x.view; }));
@@ -114,8 +114,8 @@ const paintRoll = () => {
 $('roll').onclick = e => { const r = $('roll').getBoundingClientRect(); quiet(inv('transport', { cmd: 'seek', beat: Math.round((e.clientX - r.left) / r.width * rollSpan() * 4) / 4 })); };
 setInterval(async () => {
   const s = await inv('stats'); const moved = s.playing || s.beat !== NOW.beat; NOW = s;
-  const p = $('pos'); if (p) p.textContent = `bar ${s.bar} beat ${(s.in_bar + 1).toFixed(2)} · ${s.bpm.toFixed(1)} bpm${s.recording ? ` · recording (${s.take})` : ''}`;
-  const ol = $('outLat'); if (ol) ol.textContent = ` · the output «${s.device}» reports ${s.out_latency_ms.toFixed(1)} ms`;
+  const p = $('pos'); if (p) p.textContent = Tr(`bar ${s.bar} beat ${(s.in_bar + 1).toFixed(2)} · ${s.bpm.toFixed(1)} bpm${s.recording ? ` · recording (${s.take})` : ''}`, `такт ${s.bar} доля ${(s.in_bar + 1).toFixed(2)} · ${s.bpm.toFixed(1)} уд/мин${s.recording ? ` · запись (${s.take})` : ''}`);
+  const ol = $('outLat'); if (ol) ol.textContent = Tr(` · the output «${s.device}» reports ${s.out_latency_ms.toFixed(1)} ms`, ` · выход «${s.device}» сообщает ${s.out_latency_ms.toFixed(1)} мс`);
   if (moved) paintRoll();
 }, 80);
 // ---- controls: a slider is heard while it moves (preview) and written once when let go (edit) ----
@@ -145,6 +145,8 @@ const bool = (name, value, path) => {
 };
 const field = (f, value, path) => f.kind.type === 'num' ? num(f.key, f.kind, value ?? f.kind.min, path)
   : f.kind.type === 'choice' ? choice(f.key, f.kind.of, value, path) : bool(f.key, value, path);
+// the words in the language in force (lang.js; HL.tr: this file has a local `tr`)
+const Tr = (en, ru) => HL.tr(en, ru);
 const btn = (t, title, fn, cls = 'small') => { const x = el('button', { className: cls, textContent: t, title }); x.onclick = fn; return x; };
 const change = edit => act(inv('change', { edit }));
 
@@ -206,13 +208,13 @@ const drawHands = async () => {
   // there (a palette type, or the mode's own rule with or without the seventh; the chord mode where the mode has them);
   // a mode without chords: degrees 0, 2, 4; no mode: semitones 0, 4, 7
   MODES ??= await inv('modes');
-  const cur = R?.plays?.[0]?.field?.mode, ms = el('select', {}, new Option('12 equal steps (no mode)', ''), ...MODES.map(m => new Option(`${m.name} · ${m.tuning}`, m.id, false, m.id === cur?.id)));
+  const cur = R?.plays?.[0]?.field?.mode, ms = el('select', {}, new Option(Tr('12 equal steps (no mode)', '12 равных ступеней (без лада)'), ''), ...MODES.map(m => new Option(`${HL.nm(m.names) || m.name} · ${m.tuning}`, m.id, false, m.id === cur?.id)));
   const ks = el('select', {}, ...['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].map((n, i) => new Option(n, i, false, i === (cur?.key ?? 0))));
   const chordy = p => !!(p.chord?.length || p.full_chord);
   const C = cur ? await inv('mode_chords', { id: cur.id, chordMode: cur.chord_mode ?? null }) : null;
   const curC = R?.plays?.find(p => p.full_chord)?.full_chord;
   const cms = el('select', {}, ...(C?.modes || []).map(([id, n]) => new Option(n, id, false, id === C.mode)));
-  const cs = el('select', {}, new Option('the mode\'s own chord', 'rule'), ...(C?.seventh ? [new Option('the mode\'s own chord + seventh', 'rule7')] : []),
+  const cs = el('select', {}, new Option(Tr('the mode\'s own chord', 'собственный аккорд лада'), 'rule'), ...(C?.seventh ? [new Option(Tr('the mode\'s own chord + seventh', 'собственный аккорд лада + септима'), 'rule7')] : []),
     ...(C?.families || []).flatMap(f => f.types.map(([k, n]) => new Option(`${f.name}: ${n}`, `${f.id}\u0000${k}`))));
   cs.value = !curC ? 'rule' : curC.family ? `${curC.family}\u0000${curC.label}` : curC.seventh ? 'rule7' : 'rule';
   const put = async (keepChord) => { if (!R) return; const m = MODES.find(x => x.id === ms.value); const rec = structuredClone(R);
@@ -228,8 +230,8 @@ const drawHands = async () => {
       else { delete p.field.mode; p.field.lo = 0; p.field.hi = 24; if (ch) p.chord = [4, 7]; } }
     act(inv('edit', { path: '/hands', value: rec })); };
   ms.onchange = () => put(false); ks.onchange = cs.onchange = cms.onchange = () => put(true);
-  rows.unshift(el('div', {}, 'Mode for the hands: ', ms, ' key ', ks,
-    ...(C?.has && R?.plays?.some(chordy) ? [' chords ', cs, ...(C.modes.length ? [' as ', cms] : [])] : [])));
+  rows.unshift(el('div', {}, Tr('Mode for the hands: ', 'Лад для рук: '), ms, Tr(' key ', ' тональность '), ks,
+    ...(C?.has && R?.plays?.some(chordy) ? [Tr(' chords ', ' аккорды '), cs, ...(C.modes.length ? [Tr(' as ', ' как '), cms] : [])] : [])));
   $('hands').replaceChildren(...rows);
 };
 let MODES = null;
@@ -246,7 +248,7 @@ const draw = V => {
   drawSong(V); drawHands();
   $('undo').disabled = !V.can_undo; $('redo').disabled = !V.can_redo;
   $('projHow').textContent = V.how ? `· last change: ${V.how}` : '';
-  $('projDir').textContent = `folder: ${V.dir}` + (V.notes.length ? ` — ${V.notes.join('; ')}` : '');
+  $('projDir').textContent = Tr(`folder: ${V.dir}`, `папка: ${V.dir}`) + (V.notes.length ? ` — ${V.notes.join('; ')}` : '');
   const ps = $('projects'); ps.replaceChildren(...V.projects.map(p => new Option(p, p, false, p === V.project)));
   ps.onchange = () => act(inv('project_open', { name: ps.value }));
   $('newFrom').replaceChildren(...V.scenes.map(s => new Option(s.name, s.id)));
@@ -265,7 +267,7 @@ const draw = V => {
         num('cents', { min: -100, max: 100, unit: 'ct' }, ly.cents, p + '/cents'), num('level', { min: 0, max: 1, unit: '' }, ly.level, p + '/level'),
         num('pan', { min: -1, max: 1, unit: '' }, ly.pan, p + '/pan')));
     });
-    if (st.layers.length < 8) { const a = el('select', {}, new Option('+ layer', ''), ...S.slots.map(x => new Option(x.id, x.id)));
+    if (st.layers.length < 8) { const a = el('select', {}, new Option(Tr('+ layer', '+ слой'), ''), ...S.slots.map(x => new Option(x.id, x.id)));
       a.onchange = () => { if (a.value) change({ op: 'insert', path: `/sets/${st.id}/layers`, at: st.layers.length, value: { slot: a.value } }); }; d.append(el('div', {}, a)); }
     return d;
   }));
@@ -274,20 +276,20 @@ const draw = V => {
     const t = S.timbres.find(x => x.id === sl.timbre);
     const pick = el('select', {}, ...libOpts(sl.timbre)); pick.onchange = () => act(inv('slot_timbre', { slot: sl.id, timbre: pick.value }));
     const nm = el('input', { placeholder: 'name', size: 12 });
-    const keep = btn('Keep as my timbre', 'save this sound under a name of your own', () => act(inv('timbre_save_as', { slot: sl.id, name: nm.value })), '');
-    const det = el('details', { open: open.has(sl.id) }, el('summary', { textContent: 'Sound settings' }), t ? timbreEditor(t, V) : el('p', { textContent: 'not carried' }));
+    const keep = btn(Tr('Keep as my timbre', 'Сохранить как мой тембр'), Tr('save this sound under a name of your own', 'сохранить этот звук под своим именем'), () => act(inv('timbre_save_as', { slot: sl.id, name: nm.value })), '');
+    const det = el('details', { open: open.has(sl.id) }, el('summary', { textContent: Tr('Sound settings', 'Настройки звука') }), t ? timbreEditor(t, V) : el('p', { textContent: Tr('not carried', 'не загружен') }));
     det.ontoggle = () => det.open ? open.add(sl.id) : open.delete(sl.id);
     return el('div', { className: 'chain' }, el('h3', {}, `«${sl.id}» `, pick, ' ', btn('×', 'remove this timbre and its layers', () => act(inv('slot_remove', { slot: sl.id })))),
       num('level', { min: 0, max: 1.5, unit: '' }, sl.gain, `/slots/${sl.id}/gain`), el('div', {}, nm, keep), det);
   }));
-  const add = el('select', {}, new Option('+ timbre', ''), ...libOpts(''));
+  const add = el('select', {}, new Option(Tr('+ timbre', '+ тембр'), ''), ...libOpts(''));
   add.onchange = () => { if (add.value) act(inv('slot_add', { timbre: add.value })); }; $('timbres').append(add);
   // effect chains; a split's branches are lists of their own, drawn inside it (splits nest two deep)
   const addFx = (list, n, depth) => {
-    const a = el('select', {}, new Option('+ effect', ''), ...V.kinds.filter(k => depth < 2 || k !== 'split').map(k => new Option(k, k)));
+    const a = el('select', {}, new Option(Tr('+ effect', '+ эффект'), ''), ...V.kinds.filter(k => depth < 2 || k !== 'split').map(k => new Option(k, k)));
     a.onchange = () => { if (a.value) change({ op: 'insert', path: list, at: n, value: a.value === 'split' ? { kind: 'split', branches: [[], []] } : { kind: a.value } }); };
     // a preset's effects added at the end; this list kept as a preset of one's own (name typed in place, Enter saves)
-    const pr = el('select', { title: 'add the effects of a chain preset' }, new Option('+ preset', ''),
+    const pr = el('select', { title: Tr('add the effects of a chain preset', 'добавить эффекты из готовой цепи') }, new Option(Tr('+ preset', '+ готовая цепь'), ''),
       ...V.chain_presets.map(c => new Option((c.mine ? '★ ' : '') + c.name, c.id)));
     pr.onchange = () => { if (pr.value) act(inv('chain_insert', { list, at: n, preset: pr.value })); };
     const keep = btn('keep as preset', 'save these effects as a chain preset of your own', () => {
@@ -302,8 +304,8 @@ const draw = V => {
     if (i > 0) b.append(btn('↑', 'earlier in the chain', () => act(inv('move_fx', { list: f.list, from: i, to: i - 1 }))));
     b.append(btn('×', 'remove', () => change({ op: 'remove', path: f.list, at: i })));
     if (f.keyed) { // side-chain: listen to another bus instead of this one (ducking)
-      const k = el('select', { title: 'side-chain: the bus this effect listens to' }, new Option('listens to itself', '', false, !f.key),
-        ...S.buses.filter(x => x.id !== own).map(x => new Option(`listens to «${x.id}»`, x.id, false, x.id === f.key)));
+      const k = el('select', { title: Tr('side-chain: the bus this effect listens to', 'сайдчейн: шина, которую слушает этот эффект') }, new Option(Tr('listens to itself', 'слушает себя'), '', false, !f.key),
+        ...S.buses.filter(x => x.id !== own).map(x => new Option(Tr(`listens to «${x.id}»`, `слушает «${x.id}»`), x.id, false, x.id === f.key)));
       k.onchange = () => act(inv('edit', { path: `${f.list}/${i}/key`, value: k.value })); b.append(' ', k);
     }
     const d = el('div', { className: 'fx' }, b, ...f.params.map(p => num(p.key, p, p.value, p.path)));
@@ -329,7 +331,8 @@ $('newBtn').onclick = () => quiet(inv('project_new', { name: $('projName').value
 $('saveAs').onclick = () => quiet(inv('project_save_as', { name: $('projName').value }));
 addEventListener('keydown', e => { if (typing()) return; if (e.ctrlKey && e.key === 'z') { e.preventDefault(); $('undo').click(); } if (e.ctrlKey && (e.key === 'y' || e.key === 'Z')) { e.preventDefault(); $('redo').click(); } });
 addEventListener('unhandledrejection', e => e.preventDefault()); // errors are shown beside the buttons
-inv('project').then(draw);
+HL.ready.then(() => inv('project')).then(draw);
+$('langBtn').onclick = () => HL.set(HL.lang === 'ru' ? 'en' : 'ru');
 $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
 
 // ---- self-test (HS_SELFTEST=1): measure, play muted, edit, read back, report and close ----
@@ -649,4 +652,4 @@ $('cam').onclick = async () => {
     $('video').requestVideoFrameCallback(tick);
   } catch (e) { $('camOut').textContent = 'camera: ' + e.name; }
 };
-setInterval(async () => { const s = await inv('stats'); $('stat').textContent = `engine: ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %, voices ${s.voices}`; }, 500);
+setInterval(async () => { const s = await inv('stats'); $('stat').textContent = Tr(`engine: ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %, voices ${s.voices}`, `движок: ${s.sr} Гц, буфер ${s.frames} кадров, нагрузка ${s.load.toFixed(1)} %, голосов ${s.voices}`); }, 500);

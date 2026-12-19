@@ -5,22 +5,23 @@
   <div class="brand">Handsong Studio</div>
   <div id="proj" class="quiet"></div>
   <div class="grow"></div>
-  <button id="play" class="round" aria-label="Play"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
-  <button id="stop" class="round" aria-label="Stop"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="1.5" fill="currentColor"/></svg></button>
-  <button id="undo" class="ghost">Undo</button><button id="redo" class="ghost">Redo</button>
-  <button id="handsWin" class="outline">Hands window</button>
+  <button id="play" class="round" aria-label="Play" data-ru-aria-label="Играть"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+  <button id="stop" class="round" aria-label="Stop" data-ru-aria-label="Стоп"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="1.5" fill="currentColor"/></svg></button>
+  <button id="undo" class="ghost" data-ru="Отменить">Undo</button><button id="redo" class="ghost" data-ru="Вернуть">Redo</button>
+  <button id="handsWin" class="outline" data-ru="Окно «Руки»">Hands window</button>
 </header>
 <div class="cols">
-  <nav id="places" aria-label="Where the chain lives"></nav>
+  <nav id="places" aria-label="Where the chain lives" data-ru-aria-label="Где стоит цепь"></nav>
   <main>
     <div id="crumb" class="quiet"></div>
     <h1 id="title"></h1><div id="sub" class="quiet"></div>
     <div id="cardBig"></div>
-    <div id="board" aria-label="The chain: the sound goes from left to right"></div>
-    <section id="path" aria-label="Where the sound goes"></section>
+    <div id="board" aria-label="The chain: the sound goes from left to right" data-ru-aria-label="Цепь: звук идёт слева направо"></div>
+    <section id="path" aria-label="Where the sound goes" data-ru-aria-label="Куда идёт звук"></section>
   </main>
 </div>
 <div id="msg" role="status"></div>
+<script src="lang.js"></script>
 <script src="cards.js"></script>
 <script src="sound.js"></script>
 </body></html>

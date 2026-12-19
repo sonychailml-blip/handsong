@@ -60,6 +60,8 @@ struct Live {
     rec_lat: Mutex<f64>, out_lat: Arc<AtomicU32>, device: String,
     // the hands: the resolver for the scene now playing, and where its record came from (the scene's own or the basic one) with its words
     hands: Mutex<Option<Resolver>>, hands_from: Mutex<(String, Vec<String>)>,
+    // the language of names (timbres, scenes, chain presets): "en" / "ru"; "" = not chosen yet (the window picks the system's)
+    lang: Mutex<String>,
 }
 
 // ---- the Studio home: projects/<name>/, timbres/<id>.json, studio.json (the last project) ----
@@ -272,11 +274,13 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
         v2.store(b.engine.active_voices(), Ordering::Relaxed); f2.store(n, Ordering::Relaxed);
     }, |err| eprintln!("audio: {err}"), None).expect("could not open the output");
     stream.play().expect("could not start the output");
+    let lang0: String = prefs(&home)["lang"].as_str().filter(|l| LANGS.contains(l)).unwrap_or("").into();
     (Live { lat, tx: Mutex::new(tx), trash: Mutex::new(trash_rx), load, voices, sr, frames, swaps, progs, project: Mutex::new(project), map: Mutex::new(map),
             rec_lat: Mutex::new(prefs(&home)["latency"][&device].as_f64().unwrap_or(0.0) / 1000.0),
             lib: Mutex::new(lib), home, pos, at, playing, songs, t0, time: Mutex::new(time), rec: Mutex::new(None), play_set: AtomicU32::new(0), media: cache, peak, peak_hold,
             wraps, click_on: AtomicBool::new(false), testing: AtomicBool::new(false), tpos, taps: Mutex::new(vec![]), out_lat, device,
-            hands: Mutex::new(None), hands_from: Mutex::new((String::new(), vec![])) }, stream)
+            hands: Mutex::new(None), hands_from: Mutex::new((String::new(), vec![])),
+            lang: Mutex::new(lang0) }, stream)
 }
 
 impl Live {
@@ -445,12 +449,12 @@ impl Live {
     out
 }
 /// Full's modes (for the hands' note field): id, name, tuning, degrees, whether the key takes cents, whether a grid is tunable.
-#[derive(serde::Serialize)] struct ModeV { id: String, name: String, tuning: String, degrees: usize, cents: bool, tunable: bool }
+#[derive(serde::Serialize)] struct ModeV { id: String, name: String, names: std::collections::BTreeMap<String, String>, tuning: String, degrees: usize, cents: bool, tunable: bool }
 #[tauri::command] fn modes() -> Vec<ModeV> {
     use hs_model::tuning::{Anchor, Library, TunedFrom};
     let lib = Library::shared();
     lib.modes.iter().map(|m| { let v = lib.view(&m.id, 0, 0, TunedFrom::Tonic, 440.0).unwrap();
-        ModeV { id: m.id.clone(), name: m.name.get("en").cloned().unwrap_or_else(|| m.id.clone()), tuning: m.tuning.clone(), degrees: m.degrees.len(),
+        ModeV { id: m.id.clone(), name: m.name.get("en").cloned().unwrap_or_else(|| m.id.clone()), names: m.name.clone().into_iter().collect(), tuning: m.tuning.clone(), degrees: m.degrees.len(),
                 cents: v.key_by_one_one(), tunable: m.anchor == Anchor::Choice } }).collect()
 }
 /// A mode's chords in words, under chord mode `chord_mode` (none = its first): the chord modes, the rule, the palette's
@@ -806,18 +810,30 @@ impl Live {
         for sl in &s.slots { chains.push(chain(format!("timbre «{}»", sl.id), format!("/slots/{}", sl.id), &sl.chain)); }
         for b in &s.buses { chains.push(chain(format!("bus «{}»", b.id), format!("/buses/{}", b.id), &b.chain)); }
         chains.push(chain("master".into(), "/master".into(), &s.master.chain));
-        let library = self.lib.lock().unwrap().iter().map(|t| Item { id: t.id.clone(), name: t.name_in("en").into(), mine: t.id.starts_with("u.") }).collect();
-        let scenes = hs_model::factory::scenes().into_iter().map(|s| Item { id: s.id.clone(), name: s.name_in("en").into(), mine: false }).collect();
+        let lang = { let l = self.lang.lock().unwrap().clone(); if l.is_empty() { "en".to_string() } else { l } };
+        let library = self.lib.lock().unwrap().iter().map(|t| Item { id: t.id.clone(), name: t.name_in(&lang).into(), mine: t.id.starts_with("u.") }).collect();
+        let scenes = hs_model::factory::scenes().into_iter().map(|s| Item { id: s.id.clone(), name: s.name_in(&lang).into(), mine: false }).collect();
         let mut projects: Vec<String> = std::fs::read_dir(self.home.join("projects")).map(|rd| rd.filter_map(|e| e.ok())
             .filter(|e| e.path().join("project.json").exists()).map(|e| e.file_name().to_string_lossy().into_owned()).collect()).unwrap_or_default();
         projects.sort();
         View { scene: serde_json::to_value(s).unwrap(), chains, kinds: fx::KINDS, passport: hs_model::passport::TIMBRE, routing: hs_model::passport::ROUTING, own: (hs_model::passport::OWN_FRAMES, hs_model::passport::OWN_HARMONICS),
                divisions: hs_model::passport::DIVISIONS, latency: self.lat.load(Ordering::Relaxed),
-               library, scenes, chain_presets: read_chains(&self.home).into_iter().map(|c| Item { mine: c.id.starts_with("u."), name: c.name_in("en").into(), id: c.id }).collect(), project: p.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), projects,
+               library, scenes, chain_presets: read_chains(&self.home).into_iter().map(|c| Item { mine: c.id.starts_with("u."), name: c.name_in(&lang).into(), id: c.id }).collect(), project: p.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), projects,
                can_undo: p.can_undo(), can_redo: p.can_redo(), dir: p.dir.display().to_string(), notes: p.notes.clone(), how: how.into() }
     }
 }
 
+/// The Studio's languages (ENGINE-25).
+const LANGS: [&str; 2] = ["en", "ru"];
+/// The language in force ("" = not chosen: the window picks the system's and tells it here without keeping it).
+#[tauri::command] fn lang(live: tauri::State<Live>) -> String { live.lang.lock().unwrap().clone() }
+/// Set the language; `keep` = the person chose it (kept in studio.json for every window and the next start).
+#[tauri::command] fn set_lang(live: tauri::State<Live>, lang: String, keep: bool) -> Result<String, String> {
+    if !LANGS.contains(&lang.as_str()) { return Err(format!("«{lang}»: the languages are en and ru")); }
+    *live.lang.lock().unwrap() = lang.clone();
+    if keep { prefs_put(&live.home, |v| v["lang"] = json!(lang)); }
+    Ok(lang)
+}
 #[tauri::command] fn project(live: tauri::State<Live>) -> View { live.view(&live.project.lock().unwrap(), "") }
 /// While a control moves: heard (when it can be live), not written.
 #[tauri::command] fn preview(live: tauri::State<Live>, path: String, value: Value) -> Result<(), String> {
@@ -975,7 +991,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
                                                  slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as,
                                                  transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export, click, latency_test, latency_tap, latency_set,
-                                                 hands_frame, hands_view, peak_take, modes, mode_hz, mode_chords, mode_chord_hz, mode_labels, hand_targets, open_window, win_report, win_report_take, timbre_portrait, timbre_card, timbre_card_save, field_view])
+                                                 hands_frame, hands_view, peak_take, modes, mode_hz, mode_chords, mode_chord_hz, mode_labels, hand_targets, open_window, win_report, win_report_take, timbre_portrait, timbre_card, timbre_card_save, field_view, lang, set_lang])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

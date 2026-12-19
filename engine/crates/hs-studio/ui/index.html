@@ -1,26 +1,27 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Handsong Studio (test)</title><link rel="stylesheet" href="studio.css"></head>
 <body>
-<h1>Handsong Studio <small>test window</small></h1>
-<section id="bar">Project <select id="projects"></select>
- <button id="undo">Undo</button><button id="redo">Redo</button><button id="save">Save</button>
- · <input id="projName" placeholder="new name" size="14"> <button id="saveAs">Save as</button> or <button id="newBtn">New</button> from <select id="newFrom"></select>
+<h1>Handsong Studio <small data-ru="тестовое окно">test window</small> <button id="langBtn" title="language" data-ru-title="язык" data-ru="English">Русский</button></h1>
+<section id="bar"><span data-ru="Проект">Project</span> <select id="projects"></select>
+ <button id="undo" data-ru="Отменить">Undo</button><button id="redo" data-ru="Вернуть">Redo</button><button id="save" data-ru="Сохранить">Save</button>
+ · <input id="projName" placeholder="new name" data-ru-placeholder="новое имя" size="14"> <button id="saveAs" data-ru="Сохранить как">Save as</button> <span data-ru="или">or</span> <button id="newBtn" data-ru="Новый">New</button> <span data-ru="из">from</span> <select id="newFrom"></select>
  <span id="projMsg"></span></section>
-<p>The new engine plays natively behind this page. One key sounds every layer. Keys A–K or the buttons.</p>
+<p data-ru="Новый движок играет за этой страницей сам, без браузера. Одна клавиша звучит всеми слоями. Клавиши A–K или кнопки.">The new engine plays natively behind this page. One key sounds every layer. Keys A–K or the buttons.</p>
 <div id="keys"></div>
-<section><h2>Song</h2><div id="transport"></div><canvas id="roll" width="960" height="150" title="the song's notes; click: play from there"></canvas>
+<section><h2 data-ru="Песня">Song</h2><div id="transport"></div><canvas id="roll" width="960" height="150" title="the song's notes; click: play from there" data-ru-title="ноты песни; щелчок — играть оттуда"></canvas>
 <div id="tracks"></div></section>
-<section><h2>Sound <small id="projHow"></small></h2>
-<h3>Tempo <input id="tempo" type="number" min="20" max="400" step="0.1" style="width:5em"> bpm <small id="lat"></small></h3>
-<h3>Macros</h3><div id="macros"></div>
-<h3>Layers</h3><div id="layers"></div>
-<h3>Timbres</h3><div id="timbres"></div>
-<h3>Effects</h3><div id="chains"></div><p id="projDir"></p></section>
-<section><h2>Hands <small id="handsFrom"></small></h2>
-<p><button id="playWin"><b>Play (camera, full window)</b></button> <button id="handsWin">Open the Hands window</button> <button id="soundWin">Open the Sound window</button> <span id="handsOut"></span> <small>The picture stays on this computer: the hand model runs inside this program.</small></p>
+<section><h2><span data-ru="Звук">Sound</span> <small id="projHow"></small></h2>
+<h3><span data-ru="Темп">Tempo</span> <input id="tempo" type="number" min="20" max="400" step="0.1" style="width:5em"> <span data-ru="уд/мин">bpm</span> <small id="lat"></small></h3>
+<h3 data-ru="Макросы">Macros</h3><div id="macros"></div>
+<h3 data-ru="Слои">Layers</h3><div id="layers"></div>
+<h3 data-ru="Тембры">Timbres</h3><div id="timbres"></div>
+<h3 data-ru="Эффекты">Effects</h3><div id="chains"></div><p id="projDir"></p></section>
+<section><h2><span data-ru="Руки">Hands</span> <small id="handsFrom"></small></h2>
+<p><button id="playWin" data-ru="<b>Играть (камера, во весь экран)</b>"><b>Play (camera, full window)</b></button> <button id="handsWin" data-ru="Открыть окно «Руки»">Open the Hands window</button> <button id="soundWin" data-ru="Открыть окно «Звук»">Open the Sound window</button> <span id="handsOut"></span> <small data-ru="Картинка остаётся на этом компьютере: модель рук работает внутри программы.">The picture stays on this computer: the hand model runs inside this program.</small></p>
 <div id="hands"></div></section>
-<section><button id="ping">Measure the window ↔ engine delay</button> <span id="pingOut"></span></section>
-<section><button id="cam">Camera test</button> <span id="camOut"></span><br><video id="video" autoplay muted playsinline></video></section>
+<section><button id="ping" data-ru="Измерить задержку окно ↔ движок">Measure the window ↔ engine delay</button> <span id="pingOut"></span></section>
+<section><button id="cam" data-ru="Проверка камеры">Camera test</button> <span id="camOut"></span><br><video id="video" autoplay muted playsinline></video></section>
 <p id="stat"></p>
+<script src="lang.js"></script>
 <script src="studio.js"></script>
 </body></html>

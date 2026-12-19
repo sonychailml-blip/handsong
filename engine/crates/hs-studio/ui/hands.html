@@ -3,17 +3,17 @@
 <body>
 <header>
   <div class="brand">Handsong Studio</div>
-  <div class="pills" id="handPick"><button data-hand="left">Left hand</button><button data-hand="right">Right hand</button></div>
+  <div class="pills" id="handPick"><button data-hand="left" data-ru="Левая рука">Left hand</button><button data-hand="right" data-ru="Правая рука">Right hand</button></div>
   <span id="from" class="quiet"></span>
   <div class="grow"></div>
-  <button id="undo" class="ghost">Undo</button><button id="redo" class="ghost">Redo</button>
-  <button id="cam" class="outline">Try it with the camera</button>
+  <button id="undo" class="ghost" data-ru="Отменить">Undo</button><button id="redo" class="ghost" data-ru="Вернуть">Redo</button>
+  <button id="cam" class="outline" data-ru="Попробовать с камерой">Try it with the camera</button>
 </header>
 <div class="cols">
-  <aside id="things" aria-label="Things to assign">
-    <label class="head">FIND <input id="find" placeholder="cutoff, delay, Firefly…"></label>
+  <aside id="things" aria-label="Things to assign" data-ru-aria-label="Что назначить">
+    <label class="head"><span data-ru="НАЙТИ">FIND</span> <input id="find" placeholder="cutoff, delay, Firefly…" data-ru-placeholder="срез, эхо, Светлячок…"></label>
     <div id="lists"></div>
-    <p class="quiet">Drag anything onto a finger's slot, or choose a slot and click. A pinch plays sounds (several at once);
+    <p class="quiet" data-ru="Перетащите что угодно на ячейку пальца или выберите ячейку и нажмите. Щипок играет звуки (несколько сразу); X, Y и глубина двигают сколько угодно параметров.">Drag anything onto a finger's slot, or choose a slot and click. A pinch plays sounds (several at once);
       X, Y and depth move any number of things.</p>
   </aside>
   <main>
@@ -21,8 +21,9 @@
     <div id="whole"></div>
     <canvas id="camView" width="360" height="200" hidden></canvas><div id="camOut" class="quiet"></div>
   </main>
-  <aside id="inspect" aria-label="The chosen slot"></aside>
+  <aside id="inspect" aria-label="The chosen slot" data-ru-aria-label="Выбранная ячейка"></aside>
 </div>
 <div id="msg" role="status"></div>
+<script src="lang.js"></script>
 <script src="hands.js"></script>
 </body></html>

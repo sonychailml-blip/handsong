@@ -143,6 +143,10 @@ The Play window's **Sensitivity** sheet (Light's): the hand set-up (`ui/handcal.
 plays while it runs; offered once after a minute of playing), the hand travel (`tracker.setDepth`: the depth law's range × 2^travel,
 or the calibrated law; travel 0 without a set-up = the plain law to the bit) and the effects' strength (the grabs' gain 1.43 × 2^v,
 an edit of the hands record).
+**Languages** (ENGINE-25): English and Russian. `ui/lang.js` is loaded first by every window: `tr('English', 'Русский')` in the
+scripts, `data-ru` (and `data-ru-title`, `-placeholder`, `-aria-label`) in the markup. Commands `lang` / `set_lang {lang, keep}`:
+the choice is kept in studio.json (`lang`); not chosen = the system's language (a self-test run stays English); the view's names
+(timbres, scenes, chain presets) come in it; `modes` carries every name of a mode (`names`).
 Every factory timbre stands at one loudness: the same C4 (`portrait::middle_c`) measured — loudest 400 ms within 6 dB of the factory's
 median, true peak under 0 dBTP (test `every_factory_timbre_stands_at_one_loudness`).
 A **timbre card** is the picture of a timbre's own sound: `hs-session::portrait` plays one C4 note of the timbre alone, offline

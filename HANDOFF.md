@@ -11,7 +11,7 @@ Four apps, one engine. Rules: `CLAUDE.md`. Every run belongs to one track: `CORE
 | **LIGHT** | `apps/light/` | `docs/light/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | ✅ Live at https://play.handsong.app; to `LIGHT-33` (Jam merged in: «Play along with music»). **Clips: `VIDEOS.md` §7.** |
 | **SPACE** | `apps/space/` | `docs/space/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | The stand version; ⏸ paused at `SPACE-36` (ready for venues; see «Where we stopped»). |
 | **JAM** | in `apps/light/` | `docs/jam/HOW-IT-WORKS.md` | Closed at LIGHT-33. |
-| **ENGINE** | `engine/` (Rust), ▶ `apps/studio/` | `docs/engine/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | `ENGINE-24`: Light's sensitivity sheet, hand set-up. |
+| **ENGINE** | `engine/` (Rust), ▶ `apps/studio/` | `docs/engine/HANDOFF.md`, `PLAN.md`, `WORK-LOG.md` | `ENGINE-25`: English and Russian in every window. |
 
 Roadmap: docs/ROADMAP.md — read it before proposing work.
 

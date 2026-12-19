@@ -118,7 +118,13 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   hand travel (short ↔ long) bends the tracker's depth law (`tracker.setDepth`; travel 0 without a set-up = the old law to the
   bit). The effects' strength is the Light state's `fxs` → the grabs' gain 1.43 × 2^v (one undoable edit). The controls show
   0.7 s after the hands leave (Light's CTL_IDLE_MS; was 1.2 s).
-- Next: ENGINE-25 — languages (en / ru: every window's strings in one table, a switch), then Light's in-play lesson.
+- `ENGINE-25` (2026-12-19): English and Russian in all four windows. `ui/lang.js` (a plain script, loaded first): `tr(en, ru)`
+  in scripts, `data-ru` / `data-ru-title` / `-placeholder` / `-aria-label` in markup; the language is the program's (`lang` /
+  `set_lang`, kept in studio.json once chosen; not chosen = the system's; a self-test run stays English); a «Русский / English»
+  button in the Play and main windows; another window reloads on focus. Timbre, scene and chain names come in the language
+  (`name_in`); Full's modes carry all their names (`ModeV.names`); Light's own Russian for its menus and the hand set-up. Still
+  English: the timbre passport's field names, effect parameter keys, the engine's messages.
+- Next: ENGINE-26 — Light's in-play lesson; then step 2 (Full's playing features: zones, the chord palette, drums).
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

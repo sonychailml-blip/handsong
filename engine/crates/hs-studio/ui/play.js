@@ -18,7 +18,8 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), g = cv.getContext('2d');
 const FX = ['#5aa9ff', '#a68bff', '#5fd39a', '#ffd84a'], AMBER = '#ffb44a', CREAM = a => `rgba(246,241,232,${a})`;
 const FING = ['index', 'middle', 'ring', 'little'], TIPS = [8, 12, 16, 20], KEYS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-const FN_NAME = { fx: 'Effects', note: 'Notes', hold: 'Hold', therm: 'Theremin' };
+const tr = window.tr, nm = n => window.HL.nm(n);
+const FN_NAME = () => ({ fx: tr('Effects', 'Эффекты'), note: tr('Notes', 'Ноты'), hold: tr('Hold', 'Ноты с удержанием'), therm: tr('Theremin', 'Терменвокс') });
 const RING_FADE_MS = 500, CTL_IDLE_MS = 700;   // Light's: the controls show 0.7 s after the hands leave the view
 let REC = null, SCENE = null, LIB = [], LST = null, FIELD = null, FV = null, NAMER = null, MODES = [], OUT = { values: [], sounding: 0, held: [] }, SEEN = 0,
   TRACK = null, VIDEO = null, FRAME = null, SHOWN = [], SHEET = null, ACROSS = { left: 0, right: 0 }, clock = () => performance.now(), was = new Map(), fading = [];
@@ -41,7 +42,7 @@ addEventListener('resize', () => { fit(); paint(); });
 
 // ---- names ----
 const modeOf = id => LIGHT_MODES.find(m => m.id === id) || MODES.find(m => m.id === id);
-const modeName = id => { const m = modeOf(id); return m ? (m.en || m.name) : id; };
+const modeName = id => { const m = modeOf(id); return m ? (m.names ? nm(m.names) : nm(m)) || m.name || id : id; };
 const degreesOf = id => MODES.find(m => m.id === id)?.degrees ?? 7;
 // the key as theory spells it in the mode in play (D♭ in major, C♯ in minor), else the plain twelve
 const keyLabel = k => { const s = semisOf(FV), i = ((k % 12) + 12) % 12; return (s && keyNameIn(i, FV.mode, s)) || KEYS[i]; };
@@ -55,9 +56,9 @@ const load = async () => {
   FV = FIELD ? await inv('field_view', { field: FIELD }) : null; NAMER = namerOf(FV);
   if (!MODES.length) MODES = await inv('modes').catch(() => []);
   const m = FIELD?.mode;
-  $('keyName').textContent = m ? keyLabel(m.key) + (m.key_cents ? ` ${m.key_cents > 0 ? '+' : ''}${m.key_cents}¢` : '') : 'no notes';
+  $('keyName').textContent = m ? keyLabel(m.key) + (m.key_cents ? ` ${m.key_cents > 0 ? '+' : ''}${m.key_cents}¢` : '') : tr('no notes', 'нет нот');
   $('keyHz').textContent = m ? String(m.a4 ?? 440) : '';
-  $('sub').textContent = m ? modeName(m.id) : FIELD ? `${FIELD.steps.length} steps a period` : 'the hands play nothing';
+  $('sub').textContent = m ? modeName(m.id) : FIELD ? tr(`${FIELD.steps.length} steps a period`, `${FIELD.steps.length} ступеней в периоде`) : tr('the hands play nothing', 'руки ничего не играют');
   $('light').hidden = !!LST;
   if (SHEET) await openSheet(SHEET);
   paint();
@@ -91,8 +92,8 @@ const likeLight = async () => {
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const item = (label, on, act) => { const b = el('button', 'item' + (on ? ' on' : ''), label); b.onclick = act; return b; };
 const closeSheet = () => { SHEET = null; $('sheet').hidden = true; };
-const notLight = B => { B.append(el('p', 'note', 'These menus drive a scene laid out like Light (a sound per hand, effects on the master). This scene is laid out its own way: change it in the Hands and Sound windows, or open «Play like Light».'),
-  item('Play like Light', false, likeLight)); };
+const notLight = B => { B.append(el('p', 'note', tr('These menus drive a scene laid out like Light (a sound per hand, effects on the master). This scene is laid out its own way: change it in the Hands and Sound windows, or open «Play like Light».', 'Эти меню управляют сценой, устроенной как Light (свой звук у каждой руки, эффекты на общем выходе). Эта сцена устроена по-своему: меняйте её в окнах «Руки» и «Звук» или откройте «Играть как Light».')),
+  item(tr('Play like Light', 'Играть как Light'), false, likeLight)); };
 // the lowest note of a hand's four registers and the highest, named (C3 – C6)
 const rangeOf = async (st, oct) => {
   const n = degreesOf(st.mode), mf = { id: st.mode, key: st.key, key_cents: st.key_cents, a4: st.a4 };
@@ -102,20 +103,20 @@ const rangeOf = async (st, oct) => {
 };
 async function openSheet(kind) {
   SHEET = kind; const B = $('sheetBody'); B.replaceChildren(); $('sheet').hidden = false;
-  $('sheetTitle').textContent = { key: 'Key', scale: 'Scale', sound: 'Sound', hands: 'Hands', sens: 'Sensitivity' }[kind];
+  $('sheetTitle').textContent = { key: tr('Key', 'Тональность'), scale: tr('Scale', 'Лад'), sound: tr('Sound', 'Звук'), hands: tr('Hands', 'Руки'), sens: tr('Sensitivity', 'Чувствительность') }[kind];
   const m = FIELD?.mode;
   if (kind === 'key') {
-    if (!m) { B.append(el('p', 'note', 'The hands play no mode here.')); return; }
+    if (!m) { B.append(el('p', 'note', tr('The hands play no mode here.', 'Здесь руки не играют лад.'))); return; }
     const keys = el('div', 'keys'); for (let i = 0; i < 12; i++) keys.append(item(keyLabel(i), i === ((m.key % 12) + 12) % 12, () => applyMode(s => change(s, 'key', i))));
     const a4 = el('div', 'a4'), v = m.a4 ?? 440; for (const hz of A4_CHIPS) a4.append(item(String(hz), hz === v, () => applyMode(s => change(s, 'a4', hz))));
     a4.append(item('−', false, () => applyMode(s => change(s, 'a4', v - 1))), el('b', null, `${v} Hz`), item('+', false, () => applyMode(s => change(s, 'a4', v + 1))));
-    B.append(keys, el('p', 'lbl', 'A4'), a4, el('p', 'note', 'The pitch of A above middle C. 440 is the standard; 432 and 442 are used by some orchestras and players.'));
+    B.append(keys, el('p', 'lbl', 'A4'), a4, el('p', 'note', tr('The pitch of A above middle C. 440 is the standard; 432 and 442 are used by some orchestras and players.', 'Высота ля первой октавы. Стандарт — 440; 432 и 442 используют некоторые оркестры и музыканты.')));
   } else if (kind === 'scale') {
     const pick = id => () => applyMode(s => change(s, 'mode', id));
-    for (const gr of LIGHT_GROUPS) { B.append(el('p', 'lbl', gr.en)); for (const x of LIGHT_MODES.filter(x => x.group === gr.id)) B.append(item(x.en, m?.id === x.id, pick(x.id))); }
-    const more = el('details', 'more'); more.append(el('summary', null, `All of Full's modes (${MODES.length})`));
+    for (const gr of LIGHT_GROUPS) { B.append(el('p', 'lbl', nm(gr))); for (const x of LIGHT_MODES.filter(x => x.group === gr.id)) B.append(item(nm(x), m?.id === x.id, pick(x.id))); }
+    const more = el('details', 'more'); more.append(el('summary', null, tr(`All of Full's modes (${MODES.length})`, `Все лады Full (${MODES.length})`)));
     const by = new Map(); for (const x of MODES) { if (LIGHT_MODES.some(l => l.id === x.id)) continue; if (!by.has(x.tuning)) by.set(x.tuning, []); by.get(x.tuning).push(x); }
-    for (const [tu, list] of by) { more.append(el('p', 'lbl', tu)); for (const x of list) more.append(item(x.name, m?.id === x.id, pick(x.id))); }
+    for (const [tu, list] of by) { more.append(el('p', 'lbl', tu)); for (const x of list) more.append(item(nm(x.names) || x.name, m?.id === x.id, pick(x.id))); }
     if (m && !LIGHT_MODES.some(l => l.id === m.id)) more.open = true;
     B.append(more);
   } else if (kind === 'sound') {
@@ -124,7 +125,7 @@ async function openSheet(kind) {
     const cols = el('div', hands.length > 1 ? 'cols' : '');
     for (const H of hands) {
       const slot = H === 'L' ? 'lh' : 'rh', now = SCENE.slots.find(s => s.id === slot)?.timbre, c = el('div', 'col');
-      if (hands.length > 1) c.append(el('h4', null, H === 'L' ? 'Left hand' : 'Right hand'));
+      if (hands.length > 1) c.append(el('h4', null, H === 'L' ? tr('Left hand', 'Левая рука') : tr('Right hand', 'Правая рука')));
       const pick = id => async () => {   // the sound, then Light's bass octave (only while the octave is the old sound's own)
         try { await inv('slot_timbre', { slot, timbre: id }); } catch (e) { say(String(e)); await load(); return; }
         await load(); const next = pickSound(LST, H, now, id); if (next !== LST) await applyLight(next);
@@ -132,7 +133,7 @@ async function openSheet(kind) {
       };
       for (const g of SOUND_GROUPS) {
         const list = LIB.filter(t => soundGroup(t.id) === g.id); if (!list.length) continue;
-        const sec = el('div', 'grp'); sec.dataset.group = g.id; sec.append(el('p', 'lbl', g.en + (g.id === 'bass' ? ' · an octave lower' : '')));
+        const sec = el('div', 'grp'); sec.dataset.group = g.id; sec.append(el('p', 'lbl', nm(g) + (g.id === 'bass' ? tr(' · an octave lower', ' · на октаву ниже') : '')));
         for (const t of list) { const b = item(t.name, t.id === now, pick(t.id)); b.dataset.id = t.id; sec.append(b); }
         c.append(sec);
       }
@@ -143,16 +144,16 @@ async function openSheet(kind) {
     if (!LST) return notLight(B);
     const cols = el('div', 'cols');
     for (const H of ['L', 'R']) {
-      const c = el('div', 'col'); c.dataset.hand = H; c.append(el('h4', null, H === 'L' ? 'Left hand' : 'Right hand'));
-      for (const fn of FNS) { const b = item(FN_NAME[fn], LST[H].fn === fn, () => applyLight(change(LST, 'fn', fn, H))); b.dataset.fn = fn; c.append(b); }
+      const c = el('div', 'col'); c.dataset.hand = H; c.append(el('h4', null, H === 'L' ? tr('Left hand', 'Левая рука') : tr('Right hand', 'Правая рука')));
+      for (const fn of FNS) { const b = item(FN_NAME()[fn], LST[H].fn === fn, () => applyLight(change(LST, 'fn', fn, H))); b.dataset.fn = fn; c.append(b); }
       const plays = LST[H].fn !== 'fx', o = el('div', 'oct' + (plays ? '' : ' off')), dn = el('button', 'arrow', '▾'), up = el('button', 'arrow', '▴'), r = el('b', null, plays ? '…' : '—');
       dn.disabled = !plays || LST[H].oct <= OCT_MIN; up.disabled = !plays || LST[H].oct >= OCT_MAX;
       dn.onclick = () => applyLight(change(LST, 'oct', LST[H].oct - 1, H)); up.onclick = () => applyLight(change(LST, 'oct', LST[H].oct + 1, H));
       o.append(dn, r, up); c.append(o); cols.append(c);
       if (plays) rangeOf(LST, LST[H].oct).then(t => { r.textContent = t; });
     }
-    const seg = el('div', 'seg'); for (const [v, label] of [['bands', 'Four notes a band'], ['rows', 'One note a row']]) seg.append(item(label, LST.field === v, () => applyLight(change(LST, 'field', v))));
-    B.append(cols, el('p', 'lbl', 'The field'), seg, el('p', 'note', 'Effects: the four fingers grab delay, vibrato, tremolo and brightness — up is more. Notes: a pinched note follows the hand. Hold: each finger keeps its note. Theremin: the pitch glides with the hand. The arrows move a hand\'s notes by an octave.'));
+    const seg = el('div', 'seg'); for (const [v, label] of [['bands', tr('Four notes a band', '4 ноты в полосе')], ['rows', tr('One note a row', '1 нота в полосе')]]) seg.append(item(label, LST.field === v, () => applyLight(change(LST, 'field', v))));
+    B.append(cols, el('p', 'lbl', tr('The field', 'Поле')), seg, el('p', 'note', tr('Effects: the four fingers grab delay, vibrato, tremolo and brightness — up is more. Notes: a pinched note follows the hand. Hold: each finger keeps its note. Theremin: the pitch glides with the hand. The arrows move a hand\'s notes by an octave.', 'Эффекты: четыре пальца берут эхо, вибрато, тремоло и яркость — вверх больше. Ноты: зажатая нота идёт за рукой. С удержанием: каждый палец держит свою ноту. Терменвокс: высота плавно скользит за рукой. Стрелки сдвигают ноты руки на октаву.')));
   } else if (kind === 'sens') {
     // Light's sheet: the hand set-up's line, the hand travel (this computer's, any scene), the effects' strength (the scene's)
     const row = el('div', 'calrow'), on = HS.calOn(), go = el('button', 'item', on ? HS.TX.again : HS.TX.set);
@@ -160,10 +161,10 @@ async function openSheet(kind) {
     const slider = (label, lo, hi, v, act, live) => { const w = el('div', 'sl'), r = el('input'); r.type = 'range'; r.min = '-1'; r.max = '1'; r.step = '0.01'; r.value = String(v);
       if (live) r.oninput = () => act(+r.value); else r.onchange = () => act(+r.value);
       const ends = el('div', 'sl-ends'); ends.append(el('span', null, lo), el('span', null, hi)); w.append(el('p', 'lbl', label), r, ends); B.append(w); return r; };
-    slider('Hand travel (reverb)', 'Short', 'Long', HS.travel(), v => HS.setTravel(v), true).dataset.k = 'travel';
+    slider(tr('Hand travel (reverb)', 'Ход руки (ревер)'), tr('Short', 'Короткий'), tr('Long', 'Длинный'), HS.travel(), v => HS.setTravel(v), true).dataset.k = 'travel';
     const fxHand = LST && ['L', 'R'].some(H => LST[H].fn === 'fx');
-    if (fxHand) slider('Effects', 'Softer', 'Stronger', LST.fxs || 0, v => applyLight(change(LST, 'fxs', v)), false).dataset.k = 'fxs';
-    else B.append(el('p', 'note', LST ? 'Effects: no hand plays the effects now (Hands → Effects).' : 'Effects: on a scene laid out like Light («Play like Light»).'));
+    if (fxHand) slider(tr('Effects', 'Эффекты'), tr('Softer', 'Мягче'), tr('Stronger', 'Сильнее'), LST.fxs || 0, v => applyLight(change(LST, 'fxs', v)), false).dataset.k = 'fxs';
+    else B.append(el('p', 'note', LST ? tr('Effects: no hand plays the effects now (Hands → Effects).', 'Эффекты: сейчас ни одна рука не играет эффекты (Руки → Эффекты).') : tr('Effects: on a scene laid out like Light («Play like Light»).', 'Эффекты: на сцене, устроенной как Light («Играть как Light»).')));
   }
 }
 
@@ -278,7 +279,7 @@ function paint(pic = FRAME || VIDEO, hands = SHOWN) {
 const gate = f => HS.calBusy() ? { t: f.t, hands: f.hands.map(() => ({ seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] })) } : f;
 const side = (r, i) => (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName === 'Left' ? 1 : 0;
 const start = async () => {
-  $('msg').textContent = 'starting the camera and the hand model…';
+  $('msg').textContent = tr('starting the camera and the hand model…', 'запускаются камера и модель рук…');
   try {
     VIDEO = Object.assign(document.createElement('video'), { muted: true, playsInline: true });
     TRACK = await T.start(VIDEO, f => {
@@ -292,12 +293,12 @@ const start = async () => {
       SHOWN = sh; FRAME = pic; paint(pic, sh);
     });
     HS.initDepth(TRACK.label); $('msg').textContent = '';
-  } catch (e) { $('msg').textContent = `the camera did not start: ${e}`; }
+  } catch (e) { $('msg').textContent = tr(`the camera did not start: ${e}`, `камера не запустилась: ${e}`); }
 };
 // the controls: shown once no hand has been seen for 0.7 s, and while a menu is open (Light's law)
 const ctlTick = now => { const away = now - SEEN >= CTL_IDLE_MS || !!SHEET; $('ctl').classList.toggle('off', !away); return away; };
 setInterval(() => { ctlTick(performance.now());
-  if (TRACK) $('info').textContent = `the hand model: ${TRACK.speed().toFixed(1)} ms a frame · ${OUT.sounding} notes`; }, 200);
+  if (TRACK) $('info').textContent = tr(`the hand model: ${TRACK.speed().toFixed(1)} ms a frame · ${OUT.sounding} notes`, `модель рук: ${TRACK.speed().toFixed(1)} мс на кадр · нот: ${OUT.sounding}`); }, 200);
 
 $('key').onclick = () => openSheet('key');
 $('sub').onclick = () => openSheet('scale');
@@ -310,6 +311,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && SHEET) closeSheet()
 $('handsWin').onclick = () => inv('open_window', { name: 'hands' });
 $('soundWin').onclick = () => inv('open_window', { name: 'sound' });
 $('light').onclick = likeLight;
+$('langBtn').onclick = () => window.HL.set(window.HL.lang === 'ru' ? 'en' : 'ru');
 
 // ---- self-test (HS_SELFTEST: no camera; the drawing and the crop checked on synthetic frames; the menus through the engine) ----
 const selftest = async () => {
@@ -467,17 +469,30 @@ const selftest = async () => {
     closeSheet();
     // the key menu: D♭ in major (the menu's own button drives the change)
     await openSheet('key'); const btn = [...$('sheetBody').querySelectorAll('.keys .item')][1], label = btn?.textContent; btn?.click();
-    for (let i = 0; i < 40 && FIELD?.mode?.key !== 1; i++) await new Promise(res => setTimeout(res, 50));
+    for (let i = 0; i < 40 && !(FIELD?.mode?.key === 1 && $('keyName').textContent === 'D♭'); i++) await new Promise(res => setTimeout(res, 50));   // the whole load: FIELD is set before the label (an await between)
     if (!(label === 'D♭' && FIELD?.mode?.key === 1 && $('keyName').textContent === 'D♭')) r.push(`key menu: «${label}», key ${FIELD?.mode?.key}, shown «${$('keyName').textContent}»`);
     closeSheet();
     for (let i = 0; i < 12; i++) await inv('undo').catch(e => r.push(`undo ${i}: ${e}`));
     return r;
   })();
   bad.push(...light);
+  // the languages (ENGINE-25): this window in Russian — the sheet's title, a dock button, the set-up's words, a timbre's name
+  // from the program; CONTROL: the same in English
+  {
+    const words = async () => { await openSheet('sens'); const w = [$('sheetTitle').textContent, $('soundBtn').textContent, HS.TX.set, $('langBtn').textContent]; closeSheet(); return w; };
+    const en = await words(); window.HL.setDbg('ru');
+    let ru, lib;
+    try { ru = await words(); await inv('set_lang', { lang: 'ru', keep: false }); lib = (await inv('project')).library; }
+    finally { await inv('set_lang', { lang: 'en', keep: false }); window.HL.setDbg('en'); }
+    const libEn = (await inv('project')).library, nameOf = (l, id) => l.find(t => t.id === id)?.name;
+    if (!(ru[0] === 'Чувствительность' && ru[1].startsWith('Звук') && ru[2] === 'Настроить' && ru[3].startsWith('English') && nameOf(lib, 'lead.supersaw') === 'Суперпила'
+      && en[0] === 'Sensitivity' && en[1].startsWith('Sound') && en[2] === 'Set up' && en[3].startsWith('Русский') && nameOf(libEn, 'lead.supersaw') === 'Supersaw' && document.documentElement.lang === 'en'))
+      bad.push(`languages: ru ${JSON.stringify(ru)} ${nameOf(lib, 'lead.supersaw')}, en ${JSON.stringify(en)} ${nameOf(libEn, 'lead.supersaw')}`);
+  }
   const fonts = await document.fonts.load('16px Inter').then(f => f.length > 0).catch(() => false); if (!fonts) bad.push('font');
   await inv('win_report', { win: 'play', text: bad.length ? `play window MISMATCH (${bad.join('; ')})`
-    : `play window: Full's crop of a 4:3 camera in a 16:9 window (12 % of the frame outside the picture on every side: 0.76 × 0.57 shown, the visible part read back to 0..1), the picture = the very snapshot the hands were found on (a stale one dropped and closed, the old one closed after the next; CONTROL: the live source at drawing time draws another frame), Full's bands of C major named C D E F / G A B C and 31 equal over a register band, D♭ major spelled D♭ E♭ F G♭ / A♭ B♭ C D♭ (Pythagorean keeps Full's names), the held band lit in amber (a held other band leaves it unlit), Light's rings at a sounding finger melting in 0.5 s, the bars in the knuckles' order, the engine's held note on a pinch and none after; Light's menus on «Play like Light»: the record round trip, both hands playing with mirrored levels, a theremin (one voice on any finger), rows an octave up, the sound sheet in Light's groups (a bass an octave lower, a lead back; CONTROL: a chosen octave stays), the effects' strength (one edit, gain 2.86) and the hand travel; the key menu's D♭, twelve undos; the sensitivity: the plain depth law to the bit at travel 0, the travel's far end, the hand set-up through its button (a still hand remembered, near 1 / far 0; CONTROL: a moving hand refused), the offer after a minute of playing (CONTROL: not over a sheet), the set-up mutes the hands, the controls at 0.7 s; Light's font: OK` });
+    : `play window: Full's crop of a 4:3 camera in a 16:9 window (12 % of the frame outside the picture on every side: 0.76 × 0.57 shown, the visible part read back to 0..1), the picture = the very snapshot the hands were found on (a stale one dropped and closed, the old one closed after the next; CONTROL: the live source at drawing time draws another frame), Full's bands of C major named C D E F / G A B C and 31 equal over a register band, D♭ major spelled D♭ E♭ F G♭ / A♭ B♭ C D♭ (Pythagorean keeps Full's names), the held band lit in amber (a held other band leaves it unlit), Light's rings at a sounding finger melting in 0.5 s, the bars in the knuckles' order, the engine's held note on a pinch and none after; Light's menus on «Play like Light»: the record round trip, both hands playing with mirrored levels, a theremin (one voice on any finger), rows an octave up, the sound sheet in Light's groups (a bass an octave lower, a lead back; CONTROL: a chosen octave stays), the effects' strength (one edit, gain 2.86) and the hand travel; the key menu's D♭, twelve undos; the sensitivity: the plain depth law to the bit at travel 0, the travel's far end, the hand set-up through its button (a still hand remembered, near 1 / far 0; CONTROL: a moving hand refused), the offer after a minute of playing (CONTROL: not over a sheet), the set-up mutes the hands, the controls at 0.7 s; the window in Russian (a sheet, a button, the set-up, a timbre's name from the program; CONTROL: English); Light's font: OK` });
 };
 
 fit();
-(async () => { await load(); if (await inv('selftest')) return selftest().catch(e => inv('win_report', { win: 'play', text: `play window ERROR ${e}` })); start(); })();
+(async () => { await window.HL.ready; await load(); if (await inv('selftest')) return selftest().catch(e => inv('win_report', { win: 'play', text: `play window ERROR ${e}` })); start(); })();
