@@ -419,14 +419,16 @@ impl Live {
 }
 // ---- the hands: a tracker frame → notes and control moves; what the hands play while recording joins the take ----
 #[derive(serde::Deserialize)] struct HandJ { seen: bool, x: f32, y: f32, z: f32, pinch: [bool; 4] }
-#[derive(serde::Serialize)] struct HandsOut { values: Vec<f32>, sounding: usize }
+#[derive(serde::Serialize)] struct HeldOut { play: String, hand: usize, band: Option<i64>, cell: f64 }
+#[derive(serde::Serialize)] struct HandsOut { values: Vec<f32>, sounding: usize, held: Vec<HeldOut> }
 /// One frame from the tracker (`t` in seconds on the page's steady clock; hands 0 left, 1 right).
 #[tauri::command] fn hands_frame(live: tauri::State<Live>, t: f64, hands: [HandJ; 2]) -> HandsOut {
     let h = |j: &HandJ| HandIn { seen: j.seen, x: j.x, y: j.y, z: j.z, pinch: j.pinch };
     let f = HandFrame { t, hands: [h(&hands[0]), h(&hands[1])] };
     let (mut ev, mut pl) = (Vec::with_capacity(64), Vec::with_capacity(16));
-    let out = { let mut g = live.hands.lock().unwrap(); let Some(r) = g.as_mut() else { return HandsOut { values: vec![], sounding: 0 } };
-                r.frame(&f, &mut ev, &mut pl); HandsOut { values: r.values(), sounding: r.sounding() } };
+    let out = { let mut g = live.hands.lock().unwrap(); let Some(r) = g.as_mut() else { return HandsOut { values: vec![], sounding: 0, held: vec![] } };
+                r.frame(&f, &mut ev, &mut pl);
+                HandsOut { values: r.values(), sounding: r.sounding(), held: r.held().into_iter().map(|(play, hand, band, cell)| HeldOut { play, hand, band, cell }).collect() } };
     for e in ev { live.send(e.kind); }
     if !pl.is_empty() && live.playing.load(Ordering::Relaxed) {
         // the lock is let go before the beat is read and the take is written (an `if let` would hold it: a deadlock)
@@ -504,9 +506,9 @@ impl Live {
 /// async command, as window creation must be on Windows).
 #[tauri::command] async fn open_window(app: tauri::AppHandle, name: String) -> Result<(), String> {
     use tauri::Manager;
-    let (page, title) = match name.as_str() { "hands" => ("hands.html", "Handsong Studio · Hands"), "sound" => ("sound.html", "Handsong Studio · Sound"), _ => return Err(format!("no window «{name}»")) };
+    let (page, title) = match name.as_str() { "hands" => ("hands.html", "Handsong Studio · Hands"), "sound" => ("sound.html", "Handsong Studio · Sound"), "play" => ("play.html", "Handsong Studio · Play"), _ => return Err(format!("no window «{name}»")) };
     if let Some(w) = app.get_webview_window(&name) { let _ = w.set_focus(); return Ok(()); }
-    tauri::WebviewWindowBuilder::new(&app, &name, tauri::WebviewUrl::App(page.into())).title(title).inner_size(1320.0, 860.0).build().map_err(|e| e.to_string())?;
+    tauri::WebviewWindowBuilder::new(&app, &name, tauri::WebviewUrl::App(page.into())).title(title).inner_size(1320.0, 860.0).maximized(name == "play").build().map_err(|e| e.to_string())?;
     Ok(())
 }
 /// A window's self-test result, handed to the main window (which alone ends a self-test).
@@ -548,6 +550,21 @@ fn card_path(t: &Timbre) -> PathBuf {
 #[tauri::command] fn mode_labels(field: hs_model::ModeField, lo: i64, hi: i64) -> Vec<String> {
     let f = hs_model::Field { mode: Some(field), ..Default::default() };
     match f.view() { Some(v) => (lo..=hi).map(|k| v.degree_label(k.rem_euclid(v.degrees()), "en")).collect(), None => vec![] }
+}
+/// A field for the picture: its layout; for bands the bands from the bottom with each finger's note name (Full's
+/// degree labels; the register band named «register»), the width k and the register band's count; for a line its cells.
+#[derive(serde::Serialize)] struct FieldV { layout: &'static str, k: i64, bands: i64, reg_bands: i64, names: Vec<Vec<String>>, cells: Vec<String> }
+#[tauri::command] fn field_view(field: hs_model::Field) -> FieldV {
+    let v = field.view(); let n = field.period_n();
+    let name = |deg: i64| match &v { Some(v) => v.degree_label(deg.rem_euclid(n), "en"), None => format!("{}", deg.rem_euclid(n) + 1) };
+    if field.layout == hs_model::Layout::Bands {
+        let b = field.bands();
+        let names = (0..b.bands).map(|band| if band < b.reg_bands { vec!["register".to_string()] }
+            else { (0..b.k).filter_map(|f| field.band_note(band, f)).map(|(d, _)| name(d)).collect() }).collect();
+        FieldV { layout: "bands", k: b.k, bands: b.bands, reg_bands: b.reg_bands, names, cells: vec![] }
+    } else {
+        FieldV { layout: "line", k: 1, bands: 0, reg_bands: 0, names: vec![], cells: (field.lo as i64..=field.hi as i64).map(name).collect() }
+    }
 }
 /// Full's chord on step `step` of a mode field, for checks.
 #[tauri::command] fn mode_chord_hz(field: hs_model::ModeField, chord: hs_model::FullChord, step: i64) -> Vec<f64> {
@@ -952,7 +969,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
                                                  slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as,
                                                  transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export, click, latency_test, latency_tap, latency_set,
-                                                 hands_frame, hands_view, peak_take, modes, mode_hz, mode_chords, mode_chord_hz, mode_labels, hand_targets, open_window, win_report, win_report_take, timbre_portrait, timbre_card, timbre_card_save])
+                                                 hands_frame, hands_view, peak_take, modes, mode_hz, mode_chords, mode_chord_hz, mode_labels, hand_targets, open_window, win_report, win_report_take, timbre_portrait, timbre_card, timbre_card_save, field_view])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

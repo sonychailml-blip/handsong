@@ -236,6 +236,7 @@ let MODES = null;
 
 $('handsWin').onclick = () => inv('open_window', { name: 'hands' }).catch(e => { $('handsOut').textContent = 'hands window: ' + e; });
 $('soundWin').onclick = () => inv('open_window', { name: 'sound' }).catch(e => { $('handsOut').textContent = 'sound window: ' + e; });
+$('playWin').onclick = () => inv('open_window', { name: 'play' }).catch(e => { $('handsOut').textContent = 'play window: ' + e; });
 // the camera: every frame's hands go to the engine; the picture shows the field's cells, each hand's thumb and its pinches
 let TRACK = null;
 $('handsOn').onclick = async () => {
@@ -641,8 +642,13 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       while (!sr && performance.now() - s0 < 60000) { await wait(250); sr = await inv('win_report_take', { win: 'sound' }); }
       jr += '; ' + (sr ?? 'sound window TIMEOUT (no report within 60 s)');
     }
+    { // the Play window: the drawing, the crop and the held notes checked on synthetic frames; its result handed back here
+      await inv('win_report_take', { win: 'play' }); await inv('open_window', { name: 'play' }); let pr = null; const p0 = performance.now();
+      while (!pr && performance.now() - p0 < 60000) { await wait(250); pr = await inv('win_report_take', { win: 'play' }); }
+      jr += '; ' + (pr ?? 'play window TIMEOUT (no report within 60 s)');
+    }
     { // the hand model loads from inside the program (no camera in a self-test): a blank picture has no hands; the pinch
-      // maths: a pinch at 0.15 of the palm, held at 0.22 (between the thresholds) only when it was already held
+      // maths (Light's distances): a pinch at 0.20 of the palm, held at 0.28 (between 0.25 and 0.31) only when it was already held
       const T = await import('./tracker.js'); const m0 = performance.now();
       const { FilesetResolver, HandLandmarker } = await import('http://hsv.localhost/mediapipe/vision_bundle.mjs');
       const fs = await FilesetResolver.forVisionTasks('http://hsv.localhost/mediapipe/wasm');
@@ -652,9 +658,9 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       let outside = ''; try { const r = await fetch('http://hsv.localhost/mediapipe/..%2f..%2fCargo.toml'); outside = String(r.status); } catch (e) { outside = 'refused'; }
       const lm = r => { const p = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5, z: 0 })); p[0] = { x: 0.5, y: 0.8, z: 0 }; p[5] = { x: 0.5, y: 0.6, z: 0 }; p[9] = { x: 0.5, y: 0.58, z: 0 };
         p[4] = { x: 0.3, y: 0.4, z: 0 }; [8, 12, 16, 20].forEach(t => { p[t] = { x: 0.9, y: 0.4, z: 0 }; }); p[8] = { x: 0.3 + 0.2 * r, y: 0.4, z: 0 }; return p; };
-      const a = T.features(lm(0.15)), b = T.features(lm(0.22), [true, false, false, false]), c = T.features(lm(0.22), null);
+      const a = T.features(lm(0.20)), b = T.features(lm(0.28), [true, false, false, false]), c = T.features(lm(0.28), null);
       const tok = res.landmarks.length === 0 && a.pinch[0] && !a.pinch[1] && b.pinch[0] && !c.pinch[0] && Math.abs(a.x - 0.7) < 1e-9 && outside !== '200';
-      jr += tok ? `; hand model: loaded from inside the program in ${(mms / 1000).toFixed(1)} s, a blank picture has no hands, pinch 0.15 on / 0.22 held only when held, a path out of its folder refused (${outside}): OK`
+      jr += tok ? `; hand model: loaded from inside the program in ${(mms / 1000).toFixed(1)} s, a blank picture has no hands, pinch 0.20 on / 0.28 held only when held (Light's distances), a path out of its folder refused (${outside}): OK`
                 : `; hand model MISMATCH (${res.landmarks.length} hands, pinch ${a.pinch} ${b.pinch} ${c.pinch}, x ${a.x}, outside ${outside})`;
     }
   } catch (e) { jr += 'ERROR ' + e + ' at ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }

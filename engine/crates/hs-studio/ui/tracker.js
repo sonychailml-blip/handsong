@@ -1,16 +1,17 @@
 // The hand tracker of the Studio window: the camera → MediaPipe's hand model (the very files Handsong's apps ship, served by
 // this program from inside itself — nothing goes over a network, no image leaves the computer) → per hand x, y, z and four
 // pinches → the engine's resolver (`hands_frame`). Pinch maths as in Handsong: the thumb-to-fingertip distance over the
-// palm's length (wrist → index base), held below 0.20 to grab and let go above 0.25.
+// palm's length (wrist → index base), with Light's distances (LIGHT-13, the founder: «hard to bring all four fingers to
+// the thumb»): on below 0.25 / 0.25 / 0.27 / 0.29, off above 0.31 / 0.31 / 0.33 / 0.35 (index … little).
 const V = 'http://hsv.localhost/mediapipe/';
-const TIPS = [8, 12, 16, 20], ON = 0.20, OFF = 0.25;
+const TIPS = [8, 12, 16, 20], ON = [0.25, 0.25, 0.27, 0.29], OFF = [0.31, 0.31, 0.33, 0.35];
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const clamp01 = v => Math.max(0, Math.min(1, v));
 
 /** One hand's landmarks → {x, y, z, pinch[4]} (pinch with hysteresis from `prev`). The picture is a mirror: x = 1 − raw x. */
 export function features(lm, prev) {
   const palm = dist(lm[0], lm[5]) || 1e-6;
-  const pinch = TIPS.map((t, i) => { const r = dist(lm[4], lm[t]) / palm; return prev && prev[i] ? r <= OFF : r < ON; });
+  const pinch = TIPS.map((t, i) => { const r = dist(lm[4], lm[t]) / palm; return prev && prev[i] ? r <= OFF[i] : r < ON[i]; });
   const size = dist(lm[0], lm[9]); // the hand's size on the picture: far ≈ 0.08, near ≈ 0.27
   return { seen: true, x: clamp01(1 - lm[4].x), y: clamp01(lm[4].y), z: clamp01((size - 0.08) / 0.19), pinch };
 }

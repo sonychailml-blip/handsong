@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Play screen C: zones</title><link rel="stylesheet" href="look.css">
+<style>
+.tag{position:absolute;padding:6px 12px;border-radius:999px;font-size:12px;display:flex;gap:8px;align-items:center}
+.tag b{color:#ffb44a;font-weight:600}
+.edit .tag{box-shadow:0 0 0 1.5px #ffb44a}
+.addz{position:absolute;top:calc(18% + 20px);left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:999px;border:1.5px dashed #ffb44a;background:rgba(16,15,14,.7);color:#ffb44a;cursor:pointer}
+</style></head>
+<body>
+<div class="app"><div class="stage" id="st"><canvas id="cv"></canvas>
+  <div class="tag glass" style="right:calc(55% + 14px);bottom:22px">CHORDS <b>Strings</b> · either hand</div>
+  <div class="tag glass" style="right:22px;bottom:22px">MELODY <b>Organ</b> · 4 a band · depth → reverb</div>
+  <div class="tag glass" style="right:22px;top:12px">DRUMS <b>Kit</b> · any pinch hits</div>
+  <button class="addz hidden" id="addz">+ zone (draw it with the mouse or with a pinch)</button>
+</div></div>
+<div class="mock"><button id="m1" class="on">playing</button><button id="m2">editing the zones</button><a href="index.html">← variants</a></div>
+<script src="stage.js"></script>
+<script>
+let edit = false;
+const CH = ['C', 'Dm', 'Em', 'F', 'G', 'Am', 'B°', 'C'];
+const paint = (g, W, H) => {
+  const top = H * .18, split = W * .45;
+  const L = { pts: Mock.handPts(W * .24, H * .62, H * .16, .1, -1, [0]), s: H * .16, pinch: [0], rev: .3 };
+  const R = { pts: Mock.handPts(W * .72, H * .5, H * .16, -.15, 1, [1, 2]), s: H * .16, pinch: [1, 2], rev: .6 };
+  Mock.picture(g, W, H, [L, R]);
+  g.save(); g.translate(0, top);
+  Mock.field(g, 0, split, H - top, { bands: 8, on: Mock.bandAt(L, H, 8, top), label: '', names: b => [CH[b]] });
+  Mock.field(g, split, W, H - top, { bands: 8, on: Mock.bandAt(R, H, 8, top), label: '' });
+  g.restore();
+  // the drum strip: four pads
+  ['KICK', 'SNARE', 'HAT', 'CLAP'].forEach((n, i) => { const w = W / 4, x = i * w;
+    g.fillStyle = i === 2 ? 'rgba(255,180,74,.22)' : 'rgba(246,241,232,.05)'; Mock.roundRect(g, x + 8, 8, w - 16, top - 16, 14); g.fill();
+    g.font = '600 13px Inter, sans-serif'; g.fillStyle = i === 2 ? Mock.AMBER : 'rgba(246,241,232,.6)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x + w / 2, top / 2); g.textAlign = 'left'; });
+  g.strokeStyle = 'rgba(246,241,232,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(split, top); g.lineTo(split, H); g.moveTo(0, top); g.lineTo(W, top); g.stroke();
+  if (edit) { g.setLineDash([8, 6]); g.strokeStyle = Mock.AMBER; g.lineWidth = 2;
+    [[0, top, split, H - top], [split, top, W - split, H - top], [0, 0, W, top]].forEach(([x, y, w, h]) => { g.strokeRect(x + 4, y + 4, w - 8, h - 8);
+      g.fillStyle = Mock.AMBER; [[x + 4, y + 4], [x + w - 4, y + 4], [x + 4, y + h - 4], [x + w - 4, y + h - 4]].forEach(([a, b]) => g.fillRect(a - 5, b - 5, 10, 10)); });
+    g.setLineDash([]); return; }
+  Mock.points(g, L); Mock.points(g, R);
+};
+Mock.stage(cv, paint);
+const set = v => { edit = v; m1.classList.toggle('on', !v); m2.classList.toggle('on', v); st.classList.toggle('edit', v); addz.classList.toggle('hidden', !v); Mock.stage(cv, paint); };
+m1.onclick = () => set(false); m2.onclick = () => set(true);
+</script>
+</body></html>

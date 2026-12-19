@@ -98,6 +98,25 @@ stays / goes back, invert; play: axis, scale and key, cells, single notes / Full
 one `/hands` edit (undo); the engine's check refuses a wrong record in words. Light's fonts are served by the program from
 `apps/light/fonts` (`hsv://…/fonts/`, no copy).
 
+A field may also lie in **bands** (`layout: "bands"`, ENGINE-20): Handsong Full's rectangles — the scale's notes in bands
+stacked along the axis (band 0 at the bottom of the picture), `k` notes a band, one per finger (Full's `rectLayout`: 4, 3 or 2 a
+band, the period's top note doubled where it evens the bands, at most 12 note bands, a register band below them when not every
+register is shown; `reg` = the window's register, `shift` = registers added, Light's octave arrows). The hand's height picks the
+band with Full's hysteresis (a neighbouring band only past 16 % of a band from the border); the pinching finger picks its note;
+the frequency is Full's own for that (degree, register). Every layout, slot and band choice is checked against Full's own code
+(`every_band_is_fulls`: 77 modes, 2 912 slots, 62 181 heights; two CONTROLS must differ). Two factory scenes play as Light does:
+**«Play like Light»** (`scene.light`: the right hand plays the bands, its x the level, its depth its own reverb; the left hand's
+four fingers, grabbed and moved up, raise delay, vibrato, tremolo and brightness) and **«Two hands like Light»**
+(`scene.light-two`: both hands play, each loudest at its own edge and quietest toward the centre, each depth its own reverb).
+The tracker uses Light's pinch distances (on below 0.25 / 0.25 / 0.27 / 0.29, off above 0.31 / 0.31 / 0.33 / 0.35).
+
+The Studio's **Play window** (ENGINE-20; `ui/play.html`, opened by `open_window`, maximised) is the playing screen: the camera
+picture fills it, mirrored; the hands record's field over it, drawn in the same crop the engine reads positions in (the hands'
+x and y are remapped into the visible part of the picture); the hands as points with the tips larger, every pinched fingertip
+ringed (amber when it plays, its finger's colour when it moves an effect); each named control as a bar at its hand's edge
+(levels are heard, not drawn); while no hand is in view, the key and scale on top and buttons below («Like Light», Hands, Sound).
+Picture and points are one camera frame. Commands `field_view` (the bands with their note names) and `hands_frame`'s `held`.
+
 The Studio's **Sound window** (ENGINE-19, design variant 1 «pedal board»; `ui/sound.html`, opened by `open_window`) edits the
 chains: on the left every place a chain lives — everything (the master), each bus, each timbre with its card —; in the middle
 that place's chain from IN to OUT as pedals (knobs: drag up or down, double-click to type, arrow keys; heard while moving through

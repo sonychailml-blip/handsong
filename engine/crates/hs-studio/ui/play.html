@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Handsong Studio · Play</title><link rel="stylesheet" href="look.css"><link rel="stylesheet" href="play.css"></head>
+<body>
+<canvas id="cv"></canvas>
+<!-- the controls: only while no hand is in view (Light's law) -->
+<div id="ctl">
+  <div class="top"><button id="key" class="key glass"></button><div id="sub" class="sub glass"></div></div>
+  <div class="dock glass">
+    <button id="light" class="round" title="a project with the scene «Play like Light»: right hand plays the bands, left hand the effects"><b>Like Light</b>open the scene</button>
+    <button id="handsWin" class="round"><b>Hands</b>what each finger does</button>
+    <button id="soundWin" class="round"><b>Sound</b>effects and timbres</button>
+  </div>
+  <div id="info" class="info"></div>
+</div>
+<div id="msg"></div>
+<script type="module" src="play.js"></script>
+</body></html>

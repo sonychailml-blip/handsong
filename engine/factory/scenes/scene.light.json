@@ -1,0 +1,326 @@
+{
+ "format": "handsong/scene",
+ "version": 1,
+ "id": "scene.light",
+ "name": {
+  "en": "Play like Light: bands, the effects hand",
+  "ru": "Играть как в Light: полосы, рука эффектов"
+ },
+ "master": {
+  "chain": [
+   {
+    "kind": "chorus",
+    "set": {
+     "rate": 5.5,
+     "depth": 0.0,
+     "delay": 6.0,
+     "voices": 1.0,
+     "mix": 1.0
+    }
+   },
+   {
+    "kind": "tremolo",
+    "set": {
+     "rate": 6.0,
+     "depth": 0.0
+    }
+   },
+   {
+    "kind": "delay",
+    "set": {
+     "time_l": 375.0,
+     "time_r": 500.0,
+     "feedback": 0.35,
+     "mix": 0.0
+    }
+   },
+   {
+    "kind": "eq",
+    "set": {
+     "high_cut": 22000.0
+    }
+   },
+   {
+    "kind": "limiter"
+   }
+  ]
+ },
+ "buses": [
+  {
+   "id": "left",
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "size": 0.8,
+      "decay": 3.5,
+      "mix": 0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "right",
+   "chain": [
+    {
+     "kind": "reverb",
+     "set": {
+      "size": 0.8,
+      "decay": 3.5,
+      "mix": 0.25
+     }
+    }
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "id": "lh",
+   "timbre": "lead.saw",
+   "bus": "left",
+   "gain": 0.6
+  },
+  {
+   "id": "rh",
+   "timbre": "lead.saw",
+   "bus": "right",
+   "gain": 0.6
+  }
+ ],
+ "sets": [
+  {
+   "id": "right",
+   "name": {
+    "en": "Right hand",
+    "ru": "Правая рука"
+   },
+   "layers": [
+    {
+     "slot": "rh"
+    }
+   ]
+  },
+  {
+   "id": "left",
+   "name": {
+    "en": "Left hand",
+    "ru": "Левая рука"
+   },
+   "layers": [
+    {
+     "slot": "lh"
+    }
+   ]
+  }
+ ],
+ "hands": {
+  "format": "handsong/hands",
+  "version": 1,
+  "id": "hands.light",
+  "name": {
+   "en": "Like Light",
+   "ru": "Как в Light"
+  },
+  "plays": [
+   {
+    "id": "rh-index",
+    "hand": "right",
+    "finger": "index",
+    "sets": [
+     "right"
+    ],
+    "field": {
+     "axis": "y",
+     "layout": "bands",
+     "mode": {
+      "id": "major",
+      "key": 0
+     }
+    },
+    "vel": {
+     "fixed": 0.8
+    }
+   },
+   {
+    "id": "rh-middle",
+    "hand": "right",
+    "finger": "middle",
+    "sets": [
+     "right"
+    ],
+    "field": {
+     "axis": "y",
+     "layout": "bands",
+     "mode": {
+      "id": "major",
+      "key": 0
+     }
+    },
+    "vel": {
+     "fixed": 0.8
+    }
+   },
+   {
+    "id": "rh-ring",
+    "hand": "right",
+    "finger": "ring",
+    "sets": [
+     "right"
+    ],
+    "field": {
+     "axis": "y",
+     "layout": "bands",
+     "mode": {
+      "id": "major",
+      "key": 0
+     }
+    },
+    "vel": {
+     "fixed": 0.8
+    }
+   },
+   {
+    "id": "rh-little",
+    "hand": "right",
+    "finger": "little",
+    "sets": [
+     "right"
+    ],
+    "field": {
+     "axis": "y",
+     "layout": "bands",
+     "mode": {
+      "id": "major",
+      "key": 0
+     }
+    },
+    "vel": {
+     "fixed": 0.8
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "lh-index",
+    "hand": "left",
+    "finger": "index",
+    "axis": "y",
+    "mode": "rel",
+    "gain": 1.43,
+    "start": 1.0,
+    "smooth_ms": 30.0,
+    "targets": [
+     {
+      "fx": "master/2",
+      "param": "mix",
+      "from": 0.6,
+      "to": 0.0
+     }
+    ],
+    "name": {
+     "en": "DLY"
+    }
+   },
+   {
+    "id": "lh-middle",
+    "hand": "left",
+    "finger": "middle",
+    "axis": "y",
+    "mode": "rel",
+    "gain": 1.43,
+    "start": 1.0,
+    "smooth_ms": 30.0,
+    "targets": [
+     {
+      "fx": "master/0",
+      "param": "depth",
+      "from": 4.0,
+      "to": 0.0
+     }
+    ],
+    "name": {
+     "en": "VIB"
+    }
+   },
+   {
+    "id": "lh-ring",
+    "hand": "left",
+    "finger": "ring",
+    "axis": "y",
+    "mode": "rel",
+    "gain": 1.43,
+    "start": 1.0,
+    "smooth_ms": 30.0,
+    "targets": [
+     {
+      "fx": "master/1",
+      "param": "depth",
+      "from": 1.0,
+      "to": 0.0
+     }
+    ],
+    "name": {
+     "en": "TRM"
+    }
+   },
+   {
+    "id": "lh-little",
+    "hand": "left",
+    "finger": "little",
+    "axis": "y",
+    "mode": "rel",
+    "gain": 1.43,
+    "start": 0.4,
+    "smooth_ms": 30.0,
+    "targets": [
+     {
+      "fx": "master/3",
+      "param": "high_cut",
+      "from": 22000.0,
+      "to": 1500.0
+     }
+    ],
+    "name": {
+     "en": "BRT"
+    }
+   },
+   {
+    "id": "rh-volume",
+    "hand": "right",
+    "axis": "x",
+    "mode": "abs",
+    "smooth_ms": 40.0,
+    "start": 0.6,
+    "targets": [
+     {
+      "gain": "slot:rh",
+      "from": 0.05,
+      "to": 1.0
+     }
+    ],
+    "name": {
+     "en": "VOL"
+    }
+   },
+   {
+    "id": "rh-depth",
+    "hand": "right",
+    "axis": "z",
+    "mode": "abs",
+    "smooth_ms": 80.0,
+    "start": 0.5,
+    "targets": [
+     {
+      "fx": "bus:right/0",
+      "param": "mix",
+      "from": 0.6,
+      "to": 0.05
+     }
+    ],
+    "name": {
+     "en": "REV"
+    }
+   }
+  ]
+ }
+}

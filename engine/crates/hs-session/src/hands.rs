@@ -6,7 +6,7 @@
 use crate::player::{target, Tgt};
 use hs_engine::scene::Map;
 use hs_engine::{Event, EventKind};
-use hs_model::{Axis, Control, Field, Hand, HandMap, Mode, Play, Scene, Slide};
+use hs_model::{Axis, Bands, Control, Field, Hand, HandMap, Layout, Mode, Play, Scene, Slide};
 
 /// Engine note ids of hand notes carry this bit (song notes carry `SONG_ID`, keys and MIDI neither).
 pub const HAND_ID: u64 = 1 << 61;
@@ -32,10 +32,21 @@ pub enum Played { On { id: u64, hz: f64, vel: f32, group: u64 }, Off { id: u64 }
 
 struct PlayC { p: Play, sets: Vec<u16>, finger: usize, st: [Held; 2] }
 #[derive(Default)]
-struct Held { on: bool, cell: f64, ids: Vec<u64>, hz: Vec<f64>, vel: f32, group: u64, origin: [f32; 3], expr: Vec<f32>, lost: Option<f64> }
+struct Held { on: bool, cell: f64, ids: Vec<u64>, hz: Vec<f64>, vel: f32, group: u64, origin: [f32; 3], expr: Vec<f32>, lost: Option<f64>,
+              /// bands: the band this hand last stood in (the hysteresis remembers it across pinches) and the note held
+              band: Option<i64>, note: Option<(i64, i64)> }
 
 /// The notes a play sounds on a cell: Full's chord in a field of Full's modes, else the cell and the chord's steps.
-fn notes(p: &Play, cell: f64) -> Vec<f64> {
+/// In a band field the cell is the band note (degree, register) — none: the finger plays nothing in this layout.
+fn notes(p: &Play, cell: f64, bn: Option<(i64, i64)>) -> Vec<f64> {
+    if p.field.layout == Layout::Bands {
+        let Some((deg, oct)) = bn else { return vec![] };
+        let k = oct * p.field.period_n() + deg;
+        return match (&p.full_chord, &p.field.mode) {
+            (Some(c), Some(_)) => p.field.full_chord_hz(k as f64, c),
+            _ => std::iter::once(p.field.band_hz(deg, oct)).chain(p.chord.iter().map(|&o| p.field.hz(k + o as i64))).collect(),
+        };
+    }
     match (&p.full_chord, &p.field.mode) {
         (Some(c), Some(_)) => p.field.full_chord_hz(cell, c),
         _ => std::iter::once(0).chain(p.chord.iter().copied()).map(|o| p.field.hz_at(cell + o as f64)).collect(),
@@ -83,6 +94,16 @@ fn cell_of(f: &Field, h: &HandIn, glide: bool) -> f64 {
     f.lo as f64 + pos + row * f.row_shift as f64
 }
 
+/// Bands: the band under the hand (Full's hysteresis against `prev`) and the note of `finger` there; the cell is a
+/// number naming that note (to see a change), or −1 when the finger plays nothing.
+fn band_of(f: &Field, h: &HandIn, finger: usize, prev: Option<i64>) -> (f64, i64, Option<(i64, i64)>) {
+    let b = f.bands();
+    let mut u = h.axis(f.axis, None).clamp(0.0, 1.0) as f64; if f.flip { u = 1.0 - u; }
+    let band = Bands::band_at(u, b.bands, 1.0, prev.unwrap_or(-1));
+    let bn = f.band_note(band, finger as i64);
+    (bn.map(|(d, o)| (o * 4096 + d) as f64).unwrap_or(-1.0), band, bn)
+}
+
 impl Resolver {
     /// Compile a hands record against a scene and the names of the engine built from it (refused in words).
     pub fn new(map: &HandMap, sc: &Scene, m: &Map) -> Result<Resolver, String> {
@@ -108,6 +129,10 @@ impl Resolver {
 
     /// Each control's value now (0..1, before its curve), in the record's order: for drawing.
     pub fn values(&self) -> Vec<f32> { self.ctls.iter().map(|c| c.val).collect() }
+    /// What the hands hold now, for the picture: (the play's id, hand 0 left / 1 right, the band in a band field, the cell).
+    pub fn held(&self) -> Vec<(String, usize, Option<i64>, f64)> {
+        self.plays.iter().flat_map(|pc| (0..2).filter(|&i| pc.st[i].on).map(move |i| (pc.p.id.clone(), i, pc.st[i].band, pc.st[i].cell))).collect()
+    }
     /// How many notes the hands hold now (each layer set counted).
     pub fn sounding(&self) -> usize { self.plays.iter().flat_map(|p| p.st.iter()).map(|h| h.ids.len()).sum() }
 
@@ -150,20 +175,25 @@ impl Resolver {
         let group = if chordy { self.group } else { 0 };
         let next = &mut self.next;
         let pc = &mut self.plays[pi]; let p = &pc.p;
-        let cell = cell_of(&p.field, h, p.slide == Slide::Glide);
+        let (cell, band, bn) = if p.field.layout == Layout::Bands { band_of(&p.field, h, pc.finger, pc.st[hi].band) }
+                               else { (cell_of(&p.field, h, p.slide == Slide::Glide), 0, None) };
         let vel = match p.vel.axis { Some(a) => p.vel.range[0] + (p.vel.range[1] - p.vel.range[0]) * h.axis(a, None).clamp(0.0, 1.0), None => p.vel.fixed };
         let st = &mut pc.st[hi];
         st.on = true; st.cell = cell; st.ids.clear(); st.hz.clear(); st.vel = vel; st.group = group; st.origin = [h.x, h.y, h.z]; st.expr = vec![0.0; p.expr.len()];
-        for hz in notes(p, cell) { start(&pc.sets, next, st, hz, out, played); }
+        if p.field.layout == Layout::Bands { st.band = Some(band); st.note = bn; }
+        for hz in notes(p, cell, bn) { start(&pc.sets, next, st, hz, out, played); }
     }
 
     fn hold(pc: &mut PlayC, hi: usize, h: &HandIn, next: &mut u64, out: &mut Vec<Event>, played: &mut Vec<Played>) {
         let p = &pc.p; let st = &mut pc.st[hi]; let ns = pc.sets.len();
         if p.slide != Slide::Off {
-            let cell = cell_of(&p.field, h, p.slide == Slide::Glide);
+            // a band field slides by steps (from band note to band note); glide is a line field's
+            let bands = p.field.layout == Layout::Bands;
+            let (cell, band, bn) = if bands { band_of(&p.field, h, pc.finger, st.band) } else { (cell_of(&p.field, h, p.slide == Slide::Glide), 0, None) };
+            if bands { st.band = Some(band); }
             if (cell - st.cell).abs() > 1e-9 {
-                st.cell = cell;
-                let hzs = notes(p, cell);
+                st.cell = cell; if bands { st.note = bn; }
+                let hzs = notes(p, cell, bn);
                 if hzs.len() == st.hz.len() {
                     for (j, &hz) in hzs.iter().enumerate() {
                         if hz == st.hz[j] { continue; }

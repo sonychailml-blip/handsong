@@ -324,3 +324,117 @@ fn fulls_chords_by_hand_are_fulls_own() {
     assert!(refused(r#""plays":[{"id":"p","finger":"index","sets":["main"],"full_chord":{},"field":{"mode":{"id":"major","chord_mode":"power"}}}]"#).contains("no chord mode"));
     assert!(refused(r#""plays":[{"id":"p","finger":"index","sets":["main"],"full_chord":{},"field":{"mode":{"id":"maqam-rast"}}}]"#).contains("has no chords"));
 }
+
+/// Full's note bands by hand (Light's way of playing): the band under the hand and the pinching finger choose the note —
+/// Full's slot law, Full's own frequency of (degree, register), the doubled top note included; a finger past the band's
+/// width plays nothing; Full's hysteresis holds a band near its border; the register shift and the window base.
+#[test]
+fn bands_by_hand_are_fulls_slots() {
+    use hs_model::tuning::{Library, TunedFrom};
+    use hs_model::Bands;
+    let lib = Library::shared();
+    let four = |m: &str, extra: &str| format!(r#""plays":[{}]"#, ["index", "middle", "ring", "little"].iter().map(|f| format!(
+        r#"{{"id":"{f}","finger":"{f}","sets":["main"],"field":{{"axis":"y","layout":"bands","mode":{{"id":"{m}","key":0}}{extra}}}}}"#)).collect::<Vec<_>>().join(","));
+    let y_of = |band: usize, n: usize| 1.0 - mid(band, n);
+    // major: 8 bands, four notes each (C D E F | G A B C …); band 3 → slots 12..15 = degrees 4..7 in register 1
+    let v = lib.view("major", 0, 0, TunedFrom::Tonic, 440.0).unwrap(); let b = Bands::of(7);
+    assert_eq!((b.k, b.dup, b.bands), (4, 1, 8));
+    let mut r = res(&four("major", ""));
+    let all = [true; 4];
+    let o = ons(&run(&mut r, fr(0.0, gone(), hand(0.5, y_of(3, 8), 0.5, all))).0);
+    let want: Vec<f64> = (0..4).map(|f| v.lead_hz(4 + f, 1)).collect();
+    assert_eq!(o.iter().map(|x| x.2).collect::<Vec<_>>(), want, "index..little = degrees 4..7 of register 1");
+    // the doubled top note is Full's (degree 7, register 1), not computed as (0, 2)
+    assert_eq!(o[3].2, v.lead_hz(7, 1));
+    // pentatonic: three notes a band — the little finger plays nothing, and its release ends nothing
+    let mut r = res(&four("major-penta", ""));
+    let (e, _) = run(&mut r, fr(0.0, gone(), hand(0.5, y_of(0, 8), 0.5, [false, false, false, true])));
+    assert!(ons(&e).is_empty(), "the little finger past k = 3");
+    assert!(offs(&run(&mut r, fr(0.03, gone(), hand(0.5, y_of(0, 8), 0.5, [false; 4]))).0).is_empty());
+    // the hysteresis: with slide, a hand just past the border keeps its band; further on it takes the next
+    let mut r = res(&four("major", r#","shift":0"#).replace(r#""sets":["main"]"#, r#""sets":["main"],"slide":"step""#));
+    let o = ons(&run(&mut r, fr(0.0, gone(), hand(0.5, y_of(3, 8), 0.5, P1))).0);
+    let border = 1.0 - 4.0 / 8.0; // between bands 3 and 4 (y from the top)
+    assert!(hzs(&run(&mut r, fr(0.03, gone(), hand(0.5, border - 0.1 / 8.0, 0.5, P1))).0).is_empty(), "within 16 % of a band: held");
+    let h = hzs(&run(&mut r, fr(0.06, gone(), hand(0.5, border - 0.3 / 8.0, 0.5, P1))).0);
+    assert_eq!(h, vec![(o[0].0, v.lead_hz(0, 2))], "past it: band 4's index note");
+    // CONTROL: without the band held before, the same height already counts as band 4
+    assert_eq!(Bands::band_at((border - 0.1 / 8.0) as f64, 8, 1.0, -1), 4);
+    // a shift of one register: every note a register up
+    let mut r = res(&four("major", r#","shift":1"#));
+    assert_eq!(ons(&run(&mut r, fr(0.0, gone(), hand(0.5, y_of(3, 8), 0.5, P1))).0)[0].2, v.lead_hz(4, 2));
+    // 31 equal: one period of 8 bands over a register band; the register band plays the lowest note band (Light's law),
+    // the window's register clamped to the last that fits (Full's rectBase)
+    let v31 = lib.view("edo31-full", 0, 0, TunedFrom::Tonic, 440.0).unwrap(); let b31 = Bands::of(31);
+    assert!(b31.has_reg && b31.bands == 9 && b31.base(7) == 3);
+    let mut r = res(&four("edo31-full", r#","reg":2"#));
+    let o = ons(&run(&mut r, fr(0.0, gone(), hand(0.5, y_of(0, 9), 0.5, P1))).0);
+    assert_eq!(o[0].2, v31.lead_hz(0, 2), "the register band → the lowest note band in register 2");
+    let o = ons(&run(&mut r, fr(0.03, gone(), hand(0.5, y_of(5, 9), 0.5, P2))).0);
+    assert_eq!(o[0].2, v31.lead_hz(17, 2), "band 5 = note band 4: slot 17");
+    // refusals in words
+    assert!(refused(&four("major", r#","shift":5"#)).contains("shift"));
+    assert!(refused(&four("major", r#","reg":7"#)).contains("register"));
+}
+
+/// The factory scene «Play like Light»: its own hands record builds against it; the right hand's pinch plays a band note
+/// of C major (Full's frequency) through the right hand's set; its x moves the right slot's level, its depth the right
+/// bus's reverb; the left index grabbed and moved UP raises the delay on everything (Light: up = more).
+#[test]
+fn the_light_scene_plays_like_light() {
+    use hs_model::tuning::{Library, TunedFrom};
+    let lib = hs_model::factory::timbres();
+    let sc = hs_model::factory::scene("scene.light").unwrap().self_contained(&lib).unwrap();
+    let b = build_scene(&sc, SR, &lib).unwrap();
+    let mut r = Resolver::new(sc.hands.as_ref().unwrap(), &sc, &b.map()).unwrap();
+    assert!(r.words.is_empty(), "{:?}", r.words);
+    let v = Library::shared().view("major", 0, 0, TunedFrom::Tonic, 440.0).unwrap();
+    let (e, _) = run(&mut r, fr(0.0, gone(), hand(0.8, 1.0 - mid(2, 8), 0.5, P1)));
+    let o = ons(&e); assert_eq!(o.len(), 1);
+    assert_eq!(o[0].2, v.lead_hz(0, 1), "band 2, index: slot 8 = the tonic of register 1");
+    // the controls are smoothed in real time: the next frame moves them
+    let (e, _) = run(&mut r, fr(0.1, gone(), hand(0.8, 1.0 - mid(2, 8), 0.9, P1)));
+    assert!(e.iter().any(|x| matches!(x.kind, EventKind::SlotGain { .. })), "x moves the level");
+    assert!(!fxv(&e).is_empty(), "depth moves the reverb");
+    // the left index: grabbed, moved up by a third of the height → the delay's mix rises from 0
+    let up = |y: f32| hand(0.3, y, 0.5, P1);
+    let mut r = Resolver::new(sc.hands.as_ref().unwrap(), &sc, &b.map()).unwrap();
+    let _ = run(&mut r, fr(0.0, up(0.6), gone()));
+    let mut last = 0.0f32;
+    for i in 1..=10 { let (e, _) = run(&mut r, fr(0.03 * i as f64, up(0.6 - 0.033 * i as f32), gone())); if let Some(x) = fxv(&e).last() { last = *x; } }
+    for i in 11..=20 { let (e, _) = run(&mut r, fr(0.03 * i as f64, up(0.27), gone())); if let Some(x) = fxv(&e).last() { last = *x; } }
+    // a third of the height × 1.43 ≈ 0.47 of the travel: the mix 0.6 × 0.47 ≈ 0.28
+    assert!((last - 0.6 * 0.33 * 1.43).abs() < 0.02, "the delay rose to {last}");
+    // CONTROL: moving down from the grab leaves the delay at nothing
+    let mut r = Resolver::new(sc.hands.as_ref().unwrap(), &sc, &b.map()).unwrap();
+    let _ = run(&mut r, fr(0.0, up(0.3), gone()));
+    let mut most = 0.0f32;
+    for i in 1..=10 { let (e, _) = run(&mut r, fr(0.03 * i as f64, up(0.3 + 0.033 * i as f32), gone())); for x in fxv(&e) { most = most.max(x); } }
+    assert!(most < 1e-3, "down: the delay reached {most}");
+}
+
+/// «Two hands like Light» (the founder: two playing hands are quieter toward the centre, not both quiet at the left): the
+/// right hand loudest at the right edge, the left at the left edge, each quietest at the centre; each plays its own set.
+#[test]
+fn two_hands_are_quieter_toward_the_centre() {
+    let lib = hs_model::factory::timbres();
+    let sc = hs_model::factory::scene("scene.light-two").unwrap().self_contained(&lib).unwrap();
+    let b = build_scene(&sc, SR, &lib).unwrap();
+    let map = b.map();
+    let gain_at = |side: usize, x: f32| {
+        let mut r = Resolver::new(sc.hands.as_ref().unwrap(), &sc, &map).unwrap();
+        let h = |t: f64| { let hd = hand(x, 0.5, 0.5, [false; 4]); if side == 0 { fr(t, hd, gone()) } else { fr(t, gone(), hd) } };
+        let mut g = f32::NAN;
+        for i in 0..40 { for e in run(&mut r, h(0.02 * i as f64)).0 { if let EventKind::SlotGain { gain, .. } = e.kind { g = gain; } } }
+        g
+    };
+    let (l_edge, l_mid, r_mid, r_edge) = (gain_at(0, 0.02), gain_at(0, 0.48), gain_at(1, 0.52), gain_at(1, 0.98));
+    assert!(l_edge > 0.9 && r_edge > 0.9, "the edges loud: left {l_edge}, right {r_edge}");
+    assert!(l_mid < 0.15 && r_mid < 0.15, "the centre quiet: left {l_mid}, right {r_mid}");
+    // CONTROL: the right hand at the LEFT edge is quiet (its range is the right half only)
+    assert!(gain_at(1, 0.02) < 0.1);
+    // each hand plays its own set: a left pinch and a right pinch sound two different sets
+    let mut r = Resolver::new(sc.hands.as_ref().unwrap(), &sc, &map).unwrap();
+    let o = ons(&run(&mut r, fr(0.0, hand(0.2, 0.5, 0.5, P1), hand(0.8, 0.5, 0.5, P1))).0);
+    assert_eq!(o.len(), 2); assert_ne!(o[0].1, o[1].1, "two sets");
+}

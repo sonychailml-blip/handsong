@@ -29,6 +29,8 @@ pub const SCENES: &[&str] = &[
     include_str!("../../../factory/scenes/demo.tunings.json"),
     include_str!("../../../factory/scenes/scene.player.json"),
     include_str!("../../../factory/scenes/scene.three-octaves.json"),
+    include_str!("../../../factory/scenes/scene.light.json"),
+    include_str!("../../../factory/scenes/scene.light-two.json"),
 ];
 
 pub const CHAINS: &[&str] = &[

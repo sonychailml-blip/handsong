@@ -90,6 +90,58 @@ pub struct Field {
     pub row_shift: i32,
     #[serde(skip_serializing_if = "is_false")] pub row_flip: bool,
     #[serde(skip_serializing_if = "Option::is_none")] pub mode: Option<ModeField>,
+    /// Line: cells side by side along `axis` (above). Bands: Handsong Full's rectangles — the scale's notes in bands
+    /// stacked along `axis` (band 0 at the low end of the picture for y), `k` notes a band, one per finger; the
+    /// pinching finger picks the note in the band under the hand (`Bands` below). lo..hi and rows are not used then.
+    #[serde(skip_serializing_if = "is_line")] pub layout: Layout,
+    /// Bands: the register the window starts from (Full's sticky register; matters only where not every register is shown).
+    #[serde(skip_serializing_if = "is_zero")] pub reg: i64,
+    /// Bands: registers added to every note (Light's octave arrows per hand).
+    #[serde(skip_serializing_if = "is_zero")] pub shift: i64,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum Layout { #[default] Line, Bands }
+fn is_line(l: &Layout) -> bool { *l == Layout::Line }
+fn is_zero(x: &i64) -> bool { *x == 0 }
+
+/// How many registers exist (Full's I..IV): the most periods a band field shows.
+pub const REG_N: i64 = 4;
+/// The most note bands on the screen (Full's density ceiling).
+const RECT_MAX: i64 = 12;
+/// A neighbouring band is taken only past this share of a band's height from the border (Full's ROW_HYST).
+pub const ROW_HYST: f64 = 0.16;
+
+/// Handsong Full's rectangle layout of a scale with `n` notes a period (views/common.js rectLayout, the same law and
+/// order): `k` notes a band (4, 3 or 2), `dup` = the period's top note repeated as a block's last slot, `block` slots a
+/// period, `octaves` periods shown, `rects` note bands, a register band below them when not every register is shown.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Bands { pub k: i64, pub dup: i64, pub block: i64, pub per_oct: i64, pub octaves: i64, pub rects: i64, pub has_reg: bool, pub reg_bands: i64, pub bands: i64, pub notes: i64 }
+impl Bands {
+    pub fn of(n: i64) -> Bands {
+        let (mut k, mut dup) = (4, 0);
+        'outer: for kk in [4, 3, 2] { for dd in [0, 1] { if (n + dd) % kk == 0 { k = kk; dup = dd; break 'outer; } } }
+        let block = n + dup; let per_oct = block / k;
+        let octaves = (RECT_MAX / per_oct).clamp(1, REG_N); // Math.max(1, Math.min(REG_N, floor(RECT_MAX / perOct)))
+        let rects = per_oct * octaves; let has_reg = octaves < REG_N; let reg_bands = has_reg as i64;
+        Bands { k, dup, block, per_oct, octaves, rects, has_reg, reg_bands, bands: rects + reg_bands, notes: rects * k }
+    }
+    /// The window's base register (Full's rectBase): the chosen register while not all are shown, else 0.
+    pub fn base(&self, reg: i64) -> i64 { if self.has_reg { reg.min(REG_N - self.octaves).max(0) } else { 0 } }
+    /// Slot g (from the bottom left: band × k + finger) → (degree 0..=n, register) — Full's rectNoteAt.
+    pub fn note_at(&self, g: i64, base: i64) -> (i64, i64) { (g % self.block, base + g / self.block) }
+    /// The band under a height (Full's degHyst: y from the top over `h`, band 0 at the bottom): a neighbouring band only
+    /// past ROW_HYST of a band from the border with the band held before (`prev`, −1 = none).
+    pub fn band_at(y: f64, rows: i64, h: f64, prev: i64) -> i64 {
+        let seg = h / rows as f64;
+        let z = ((y / seg).floor() as i64).clamp(0, rows - 1); let d = rows - 1 - z;
+        if prev >= 0 && prev <= rows - 1 && (d - prev).abs() == 1 {
+            let z_top = rows - 1 - d.max(prev); let b = (z_top + 1) as f64 * seg;
+            if (y - b).abs() < seg * ROW_HYST { return prev; }
+        }
+        d.min(rows - 1)
+    }
 }
 
 /// A field in one of Full's modes: its id, the key (0 = C), the key's cents (where the tuning takes them), the note a
@@ -115,7 +167,7 @@ impl Default for FullChord { fn default() -> Self { FullChord { family: None, la
 impl Default for Field {
     fn default() -> Self {
         Field { axis: Axis::X, base_hz: 261.6255653005986, period_cents: 1200.0, steps: (0..12).map(|i| i as f64 * 100.0).collect(), lo: 0, hi: 12,
-                flip: false, rows: 1, row_axis: Axis::Y, row_shift: 12, row_flip: false, mode: None }
+                flip: false, rows: 1, row_axis: Axis::Y, row_shift: 12, row_flip: false, mode: None, layout: Layout::Line, reg: 0, shift: 0 }
     }
 }
 impl Field {
@@ -133,6 +185,23 @@ impl Field {
         let k = cell.round() as i64; let n = v.degrees();
         let ty = match (&c.family, &c.label) { (Some(f), Some(l)) => v.chord_type(f, l).map(|t| t.to_vec()), _ => None };
         v.chord_hz(k.rem_euclid(n), k.div_euclid(n) + c.oct, c.seventh, ty.as_deref())
+    }
+    /// Notes a period: the mode's degrees, or the field's steps.
+    pub fn period_n(&self) -> i64 { self.view().map(|v| v.degrees()).unwrap_or(self.steps.len() as i64) }
+    /// The band layout of this field (its number of notes a period).
+    pub fn bands(&self) -> Bands { Bands::of(self.period_n()) }
+    /// Bands: the note under band `band` (from the bottom, the register band included) for finger `f` (0 index … 3
+    /// little): (degree, register) — Light's law over Full's (the register band plays the lowest note band; a finger past
+    /// `k` plays nothing → None); `shift` added to the register.
+    pub fn band_note(&self, band: i64, f: i64) -> Option<(i64, i64)> {
+        let b = self.bands(); if f >= b.k || f < 0 { return None; }
+        let rr = (band - b.reg_bands).clamp(0, b.rects - 1); let g = (rr * b.k + f).clamp(0, b.notes - 1);
+        let (deg, oct) = b.note_at(g, b.base(self.reg)); Some((deg, oct + self.shift))
+    }
+    /// The frequency of a band note: Full's own pitch of (degree, register) in a mode field (the doubled top note keeps
+    /// its own computation, as Full's), else the field's steps (degree n = the next period's first step).
+    pub fn band_hz(&self, deg: i64, oct: i64) -> f64 {
+        match self.view() { Some(v) => v.lead_hz(deg, oct), None => self.hz_at((oct * self.steps.len() as i64 + deg) as f64) }
     }
     /// The frequency of step k (any integer, also outside lo..hi: chords reach past the edges).
     pub fn hz(&self, k: i64) -> f64 { match self.view() { Some(v) => v.step_hz(k, 0), None => self.hz_at(k as f64) } }
@@ -302,6 +371,20 @@ impl HandMap {
             let hi_k = f.hi as i64 + (f.rows as i64 - 1) * f.row_shift as i64 + p.chord.iter().copied().max().unwrap_or(0).max(0) as i64;
             for k in [lo_k, hi_k, f.lo as i64 + (f.rows as i64 - 1) * f.row_shift as i64] {
                 let hz = f.hz(k); if !(hz > 8.0 && hz < 20000.0) { return Err(w(&format!("step {k} sounds {hz:.1} Hz: the field must stay within 8..20000 Hz"))); }
+            }
+            if f.layout == Layout::Bands {
+                if f.period_n() < 2 { return Err(w("bands need at least 2 notes a period")); }
+                if !(0..REG_N).contains(&f.reg) { return Err(w("bands: the window's register 0..3")); }
+                if !(-3..=3).contains(&f.shift) { return Err(w("bands: a shift of -3..3 registers")); }
+                let b = f.bands();
+                for (band, fi) in [(0, 0), (b.bands - 1, b.k - 1)] {
+                    let Some((d, o)) = f.band_note(band, fi) else { continue };
+                    let k = o * f.period_n() + d;
+                    let mut hz = vec![f.band_hz(d, o)];
+                    if let Some(c) = &p.full_chord { hz.extend(f.full_chord_hz(k as f64, c)); }
+                    hz.extend(p.chord.iter().map(|&x| f.hz(k + x as i64)));
+                    if hz.iter().any(|h| !(*h > 8.0 && *h < 20000.0)) { return Err(w(&format!("band {band} sounds {hz:.1?} Hz: within 8..20000 Hz"))); }
+                }
             }
             let v = &p.vel;
             if !(0.0..=1.0).contains(&v.fixed) || !(0.0..=1.0).contains(&v.range[0]) || !(0.0..=1.0).contains(&v.range[1]) { return Err(w("velocity: 0..1")); }

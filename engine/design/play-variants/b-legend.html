@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Play screen B: the stage and its legend</title><link rel="stylesheet" href="look.css">
+<style>
+.side{flex:0 0 330px;box-sizing:border-box;padding:20px 18px;display:flex;flex-direction:column;gap:14px;overflow:auto;background:rgba(16,15,14,.86);box-shadow:inset 1px 0 0 rgba(246,241,232,.08)}
+.side h3{margin:0;font-size:11px;letter-spacing:.14em;color:rgba(246,241,232,.5);font-weight:600}
+.hand{border-radius:18px;padding:12px 14px;background:rgba(246,241,232,.04);display:flex;flex-direction:column;gap:8px}
+.hand .hd{display:flex;align-items:center;gap:8px;font-weight:600}
+.hand .hd span{margin-left:auto;font-size:12px;color:#ffb44a;font-weight:500}
+.row{display:grid;grid-template-columns:76px 1fr 44px;align-items:center;gap:8px;font-size:13px;color:rgba(246,241,232,.78)}
+.row .w{font-size:12px;color:rgba(246,241,232,.5)}
+.row .m{height:6px;border-radius:3px;background:rgba(246,241,232,.1);overflow:hidden}
+.row .m i{display:block;height:100%;border-radius:3px}
+.row.on{color:#f6f1e8}.row.on .w{color:#ffb44a}
+.row .v{font-size:12px;text-align:right;color:rgba(246,241,232,.6)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(246,241,232,.07);font-size:12px;border:0;cursor:pointer}
+.chip:hover{background:rgba(255,180,74,.16)}
+.path{font-size:12px;line-height:1.9;color:rgba(246,241,232,.7)}
+.path b{color:#f6f1e8;font-weight:600;padding:2px 8px;border-radius:8px;background:rgba(246,241,232,.07)}
+.mini{position:absolute;top:22px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:999px;font-size:15px}
+.mini b{font-size:18px}
+</style></head>
+<body>
+<div class="app">
+  <div class="stage"><canvas id="cv"></canvas>
+    <div class="mini glass"><b>C</b> major · 440 &nbsp;·&nbsp; <span style="color:#ffb44a">● rec</span> 0:14</div>
+  </div>
+  <aside class="side" id="side">
+    <h3>WHAT YOUR HANDS DO NOW</h3>
+    <div class="hand"><div class="hd">Right hand <span>plays · Organ</span></div>
+      <div class="row on"><span class="w">pinch</span><span>notes, 4 a band</span><span class="v">E F</span></div>
+      <div class="row"><span class="w">up / down</span><span>which band</span><span class="v">4 of 8</span></div>
+      <div class="row on"><span class="w">left / right</span><div class="m"><i style="width:68%;background:#ffb44a"></i></div><span class="v">vol</span></div>
+      <div class="row on"><span class="w">depth</span><div class="m"><i style="width:55%;background:#ffb44a"></i></div><span class="v">rev</span></div>
+    </div>
+    <div class="hand"><div class="hd">Left hand <span>effects</span></div>
+      <div class="row on"><span class="w">index ↑</span><div class="m"><i style="width:62%;background:#5aa9ff"></i></div><span class="v">delay</span></div>
+      <div class="row"><span class="w">middle ↑</span><div class="m"><i style="width:20%;background:#a68bff"></i></div><span class="v">vibrato</span></div>
+      <div class="row"><span class="w">ring ↑</span><div class="m"><i style="width:0%;background:#5fd39a"></i></div><span class="v">trem</span></div>
+      <div class="row"><span class="w">little ↑</span><div class="m"><i style="width:45%;background:#ffd84a"></i></div><span class="v">bright</span></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <button class="chip">✎ change in Hands</button><button class="chip">Sound window</button><button class="chip">hide for playing</button>
+    </div>
+    <h3>THE SOUND GOES</h3>
+    <div class="path"><b>Organ</b> → delay → <b>bus hall</b> → reverb → <b>everything</b> → limiter → speakers</div>
+    <h3>A CHANGE IN THE HANDS WINDOW SHOWS HERE AT ONCE</h3>
+  </aside>
+</div>
+<div class="mock"><a href="index.html">← variants</a></div>
+<script src="stage.js"></script>
+<script>
+Mock.stage(cv, (g, W, H) => {
+  const R = { pts: Mock.handPts(W * .7, H * .66, H * .17, -.15, 1, [0, 1]), s: H * .17, pinch: [0, 1], rev: .55 };
+  const L = { pts: Mock.handPts(W * .29, H * .5, H * .16, .12, -1, [0]), s: H * .16, pinch: [0], fx: true, amt: [.62] };
+  Mock.picture(g, W, H, [R, L]); Mock.field(g, 0, W, H, { bands: 8, on: Mock.bandAt(R, H, 8), label: '' });
+  Mock.points(g, R); Mock.points(g, L);
+  Mock.bars(g, 34, H, [{ lab: 'DLY', v: .62, col: Mock.FX[0], lit: true }, { lab: 'VIB', v: .2, col: Mock.FX[1] }, { lab: 'TRM', v: 0, col: Mock.FX[2] }, { lab: 'BRT', v: .45, col: Mock.FX[3] }]);
+  Mock.bars(g, W - 34, H, [{ lab: 'REV', v: .55, col: Mock.AMBER, lit: true }]);
+});
+</script>
+</body></html>

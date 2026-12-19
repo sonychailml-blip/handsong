@@ -69,5 +69,21 @@ for (const m of S.SCALES) {
       chord: degs.slice(0, n).map(g => S.chordLabel(g, v, false)), chord7: degs.slice(0, n).map(g => S.chordLabel(g, v, true)) }));
   }
 }
+// Full's note bands (the rectangles of views/common.js): per mode its layout, whether it opens in bands, every slot → (degree,
+// register) for every window base, and the band under a height with Full's hysteresis (gestures/features.js degHyst) on a grid
+// of heights and previous bands. {r:1, m, n, def, L:{k,dup,block,perOct,octaves,rects,hasReg,regBands,bands,notes}, slots:[[[deg,oct]…] per base]}
+// and {h:1, rows, H, prev, y0, dy, v:[band…]}.
+const F = await import('../../core/gestures/features.js');
+for (const m of S.SCALES) {
+  const L = S.rectLayout(m), slots = [];
+  for (let b = 0; b <= S.rectBaseMax(m); b++) slots.push([...Array(L.notes).keys()].map(g => { const x = S.rectNoteAt(g, S.rectBase(b, m), m); return [x.deg, x.oct]; }));
+  out.push(JSON.stringify({ r: 1, m: m.id, n: m.iv.length, def: !!m.rectGrid, L: { k: L.k, dup: L.dup, block: L.block, perOct: L.perOct, octaves: L.octaves, rects: L.rects,
+    hasReg: L.hasReg, regBands: L.regBands, bands: L.bands, notes: L.notes }, slots, base9: S.rectBase(9, m), baseN: S.rectBase(-2, m) }));
+}
+for (const rows of [2, 7, 8, 9, 12, 13]) for (const prev of [-1, ...Array(rows).keys(), rows]) {
+  const H = 720, y0 = -10, dy = 0.75, v = [];
+  for (let y = y0; y <= H + 10; y += dy) v.push(F.degHyst(y, rows, H, prev));
+  out.push(JSON.stringify({ h: 1, rows, H, prev, y0, dy, v }));
+}
 st.setARef(440);
 say(out.join('\n'));

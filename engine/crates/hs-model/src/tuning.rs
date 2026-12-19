@@ -594,7 +594,7 @@ mod tests {
         let (mut c_key, mut c_tf, mut c_kc, mut c_bass, mut tried) = (0usize, 0usize, 0usize, 0usize, [0usize; 4]);
         for line in full_table().lines().filter(|l| l.starts_with('{')) {
             let j: serde_json::Value = serde_json::from_str(line).unwrap();
-            if j.get("c").is_some() || j.get("nm").is_some() { continue; }
+            if j.get("c").is_some() || j.get("nm").is_some() || j.get("r").is_some() || j.get("h").is_some() { continue; }
             lines += 1;
             let tf = match &j["tf"] { serde_json::Value::String(_) => TunedFrom::Tonic, x => TunedFrom::Note(x.as_i64().unwrap()) };
             let m = j["m"].as_str().unwrap();
@@ -705,5 +705,50 @@ mod tests {
         println!("{lines} views, {strings} names the same; control tried {tried}, landed {landed}");
         assert!(bad.is_empty(), "{bad:#?}");
         assert!(tried > 100 && landed == 0, "the key control: tried {tried}, landed {landed}");
+    }
+
+    /// Full's note bands (views/common.js rectLayout, rectBase, rectNoteAt; gestures/features.js degHyst) against Full's
+    /// own code: every mode's layout, every slot of every window base, the clamp of the base, and the band under a height
+    /// with the hysteresis on a grid of heights and held bands. CONTROLS: the band width searched from 2 up and the
+    /// band without its hysteresis must each differ from Full somewhere.
+    #[test]
+    fn every_band_is_fulls() {
+        use crate::hands::Bands;
+        let lib = Library::builtin();
+        let (mut modes, mut slots, mut heights, mut bad) = (0usize, 0usize, 0usize, vec![]);
+        let (mut c_dup, mut c_hyst) = (0usize, 0usize);
+        // the control layout: the band width searched from 2 up instead of Full's 4 down
+        let wrong = |n: i64| { for kk in [2, 3, 4] { for dd in [0, 1] { if (n + dd) % kk == 0 { return (kk, dd); } } } (4, 0) };
+        for line in full_table().lines().filter(|l| l.starts_with("{\"r\"")) {
+            let j: serde_json::Value = serde_json::from_str(line).unwrap(); modes += 1;
+            let m = j["m"].as_str().unwrap(); let n = j["n"].as_i64().unwrap();
+            if lib.mode(m).map(|x| x.degrees.len() as i64) != Some(n) { bad.push(format!("{m}: {n} notes in Full")); continue; }
+            let b = Bands::of(n); let l = &j["L"];
+            let full = Bands { k: l["k"].as_i64().unwrap(), dup: l["dup"].as_i64().unwrap(), block: l["block"].as_i64().unwrap(), per_oct: l["perOct"].as_i64().unwrap(),
+                octaves: l["octaves"].as_i64().unwrap(), rects: l["rects"].as_i64().unwrap(), has_reg: l["hasReg"].as_bool().unwrap(), reg_bands: l["regBands"].as_i64().unwrap(),
+                bands: l["bands"].as_i64().unwrap(), notes: l["notes"].as_i64().unwrap() };
+            if b != full { bad.push(format!("{m}: {b:?} vs Full {full:?}")); }
+            if wrong(n) != (full.k, full.dup) { c_dup += 1; }
+            if b.base(9) != j["base9"].as_i64().unwrap() || b.base(-2) != j["baseN"].as_i64().unwrap() { bad.push(format!("{m}: base clamp")); }
+            for (base, row) in j["slots"].as_array().unwrap().iter().enumerate() {
+                for (g, x) in row.as_array().unwrap().iter().enumerate() {
+                    slots += 1; let want = (x[0].as_i64().unwrap(), x[1].as_i64().unwrap());
+                    if b.note_at(g as i64, b.base(base as i64)) != want { bad.push(format!("{m}: slot {g} base {base}")); }
+                }
+            }
+        }
+        for line in full_table().lines().filter(|l| l.starts_with("{\"h\"")) {
+            let j: serde_json::Value = serde_json::from_str(line).unwrap();
+            let (rows, h, prev, y0, dy) = (j["rows"].as_i64().unwrap(), j["H"].as_f64().unwrap(), j["prev"].as_i64().unwrap(), j["y0"].as_f64().unwrap(), j["dy"].as_f64().unwrap());
+            for (i, v) in j["v"].as_array().unwrap().iter().enumerate() {
+                heights += 1; let y = y0 + dy * i as f64; let want = v.as_i64().unwrap();
+                if Bands::band_at(y, rows, h, prev) != want { bad.push(format!("rows {rows} prev {prev} y {y}")); }
+                if Bands::band_at(y, rows, h, -1) != want { c_hyst += 1; }
+            }
+        }
+        println!("{modes} modes, {slots} slots, {heights} heights the same as Full; controls: the search from 2 up differs on {c_dup} modes, no hysteresis on {c_hyst} heights");
+        assert!(bad.is_empty(), "{:#?}", &bad[..bad.len().min(20)]);
+        assert!(modes >= 70 && slots > 2000 && heights > 50000, "too little compared");
+        assert!(c_dup > 0 && c_hyst > 0, "a control did not fail: dup {c_dup}, hysteresis {c_hyst}");
     }
 }

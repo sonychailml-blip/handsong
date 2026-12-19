@@ -1,1 +1,1 @@
-{ "identifier": "default", "description": "The main window, the Hands window and the Sound window: our own commands only.", "windows": ["main", "hands", "sound"], "permissions": ["core:default"] }
+{ "identifier": "default", "description": "The main window and the Hands, Sound and Play windows: our own commands only.", "windows": ["main", "hands", "sound", "play"], "permissions": ["core:default"] }

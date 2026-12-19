@@ -82,8 +82,15 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   (`hs-session::portrait`: one C4 note offline, 40 frames × 24 log bands, loudness, centroid), drawn by `ui/cards.js`, kept as
   `cards/<id>-<hash>.png`. Windows now opened by `open_window(name)`, results by `win_report`; shared look `ui/look.css`.
   Self-test block «sound window». Not yet seen by the founder (a native window).
-- Next: the founder looks at both windows and plays by hand; then E6 (the timbre builder on the same assignments); effects in
-  batches; streaming long files.
+- `ENGINE-20` (2026-12-19): the playing screen. The founder: «not Full's interface — think; Light improved the controls».
+  Three play-screen variants as plain pages (`engine/design/play-variants/`: A stage as Light, B stage + legend, C zones);
+  my advice: Light's laws, variant A now. Built under every variant: Full's note BANDS in the model (`layout: bands`, Full's
+  rectLayout / rectNoteAt / degHyst, checked against Full's own code: 77 modes, 2 912 slots, 62 181 heights, 2 CONTROLS),
+  played by hand (band by height, note by finger); factory scenes «Play like Light» and «Two hands like Light» (quieter toward
+  the centre, each hand its own reverb); Light's pinch distances; the Play window (camera picture filling it, field in the
+  same crop the engine reads, points, rings, bars, controls when the hands leave). Not seen by the founder yet.
+- Next: the founder chooses A / B / C and plays by hand; then Light's remaining laws (hold, theremin, a timbre per hand, the
+  octave arrows, the depth setup, theory note names), E6 (the timbre builder); effects in batches; streaming long files.
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

@@ -1,0 +1,16 @@
+/* The Play window: the camera picture fills it; the controls float over it only while no hand is in view. */
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0a08}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.glass{background:rgba(16,15,14,.62);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(246,241,232,.10)}
+#ctl{transition:opacity .35s}
+#ctl.off{opacity:0;pointer-events:none}
+.top{position:fixed;top:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
+.key{padding:10px 26px;font-size:28px;font-weight:600;border:0;border-radius:999px;color:#f6f1e8}
+.sub{padding:7px 18px;border-radius:999px;font-size:14px;color:rgba(246,241,232,.8)}
+.dock{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:10px;padding:10px;border-radius:30px}
+.round{width:96px;height:96px;border-radius:50%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:rgba(246,241,232,.06);font-size:11px;line-height:1.25;color:rgba(246,241,232,.7);text-align:center;padding:8px;cursor:pointer}
+.round b{font-size:14px;font-weight:600;color:#ffb44a}
+.round:hover{background:rgba(255,180,74,.16)}
+.info{position:fixed;left:18px;bottom:16px;font-size:12px;color:rgba(246,241,232,.5)}
+#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:16px;color:rgba(246,241,232,.85);text-align:center;max-width:70vw}
