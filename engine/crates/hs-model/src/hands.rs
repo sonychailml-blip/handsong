@@ -68,7 +68,8 @@ pub struct Play {
 }
 
 /// A note field over an axis: `cells` = hi − lo + 1 steps side by side; step k sounds
-/// base_hz · 2^((⌊k/n⌋·period + steps[k mod n]) / 1200) with n = steps.len(). `rows` > 1 stacks rows along `row_axis`,
+/// base_hz · 2^((⌊k/n⌋·period + steps[k mod n]) / 1200) with n = steps.len() — or, with `mode`, degree k of one of
+/// Handsong Full's modes (`tuning::View::step_hz`, Full's own pitch law; step 0 = the tonic in register 0). `rows` > 1 stacks rows along `row_axis`,
 /// each `row_shift` steps above the one before (row 0 at the axis' low end; `row_flip`: at its high end — the bottom
 /// of the picture for y).
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -85,18 +86,36 @@ pub struct Field {
     pub row_axis: Axis,
     pub row_shift: i32,
     #[serde(skip_serializing_if = "is_false")] pub row_flip: bool,
+    #[serde(skip_serializing_if = "Option::is_none")] pub mode: Option<ModeField>,
 }
+
+/// A field in one of Full's modes: its id, the key (0 = C), the key's cents (where the tuning takes them), the note a
+/// tunable grid is tuned from (none = the tonic) and A4.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct ModeField { pub id: String, pub key: i64, pub key_cents: i32, #[serde(skip_serializing_if = "Option::is_none")] pub tuned_from: Option<i64>, pub a4: f64 }
+impl Default for ModeField { fn default() -> Self { ModeField { id: String::new(), key: 0, key_cents: 0, tuned_from: None, a4: 440.0 } } }
 impl Default for Field {
     fn default() -> Self {
         Field { axis: Axis::X, base_hz: 261.6255653005986, period_cents: 1200.0, steps: (0..12).map(|i| i as f64 * 100.0).collect(), lo: 0, hi: 12,
-                flip: false, rows: 1, row_axis: Axis::Y, row_shift: 12, row_flip: false }
+                flip: false, rows: 1, row_axis: Axis::Y, row_shift: 12, row_flip: false, mode: None }
     }
 }
 impl Field {
+    /// The view of a mode field (None for a field in cents; an unknown mode is refused by `check`).
+    pub fn view(&self) -> Option<crate::tuning::View<'static>> {
+        let m = self.mode.as_ref()?;
+        let tf = m.tuned_from.map(crate::tuning::TunedFrom::Note).unwrap_or(crate::tuning::TunedFrom::Tonic);
+        crate::tuning::Library::shared().view(&m.id, m.key, m.key_cents, tf, m.a4).ok()
+    }
     /// The frequency of step k (any integer, also outside lo..hi: chords reach past the edges).
-    pub fn hz(&self, k: i64) -> f64 { self.hz_at(k as f64) }
+    pub fn hz(&self, k: i64) -> f64 { match self.view() { Some(v) => v.step_hz(k, 0), None => self.hz_at(k as f64) } }
     /// The frequency at a fractional step: straight in cents between the two neighbouring steps (glide).
     pub fn hz_at(&self, k: f64) -> f64 {
+        if let Some(v) = self.view() {
+            let k0 = k.floor(); let f = k - k0; let a = v.step_hz(k0 as i64, 0);
+            return if f == 0.0 { a } else { a * (v.step_hz(k0 as i64 + 1, 0) / a).powf(f) };
+        }
         let n = self.steps.len() as i64;
         let c = |k: i64| k.div_euclid(n) as f64 * self.period_cents + self.steps[k.rem_euclid(n) as usize];
         let k0 = k.floor(); let f = k - k0; let k0 = k0 as i64;
@@ -216,6 +235,12 @@ impl HandMap {
             if p.finger == Finger::None { return Err(w("a play needs a finger (its pinch sounds the notes)")); }
             if p.sets.is_empty() { return Err(w("name at least one layer set")); }
             let f = &p.field;
+            if let Some(m) = &f.mode {
+                let lib = crate::tuning::Library::shared();
+                if lib.mode(&m.id).is_none() { return Err(w(&format!("the field's mode «{}» is not one of Full's modes", m.id))); }
+                if !(380.0..=480.0).contains(&m.a4) { return Err(w("A4: 380..480 Hz")); }
+                if !(-50..=50).contains(&m.key_cents) || m.tuned_from.is_some_and(|t| !(0..12).contains(&t)) { return Err(w("key cents -50..50, tuned from a note 0..11")); }
+            }
             if f.steps.is_empty() || f.steps.len() > 256 { return Err(w("the field needs 1..256 steps")); }
             if !(f.period_cents > 0.0 && f.period_cents <= 4800.0) { return Err(w("period: above 0, at most 4800 cents")); }
             if f.steps[0] != 0.0 || !f.steps.windows(2).all(|x| x[1] > x[0]) || *f.steps.last().unwrap() >= f.period_cents || f.steps.iter().any(|c| !c.is_finite()) {

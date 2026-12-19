@@ -88,6 +88,17 @@ keeps what a hand holds through dropped frames. `hs-session::hands::Resolver` co
 refused in words; two controls on one target are named) and turns each frame into engine events plus `Played` notes for the
 recorder. A scene without its own uses `hands::basic` (right hand plays, middle finger chords; left hand grabs the first two macros).
 
+## Tunings and modes (Handsong Full's, `hs-model::tuning`)
+Full's 18 tunings and 77 modes are read from `core/data` (compiled in, never changed: `tuning_files.rs` follows `core/data/index.json`,
+a test checks it). A `View` = a mode at a key (any integer; 0 = C), the key's cents (only where the tuning is not named by the 12
+or 24 notes), «tuned from» (only the tunable grid) and A4: `lead_hz(deg, oct)`, `bass_hz` (A/4), `step_hz(k)` (degrees counted
+on through the registers, no top-tonic duplicate) — Full's `pitchHz` with its operations in the same order. Parity: the test runs
+Full's own `core/scales.js` in node (`engine/tools/pitch-table.mjs`) over 85 280 frequencies (every mode, 5 keys, the key's cents,
+3 A4s, every «tuned from», melody and bass, degrees −1..n+2, registers 0..3): half the same double, the worst 4 ulp (bound 8:
+V8's `Math.pow` and the platform's `powf` differ; 4 ulp ≈ 1e-12 cent); CONTROLS — key off by one, «tuned from» ignored, the
+key's cents dropped, the bass an octave pair too high — all far outside. A hands field may name a mode: `field.mode` {id, key,
+key_cents, tuned_from, a4}; its steps are the mode's degrees (chords as degree steps: 0, 2, 4 = a triad of the mode).
+
 ## Latency compensation, quality, tempo
 An effect may delay its signal (`saturate`: 31 samples at 2×, 79 at 4×; every other effect 0). The builder aligns every path that
 meets: a split delays its faster branches; each bus waits for its slowest input (slot chains, other buses, sends), so a clean path and

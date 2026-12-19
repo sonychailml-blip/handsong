@@ -201,8 +201,19 @@ const drawHands = async () => {
   for (const [i, c] of (R?.controls || []).entries()) rows.push(line(`${c.hand} hand` + (c.finger !== 'none' ? `, thumb + ${FING[c.finger]}` : '') + `, ${c.axis} (${c.mode === 'rel' ? 'grab' : 'follow'}) → `
     + c.targets.map(tgt).join(', ') + (H.values[i] !== undefined ? ` · now ${H.values[i].toFixed(2)}` : '')));
   for (const w of H.words) rows.push(el('div', { className: 'warn', textContent: w }));
+  // the field's mode and key (Full's modes): every play takes them; two periods across; chords by degrees 0, 2, 4
+  MODES ??= await inv('modes');
+  const cur = R?.plays?.[0]?.field?.mode, ms = el('select', {}, new Option('12 equal steps (no mode)', ''), ...MODES.map(m => new Option(`${m.name} · ${m.tuning}`, m.id, false, m.id === cur?.id)));
+  const ks = el('select', {}, ...['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].map((n, i) => new Option(n, i, false, i === (cur?.key ?? 0))));
+  const put = () => { if (!R) return; const m = MODES.find(x => x.id === ms.value); const rec = structuredClone(R);
+    for (const p of rec.plays) { if (m) { p.field = { ...p.field, mode: { id: m.id, key: +ks.value, a4: 440 }, lo: 0, hi: 2 * m.degrees - 1 }; if (p.chord?.length) p.chord = [2, 4]; }
+                                 else { delete p.field.mode; p.field.lo = 0; p.field.hi = 24; if (p.chord?.length) p.chord = [4, 7]; } }
+    act(inv('edit', { path: '/hands', value: rec })); };
+  ms.onchange = ks.onchange = put;
+  rows.unshift(el('div', {}, 'Mode for the hands: ', ms, ' key ', ks));
   $('hands').replaceChildren(...rows);
 };
+let MODES = null;
 
 // the camera: every frame's hands go to the engine; the picture shows the field's cells, each hand's thumb and its pinches
 let TRACK = null;
@@ -550,6 +561,24 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
         && JSON.stringify(hu[2].scene) === JSON.stringify(h0.scene);
       jr += hok ? `; hands: a pinch ${v1 - v0} voices, a chord ${v3 - v0}, a grab moved «${hv.record.controls[0].targets[0].scene_macro}» by ${(gv.values[0] - g0).toFixed(3)}, a chord recorded by hand = 3 notes in group «${hn[0].group}», the scene's own record without a new engine, a wrong set refused, undo ×3: OK`
                 : `; hands MISMATCH (${hv.from} ${hv.record?.plays?.length}/${hv.record?.controls?.length} sounding ${f1.sounding}/${f3.sounding} voices ${v0} ${v1} ${v2} ${v3} grab ${g0}→${gv.values[0]} take ${JSON.stringify(hn.map(n => [n.hz, n.group]))} ${he.how} ${hv2.from} «${hbad}» swaps ${w1 - w0} undo ${JSON.stringify(hu[2].scene) === JSON.stringify(h0.scene)})`;
+    }
+    { // Full's modes for the hands: 77 of them; the field set to Pythagorean in C tuned from G (a hands-only edit), a pinch on cell 3
+      // recorded at exactly Full's frequency for that step; undo ×3
+      const H = (x, y, f = -1, seen = true) => ({ seen, x, y, z: 0.5, pinch: [0, 1, 2, 3].map(i => i === f) }), N = H(0, 0, -1, false);
+      let ht = 100; const fr = (l, r) => { ht += 0.033; return inv('hands_frame', { t: ht, hands: [l, r] }); };
+      const ml = await inv('modes'), p0 = await inv('project'), hv = await inv('hands_view'), py = ml.find(m => m.id === 'pythagorean');
+      const field = { id: 'pythagorean', key: 0, tuned_from: 7, a4: 440 }, rec = structuredClone(hv.record);
+      for (const p of rec.plays) p.field = { ...p.field, mode: field, lo: 0, hi: 2 * py.degrees - 1 };
+      const e1 = await inv('edit', { path: '/hands', value: rec });
+      const t1 = await inv('song_track_add', { set: p0.scene.sets[0].id, name: 'Mode' }); const mt = t1.scene.song.tracks.at(-1).id;
+      await inv('rec_arm', { track: mt }); await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' }); await wait(200);
+      const cells = 2 * py.degrees; await fr(N, H((3.5) / cells, 0.5, 0)); await wait(250); await fr(N, H(3.5 / cells, 0.5)); await wait(100);
+      const st = await inv('transport', { cmd: 'stop' }); await inv('rec_arm', { track: null });
+      const got = st.scene.song.tracks.find(t => t.id === mt).notes?.[0]?.hz, want = await inv('mode_hz', { field, step: 3 }), fromC = await inv('mode_hz', { field: { ...field, tuned_from: null }, step: 3 });
+      const mu = []; for (let i = 0; i < 3; i++) mu.push(await inv('undo'));
+      const mok = ml.length === 77 && py.tunable && e1.how === 'hands' && got === want && Math.abs(want / fromC - 1) > 1e-4 && JSON.stringify(mu[2].scene) === JSON.stringify(p0.scene);
+      jr += mok ? `; modes: ${ml.length} of Full's modes for the hands, Pythagorean in C tuned from G: a pinch on step 3 recorded at ${want.toFixed(4)} Hz (Full's law; from C it would be ${fromC.toFixed(4)}), undo ×3: OK`
+                : `; modes MISMATCH (${ml.length} ${py?.tunable} ${e1.how} got ${got} want ${want} fromC ${fromC} undo ${JSON.stringify(mu[2].scene) === JSON.stringify(p0.scene)})`;
     }
     { // the hand model loads from inside the program (no camera in a self-test): a blank picture has no hands; the pinch
       // maths: a pinch at 0.15 of the palm, held at 0.22 (between the thresholds) only when it was already held

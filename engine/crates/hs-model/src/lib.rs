@@ -8,6 +8,7 @@ pub mod passport;
 pub mod chain;
 pub mod song;
 pub mod hands;
+pub mod tuning;
 pub use timbre::*;
 pub use scene::*;
 pub use chain::*;

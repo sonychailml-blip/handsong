@@ -442,6 +442,20 @@ impl Live {
     }
     out
 }
+/// Full's modes (for the hands' note field): id, name, tuning, degrees, whether the key takes cents, whether a grid is tunable.
+#[derive(serde::Serialize)] struct ModeV { id: String, name: String, tuning: String, degrees: usize, cents: bool, tunable: bool }
+#[tauri::command] fn modes() -> Vec<ModeV> {
+    use hs_model::tuning::{Anchor, Library, TunedFrom};
+    let lib = Library::shared();
+    lib.modes.iter().map(|m| { let v = lib.view(&m.id, 0, 0, TunedFrom::Tonic, 440.0).unwrap();
+        ModeV { id: m.id.clone(), name: m.name.get("en").cloned().unwrap_or_else(|| m.id.clone()), tuning: m.tuning.clone(), degrees: m.degrees.len(),
+                cents: v.key_by_one_one(), tunable: m.anchor == Anchor::Choice } }).collect()
+}
+/// Step `step` of a mode field (Full's pitch law), for checks and drawing.
+#[tauri::command] fn mode_hz(field: hs_model::ModeField, step: i64) -> Result<f64, String> {
+    let f = hs_model::Field { mode: Some(field), ..Default::default() };
+    f.view().map(|v| v.step_hz(step, 0)).ok_or_else(|| "no such mode".to_string())
+}
 #[derive(serde::Serialize)] struct HandsV { from: String, record: Option<hs_model::HandMap>, words: Vec<String>, values: Vec<f32> }
 /// The assignments in force: the scene's own («scene»), else the basic ones («basic»), with their words.
 #[tauri::command] fn hands_view(live: tauri::State<Live>) -> HandsV {
@@ -828,7 +842,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
                                                  slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as,
                                                  transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export, click, latency_test, latency_tap, latency_set,
-                                                 hands_frame, hands_view, peak_take])
+                                                 hands_frame, hands_view, peak_take, modes, mode_hz])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

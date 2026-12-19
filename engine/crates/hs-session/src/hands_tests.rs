@@ -254,3 +254,27 @@ fn hands_play_the_engine() {
     b.engine.process(&e, &mut l, &mut rr); b.engine.process(&[], &mut l, &mut rr);
     assert_eq!(b.engine.active_voices(), 0, "released: silent");
 }
+
+#[test]
+fn a_field_in_one_of_fulls_modes_plays_fulls_pitches() {
+    use hs_model::tuning::{Library, TunedFrom};
+    let lib = Library::shared();
+    // A major from A3: cell 0 the tonic, a chord of degrees 0, 2, 4 — Full's own frequencies, the same doubles
+    let mut r = res(r#""plays":[{"id":"p","finger":"index","sets":["main"],"chord":[2,4],"field":{"axis":"x","lo":0,"hi":6,"mode":{"id":"major","key":9}}}]"#);
+    let o = ons(&run(&mut r, fr(0.0, hand(mid(0, 7), 0.5, 0.5, P1), gone())).0);
+    let v = lib.view("major", 9, 0, TunedFrom::Tonic, 440.0).unwrap();
+    assert_eq!(o.iter().map(|x| x.2).collect::<Vec<_>>(), vec![v.lead_hz(0, 0), v.lead_hz(2, 0), v.lead_hz(4, 0)]);
+    assert_eq!(o[0].2, 220.0, "A3");
+    // a step past the period: the next register's tonic (no top-tonic duplicate cell)
+    let mut r = res(r#""plays":[{"id":"p","finger":"index","sets":["main"],"field":{"axis":"x","lo":0,"hi":7,"mode":{"id":"major","key":9}}}]"#);
+    assert_eq!(ons(&run(&mut r, fr(0.0, hand(mid(7, 8), 0.5, 0.5, P1), gone())).0)[0].2, 440.0);
+    // the Pythagorean grid tuned from G, played in C: Full's anchor and key
+    let mut r = res(r#""plays":[{"id":"p","finger":"index","sets":["main"],"field":{"axis":"x","lo":0,"hi":6,"mode":{"id":"pythagorean","key":0,"tuned_from":7}}}]"#);
+    let g = lib.view("pythagorean", 0, 0, TunedFrom::Note(7), 440.0).unwrap();
+    let c = lib.view("pythagorean", 0, 0, TunedFrom::Tonic, 440.0).unwrap();
+    let got = ons(&run(&mut r, fr(0.0, hand(mid(3, 7), 0.5, 0.5, P1), gone())).0)[0].2;
+    assert_eq!(got, g.step_hz(3, 0));
+    // CONTROL: tuned from the tonic, the same degree differs (the anchor is really taken)
+    assert!((got / c.step_hz(3, 0) - 1.0).abs() > 1e-4, "{got} {}", c.step_hz(3, 0));
+    assert!(refused(r#""plays":[{"id":"p","finger":"index","sets":["main"],"field":{"mode":{"id":"nope"}}}]"#).contains("not one of Full's modes"));
+}
