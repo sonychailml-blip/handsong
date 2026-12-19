@@ -46,3 +46,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0a08}
 .arrow:disabled{opacity:.3;cursor:default}
 .more summary{margin:16px 0 6px;cursor:pointer;color:rgba(246,241,232,.7);font-size:13px}
 .tip{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:999px;font-size:13px;color:#f0a070}
+/* the sensitivity sheet (ENGINE-24) */
+.calrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px}
+.calrow .item{width:auto;background:rgba(246,241,232,.08)}
+.cal-ok{color:#5fd39a;font-size:13px}.cal-none{color:rgba(246,241,232,.6);font-size:13px}
+.sl input{width:100%;accent-color:#ffb44a}
+.sl-ends{display:flex;justify-content:space-between;font-size:11px;color:rgba(246,241,232,.5)}
+/* the hand set-up overlay */
+.cal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,80vw);padding:20px 22px;border-radius:22px;color:#f6f1e8;z-index:6}
+.cal h3{margin:0 0 8px;font-size:18px;font-weight:600}.cal p{margin:0 0 14px;font-size:14px;line-height:1.5;color:rgba(246,241,232,.8)}
+.cal-bar{height:4px;border-radius:2px;background:rgba(246,241,232,.12);margin:0 0 14px;overflow:hidden}.cal-bar i{display:block;height:100%;width:0;background:#ffb44a;transition:width .15s}
+.cal-btns{display:flex;justify-content:flex-end;gap:8px}.cal-btns .item{width:auto}
+.cal[hidden],.cal-bar[hidden],.cal-btns .item[hidden]{display:none}

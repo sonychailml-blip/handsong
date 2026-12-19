@@ -138,6 +138,11 @@ that place's chain from IN to OUT as pedals (knobs: drag up or down, double-clic
 side-chain choice); under a knob the hand that moves it (from the hands record); below, the whole path of each timbre in words to
 the speakers. Every change is one journal step (undo / redo).
 
+The Play window's **Sensitivity** sheet (Light's): the hand set-up (`ui/handcal.js` = core's CORE-1/6 laws and routine, copied;
+`ui/handsetup.js`: the nearest point held 2 s, kept per camera — its name hashed — in the window's storage, numbers only; no hand
+plays while it runs; offered once after a minute of playing), the hand travel (`tracker.setDepth`: the depth law's range × 2^travel,
+or the calibrated law; travel 0 without a set-up = the plain law to the bit) and the effects' strength (the grabs' gain 1.43 × 2^v,
+an edit of the hands record).
 Every factory timbre stands at one loudness: the same C4 (`portrait::middle_c`) measured — loudest 400 ms within 6 dB of the factory's
 median, true peak under 0 dBTP (test `every_factory_timbre_stands_at_one_loudness`).
 A **timbre card** is the picture of a timbre's own sound: `hs-session::portrait` plays one C4 note of the timbre alone, offline

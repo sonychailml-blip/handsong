@@ -3,17 +3,24 @@
 // pinches → the engine's resolver (`hands_frame`). Pinch maths as in Handsong: the thumb-to-fingertip distance over the
 // palm's length (wrist → index base), with Light's distances (LIGHT-13, the founder: «hard to bring all four fingers to
 // the thumb»): on below 0.25 / 0.25 / 0.27 / 0.29, off above 0.31 / 0.31 / 0.33 / 0.35 (index … little).
+import { zOf } from './handcal.js';
 const V = 'http://hsv.localhost/mediapipe/';
 const TIPS = [8, 12, 16, 20], ON = [0.25, 0.25, 0.27, 0.29], OFF = [0.31, 0.31, 0.33, 0.35];
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const clamp01 = v => Math.max(0, Math.min(1, v));
+// the depth law (ENGINE-24, Light's sensitivity): travel −1 … 1 and the hand set-up of this camera ({near, noise} or null);
+// travel 0 without a set-up is the plain law below, to the bit
+let DEPTH = { travel: 0, cal: null };
+export const setDepth = d => { DEPTH = { travel: Math.max(-1, Math.min(1, +d?.travel || 0)), cal: d?.cal || null }; };
+export const depthNow = () => ({ ...DEPTH });
 
-/** One hand's landmarks → {x, y, z, pinch[4]} (pinch with hysteresis from `prev`). The picture is a mirror: x = 1 − raw x. */
-export function features(lm, prev) {
+/** One hand's landmarks → {x, y, z, pinch[4]} (pinch with hysteresis from `prev`; `z` given = the depth law's). The picture is
+ *  a mirror: x = 1 − raw x. */
+export function features(lm, prev, z) {
   const palm = dist(lm[0], lm[5]) || 1e-6;
   const pinch = TIPS.map((t, i) => { const r = dist(lm[4], lm[t]) / palm; return prev && prev[i] ? r <= OFF[i] : r < ON[i]; });
   const size = dist(lm[0], lm[9]); // the hand's size on the picture: far ≈ 0.08, near ≈ 0.27
-  return { seen: true, x: clamp01(1 - lm[4].x), y: clamp01(lm[4].y), z: clamp01((size - 0.08) / 0.19), pinch };
+  return { seen: true, x: clamp01(1 - lm[4].x), y: clamp01(lm[4].y), z: z ?? clamp01((size - 0.08) / 0.19), pinch };
 }
 
 /** The frame pump (as Handsong's core, vision.js LAT2a, rule #8): every new camera frame is snapshotted ONCE (an ImageBitmap)
@@ -56,14 +63,14 @@ export async function start(video, send, draw) {
   const hl = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: V + 'hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
   const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, frameRate: 30 } });
   video.srcObject = stream; await video.play();
-  const prev = [null, null]; let stop = false, seq = 0, n = 0, ms = 0;
+  const prev = [null, null], dst = [{}, {}]; let stop = false, seq = 0, n = 0, ms = 0;
   const P = pump((bmp, ts) => { const a = performance.now(); const r = hl.detectForVideo(bmp, ts); ms += performance.now() - a; n++; return r; }, (r, bmp) => {
     const hands = [{ seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] }, { seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] }];
     (r.landmarks || []).forEach((lm, i) => {
       // the model names hands as on a mirrored picture; the camera's own picture is not mirrored: «Left» is the person's right
       const side = (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName === 'Left' ? 1 : 0;
       if (hands[side].seen) return;
-      hands[side] = features(lm, prev[side]);
+      hands[side] = features(lm, prev[side], zOf(lm, dst[side], performance.now(), DEPTH));
     });
     prev[0] = hands[0].seen ? hands[0].pinch : null; prev[1] = hands[1].seen ? hands[1].pinch : null;
     send({ t: performance.now() / 1000, hands }); draw?.(r, hands, bmp);
@@ -73,5 +80,6 @@ export async function start(video, send, draw) {
     const id = ++seq; createImageBitmap(video).then(b => P.offer(id, b), () => {});   // the frame on screen now = this callback's frame
   };
   video.requestVideoFrameCallback(onFrame);
-  return { stop: () => { stop = true; P.stop(); stream.getTracks().forEach(t => t.stop()); hl.close(); }, speed: () => n ? ms / n : 0, frames: () => n, stats: P.stats };
+  const label = stream.getVideoTracks()[0]?.label || '';   // only hashed (the set-up's key), never kept or sent
+  return { stop: () => { stop = true; P.stop(); stream.getTracks().forEach(t => t.stop()); hl.close(); }, speed: () => n ? ms / n : 0, frames: () => n, stats: P.stats, label };
 }

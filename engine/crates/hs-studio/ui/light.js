@@ -21,11 +21,14 @@ export function isLightScene(sc) {
 }
 
 /** The effects hand's four grabs (Light's colours and order: index delay, middle vibrato, ring tremolo, little brightness). */
-function fxControls(H, sc) {
+// `fxs` −1 … 1 = Light's effect strength (its sensitivity sheet): the grab's gain 1.43 × 2^fxs (0 = Light's own 1.43)
+export const FX_GAIN = 1.43;
+const gainOf = fxs => fxs ? +(FX_GAIN * Math.pow(2, fxs)).toFixed(4) : FX_GAIN;
+function fxControls(H, sc, fxs = 0) {
   const at = k => (sc.master.chain || []).findIndex(x => x.kind === k);
   const spec = [['delay', 'mix', 0.6, 0, 1, 'DLY'], ['chorus', 'depth', 4, 0, 1, 'VIB'], ['tremolo', 'depth', 1, 0, 1, 'TRM'], ['eq', 'high_cut', 22000, 1500, 0.4, 'BRT']];
   return spec.map(([kind, param, from, to, start, name], i) => ({ id: `${PRE[H]}-${FINGERS[i]}`, name: { en: name }, hand: SIDE[H], finger: FINGERS[i], axis: 'y', mode: 'rel',
-    gain: 1.43, start, smooth_ms: 30, targets: [{ fx: `master/${at(kind)}`, param, from, to }] })).filter(c => !c.targets[0].fx.endsWith('/-1'));
+    gain: gainOf(fxs), start, smooth_ms: 30, targets: [{ fx: `master/${at(kind)}`, param, from, to }] })).filter(c => !c.targets[0].fx.endsWith('/-1'));
 }
 
 /** The plays of a playing hand: four fingers in bands (or rows: one note a row, the finger's octave), or one theremin voice. */
@@ -43,7 +46,7 @@ export function lightRecord(st, sc, n) {
   const playing = ['L', 'R'].filter(H => st[H].fn !== 'fx'), both = playing.length === 2;
   const out = { format: 'handsong/hands', version: 1, id: 'hands.light', name: { en: 'Like Light', ru: 'Как в Light' }, plays: [], controls: [] };
   for (const H of ['R', 'L']) {
-    if (st[H].fn === 'fx') { out.controls.push(...fxControls(H, sc)); continue; }
+    if (st[H].fn === 'fx') { out.controls.push(...fxControls(H, sc, st.fxs || 0)); continue; }
     out.plays.push(...plays(H, st, n));
     // the level: both hands playing — each from the centre outward (quieter toward the centre); one hand — the whole width
     const input = both ? (H === 'R' ? [0.5, 1] : [0, 0.5]) : [0, 1], [from, to] = both && H === 'L' ? [1, 0.05] : [0.05, 1];
@@ -67,6 +70,8 @@ export function readLight(rec) {
     st[H] = { fn, oct: rows ? (n > 0 ? Math.round(p.field.lo / n) - FINGERS.indexOf(p.finger === 'none' ? 'index' : p.finger) : 0) : (p.field?.shift || 0) };
     if (rows) st.field = 'rows';
   }
+  const g = (rec?.controls || []).find(c => /-index$/.test(c.id) && c.mode === 'rel')?.gain;
+  st.fxs = g > 0 ? Math.max(-1, Math.min(1, Math.round(100 * Math.log2(g / FX_GAIN)) / 100)) : 0;
   const m = (ps.find(p => p.hand === 'right') || ps[0])?.field?.mode;
   if (m) Object.assign(st, { mode: m.id, key: m.key || 0, key_cents: m.key_cents || 0, a4: m.a4 ?? 440 });
   return st;
@@ -81,6 +86,7 @@ export function change(st, what, v, H) {
   else if (what === 'field') s.field = v === 'rows' ? 'rows' : 'bands';
   else if (what === 'fn' && FNS.includes(v)) s[H].fn = v;
   else if (what === 'oct') s[H].oct = Math.max(OCT_MIN, Math.min(OCT_MAX, v | 0));
+  else if (what === 'fxs') s.fxs = Math.max(-1, Math.min(1, Math.round(100 * (+v || 0)) / 100));
   return s;
 }
 

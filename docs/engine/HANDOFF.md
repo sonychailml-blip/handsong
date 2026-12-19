@@ -112,8 +112,13 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   hands play the poly supersaw (the mono saw had merged the fingers). The Sound sheet lists Light's groups in Light's order;
   picking a bass moves the hand an octave down and leaving it moves it back, only while the octave is the sound's own
   (Light's rule). `portrait::middle_c` is the card's sound and the loudness check's.
-- Next: ENGINE-24 — the sensitivity sheet (hand setup, travel, effect strength), the controls hiding while the hands play,
-  Light's lesson, languages (en / ru first).
+- `ENGINE-24` (2026-12-19): Light's sensitivity sheet in the Play window. The hand set-up (LIGHT-4, core's CORE-1/6 routine
+  copied into `ui/handcal.js`; `ui/handsetup.js`): the playing hand held at its nearest point for 2 s, kept per camera (name
+  hashed) on this computer, numbers only; while it runs no hand plays; offered once after a minute of playing (LIGHT-9). The
+  hand travel (short ↔ long) bends the tracker's depth law (`tracker.setDepth`; travel 0 without a set-up = the old law to the
+  bit). The effects' strength is the Light state's `fxs` → the grabs' gain 1.43 × 2^v (one undoable edit). The controls show
+  0.7 s after the hands leave (Light's CTL_IDLE_MS; was 1.2 s).
+- Next: ENGINE-25 — languages (en / ru: every window's strings in one table, a switch), then Light's in-play lesson.
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

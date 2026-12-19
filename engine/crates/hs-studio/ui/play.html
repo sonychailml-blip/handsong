@@ -11,6 +11,7 @@
   <div class="dock glass">
     <button id="soundBtn" class="round"><b>Sound</b>a sound for each hand</button>
     <button id="handsBtn" class="round"><b>Hands</b>what each hand does</button>
+    <button id="sensBtn" class="round"><b>Sensitivity</b>hand set-up, travel, effects</button>
     <button id="light" class="round" title="a project with the scene «Play like Light»: right hand plays the bands, left hand the effects"><b>Like Light</b>open the scene</button>
     <span class="sep"></span>
     <button id="handsWin" class="round small"><b>Hands window</b>every finger, every axis</button>
@@ -21,6 +22,12 @@
 <div id="sheet" class="sheet glass" role="dialog" aria-labelledby="sheetTitle" hidden>
   <div class="sheet-head"><h3 id="sheetTitle"></h3><button id="sheetX" class="x" title="Close (Esc)">✕</button></div>
   <div id="sheetBody" class="sheet-body"></div>
+</div>
+<!-- the hand set-up (Light's LIGHT-4): offer, measure, done, failed -->
+<div id="cal" class="cal glass" role="dialog" aria-labelledby="calTitle" hidden>
+  <h3 id="calTitle"></h3><p id="calText"></p>
+  <div class="cal-bar"><i id="calProg"></i></div>
+  <div class="cal-btns"><button id="calNo" class="item"></button><button id="calGo" class="item on"></button></div>
 </div>
 <p id="tip" class="tip glass" hidden></p>
 <div id="msg"></div>
