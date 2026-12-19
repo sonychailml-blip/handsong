@@ -12,8 +12,16 @@ const FX = ['#5aa9ff', '#a68bff', '#5fd39a', '#ffd84a'], AMBER = '#ffb44a', CREA
 const FING = ['index', 'middle', 'ring', 'little'], TIPS = [8, 12, 16, 20], KEYS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 let REC = null, FIELD = null, FV = null, MODES = [], OUT = { values: [], sounding: 0, held: [] }, SEEN = 0, TRACK = null, VIDEO = null, SHOWN = [];
 
-// ---- the crop: the video covers the window; the engine reads positions inside the visible part ----
-export const crop = (vw, vh, W, H) => { const s = Math.max(W / vw, H / vh), fw = W / (vw * s), fh = H / (vh * s); return { fw, fh, ox: (1 - fw) / 2, oy: (1 - fh) / 2 }; };
+// ---- the crop (Full's coverView, config.js): the video covers the window without distortion, and 12 % of the frame on
+// every side stays OUTSIDE the picture (CAM_MARGIN) — a hand on the edge band of the field is still whole in the camera's
+// frame and the model keeps it. The engine reads positions inside the visible part; a hand in the margin reads past 0..1
+// (not clamped here: only the resulting choice saturates). ----
+export const CAM_MARGIN = 0.12;
+export const crop = (vw, vh, W, H, M = CAM_MARGIN) => {
+  const va = vw / vh, ca = W / H, k = 1 - 2 * M;
+  let fw, fh; if (ca >= va) { fw = 1; fh = va / ca; } else { fw = ca / va; fh = 1; }
+  fw *= k; fh *= k; return { fw, fh, ox: (1 - fw) / 2, oy: (1 - fh) / 2 };
+};
 const remap = (C, x, y) => [(x - C.ox) / C.fw, (y - C.oy) / C.fh];
 let CROP = { fw: 1, fh: 1, ox: 0, oy: 0 };
 
@@ -133,8 +141,10 @@ $('light').onclick = async () => {
 
 // ---- self-test (HS_SELFTEST: no camera; the drawing and the crop checked on synthetic frames) ----
 const selftest = async () => {
-  const bad = [], C = crop(640, 480, 1600, 900), [cx, cy] = remap(C, .5, .5), [, ty] = remap(C, .3, .125);
-  if (!(C.fw === 1 && C.fh === .75 && cx === .5 && cy === .5 && ty === 0)) bad.push(`crop ${JSON.stringify(C)} ${cx} ${cy} ${ty}`);
+  // Full's numbers: a 4:3 frame in a 16:9 window shows 0.76 of the width and 0.57 of the height; the picture's top edge
+  // is frame y 0.215; CONTROL: without the margin the whole width would show
+  const bad = [], C = crop(640, 480, 1600, 900), [cx, cy] = remap(C, .5, .5), [, ty] = remap(C, .3, .215), C0 = crop(640, 480, 1600, 900, 0);
+  if (!(Math.abs(C.fw - .76) < 1e-12 && Math.abs(C.fh - .57) < 1e-12 && cx === .5 && cy === .5 && Math.abs(ty) < 1e-12 && C0.fw === 1)) bad.push(`crop ${JSON.stringify(C)} ${cx} ${cy} ${ty}`);
   const major = { axis: 'y', layout: 'bands', mode: { id: 'major', key: 0, key_cents: 0, a4: 440 }, base_hz: 261.6255653005986, period_cents: 1200, steps: [0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], lo: 0, hi: 12, rows: 1, row_axis: 'y', row_shift: 12 };
   const fv = await inv('field_view', { field: major }), f31 = await inv('field_view', { field: { ...major, mode: { ...major.mode, id: 'edo31-full' } } });
   if (!(fv.bands === 8 && fv.k === 4 && fv.names[0].join(' ') === 'C D E F' && fv.names[1].join(' ') === 'G A B C')) bad.push(`major bands ${JSON.stringify(fv.names.slice(0, 2))}`);
@@ -161,7 +171,7 @@ const selftest = async () => {
   if (!(o1.held.length >= 1 && o1.held[0].hand === 1 && o1.sounding > 0 && o2.held.length === 0)) bad.push(`held ${JSON.stringify(o1.held)} → ${JSON.stringify(o2.held)}`);
   const fonts = await document.fonts.load('16px Inter').then(f => f.length > 0).catch(() => false); if (!fonts) bad.push('font');
   await inv('win_report', { win: 'play', text: bad.length ? `play window MISMATCH (${bad.join('; ')})`
-    : `play window: the crop of a 4:3 camera in a 16:9 window (the visible part read back to 0..1), Full's bands of C major named C D E F / G A B C and 31 equal over a register band, the held band lit in amber (a held other band leaves it unlit), a pinching fingertip that plays ringed in amber, the engine's held note on a pinch and none after, Light's font: OK` });
+    : `play window: Full's crop of a 4:3 camera in a 16:9 window (12 % of the frame outside the picture on every side: 0.76 × 0.57 shown, the visible part read back to 0..1), Full's bands of C major named C D E F / G A B C and 31 equal over a register band, the held band lit in amber (a held other band leaves it unlit), a pinching fingertip that plays ringed in amber, the engine's held note on a pinch and none after, Light's font: OK` });
 };
 
 fit();

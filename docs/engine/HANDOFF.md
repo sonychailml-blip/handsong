@@ -89,8 +89,16 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   played by hand (band by height, note by finger); factory scenes «Play like Light» and «Two hands like Light» (quieter toward
   the centre, each hand its own reverb); Light's pinch distances; the Play window (camera picture filling it, field in the
   same crop the engine reads, points, rings, bars, controls when the hands leave). Not seen by the founder yet.
-- Next: the founder chooses A / B / C and plays by hand; then Light's remaining laws (hold, theremin, a timbre per hand, the
-  octave arrows, the depth setup, theory note names), E6 (the timbre builder); effects in batches; streaming long files.
+- `ENGINE-21` (2026-12-19): the founder: «port ALL of Full and Light, lose nothing; Full showed ~80 % of the frame; notes by
+  height as in Full and Light; first Light's base, then the rest of Full, then new things»; «bass is the same as solo — one role,
+  name it»; variant C (zones) is right, Full's chord zone splits again into types and roots. Done: `docs/engine/INVENTORY.md`
+  (Russian, for the founder) — every Full and Light function: where, how on the new engine, status, the agreed order (step 1
+  Light whole, 2 Full's playing, 3 the editor, 4 new). Two fixes: the Play window crops as Full (12 % unseen on every side,
+  `CAM_MARGIN`); `hands::basic` = Light's (right hand's four fingers play C major in bands by height, left index / middle grab
+  the first two macros, up = more); the main window's old camera preview removed (the Play window is the camera's place).
+  The merged solo + bass role is named «Ноты» / Notes (the founder: «да, ноты ок»): roles Notes · Chords · Drums.
+- Next: step 1 — Light whole in the Studio (INVENTORY §15 + §5, §3, §8, §14, §7): rings, effect colours, bar order, controls
+  shown when the hands leave, Light's menus, theory names, the short scale list, Light's lesson, sounds for Light's groups.
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

@@ -291,19 +291,20 @@ impl Control {
 pub struct CtlTarget { #[serde(flatten)] pub target: LaneTarget, pub from: f32, pub to: f32 }
 impl Default for CtlTarget { fn default() -> Self { CtlTarget { target: LaneTarget::default(), from: 0.0, to: 1.0 } } }
 
-/// A first assignment for any scene (until the person makes their own): the right hand plays layer set `set` over two
-/// octaves of 12 equal steps from the C an octave and a sixth below `a4` along x — the index finger single notes, the
-/// middle finger chords (steps 0, 4, 7) — and y moves the held notes' expression y; the left hand's index and middle
-/// fingers grab the scene macros `macros` (the first two; id and the value they stand at) along x.
+/// A first assignment for any scene (until the person makes their own), as Handsong Light plays: the right hand's four
+/// fingers play layer set `set` in bands of C major by height (Full's bands, four notes a band, one per finger); the left
+/// hand's index and middle fingers grab the scene macros `macros` (the first two; id and the value they stand at) and move
+/// them UP (Light: up = more).
 pub fn basic(set: &str, macros: &[(&str, f32)], a4: f64) -> HandMap {
-    let field = Field { axis: Axis::X, base_hz: a4 * (-21.0f64 / 12.0).exp2(), lo: 0, hi: 24, ..Field::default() };
-    let play = |id: &str, finger: Finger, chord: Vec<i32>| Play { id: id.into(), hand: Hand::Right, finger, sets: vec![set.into()], field: field.clone(), chord,
-        expr: vec![ExprMap { axis: Axis::Y, dim: 1, span: 0.25, bipolar: true }], ..Play::default() };
+    let field = Field { axis: Axis::Y, layout: Layout::Bands, mode: Some(ModeField { id: "major".into(), a4, ..ModeField::default() }), ..Field::default() };
+    let plays = [Finger::Index, Finger::Middle, Finger::Ring, Finger::Little].into_iter().zip(["index", "middle", "ring", "little"])
+        .map(|(finger, id)| Play { id: format!("notes-{id}"), hand: Hand::Right, finger, sets: vec![set.into()], field: field.clone(), ..Play::default() }).collect();
+    // up = more: y falls as the hand rises, so the control runs from 1 (the macro at 0) to 0 (the macro at 1)
     let controls = macros.iter().take(2).zip([Finger::Index, Finger::Middle]).map(|((m, v), finger)| Control {
-        id: format!("grab-{m}"), hand: Hand::Left, finger, axis: Axis::X, mode: Mode::Rel, start: v.clamp(0.0, 1.0),
-        targets: vec![CtlTarget { target: LaneTarget { scene_macro: (*m).into(), ..LaneTarget::default() }, from: 0.0, to: 1.0 }], ..Control::default() }).collect();
+        id: format!("grab-{m}"), hand: Hand::Left, finger, axis: Axis::Y, mode: Mode::Rel, start: (1.0 - v).clamp(0.0, 1.0),
+        targets: vec![CtlTarget { target: LaneTarget { scene_macro: (*m).into(), ..LaneTarget::default() }, from: 1.0, to: 0.0 }], ..Control::default() }).collect();
     HandMap { id: "hands.basic".into(), name: [("en".to_string(), "Basic".to_string()), ("ru".to_string(), "Основные".to_string())].into_iter().collect(),
-              plays: vec![play("notes", Finger::Index, vec![]), play("chords", Finger::Middle, vec![4, 7])], controls, ..HandMap::default() }
+              plays, controls, ..HandMap::default() }
 }
 
 fn is_false(b: &bool) -> bool { !*b }

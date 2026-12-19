@@ -237,32 +237,6 @@ let MODES = null;
 $('handsWin').onclick = () => inv('open_window', { name: 'hands' }).catch(e => { $('handsOut').textContent = 'hands window: ' + e; });
 $('soundWin').onclick = () => inv('open_window', { name: 'sound' }).catch(e => { $('handsOut').textContent = 'sound window: ' + e; });
 $('playWin').onclick = () => inv('open_window', { name: 'play' }).catch(e => { $('handsOut').textContent = 'play window: ' + e; });
-// the camera: every frame's hands go to the engine; the picture shows the field's cells, each hand's thumb and its pinches
-let TRACK = null;
-$('handsOn').onclick = async () => {
-  if (TRACK) { TRACK.stop(); TRACK = null; $('handsOn').textContent = 'Play by hand (camera)'; $('handsView').hidden = true;
-               await inv('hands_frame', { t: performance.now() / 1000 + 10, hands: [0, 1].map(() => ({ seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] })) }); return; }
-  $('handsOut').textContent = 'starting the camera and the hand model…';
-  try {
-    const T = await import('./tracker.js'); const cv = $('handsView'), g = cv.getContext('2d'); cv.hidden = false;
-    const R = (await inv('hands_view')).record, F = R?.plays?.[0]?.field; const cells = F ? F.hi - F.lo + 1 : 0;
-    const names = F?.mode ? await inv('mode_labels', { field: F.mode, lo: F.lo, hi: F.hi }) : [];
-    let vals = []; const t0 = performance.now();
-    const video = el('video', { muted: true, playsInline: true });
-    TRACK = await T.start(video, f => inv('hands_frame', f).then(o => { vals = o.values; }), (r, hands) => {
-      g.fillStyle = '#111'; g.fillRect(0, 0, cv.width, cv.height);
-      g.strokeStyle = '#333'; for (let i = 1; i < cells; i++) { const x = i / cells * cv.width; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, cv.height); g.stroke(); }
-      g.fillStyle = '#777'; names.forEach((n, i) => g.fillText(n, ((F.flip ? cells - 1 - i : i) + 0.5) / cells * cv.width - 6, cv.height - 6));
-      hands.forEach((h, side) => { if (!h.seen) return; const x = h.x * cv.width, y = h.y * cv.height;
-        g.fillStyle = h.pinch.some(p => p) ? '#f59e0b' : side ? '#60a5fa' : '#34d399'; g.beginPath(); g.arc(x, y, 6 + 10 * h.z, 0, 7); g.fill();
-        g.fillStyle = '#ddd'; g.fillText((side ? 'R ' : 'L ') + h.pinch.map((p, i) => p ? 'IMRL'[i] : '·').join(''), x + 14, y); });
-      const secs = (performance.now() - t0) / 1000;
-      $('handsOut').textContent = `${(TRACK ? TRACK.frames() / Math.max(secs, 0.001) : 0).toFixed(0)} frames/s · model ${TRACK?.speed().toFixed(1) ?? '?'} ms a frame` + (vals.length ? ` · controls ${vals.map(v => v.toFixed(2)).join(' ')}` : '');
-    });
-    $('handsOn').textContent = 'Stop playing by hand';
-  } catch (e) { $('handsOut').textContent = 'hands: ' + e; TRACK = null; }
-};
-
 // ---- the page from a view ----
 const open = new Set(); // timbre panels the person opened (kept across redraws)
 const draw = V => {
@@ -559,32 +533,34 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       jr += lok ? `; latency: the click heard (peak ${pkOn.toFixed(3)}, off ${pkOff.toFixed(3)}), taps 40 ms late read ${even.ms} ms (spread ${even.spread_ms}), uneven taps refused, a take with 100 ms moved ${(bA - bB).toFixed(3)} beats earlier, undo ×3: OK`
                 : `; latency MISMATCH (click ${pkOn} / ${pkOff}, even ${JSON.stringify(even)}, uneven ${JSON.stringify(uneven)}, takes ${bA} ${bB}, undo ${JSON.stringify(lu[2].scene) === JSON.stringify(z0.scene)})`;
     }
-    { // the hands (basic assignments: the scene has none): the index pinch plays a note through every layer, the middle a
-      // chord (3 notes × 3 layers), a left-hand grab moves the first macro by the motion; a chord recorded by hand is one
-      // group of three; the scene's own record replaces the basic one without a new engine; a wrong set is refused; undo ×3
-      const H = (x, y, f = -1, seen = true) => ({ seen, x, y, z: 0.5, pinch: [0, 1, 2, 3].map(i => i === f) }), N = H(0, 0, -1, false);
+    { // the hands (basic assignments, as Light plays: the scene has none): the right index pinch at mid-height plays band 3's
+      // first note through every layer; index + middle together record two notes at Full's frequencies of C major (degrees 4
+      // and 5 of register 1), no chord group; a left-hand grab moved UP raises the first macro by the motion; the scene's own
+      // record replaces the basic one without a new engine; a wrong set is refused; undo ×3
+      const H = (x, y, fs = [], seen = true) => ({ seen, x, y, z: 0.5, pinch: [0, 1, 2, 3].map(i => fs.includes(i)) }), N = H(0, 0, [], false);
       let ht = 0; const fr = (l, r) => { ht += 0.033; return inv('hands_frame', { t: ht, hands: [l, r] }); };
       const h0 = await inv('project'), hv = await inv('hands_view'); await wait(1500); const v0 = (await inv('stats')).voices;
-      const f1 = await fr(N, H(0.5, 0.5, 0)); await wait(300); const v1 = (await inv('stats')).voices; await fr(N, H(0.5, 0.5)); await wait(1500); const v2 = (await inv('stats')).voices;
-      const f3 = await fr(N, H(0.3, 0.5, 1)); await wait(300); const v3 = (await inv('stats')).voices; await fr(N, H(0.3, 0.5)); await wait(1500);
+      const f1 = await fr(N, H(0.5, 0.5, [0])); await wait(300); const v1 = (await inv('stats')).voices; await fr(N, H(0.5, 0.5)); await wait(1500); const v2 = (await inv('stats')).voices;
       const g0 = (await inv('hands_view')).values[0];
-      await fr(H(0.3, 0.5, 0), N); for (let i = 0; i < 12; i++) await fr(H(0.6, 0.5, 0), N); await fr(H(0.6, 0.5), N); const gv = await fr(H(0.9, 0.5), N); // released: frozen
+      await fr(H(0.3, 0.5, [0]), N); for (let i = 0; i < 12; i++) await fr(H(0.3, 0.2, [0]), N); await fr(H(0.3, 0.2), N); const gv = await fr(H(0.3, 0.9), N); // released: frozen
       const hs = await inv('song_track_add', { set: h0.scene.sets[0].id, name: 'Hands' }); const htid = hs.scene.song.tracks.at(-1).id;
       await inv('rec_arm', { track: htid }); await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' }); await wait(300);
-      await fr(N, H(0.5, 0.5, 1)); await wait(300); await fr(N, H(0.5, 0.5)); await wait(100);
+      await fr(N, H(0.5, 0.5, [0, 1])); await wait(300); await fr(N, H(0.5, 0.5)); await wait(100);
       const hr = await inv('transport', { cmd: 'stop' }); await inv('rec_arm', { track: null });
-      const hn = hr.scene.song.tracks.find(t => t.id === htid).notes || [], c4 = 440 * 2 ** (-9 / 12);
+      const hn = (hr.scene.song.tracks.find(t => t.id === htid).notes || []).map(n => n.hz).sort((a, b) => a - b);
+      const cmaj = { id: 'major', key: 0, a4: 440 }, want = [await inv('mode_hz', { field: cmaj, step: 11 }), await inv('mode_hz', { field: cmaj, step: 12 })];
+      const hgroups = (hr.scene.song.tracks.find(t => t.id === htid).notes || []).map(n => n.group || 0);
       const w0 = (await inv('stats')).swaps;
       const he = await inv('edit', { path: '/hands', value: hv.record }); const hv2 = await inv('hands_view');
       let hbad = ''; try { await inv('edit', { path: '/hands/plays/0/sets', value: ['nope'] }); } catch (e) { hbad = String(e); }
       const w1 = (await inv('stats')).swaps;
       const hu = []; for (let i = 0; i < 3; i++) hu.push(await inv('undo'));
-      const hok = hv.from === 'basic' && hv.record.plays.length === 2 && hv.record.controls.length === 2 && f1.sounding === 1 && v1 - v0 === 3 && v2 === v0 && f3.sounding === 3 && v3 - v0 === 9
-        && Math.abs(gv.values[0] - g0 - 0.3) < 2e-3 && hn.length === 3 && hn[0].group && hn.every(n => n.group === hn[0].group)
-        && [0, 4, 7].every((st, i) => Math.abs(hn[i].hz / (c4 * 2 ** (st / 12)) - 1) < 1e-9) && he.how === 'hands' && hv2.from === 'scene' && /no layer set «nope»/.test(hbad) && w1 === w0
-        && JSON.stringify(hu[2].scene) === JSON.stringify(h0.scene);
-      jr += hok ? `; hands: a pinch ${v1 - v0} voices, a chord ${v3 - v0}, a grab moved «${hv.record.controls[0].targets[0].scene_macro}» by ${(gv.values[0] - g0).toFixed(3)}, a chord recorded by hand = 3 notes in group «${hn[0].group}», the scene's own record without a new engine, a wrong set refused, undo ×3: OK`
-                : `; hands MISMATCH (${hv.from} ${hv.record?.plays?.length}/${hv.record?.controls?.length} sounding ${f1.sounding}/${f3.sounding} voices ${v0} ${v1} ${v2} ${v3} grab ${g0}→${gv.values[0]} take ${JSON.stringify(hn.map(n => [n.hz, n.group]))} ${he.how} ${hv2.from} «${hbad}» swaps ${w1 - w0} undo ${JSON.stringify(hu[2].scene) === JSON.stringify(h0.scene)})`;
+      const hok = hv.from === 'basic' && hv.record.plays.length === 4 && hv.record.plays.every(p => p.field.layout === 'bands') && hv.record.controls.length === 2
+        && f1.sounding === 1 && v1 - v0 === 3 && v2 === v0 && Math.abs(g0 - gv.values[0] - 0.3) < 2e-3
+        && hn.length === 2 && hn[0] === want[0] && hn[1] === want[1] && hgroups.every(g => g === 0)
+        && he.how === 'hands' && hv2.from === 'scene' && /no layer set «nope»/.test(hbad) && w1 === w0 && JSON.stringify(hu[2].scene) === JSON.stringify(h0.scene);
+      jr += hok ? `; hands (as Light): a pinch ${v1 - v0} voices, index + middle at mid-height recorded at Full's ${want.map(x => x.toFixed(2)).join(' and ')} Hz (C major, band 3), a grab moved up raised «${hv.record.controls[0].targets[0].scene_macro}» by ${(g0 - gv.values[0]).toFixed(3)}, the scene's own record without a new engine, a wrong set refused, undo ×3: OK`
+                : `; hands MISMATCH (${hv.from} ${hv.record?.plays?.length}/${hv.record?.controls?.length} sounding ${f1.sounding} voices ${v0} ${v1} ${v2} grab ${g0}→${gv.values[0]} take ${JSON.stringify(hn)} want ${JSON.stringify(want)} groups ${hgroups} ${he.how} ${hv2.from} «${hbad}» swaps ${w1 - w0} undo ${JSON.stringify(hu[2].scene) === JSON.stringify(h0.scene)})`;
     }
     { // Full's modes for the hands: 77 of them; the field set to Pythagorean in C tuned from G (a hands-only edit), a pinch on cell 3
       // recorded at exactly Full's frequency for that step; undo ×3
@@ -592,7 +568,7 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       let ht = 100; const fr = (l, r) => { ht += 0.033; return inv('hands_frame', { t: ht, hands: [l, r] }); };
       const ml = await inv('modes'), p0 = await inv('project'), hv = await inv('hands_view'), py = ml.find(m => m.id === 'pythagorean');
       const field = { id: 'pythagorean', key: 0, tuned_from: 7, a4: 440 }, rec = structuredClone(hv.record);
-      for (const p of rec.plays) p.field = { ...p.field, mode: field, lo: 0, hi: 2 * py.degrees - 1 };
+      for (const p of rec.plays) p.field = { ...p.field, mode: field, lo: 0, hi: 2 * py.degrees - 1, layout: 'line', axis: 'x' };
       const e1 = await inv('edit', { path: '/hands', value: rec });
       const t1 = await inv('song_track_add', { set: p0.scene.sets[0].id, name: 'Mode' }); const mt = t1.scene.song.tracks.at(-1).id;
       await inv('rec_arm', { track: mt }); await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' }); await wait(200);
@@ -611,8 +587,8 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
       let ht = 200; const fr = (l, r) => { ht += 0.033; return inv('hands_frame', { t: ht, hands: [l, r] }); };
       const p0 = await inv('project'), hv = await inv('hands_view'), rec = structuredClone(hv.record);
       const field = { id: 'chromatic', key: 0, a4: 440 }, maj7 = { family: 'maj', label: 'maj7', oct: 1 };
-      const cp = rec.plays.find(p => p.chord?.length), fing = ['index', 'middle', 'ring', 'little'].indexOf(cp.finger);
-      for (const p of rec.plays) { p.field = { ...p.field, mode: field, lo: 0, hi: 23 }; if (p === cp) { p.chord = []; p.full_chord = maj7; } }
+      const cp = rec.plays.find(p => p.finger === 'middle'), fing = ['index', 'middle', 'ring', 'little'].indexOf(cp.finger);
+      for (const p of rec.plays) { p.field = { ...p.field, mode: field, lo: 0, hi: 23, layout: 'line', axis: 'x' }; if (p === cp) { p.chord = []; p.full_chord = maj7; } }
       const e1 = await inv('edit', { path: '/hands', value: rec });
       const C = await inv('mode_chords', { id: 'chromatic', chordMode: null });
       const t1 = await inv('song_track_add', { set: p0.scene.sets[0].id, name: 'Chords' }); const ct = t1.scene.song.tracks.at(-1).id;

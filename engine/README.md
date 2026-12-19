@@ -86,7 +86,7 @@ expression)}]; `controls` [{id, hand, finger (none = whenever the hand is seen),
 `curve`, `smooth_ms` (one pole in real time), `gain` (grab), `start`, `rest`, `targets` [{a lane target, from, to}]}]; `grace_ms`
 keeps what a hand holds through dropped frames. `hs-session::hands::Resolver` compiles it against a built scene (every name
 refused in words; two controls on one target are named) and turns each frame into engine events plus `Played` notes for the
-recorder. A scene without its own uses `hands::basic` (right hand plays, middle finger chords; left hand grabs the first two macros).
+recorder. A scene without its own uses `hands::basic` (as Light: the right hand's four fingers play C major in Full's bands by height; the left hand's index and middle grab the first two macros, up = more).
 
 The Studio's **Hands window** (ENGINE-18, design variant 2 «hand at the centre»; `ui/hands.html`, opened by `open_window`) edits this
 record: per finger of the chosen hand four slots — X, Y, depth and the pinch — and the whole hand's X, Y, depth (finger none).
@@ -112,7 +112,8 @@ The tracker uses Light's pinch distances (on below 0.25 / 0.25 / 0.27 / 0.29, of
 
 The Studio's **Play window** (ENGINE-20; `ui/play.html`, opened by `open_window`, maximised) is the playing screen: the camera
 picture fills it, mirrored; the hands record's field over it, drawn in the same crop the engine reads positions in (the hands'
-x and y are remapped into the visible part of the picture); the hands as points with the tips larger, every pinched fingertip
+x and y are remapped into the visible part of the picture; as Full, the crop leaves 12 % of the frame on every side unseen, so a hand at
+the screen's edge is still in the camera's view — ENGINE-21); the hands as points with the tips larger, every pinched fingertip
 ringed (amber when it plays, its finger's colour when it moves an effect); each named control as a bar at its hand's edge
 (levels are heard, not drawn); while no hand is in view, the key and scale on top and buttons below («Like Light», Hands, Sound).
 Picture and points are one camera frame. Commands `field_view` (the bands with their note names) and `hands_frame`'s `held`.
