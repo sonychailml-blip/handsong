@@ -469,6 +469,50 @@ impl Live {
         families: v.palette().map(|p| p.families.iter().map(|f| FamV { id: f.id.clone(), name: en(&f.name, &f.id),
             types: f.types.iter().map(|t| (t.key().to_string(), en(&t.full, t.key()))).collect() }).collect()).unwrap_or_default() })
 }
+/// Everything a hand can play or move, in words, for the Hands window: the layer sets (a pinch plays them), and the
+/// targets an axis moves — scene macros, timbre macros, levels, effect parameters (the chains' own effects; a parameter
+/// set once, not automated, is left out).
+/// `min`..`max` = the target's own range (an effect parameter's unit; macros 0..1; a level as a gain 0..2, 1 = as built).
+#[derive(serde::Serialize)] struct TargetV { group: &'static str, label: String, target: hs_model::LaneTarget, min: f32, max: f32 }
+#[derive(serde::Serialize)] struct HandTargets { sets: Vec<(String, String)>, targets: Vec<TargetV> }
+#[tauri::command] fn hand_targets(live: tauri::State<Live>) -> HandTargets {
+    use hs_model::LaneTarget;
+    let s = live.project.lock().unwrap().scene.clone(); let lib = live.lib();
+    let en = |n: &hs_model::Names, or: &str| n.get("en").cloned().filter(|x| !x.is_empty()).unwrap_or_else(|| or.to_string());
+    let tname = |id: &str| s.timbres.iter().chain(lib.iter()).find(|x| x.id == id);
+    let mut t = vec![];
+    for m in s.macros.iter().filter(|m| !m.id.is_empty()) { t.push(TargetV { group: "scene", label: en(&m.name, &m.id), target: LaneTarget { scene_macro: m.id.clone(), ..Default::default() }, min: 0.0, max: 1.0 }); }
+    for sl in &s.slots {
+        let tim = tname(&sl.timbre); let tn = tim.map(|x| en(&x.name, &x.id)).unwrap_or_else(|| sl.timbre.clone());
+        for (i, m) in tim.map(|x| x.macros.as_slice()).unwrap_or(&[]).iter().enumerate() {
+            t.push(TargetV { group: "timbre", label: format!("{tn} · {}", en(&m.name, &format!("macro {}", i + 1))), target: LaneTarget { slot: sl.id.clone(), macro_n: Some(i as u8), ..Default::default() }, min: 0.0, max: 1.0 });
+        }
+    }
+    let mut places: Vec<(String, String, &Vec<hs_model::FxRec>)> = vec![("master".into(), "master".into(), &s.master.chain)];
+    for b in &s.buses { places.push((format!("bus:{}", b.id), format!("bus «{}»", b.id), &b.chain)); }
+    for sl in &s.slots { let tn = tname(&sl.timbre).map(|x| en(&x.name, &x.id)).unwrap_or_else(|| sl.timbre.clone()); places.push((format!("slot:{}", sl.id), tn, &sl.chain)); }
+    for (place, label, _) in &places { t.push(TargetV { group: "level", label: format!("level · {label}"), target: LaneTarget { gain: place.clone(), ..Default::default() }, min: 0.0, max: 2.0 }); }
+    for (place, label, chain) in &places { for (i, r) in chain.iter().enumerate() {
+        for p in fx::params_of(&r.kind).unwrap_or(&[]) {
+            if fx::REBUILDS.contains(&(r.kind.as_str(), p.key)) { continue; }
+            t.push(TargetV { group: "effect", label: format!("{} {} · {} ({label})", r.kind, i + 1, p.key), target: LaneTarget { fx: format!("{place}/{i}"), param: p.key.into(), ..Default::default() }, min: p.min, max: p.max });
+        }
+    } }
+    HandTargets { sets: s.sets.iter().map(|x| (x.id.clone(), en(&x.name, &x.id))).collect(), targets: t }
+}
+/// The Hands window (design variant 2): opened once, brought forward after (made in an async command, as window
+/// creation must be on Windows).
+#[tauri::command] async fn open_hands(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri::Manager;
+    if let Some(w) = app.get_webview_window("hands") { let _ = w.set_focus(); return Ok(()); }
+    tauri::WebviewWindowBuilder::new(&app, "hands", tauri::WebviewUrl::App("hands.html".into()))
+        .title("Handsong Studio · Hands").inner_size(1320.0, 860.0).build().map_err(|e| e.to_string())?;
+    Ok(())
+}
+/// The Hands window's self-test result, handed to the main window (which alone ends a self-test).
+static HANDS_REPORT: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+#[tauri::command] fn hands_report(text: String) { *HANDS_REPORT.lock().unwrap() = Some(text); }
+#[tauri::command] fn hands_report_take() -> Option<String> { HANDS_REPORT.lock().unwrap().take() }
 /// Full's names of a mode field's cells lo..hi (the grid's degree labels, English where the tuning lists names).
 #[tauri::command] fn mode_labels(field: hs_model::ModeField, lo: i64, hi: i64) -> Vec<String> {
     let f = hs_model::Field { mode: Some(field), ..Default::default() };
@@ -851,14 +895,22 @@ fn vendor_dir() -> PathBuf {
     if let Some(d) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.join("vendor").join("mediapipe"))).filter(|d| d.is_dir()) { return d; }
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../core/vendor/mediapipe/0.10.35")
 }
+/// Handsong Light's fonts (Inter, Literata — OFL, in the licence register): HS_FONTS, else beside the program, else the repository's.
+fn fonts_dir() -> PathBuf {
+    if let Some(d) = std::env::var_os("HS_FONTS") { return PathBuf::from(d); }
+    if let Some(d) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.join("fonts"))).filter(|d| d.is_dir()) { return d; }
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../apps/light/fonts")
+}
 fn vendor_file(path: &str) -> tauri::http::Response<Vec<u8>> {
     let resp = |code: u16, kind: &str, body: Vec<u8>| tauri::http::Response::builder().status(code).header("Content-Type", kind)
         .header("Access-Control-Allow-Origin", "*").body(body).unwrap();
-    let Some(rel) = path.strip_prefix("/mediapipe/") else { return resp(404, "text/plain", b"not here".to_vec()) };
+    let (dir, rel) = if let Some(r) = path.strip_prefix("/mediapipe/") { (vendor_dir(), r) }
+        else if let Some(r) = path.strip_prefix("/fonts/") { (fonts_dir(), r) }
+        else { return resp(404, "text/plain", b"not here".to_vec()) };
     // a plain relative name only: no way out of the folder
     if rel.is_empty() || rel.contains("..") || !rel.chars().all(|c| c.is_ascii_alphanumeric() || "._-/".contains(c)) { return resp(404, "text/plain", b"not here".to_vec()); }
-    let kind = match rel.rsplit('.').next() { Some("mjs") | Some("js") => "text/javascript", Some("wasm") => "application/wasm", _ => "application/octet-stream" };
-    match std::fs::read(vendor_dir().join(rel)) { Ok(b) => resp(200, kind, b), Err(_) => resp(404, "text/plain", b"not found".to_vec()) }
+    let kind = match rel.rsplit('.').next() { Some("mjs") | Some("js") => "text/javascript", Some("wasm") => "application/wasm", Some("woff2") => "font/woff2", _ => "application/octet-stream" };
+    match std::fs::read(dir.join(rel)) { Ok(b) => resp(200, kind, b), Err(_) => resp(404, "text/plain", b"not found".to_vec()) }
 }
 
 fn main() {
@@ -869,7 +921,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
                                                  slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as,
                                                  transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export, click, latency_test, latency_tap, latency_set,
-                                                 hands_frame, hands_view, peak_take, modes, mode_hz, mode_chords, mode_chord_hz, mode_labels])
+                                                 hands_frame, hands_view, peak_take, modes, mode_hz, mode_chords, mode_chord_hz, mode_labels, hand_targets, open_hands, hands_report, hands_report_take])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

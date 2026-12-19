@@ -71,8 +71,13 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   always, worst 4 ulp, 4 CONTROLS; names (degree, row, step, rule chord) 19 551 strings the same. Hands: `full_chord` (a palette type
   or the mode's rule ± seventh), `field.mode.chord_mode`; Studio: chord and chord-mode choice, cells named in the camera picture
   (`mode_chords`, `mode_chord_hz`, `mode_labels`); self-test block «chords». Still to port: Full's note layouts (rect grids).
-- Next: the founder plays by hand (which hand is which, pinch feel, latency, a mode and its chords); then the new window
-  (variants 2 + 1, timbre cards), E6 on the same assignments; streaming long files.
+- `ENGINE-18` (2026-12-19, night): the Hands window (variant 2): the hand at the centre, four fingers × X / Y / depth / pinch and
+  the whole hand; things to assign on the left (`hand_targets`: sounds, macros, levels, effect parameters with ranges; search);
+  drag or click onto a slot; the slot's settings on the right; camera in the window (bars move, the pinched tip lights). Opened
+  by `open_hands`; Light's fonts served from `apps/light/fonts`. Self-test block «hands window» (the window runs its own test
+  through its drop and setting functions; `hands_report`). Not yet seen by the founder; no screenshot (a native window).
+- Next: the founder plays by hand and looks at the Hands window; then the Sound window (variant 1, pedal board) with timbre
+  cards, E6 on the same assignments; streaming long files.
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

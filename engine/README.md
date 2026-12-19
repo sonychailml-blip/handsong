@@ -88,6 +88,16 @@ keeps what a hand holds through dropped frames. `hs-session::hands::Resolver` co
 refused in words; two controls on one target are named) and turns each frame into engine events plus `Played` notes for the
 recorder. A scene without its own uses `hands::basic` (right hand plays, middle finger chords; left hand grabs the first two macros).
 
+The Studio's **Hands window** (ENGINE-18, design variant 2 «hand at the centre»; `ui/hands.html`, opened by `open_hands`) edits this
+record: per finger of the chosen hand four slots — X, Y, depth and the pinch — and the whole hand's X, Y, depth (finger none).
+A pinch slot is the play of that hand and finger (the sounds it plays), an axis slot the control of that hand, finger and axis
+(its targets with their ranges). The things to assign come from `hand_targets` (layer sets; scene macros, timbre macros, levels,
+the chains' own effect parameters with their ranges; parameters set once are left out). Drag onto a slot or choose a slot and
+click; the chosen slot's settings on the right (control: range per target, follow / grab, smoothing, dead zone, curve, start,
+stays / goes back, invert; play: axis, scale and key, cells, single notes / Full's chord / steps, slide, loudness). Each change is
+one `/hands` edit (undo); the engine's check refuses a wrong record in words. Light's fonts are served by the program from
+`apps/light/fonts` (`hsv://…/fonts/`, no copy).
+
 ## Tunings and modes (Handsong Full's, `hs-model::tuning`)
 Full's 18 tunings and 77 modes are read from `core/data` (compiled in, never changed: `tuning_files.rs` follows `core/data/index.json`,
 a test checks it). A `View` = a mode at a key (any integer; 0 = C), the key's cents (only where the tuning is not named by the 12

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Handsong Studio · Hands</title><link rel="stylesheet" href="hands.css"></head>
+<body>
+<header>
+  <div class="brand">Handsong Studio</div>
+  <div class="pills" id="handPick"><button data-hand="left">Left hand</button><button data-hand="right">Right hand</button></div>
+  <span id="from" class="quiet"></span>
+  <div class="grow"></div>
+  <button id="undo" class="ghost">Undo</button><button id="redo" class="ghost">Redo</button>
+  <button id="cam" class="outline">Try it with the camera</button>
+</header>
+<div class="cols">
+  <aside id="things" aria-label="Things to assign">
+    <label class="head">FIND <input id="find" placeholder="cutoff, delay, Firefly…"></label>
+    <div id="lists"></div>
+    <p class="quiet">Drag anything onto a finger's slot, or choose a slot and click. A pinch plays sounds (several at once);
+      X, Y and depth move any number of things.</p>
+  </aside>
+  <main>
+    <div id="stage"><div class="side" id="sideA"></div><div id="handPic"></div><div class="side" id="sideB"></div></div>
+    <div id="whole"></div>
+    <canvas id="camView" width="360" height="200" hidden></canvas><div id="camOut" class="quiet"></div>
+  </main>
+  <aside id="inspect" aria-label="The chosen slot"></aside>
+</div>
+<div id="msg" role="status"></div>
+<script src="hands.js"></script>
+</body></html>

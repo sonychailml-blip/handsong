@@ -234,6 +234,7 @@ const drawHands = async () => {
 };
 let MODES = null;
 
+$('handsWin').onclick = () => inv('open_hands').catch(e => { $('handsOut').textContent = 'hands window: ' + e; });
 // the camera: every frame's hands go to the engine; the picture shows the field's cells, each hand's thumb and its pinches
 let TRACK = null;
 $('handsOn').onclick = async () => {
@@ -626,6 +627,12 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
         && C.has && C.families.length === 4 && /Full's chord maj maj7/.test(words) && nok && JSON.stringify(cu[2].scene) === JSON.stringify(p0.scene);
       jr += cok ? `; chords: Full's maj7 on C's step 4 by hand = 4 notes in group «${got[0][1]}» at Full's frequencies (${want.map(x => x.toFixed(2)).join(', ')} Hz; m7 would differ), 4 families in the panel, cells named ${names.join(' ')}, undo ×3: OK`
                 : `; chords MISMATCH (${e1.how} got ${JSON.stringify(got)} want ${JSON.stringify(want)} m7 ${JSON.stringify(m7)} has ${C.has} fams ${C.families.length} names ${names} words «${words.slice(0, 200)}» undo ${JSON.stringify(cu[2].scene) === JSON.stringify(p0.scene)})`;
+    }
+    { // the Hands window (design variant 2): opened, it runs its own test through the same functions its drops and settings
+      // call and hands the result back here (at most 60 s)
+      await inv('hands_report_take'); await inv('open_hands'); let hr = null; const h0 = performance.now();
+      while (!hr && performance.now() - h0 < 60000) { await wait(250); hr = await inv('hands_report_take'); }
+      jr += '; ' + (hr ?? 'hands window TIMEOUT (no report within 60 s)');
     }
     { // the hand model loads from inside the program (no camera in a self-test): a blank picture has no hands; the pinch
       // maths: a pinch at 0.15 of the palm, held at 0.22 (between the thresholds) only when it was already held

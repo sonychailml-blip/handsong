@@ -1,0 +1,66 @@
+/* The Hands window: Handsong Light's look (its fonts, served by the program from Light's own folder) */
+@font-face{font-family:Inter;font-weight:100 900;src:url(http://hsv.localhost/fonts/inter/inter-latin.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:300;src:url(http://hsv.localhost/fonts/literata/literata-300-latin.woff2) format("woff2")}
+:root{--bg:#0f0d0b;--ink:#f6f1e8;--soft:rgba(246,241,232,.66);--faint:rgba(246,241,232,.16);--panel:rgba(16,15,14,.62);
+  --amber:#ffb44a;--amber-ink:#1b1408;--teal:#9fe6d8;--teal-bg:rgba(111,211,193,.14);--fx:#ffd08a;--fx-bg:rgba(255,180,74,.16);
+  --lilac:#d6c2ff;--lilac-bg:rgba(180,150,255,.14);--warn:#f0a070}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(60% 55% at 50% 45%,#2a221a,var(--bg) 72%) fixed;color:var(--ink);
+  font:14px Inter,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 24px}
+.brand{font-family:Literata,Georgia,serif;font-weight:300;font-size:24px;letter-spacing:.04em}
+.grow{flex-grow:1}
+.quiet{color:var(--soft);font-size:12px}
+.pills{display:flex;gap:6px;background:rgba(16,15,14,.56);border-radius:999px;padding:5px}
+.pills button{min-height:38px;padding:0 18px;border-radius:999px;border:0;background:transparent;color:var(--soft);cursor:pointer}
+.pills button.on{background:var(--amber);color:var(--amber-ink);font-weight:600}
+button.ghost{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:rgba(246,241,232,.08);cursor:pointer}
+button.outline{min-height:42px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,180,74,.7);background:transparent;color:var(--amber);cursor:pointer}
+button.outline.on{background:var(--amber);color:var(--amber-ink)}
+.cols{display:flex;gap:20px;padding:6px 24px 24px;align-items:flex-start}
+aside{flex:0 0 280px;padding:16px;border-radius:22px;background:var(--panel);display:flex;flex-direction:column;gap:12px}
+#inspect{flex-basis:320px}
+main{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+.head{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--soft)}
+input:not([type]),input[type=number],select{min-height:36px;padding:0 10px;border-radius:12px;border:1px solid var(--faint);background:rgba(246,241,232,.05)}
+select option{background:#221c16}
+.group{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:7px 11px;border-radius:999px;font-size:13px;cursor:grab;border:0;user-select:none}
+.chip.set{background:var(--teal-bg);color:var(--teal)}
+.chip.effect{background:var(--fx-bg);color:var(--fx)}
+.chip.timbre,.chip.scene,.chip.level{background:var(--lilac-bg);color:var(--lilac)}
+.chip .x{margin-left:6px;opacity:.7;cursor:pointer}
+#stage{display:flex;align-items:center;gap:18px}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{width:250px;padding:12px;border-radius:18px;background:var(--panel);display:flex;flex-direction:column;gap:7px}
+.card .top{display:flex;align-items:center;gap:8px;font-weight:600}
+.card .num{width:24px;height:24px;border-radius:50%;border:2px solid var(--amber);color:var(--amber);display:grid;place-items:center;font-size:12px}
+.slot{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 8px;border-radius:12px;border:1px dashed var(--faint);cursor:pointer}
+.slot.full{border-style:solid;border-color:rgba(246,241,232,.22);background:rgba(246,241,232,.04)}
+.slot.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.slot.over{border-color:var(--teal)}
+.slot .ax{width:44px;flex:none;font-size:11px;letter-spacing:.06em;color:var(--soft);text-transform:uppercase}
+.slot .what{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .what.empty{color:rgba(246,241,232,.36)}
+.bar{height:5px;border-radius:3px;background:rgba(246,241,232,.12);overflow:hidden;width:100%}
+.bar i{display:block;height:100%;width:0;background:var(--amber)}
+.slot .bar{width:46px;flex:none}
+#handPic svg{display:block}
+#handPic .tip{cursor:pointer}
+#handPic .tip.on circle{fill:var(--amber)}
+#whole .card{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
+#whole .slot{width:230px}
+#inspect h3{margin:0;font-size:12px;letter-spacing:.08em;color:var(--soft);font-weight:600}
+#inspect .big{font-size:18px;font-weight:600}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row label{color:var(--soft);font-size:12px;min-width:80px}
+.row input[type=range]{flex:1;accent-color:var(--amber)}
+.row input[type=number]{width:84px}
+.tg{padding:8px;border-radius:12px;background:rgba(246,241,232,.04);display:flex;flex-direction:column;gap:6px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--faint);background:transparent;cursor:pointer}
+.btns button.on{border-color:var(--amber);color:var(--amber)}
+#msg{position:fixed;left:24px;bottom:16px;max-width:60vw;color:var(--warn);font-size:13px}
+#camView{border-radius:14px;background:#111}
