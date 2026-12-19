@@ -77,10 +77,11 @@ A note may carry `group` (notes played as one chord share it; the editor moves t
 
 ## Hands (`handsong/hands` v1, inside a scene as `hands`, or a file of its own)
 The tracker gives per hand x, y (0..1 of the picture), z (depth) and four pinches (thumb + index, middle, ring, little). Any of
-these can drive anything (the founder's E5 decision). `plays` [{id, `hand` any/left/right, `finger`, `sets` (one or several layer
+these can drive anything (the founder's E5 decision). `plays` [{id, `hand` any/left/right, `finger` (none = while any finger is pinched, one voice: Light's theremin), `sets` (one or several layer
 sets sound together), `field` {axis, base_hz, period_cents, `steps` (cents in the period: any tuning), lo, hi (cells), flip, rows,
 row_axis, row_shift, row_flip}, `chord` (steps above the played one: the chords MODE — the same sound, the notes one group),
-`vel` {axis or fixed}, `slide` off/step/glide, `expr` [{axis, dim, span, bipolar}] (motion from the pinch point → per-note
+`vel` {axis or fixed}, `slide` off/step/glide (in a band field glide is Full's theremin, `Field::theremin`, checked against Full's own
+`thereminHz`: 308 lines, 78 848 heights), `expr` [{axis, dim, span, bipolar}] (motion from the pinch point → per-note
 expression)}]; `controls` [{id, hand, finger (none = whenever the hand is seen), `axis` x/y/z/pinch, `mode` abs (follow) / rel
 (grab: the pinch takes the value where it stands, release leaves it), `input` [lo, hi], `dead` (a middle band reading exactly 0.5),
 `curve`, `smooth_ms` (one pole in real time), `gain` (grab), `start`, `rest`, `targets` [{a lane target, from, to}]}]; `grace_ms`
@@ -113,10 +114,21 @@ The tracker uses Light's pinch distances (on below 0.25 / 0.25 / 0.27 / 0.29, of
 The Studio's **Play window** (ENGINE-20; `ui/play.html`, opened by `open_window`, maximised) is the playing screen: the camera
 picture fills it, mirrored; the hands record's field over it, drawn in the same crop the engine reads positions in (the hands'
 x and y are remapped into the visible part of the picture; as Full, the crop leaves 12 % of the frame on every side unseen, so a hand at
-the screen's edge is still in the camera's view — ENGINE-21); the hands as points with the tips larger, every pinched fingertip
-ringed (amber when it plays, its finger's colour when it moves an effect); each named control as a bar at its hand's edge
-(levels are heard, not drawn); while no hand is in view, the key and scale on top and buttons below («Like Light», Hands, Sound).
-Picture and points are one camera frame. Commands `field_view` (the bands with their note names) and `hands_frame`'s `held`.
+the screen's edge is still in the camera's view — ENGINE-21); the hands as points with the tips larger; Light's rings where the
+thumb meets each sounding finger (inner 16 + 6·level, outer growing with the hand's reverb; a released note's rings melt in 0.5 s),
+on the effects hand in its effect's colour; each named control as a bar at its hand's edge, in the knuckles' order (levels are heard,
+not drawn); while no hand is in view (or a menu is open), the key with A4 and the scale on top and buttons below. Picture and points
+are one camera frame: the tracker snapshots each frame once (an ImageBitmap), detects on it and draws that very snapshot (as Handsong's
+core, rule #8 — ENGINE-22; before, the live video ran a frame ahead of the points). Commands `field_view` (the bands with their note
+names, degrees, each degree's cents and the period) and `hands_frame`'s `held`.
+
+Light's menus in the Play window (ENGINE-22; `ui/light.js`, pure): a Light STATE (mode, key, A4, field bands / rows, each hand's
+function effects / notes / hold / theremin and octave) becomes the scene's hands record in one `/hands` edit, and reads back from it.
+Sheets: Key (12 keys spelled by theory in the mode in play — `ui/spelling.js`, Light's spelling copied —, A4 432 / 440 / 442 and ±),
+Scale (Light's 19 modes by Full's groups — `ui/lightmodes.js` — and all of Full's modes under them), Sound (a timbre per playing hand:
+`slot_timbre` on lh / rh), Hands (functions, octave arrows with the range named, the field). They drive a scene laid out like Light
+(slots lh / rh, sets left / right, a reverb bus per hand, chorus / tremolo / delay / eq on the master); any other scene gets the key
+and scale menus and an offer to open «Play like Light». The field's names are spelled by theory where the mode is 12-note.
 
 The Studio's **Sound window** (ENGINE-19, design variant 1 «pedal board»; `ui/sound.html`, opened by `open_window`) edits the
 chains: on the left every place a chain lives — everything (the master), each bus, each timbre with its card —; in the middle

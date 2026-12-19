@@ -16,32 +16,62 @@ export function features(lm, prev) {
   return { seen: true, x: clamp01(1 - lm[4].x), y: clamp01(lm[4].y), z: clamp01((size - 0.08) / 0.19), pinch };
 }
 
-/** Start the camera and the model; `send(frame)` gets {t, hands:[left, right]} for every camera frame; `draw(result)` for the picture. */
+/** The frame pump (as Handsong's core, vision.js LAT2a, rule #8): every new camera frame is snapshotted ONCE (an ImageBitmap)
+ *  and detected at most once; the picture drawn is the very snapshot whose hands are drawn, so the points never trail the
+ *  fingers. A snapshot that resolves after a newer one is dropped; a newer one replaces the one waiting; the snapshot shown
+ *  stays open until the next is shown. `detect(bmp, ts)` → result; `deliver(result, bmp)`. `live` = CONTROL only: the picture
+ *  handed over is the live source at drawing time, not the detected snapshot (the old bug: drawImage(video) after detection). */
+export function pump(detect, deliver, { live = null } = {}) {
+  let busy = false, pend = null, shown = null, done = 0, lastTs = 0, stopped = false;
+  const st = { offered: 0, dropped: 0, detected: 0 };
+  const run = () => {
+    if (busy || !pend || stopped) return;
+    busy = true; const { id, bmp } = pend; pend = null; done = id;
+    try {
+      const ts = lastTs = Math.max(performance.now(), lastTs + 1);
+      const r = detect(bmp, ts); st.detected++;
+      const pic = live ? live() : bmp;
+      deliver(r, pic);
+      if (shown && shown !== pic) shown.close?.(); shown = pic;
+    } catch (e) { bmp.close?.(); throw e; }
+    finally { busy = false; }
+    if (pend) run();
+  };
+  return {
+    offer(id, bmp) {
+      st.offered++; if (stopped || id <= done || (pend && pend.id > id)) { st.dropped++; bmp.close?.(); return; }
+      if (pend) { st.dropped++; pend.bmp.close?.(); }
+      pend = { id, bmp }; run();
+    },
+    stats: () => ({ ...st }),
+    stop() { stopped = true; pend?.bmp.close?.(); pend = null; shown?.close?.(); shown = null; },
+  };
+}
+
+/** Start the camera and the model; `send(frame)` gets {t, hands:[left, right]} for every processed camera frame;
+ *  `draw(result, hands, picture)` gets the very snapshot (an ImageBitmap) the hands were found on — open until the next call. */
 export async function start(video, send, draw) {
   const { FilesetResolver, HandLandmarker } = await import(V + 'vision_bundle.mjs');
   const fs = await FilesetResolver.forVisionTasks(V + 'wasm');
   const hl = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: V + 'hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
   const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, frameRate: 30 } });
   video.srcObject = stream; await video.play();
-  const prev = [null, null]; let stop = false, last = -1, n = 0, ms = 0;
-  const tick = () => {
-    if (stop) return;
-    const now = performance.now();
-    if (video.currentTime !== last) {
-      last = video.currentTime; const a = performance.now();
-      const r = hl.detectForVideo(video, now); ms += performance.now() - a; n++;
-      const hands = [{ seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] }, { seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] }];
-      (r.landmarks || []).forEach((lm, i) => {
-        // the model names hands as on a mirrored picture; the camera's own picture is not mirrored: «Left» is the person's right
-        const side = (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName === 'Left' ? 1 : 0;
-        if (hands[side].seen) return;
-        hands[side] = features(lm, prev[side]);
-      });
-      prev[0] = hands[0].seen ? hands[0].pinch : null; prev[1] = hands[1].seen ? hands[1].pinch : null;
-      send({ t: now / 1000, hands }); draw?.(r, hands);
-    }
-    video.requestVideoFrameCallback(tick);
+  const prev = [null, null]; let stop = false, seq = 0, n = 0, ms = 0;
+  const P = pump((bmp, ts) => { const a = performance.now(); const r = hl.detectForVideo(bmp, ts); ms += performance.now() - a; n++; return r; }, (r, bmp) => {
+    const hands = [{ seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] }, { seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] }];
+    (r.landmarks || []).forEach((lm, i) => {
+      // the model names hands as on a mirrored picture; the camera's own picture is not mirrored: «Left» is the person's right
+      const side = (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName === 'Left' ? 1 : 0;
+      if (hands[side].seen) return;
+      hands[side] = features(lm, prev[side]);
+    });
+    prev[0] = hands[0].seen ? hands[0].pinch : null; prev[1] = hands[1].seen ? hands[1].pinch : null;
+    send({ t: performance.now() / 1000, hands }); draw?.(r, hands, bmp);
+  });
+  const onFrame = () => {
+    if (stop) return; video.requestVideoFrameCallback(onFrame);
+    const id = ++seq; createImageBitmap(video).then(b => P.offer(id, b), () => {});   // the frame on screen now = this callback's frame
   };
-  video.requestVideoFrameCallback(tick);
-  return { stop: () => { stop = true; stream.getTracks().forEach(t => t.stop()); hl.close(); }, speed: () => n ? ms / n : 0, frames: () => n };
+  video.requestVideoFrameCallback(onFrame);
+  return { stop: () => { stop = true; P.stop(); stream.getTracks().forEach(t => t.stop()); hl.close(); }, speed: () => n ? ms / n : 0, frames: () => n, stats: P.stats };
 }

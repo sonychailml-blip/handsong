@@ -30,7 +30,8 @@ pub struct HandFrame { pub t: f64, pub hands: [HandIn; 2] }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Played { On { id: u64, hz: f64, vel: f32, group: u64 }, Off { id: u64 }, Hz { id: u64, hz: f64 } }
 
-struct PlayC { p: Play, sets: Vec<u16>, finger: usize, st: [Held; 2] }
+/// `finger` None: the play sounds while any finger is pinched (one voice — Light's theremin), and plays as the index.
+struct PlayC { p: Play, sets: Vec<u16>, finger: Option<usize>, st: [Held; 2] }
 #[derive(Default)]
 struct Held { on: bool, cell: f64, ids: Vec<u64>, hz: Vec<f64>, vel: f32, group: u64, origin: [f32; 3], expr: Vec<f32>, lost: Option<f64>,
               /// bands: the band this hand last stood in (the hysteresis remembers it across pinches) and the note held
@@ -104,6 +105,22 @@ fn band_of(f: &Field, h: &HandIn, finger: usize, prev: Option<i64>) -> (f64, i64
     (bn.map(|(d, o)| (o * 4096 + d) as f64).unwrap_or(-1.0), band, bn)
 }
 
+/// Where a play stands under the hand: (cell, band, band note). A band field with glide is Full's theremin: the cell is
+/// the pitch itself (Hz, so any motion is a change), the band note the nearest note.
+fn place(p: &Play, h: &HandIn, finger: usize, prev: Option<i64>) -> (f64, i64, Option<(i64, i64)>) {
+    if p.field.layout != Layout::Bands { return (cell_of(&p.field, h, p.slide == Slide::Glide), 0, None); }
+    let (cell, band, bn) = band_of(&p.field, h, finger, prev);
+    if p.slide != Slide::Glide { return (cell, band, bn); }
+    let mut u = h.axis(p.field.axis, None).clamp(0.0, 1.0) as f64; if p.field.flip { u = 1.0 - u; }
+    let (hz, d, o) = p.field.theremin(u, 1.0);
+    (hz, band, Some((d, o)))
+}
+/// The pitches a play sounds where it stands: the theremin's one pitch (the cell), else its notes.
+fn sounds(p: &Play, cell: f64, bn: Option<(i64, i64)>) -> Vec<f64> {
+    if p.field.layout == Layout::Bands && p.slide == Slide::Glide { return vec![cell]; }
+    notes(p, cell, bn)
+}
+
 impl Resolver {
     /// Compile a hands record against a scene and the names of the engine built from it (refused in words).
     pub fn new(map: &HandMap, sc: &Scene, m: &Map) -> Result<Resolver, String> {
@@ -111,7 +128,7 @@ impl Resolver {
         let mut plays = vec![];
         for p in &map.plays {
             let sets = p.sets.iter().map(|s| m.sets.iter().find(|x| &x.0 == s).map(|x| x.1).ok_or_else(|| format!("play «{}»: no layer set «{s}»", p.id))).collect::<Result<Vec<_>, _>>()?;
-            plays.push(PlayC { finger: p.finger.index().unwrap(), sets, p: p.clone(), st: Default::default() });
+            plays.push(PlayC { finger: p.finger.index(), sets, p: p.clone(), st: Default::default() });
         }
         let mut ctls = vec![]; let mut words = vec![];
         for (ci, c) in map.controls.iter().enumerate() {
@@ -155,7 +172,7 @@ impl Resolver {
                     continue;
                 }
                 pc.st[hi].lost = None;
-                let down = h.pinch[pc.finger];
+                let down = match pc.finger { Some(i) => h.pinch[i], None => h.pinch.iter().any(|&x| x) };
                 if down && !pc.st[hi].on { self.begin(pi, hi, &h, out, played); }
                 else if !down && pc.st[hi].on { Self::release(&mut self.plays[pi], hi, out, played); }
                 else if down { Self::hold(&mut self.plays[pi], hi, &h, &mut self.next, out, played); }
@@ -175,25 +192,24 @@ impl Resolver {
         let group = if chordy { self.group } else { 0 };
         let next = &mut self.next;
         let pc = &mut self.plays[pi]; let p = &pc.p;
-        let (cell, band, bn) = if p.field.layout == Layout::Bands { band_of(&p.field, h, pc.finger, pc.st[hi].band) }
-                               else { (cell_of(&p.field, h, p.slide == Slide::Glide), 0, None) };
+        let (cell, band, bn) = place(p, h, pc.finger.unwrap_or(0), pc.st[hi].band);
         let vel = match p.vel.axis { Some(a) => p.vel.range[0] + (p.vel.range[1] - p.vel.range[0]) * h.axis(a, None).clamp(0.0, 1.0), None => p.vel.fixed };
         let st = &mut pc.st[hi];
         st.on = true; st.cell = cell; st.ids.clear(); st.hz.clear(); st.vel = vel; st.group = group; st.origin = [h.x, h.y, h.z]; st.expr = vec![0.0; p.expr.len()];
         if p.field.layout == Layout::Bands { st.band = Some(band); st.note = bn; }
-        for hz in notes(p, cell, bn) { start(&pc.sets, next, st, hz, out, played); }
+        for hz in sounds(p, cell, bn) { start(&pc.sets, next, st, hz, out, played); }
     }
 
     fn hold(pc: &mut PlayC, hi: usize, h: &HandIn, next: &mut u64, out: &mut Vec<Event>, played: &mut Vec<Played>) {
         let p = &pc.p; let st = &mut pc.st[hi]; let ns = pc.sets.len();
         if p.slide != Slide::Off {
-            // a band field slides by steps (from band note to band note); glide is a line field's
+            // a band field steps from band note to band note, or (glide) slides as Full's theremin
             let bands = p.field.layout == Layout::Bands;
-            let (cell, band, bn) = if bands { band_of(&p.field, h, pc.finger, st.band) } else { (cell_of(&p.field, h, p.slide == Slide::Glide), 0, None) };
+            let (cell, band, bn) = place(p, h, pc.finger.unwrap_or(0), st.band);
             if bands { st.band = Some(band); }
             if (cell - st.cell).abs() > 1e-9 {
                 st.cell = cell; if bands { st.note = bn; }
-                let hzs = notes(p, cell, bn);
+                let hzs = sounds(p, cell, bn);
                 if hzs.len() == st.hz.len() {
                     for (j, &hz) in hzs.iter().enumerate() {
                         if hz == st.hz[j] { continue; }

@@ -97,8 +97,17 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   `CAM_MARGIN`); `hands::basic` = Light's (right hand's four fingers play C major in bands by height, left index / middle grab
   the first two macros, up = more); the main window's old camera preview removed (the Play window is the camera's place).
   The merged solo + bass role is named «Ноты» / Notes (the founder: «да, ноты ок»): roles Notes · Chords · Drums.
-- Next: step 1 — Light whole in the Studio (INVENTORY §15 + §5, §3, §8, §14, §7): rings, effect colours, bar order, controls
-  shown when the hands leave, Light's menus, theory names, the short scale list, Light's lesson, sounds for Light's groups.
+- `ENGINE-22` (2026-12-19): step 1, first block. The founder: «the points come off the fingers — do as Night, where they need not
+  catch up»; «take big blocks». (1) The picture and the points are ONE camera frame: `tracker.js pump` snapshots each frame once,
+  detects on it and draws that very snapshot (core's LAT2a, rule #8; the live video had run a frame ahead). (2) Light's theremin
+  in the engine: `Field::theremin` = Full's `thereminHz` (308 lines, 78 848 heights; notes exact, Hz within 12 ulp — a note's 8 +
+  log/exp; CONTROL straight-in-Hz fails 67 603); a play without a finger sounds on any pinch, one voice. (3) Light's menus in the
+  Play window (`ui/light.js`: Light state ↔ hands record in one edit): key + A4, scale (Light's 19 + all of Full's), a sound per
+  hand, each hand effects / notes / hold / theremin, octave arrows, bands / rows. (4) Names spelled by theory (`ui/spelling.js`,
+  Light's code). (5) Light's rings (melting 0.5 s, effect colours) and the bars in the knuckles' order.
+- Next: ENGINE-23 — Light's sound groups on the new engine (drafts of nine new timbres: supersaw, soft lead, flute, reed, brass,
+  nylon guitar, glass pad, plucked bass, kalimba; the Sound sheet by Light's groups; the Light scene's slots poly); then the
+  sensitivity sheet (hand setup, travel, effect strength), Light's lesson, languages (en / ru first).
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

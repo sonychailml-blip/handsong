@@ -85,5 +85,16 @@ for (const rows of [2, 7, 8, 9, 12, 13]) for (const prev of [-1, ...Array(rows).
   for (let y = y0; y <= H + 10; y += dy) v.push(F.degHyst(y, rows, H, prev));
   out.push(JSON.stringify({ h: 1, rows, H, prev, y0, dy, v }));
 }
+// Full's theremin over the bands (scales.thereminHz in the rectangles: every grid note an equal share of the height above the
+// register band, the pitch straight in cents between neighbours, the nearest note named): per mode, key and register window
+// {t:1, m, key, reg, H, y0, dy, v:[[bits of hz, deg, oct]…]} on a grid of heights from the top.
+st.setRectPref('rect'); st.setTonicCents(0); st.setARef(440);
+for (const m of S.SCALES) for (const key of [0, 7]) for (const reg of [0, 2]) {
+  st.setScaleId(m.id); st.setTonic(key);
+  const H = 720, y0 = -10, dy = 2.9, base = S.rectBase(reg), v = [];
+  for (let y = y0; y <= H + 10; y += dy) { const th = S.thereminHz(y, H, base); v.push([bits(th.hz), th.deg, th.oct]); }
+  out.push(JSON.stringify({ t: 1, m: m.id, key, reg, H, y0, dy, v }));
+}
+st.setRectPref('auto'); st.setScaleId(S.SCALES[0].id); st.setTonic(0);
 st.setARef(440);
 say(out.join('\n'));

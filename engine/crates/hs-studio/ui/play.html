@@ -2,16 +2,27 @@
 <html lang="en"><head><meta charset="utf-8"><title>Handsong Studio · Play</title><link rel="stylesheet" href="look.css"><link rel="stylesheet" href="play.css"></head>
 <body>
 <canvas id="cv"></canvas>
-<!-- the controls: only while no hand is in view (Light's law) -->
+<!-- the controls: only while no hand is in view, or while a menu is open (Light's law) -->
 <div id="ctl">
-  <div class="top"><button id="key" class="key glass"></button><div id="sub" class="sub glass"></div></div>
+  <div class="top">
+    <button id="key" class="key glass" title="the key and A4"><span id="keyName"></span><sup id="keyHz"></sup></button>
+    <button id="sub" class="sub glass" title="the scale"></button>
+  </div>
   <div class="dock glass">
+    <button id="soundBtn" class="round"><b>Sound</b>a sound for each hand</button>
+    <button id="handsBtn" class="round"><b>Hands</b>what each hand does</button>
     <button id="light" class="round" title="a project with the scene «Play like Light»: right hand plays the bands, left hand the effects"><b>Like Light</b>open the scene</button>
-    <button id="handsWin" class="round"><b>Hands</b>what each finger does</button>
-    <button id="soundWin" class="round"><b>Sound</b>effects and timbres</button>
+    <span class="sep"></span>
+    <button id="handsWin" class="round small"><b>Hands window</b>every finger, every axis</button>
+    <button id="soundWin" class="round small"><b>Sound window</b>effects and timbres</button>
   </div>
   <div id="info" class="info"></div>
 </div>
+<div id="sheet" class="sheet glass" role="dialog" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-head"><h3 id="sheetTitle"></h3><button id="sheetX" class="x" title="Close (Esc)">✕</button></div>
+  <div id="sheetBody" class="sheet-body"></div>
+</div>
+<p id="tip" class="tip glass" hidden></p>
 <div id="msg"></div>
 <script type="module" src="play.js"></script>
 </body></html>

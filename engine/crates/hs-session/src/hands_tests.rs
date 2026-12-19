@@ -220,8 +220,10 @@ fn every_mistake_is_refused_in_words() {
     let p = |extra: &str| format!(r#""plays":[{{"id":"p","finger":"index","sets":["main"],{TWELVE}{extra}}}]"#);
     // CONTROL: the plain record is accepted
     res(&p(""));
+    // a play without a finger is accepted since ENGINE-22 (it sounds on any pinch: Light's theremin)
+    res(&format!(r#""plays":[{{"id":"p","sets":["main"],{TWELVE}}}]"#));
     for (j, want) in [
-        (r#""plays":[{"id":"p","sets":["main"]}]"#.to_string(), "needs a finger"),
+        (format!(r#""plays":[{{"id":"p","finger":"index","sets":["main"],{TWELVE}}},{{"id":"p","finger":"middle","sets":["main"],{TWELVE}}}]"#), "two assignments with this id"),
         (r#""plays":[{"id":"p","finger":"index","sets":[]}]"#.into(), "at least one layer set"),
         (r#""plays":[{"id":"p","finger":"index","sets":["nope"]}]"#.into(), "no layer set «nope»"),
         (r#""plays":[{"id":"p","finger":"index","sets":["main"],"field":{"steps":[100,200]}}]"#.into(), "from 0, rising"),
@@ -437,4 +439,55 @@ fn two_hands_are_quieter_toward_the_centre() {
     let mut r = Resolver::new(sc.hands.as_ref().unwrap(), &sc, &map).unwrap();
     let o = ons(&run(&mut r, fr(0.0, hand(0.2, 0.5, 0.5, P1), hand(0.8, 0.5, 0.5, P1))).0);
     assert_eq!(o.len(), 2); assert_ne!(o[0].1, o[1].1, "two sets");
+}
+
+const MAJOR_BANDS: &str = r#""field":{"axis":"y","layout":"bands","mode":{"id":"major","key":0,"key_cents":0,"a4":440}}"#;
+
+#[test]
+/// Light's theremin (a play without a finger, glide, in bands): any pinch sounds ONE voice at Full's theremin pitch for
+/// the height; moving retunes it; a second finger adds nothing; the hand let go ends it. CONTROL: the same play with a
+/// step slide sounds a band note, not the theremin's pitch between notes.
+fn the_theremin_is_fulls_by_hand() {
+    use hs_model::hands::{Field, Layout, ModeField};
+    let f = Field { layout: Layout::Bands, mode: Some(ModeField { id: "major".into(), ..ModeField::default() }), ..Field::default() };
+    let mut r = res(&format!(r#""plays":[{{"id":"th","hand":"right","finger":"none","slide":"glide","sets":["main"],{MAJOR_BANDS}}}]"#));
+    let (e, _) = run(&mut r, fr(0.0, gone(), hand(0.5, 0.43, 0.5, P2)));
+    let o = ons(&e); assert_eq!(o.len(), 1, "one voice on the middle finger's pinch");
+    assert_eq!(o[0].2, f.theremin(0.43f32 as f64, 1.0).0);
+    let (e, _) = run(&mut r, fr(0.03, gone(), hand(0.5, 0.40, 0.5, [true, true, false, false])));
+    assert!(ons(&e).is_empty(), "a second finger adds no voice");
+    let h = hzs(&e); assert_eq!(h.len(), 1); assert_eq!(h[0].1, f.theremin(0.40f32 as f64, 1.0).0, "moved up: retuned to the new height");
+    let (e, _) = run(&mut r, fr(0.06, gone(), hand(0.5, 0.40, 0.5, P1)));
+    assert!(offs(&e).is_empty() && ons(&e).is_empty(), "the middle let go while the index holds: the voice stays");
+    let (e, _) = run(&mut r, fr(0.09, gone(), hand(0.5, 0.40, 0.5, NO)));
+    assert_eq!(offs(&e).len(), 1, "every finger let go: the voice ends");
+    // between two band notes the theremin is neither of them; CONTROL: a step slide plays a band note
+    let (lo, hi) = (f.band_hz(0, 1), f.band_hz(1, 1)); let th = f.theremin(0.43f32 as f64, 1.0).0;
+    let mut c = res(&format!(r#""plays":[{{"id":"st","hand":"right","finger":"none","slide":"step","sets":["main"],{MAJOR_BANDS}}}]"#));
+    let (e, _) = run(&mut c, fr(0.0, gone(), hand(0.5, 0.43, 0.5, P2)));
+    let band_note = ons(&e)[0].2;
+    assert!(th != band_note && (0..8).all(|d| (0..4).all(|o| f.band_hz(d, o) != th)), "the theremin sits between notes: {th} ({lo}..{hi}), step {band_note}");
+}
+
+#[test]
+/// Light's hold (LIGHT-15): a finger pinched after the hand moved takes the note of the hand's NEW band; the finger
+/// already held keeps its own. CONTROL: a step slide retunes the held finger to the new band.
+fn hold_keeps_each_fingers_note() {
+    let plays = |slide: &str| format!(r#""plays":[{{"id":"i","hand":"right","finger":"index","slide":"{slide}","sets":["main"],{MAJOR_BANDS}}},{{"id":"m","hand":"right","finger":"middle","slide":"{slide}","sets":["main"],{MAJOR_BANDS}}}]"#);
+    let at = |b: usize| 1.0 - mid(b, 8);
+    let mut r = res(&plays("off"));
+    let (e, _) = run(&mut r, fr(0.0, gone(), hand(0.5, at(2), 0.5, P1)));
+    let first = ons(&e)[0].2;
+    let (e, _) = run(&mut r, fr(0.05, gone(), hand(0.5, at(5), 0.5, P1)));
+    assert!(hzs(&e).is_empty(), "held: the index keeps its note");
+    let (e, _) = run(&mut r, fr(0.10, gone(), hand(0.5, at(5), 0.5, [true, true, false, false])));
+    let o = ons(&e); assert_eq!(o.len(), 1);
+    let mut s = res(&plays("off")); let (e2, _) = run(&mut s, fr(0.0, gone(), hand(0.5, at(5), 0.5, P2)));
+    assert_eq!(o[0].2, ons(&e2)[0].2, "the middle takes band 5's note");
+    assert!(o[0].2 != first);
+    // CONTROL: step retunes the held index on the move
+    let mut c = res(&plays("step"));
+    let _ = run(&mut c, fr(0.0, gone(), hand(0.5, at(2), 0.5, P1)));
+    let (e, _) = run(&mut c, fr(0.05, gone(), hand(0.5, at(5), 0.5, P1)));
+    assert_eq!(hzs(&e).len(), 1, "step: the index follows the hand");
 }

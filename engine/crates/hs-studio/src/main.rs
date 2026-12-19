@@ -552,18 +552,24 @@ fn card_path(t: &Timbre) -> PathBuf {
     match f.view() { Some(v) => (lo..=hi).map(|k| v.degree_label(k.rem_euclid(v.degrees()), "en")).collect(), None => vec![] }
 }
 /// A field for the picture: its layout; for bands the bands from the bottom with each finger's note name (Full's
-/// degree labels; the register band named «register»), the width k and the register band's count; for a line its cells.
-#[derive(serde::Serialize)] struct FieldV { layout: &'static str, k: i64, bands: i64, reg_bands: i64, names: Vec<Vec<String>>, cells: Vec<String> }
+/// degree labels; the register band named «register») and degree, the width k and the register band's count; for a line
+/// its cells and their degrees. With a mode: each degree's cents above the tonic and the period (the picture spells
+/// 12-note modes by theory from them, as Light).
+#[derive(serde::Serialize)] struct FieldV { layout: &'static str, k: i64, bands: i64, reg_bands: i64, names: Vec<Vec<String>>, degs: Vec<Vec<i64>>,
+    cells: Vec<String>, cell_degs: Vec<i64>, mode: Option<String>, key: i64, cents: Vec<f64>, period: f64 }
 #[tauri::command] fn field_view(field: hs_model::Field) -> FieldV {
     let v = field.view(); let n = field.period_n();
     let name = |deg: i64| match &v { Some(v) => v.degree_label(deg.rem_euclid(n), "en"), None => format!("{}", deg.rem_euclid(n) + 1) };
+    let (cents, period) = match &v { Some(v) => { let t = v.step_hz(0, 0); ((0..n).map(|d| 1200.0 * (v.step_hz(d, 0) / t).log2()).collect(), 1200.0 * (v.step_hz(n, 0) / t).log2()) }, None => (vec![], 0.0) };
+    let (mode, key) = field.mode.as_ref().map(|m| (Some(m.id.clone()), m.key)).unwrap_or((None, 0));
     if field.layout == hs_model::Layout::Bands {
         let b = field.bands();
-        let names = (0..b.bands).map(|band| if band < b.reg_bands { vec!["register".to_string()] }
-            else { (0..b.k).filter_map(|f| field.band_note(band, f)).map(|(d, _)| name(d)).collect() }).collect();
-        FieldV { layout: "bands", k: b.k, bands: b.bands, reg_bands: b.reg_bands, names, cells: vec![] }
+        let notes: Vec<Vec<i64>> = (0..b.bands).map(|band| if band < b.reg_bands { vec![] } else { (0..b.k).filter_map(|f| field.band_note(band, f)).map(|(d, _)| d).collect() }).collect();
+        let names = notes.iter().enumerate().map(|(band, ds)| if (band as i64) < b.reg_bands { vec!["register".to_string()] } else { ds.iter().map(|&d| name(d)).collect() }).collect();
+        FieldV { layout: "bands", k: b.k, bands: b.bands, reg_bands: b.reg_bands, names, degs: notes, cells: vec![], cell_degs: vec![], mode, key, cents, period }
     } else {
-        FieldV { layout: "line", k: 1, bands: 0, reg_bands: 0, names: vec![], cells: (field.lo as i64..=field.hi as i64).map(name).collect() }
+        let ks = field.lo as i64..=field.hi as i64;
+        FieldV { layout: "line", k: 1, bands: 0, reg_bands: 0, names: vec![], degs: vec![], cells: ks.clone().map(name).collect(), cell_degs: ks.map(|k| k.rem_euclid(n.max(1))).collect(), mode, key, cents, period }
     }
 }
 /// Full's chord on step `step` of a mode field, for checks.

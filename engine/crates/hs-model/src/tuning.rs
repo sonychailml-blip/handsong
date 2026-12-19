@@ -594,7 +594,7 @@ mod tests {
         let (mut c_key, mut c_tf, mut c_kc, mut c_bass, mut tried) = (0usize, 0usize, 0usize, 0usize, [0usize; 4]);
         for line in full_table().lines().filter(|l| l.starts_with('{')) {
             let j: serde_json::Value = serde_json::from_str(line).unwrap();
-            if j.get("c").is_some() || j.get("nm").is_some() || j.get("r").is_some() || j.get("h").is_some() { continue; }
+            if j.get("c").is_some() || j.get("nm").is_some() || j.get("r").is_some() || j.get("h").is_some() || j.get("t").is_some() { continue; }
             lines += 1;
             let tf = match &j["tf"] { serde_json::Value::String(_) => TunedFrom::Tonic, x => TunedFrom::Note(x.as_i64().unwrap()) };
             let m = j["m"].as_str().unwrap();
@@ -750,5 +750,39 @@ mod tests {
         assert!(bad.is_empty(), "{:#?}", &bad[..bad.len().min(20)]);
         assert!(modes >= 70 && slots > 2000 && heights > 50000, "too little compared");
         assert!(c_dup > 0 && c_hyst > 0, "a control did not fail: dup {c_dup}, hysteresis {c_hyst}");
+    }
+
+    #[test]
+    /// Full's theremin over the bands (scales.thereminHz): the same pitch and nearest note at every height, mode, key and
+    /// register window. CONTROL: the pitch straight in Hz between the neighbours (not in cents) must differ.
+    fn every_theremin_is_fulls() {
+        use crate::hands::{Field, Layout, ModeField};
+        let (mut lines, mut points, mut exact, mut worst, mut c_lin, mut bad) = (0usize, 0usize, 0usize, 0u64, 0usize, vec![]);
+        for line in full_table().lines().filter(|l| l.starts_with("{\"t\"")) {
+            let j: serde_json::Value = serde_json::from_str(line).unwrap(); lines += 1;
+            let m = j["m"].as_str().unwrap(); let key = j["key"].as_i64().unwrap();
+            let f = Field { layout: Layout::Bands, reg: j["reg"].as_i64().unwrap(), mode: Some(ModeField { id: m.into(), key, a4: 440.0, ..ModeField::default() }), ..Field::default() };
+            let (h, y0, dy) = (j["H"].as_f64().unwrap(), j["y0"].as_f64().unwrap(), j["dy"].as_f64().unwrap());
+            let mut y = y0;
+            for v in j["v"].as_array().unwrap() {
+                points += 1;
+                let want = f64::from_bits(u64::from_str_radix(v[0].as_str().unwrap(), 16).unwrap());
+                let (hz, d, o) = f.theremin(y, h);
+                let u = ulps(hz, want); if u == 0 { exact += 1; } worst = worst.max(u);
+                // the bound: a note's own (8 ulp, the frequency test's BOUND) + log2 and exp2 of a log near 8 (an ulp of it ≈ 3 ulp of Hz) → 12
+                if u > 12 || d != v[1].as_i64().unwrap() || o != v[2].as_i64().unwrap() { bad.push(format!("{m} key {key} y {y}: {hz} {d} {o} vs {want} {v}")); }
+                // the control: straight in Hz
+                let b = f.bands(); let last = (b.notes - 1) as f64; let span = h * (b.bands - b.reg_bands) as f64 / b.bands as f64;
+                let p = (last - y.min(span).max(0.0) / (span / b.notes as f64) + 0.5).max(0.0).min(last); let d0 = p.floor();
+                let base = b.base(f.reg); let hz_of = |g: f64| { let (dd, oo) = b.note_at(g as i64, base); f.band_hz(dd, oo) };
+                let lin = hz_of(d0) + (hz_of((d0 + 1.0).min(last)) - hz_of(d0)) * (p - d0);
+                if ulps(lin, want) > 12 { c_lin += 1; }
+                y += dy;
+            }
+        }
+        println!("{lines} theremin lines, {points} heights the same as Full ({exact} to the bit, worst {worst} ulp); control: straight in Hz differs on {c_lin}");
+        assert!(bad.is_empty(), "{:#?}", &bad[..bad.len().min(20)]);
+        assert!(lines >= 300 && points > 70000, "too little compared");
+        assert!(c_lin > 0, "the control did not fail");
     }
 }

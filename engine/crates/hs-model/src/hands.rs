@@ -203,6 +203,21 @@ impl Field {
     pub fn band_hz(&self, deg: i64, oct: i64) -> f64 {
         match self.view() { Some(v) => v.lead_hz(deg, oct), None => self.hz_at((oct * self.steps.len() as i64 + deg) as f64) }
     }
+    /// Bands: Full's theremin (scales.thereminHz in the rectangles) at height `y` from the top of `h`: every note of the
+    /// grid an equal share of the height above the register band, the pitch straight in cents between the two nearest
+    /// notes; → (Hz, the nearest note's degree, its register + `shift`).
+    pub fn theremin(&self, y: f64, h: f64) -> (f64, i64, i64) {
+        let b = self.bands(); let last = (b.notes - 1) as f64;
+        let span_bot = h * (b.bands - b.reg_bands) as f64 / b.bands as f64; let div_h = span_bot / b.notes as f64;
+        let yc = y.min(span_bot).max(0.0); let fp = yc / div_h;
+        let p = (last - fp + 0.5).max(0.0).min(last);
+        let d0 = p.floor(); let d1 = (d0 + 1.0).min(last); let fr = p - d0;
+        let base = b.base(self.reg);
+        let at = |g: f64| { let (d, o) = b.note_at(g as i64, base); (d, o + self.shift) };
+        let ((a0, o0), (a1, o1), (an, on)) = (at(d0), at(d1), at((p + 0.5).floor()));
+        let (l0, l1) = (self.band_hz(a0, o0).log2(), self.band_hz(a1, o1).log2());
+        ((l0 + (l1 - l0) * fr).exp2(), an, on)
+    }
     /// The frequency of step k (any integer, also outside lo..hi: chords reach past the edges).
     pub fn hz(&self, k: i64) -> f64 { match self.view() { Some(v) => v.step_hz(k, 0), None => self.hz_at(k as f64) } }
     /// The frequency at a fractional step: straight in cents between the two neighbouring steps (glide).
@@ -328,7 +343,6 @@ impl HandMap {
             let w = |m: &str| e(format!("play «{}»: {m}", p.id));
             if p.id.is_empty() { return Err(e("a play without an id".into())); }
             if !ids.insert(p.id.as_str()) { return Err(w("two assignments with this id")); }
-            if p.finger == Finger::None { return Err(w("a play needs a finger (its pinch sounds the notes)")); }
             if p.sets.is_empty() { return Err(w("name at least one layer set")); }
             let f = &p.field;
             if let Some(m) = &f.mode {
