@@ -5,7 +5,7 @@ The new audio engine in Rust. Plan: `docs/engine/PLAN.md`; state: `docs/engine/H
 ## Crates
 - `crates/hs-dsp` — DSP kernels: band-limited wavetables, unison oscillators, ZDF filters (SVF, ladder), envelopes, LFOs and a rotor,
   noise, delay lines, the 2× half-band oversampler, FFT for tests.
-- `crates/hs-model` — `passport.rs`: every field of a timbre with its unit and range or choices (editors draw from it); the file formats (timbre `handsong/timbre-va` v1, scene `handsong/scene` v1, project `handsong/project` v1),
+- `crates/hs-model` — `passport.rs`: every field of a timbre with its unit and range or choices (editors draw from it); the file formats (timbre `handsong/timbre-va` v1, scene `handsong/scene` v1, project `handsong/project` v1, hands `handsong/hands` v1),
   serde JSON; `factory.rs` compiles the factory records into programs that run without this folder (a test keeps it equal to
   `factory/`); `project.rs` — a project folder with its journal: every edit written at once, undo/redo across restarts.
 - `crates/hs-engine` — the runtime: compiled programs, voices (poly / mono / legato), timbre slots with chains, layer sets, buses with
@@ -71,6 +71,22 @@ first in, first out. `write` gives format 1 at 960 ticks a beat: a ramp as tempo
 the ramp does there (time error: the microsecond rounding, at most 0.5 us a beat); a track in equal temperament takes one channel, a
 tuned track rotates its notes over channels of their own with a pitch bend each (range +/-2 semitones or what the bends need), so a
 tuning comes back within half a bend step (0.0122 cents). Everything left out or changed is said in words (`words`).
+
+A note may carry `group` (notes played as one chord share it; the editor moves them together, the sound ignores it);
+`Track::chords(tol)` finds the chords: shared groups, and unmarked notes starting within `tol` beats of each other (imported MIDI).
+
+## Hands (`handsong/hands` v1, inside a scene as `hands`, or a file of its own)
+The tracker gives per hand x, y (0..1 of the picture), z (depth) and four pinches (thumb + index, middle, ring, little). Any of
+these can drive anything (the founder's E5 decision). `plays` [{id, `hand` any/left/right, `finger`, `sets` (one or several layer
+sets sound together), `field` {axis, base_hz, period_cents, `steps` (cents in the period: any tuning), lo, hi (cells), flip, rows,
+row_axis, row_shift, row_flip}, `chord` (steps above the played one: the chords MODE — the same sound, the notes one group),
+`vel` {axis or fixed}, `slide` off/step/glide, `expr` [{axis, dim, span, bipolar}] (motion from the pinch point → per-note
+expression)}]; `controls` [{id, hand, finger (none = whenever the hand is seen), `axis` x/y/z/pinch, `mode` abs (follow) / rel
+(grab: the pinch takes the value where it stands, release leaves it), `input` [lo, hi], `dead` (a middle band reading exactly 0.5),
+`curve`, `smooth_ms` (one pole in real time), `gain` (grab), `start`, `rest`, `targets` [{a lane target, from, to}]}]; `grace_ms`
+keeps what a hand holds through dropped frames. `hs-session::hands::Resolver` compiles it against a built scene (every name
+refused in words; two controls on one target are named) and turns each frame into engine events plus `Played` notes for the
+recorder. A scene without its own uses `hands::basic` (right hand plays, middle finger chords; left hand grabs the first two macros).
 
 ## Latency compensation, quality, tempo
 An effect may delay its signal (`saturate`: 31 samples at 2×, 79 at 4×; every other effect 0). The builder aligns every path that

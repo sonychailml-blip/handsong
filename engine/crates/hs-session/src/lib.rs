@@ -9,10 +9,13 @@ pub mod media;
 pub mod smf;
 pub mod click;
 pub mod latency;
+pub mod hands;
 #[cfg(test)] mod tests;
+#[cfg(test)] mod hands_tests;
 
 pub use clock::{Clock, Metre};
 pub use media::Media;
+pub use hands::{HandFrame, HandIn, Played, Resolver, HAND_ID};
 pub use player::{compile, compile_song, compile_with, Compiled, Player, SONG_ID};
 
 /// Render a built scene with its song from the start, in host-sized buffers, `frames` long (the song's end + tail).

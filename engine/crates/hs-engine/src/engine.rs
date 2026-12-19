@@ -400,6 +400,21 @@ mod tests {
     }
 
     #[test]
+    fn a_reused_voice_starts_without_the_last_notes_expression() {
+        let sr = 48000.0; let mut e = Engine::new(sr);
+        let s = e.add_timbre(&sine_timbre("poly"), 0).unwrap();
+        let set = e.add_layer_set(&[LayerP { slot: s, ratio: 1.0, gain: 1.0, pan: 0.0 }]).unwrap();
+        let (mut l, mut r) = (vec![0f32; 4800], vec![0f32; 4800]);
+        e.process(&[Event::at(0, EventKind::NoteOn { id: 1, set, hz: 300.0, vel: 1.0 }), Event::at(1, EventKind::NoteExpr { id: 1, dim: 1, value: 0.9 }),
+                    Event::at(2, EventKind::NoteOff { id: 1 })], &mut l, &mut r);
+        // CONTROL: the ended voice 0 still holds the old note's expression (the test can see the defect)
+        assert!(!e.slots[0].voices[0].active && e.slots[0].voices[0].expr[1] == 0.9, "the set-up must leave expression on the free voice");
+        e.process(&[Event::at(0, EventKind::NoteOn { id: 2, set, hz: 300.0, vel: 1.0 })], &mut l, &mut r);
+        assert!(e.slots[0].voices[0].active && e.slots[0].voices[0].note_id != 0, "the new note took voice 0");
+        assert_eq!(e.slots[0].voices[0].expr, [0.0; 4], "a new note starts from neutral expression");
+    }
+
+    #[test]
     fn a_note_starts_at_its_exact_frame() {
         let sr = 48000.0; let mut e = Engine::new(sr);
         let s = e.add_timbre(&sine_timbre("poly"), 0).unwrap();

@@ -89,6 +89,7 @@
  ],
  "macros": [
   {
+   "id": "brightness",
    "name": {
     "en": "Brightness",
     "ru": "Яркость"
@@ -102,6 +103,7 @@
    ]
   },
   {
+   "id": "space",
    "name": {
     "en": "Space",
     "ru": "Пространство"
@@ -117,6 +119,7 @@
    ]
   },
   {
+   "id": "echo",
    "name": {
     "en": "Echo",
     "ru": "Эхо"
@@ -132,6 +135,7 @@
    ]
   },
   {
+   "id": "chorus",
    "name": {
     "en": "Chorus",
     "ru": "Хорус"

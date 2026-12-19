@@ -16,7 +16,7 @@ use hs_model::project::{apply, Edit, Project};
 use hs_model::{Scene, Timbre};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
-use hs_session::{Clock, Compiled, Media, Metre, Player};
+use hs_session::{Clock, Compiled, HandFrame, HandIn, Media, Metre, Played, Player, Resolver};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
@@ -29,7 +29,7 @@ enum Msg { Ev(EventKind), Swap(Box<Built>, Box<Compiled>), Prog(u16, Box<Program
 enum Old { Engine(Box<Built>), Prog(Box<Program>), Song(Box<Compiled>) }
 
 /// A take being recorded: notes played on the keys while the song plays, written as one step when it stops.
-struct Rec { track: String, held: Vec<(u64, f64, f64, f32)>, notes: Vec<(f64, f64, f64, f32)>, w0: u64 } // (id, beat, hz, vel), (beat, len, hz, vel); the loop's wraps when playing began
+struct Rec { track: String, held: Vec<(u64, f64, f64, f32, u64)>, notes: Vec<(f64, f64, f64, f32, u64)>, w0: u64 } // (id, beat, hz, vel, chord), (beat, len, hz, vel, chord); the loop's wraps when playing began
 /// The song's time as the window reads it: the clock, the bars, the loop brace (beats), the rate.
 struct Time { clock: Clock, metre: Metre, brace: Option<(f64, f64)>, frames: Option<(i64, i64)>, sr: f64 }
 /// The tap test's click: its own steady tempo (the song does not play), a click every 0.6 s.
@@ -53,11 +53,13 @@ struct Live {
     lat: AtomicUsize, // the current engine's delay in samples (oversampling)
     // the song: where it plays (frames, at the audio thread's last buffer start, and when that was), songs taken over
     pos: Arc<AtomicI64>, at: Arc<AtomicU64>, playing: Arc<AtomicBool>, songs: Arc<AtomicU32>, t0: Instant,
-    time: Mutex<Time>, rec: Mutex<Option<Rec>>, play_set: AtomicU32, media: Cache, peak: Arc<AtomicU32>,
+    time: Mutex<Time>, rec: Mutex<Option<Rec>>, play_set: AtomicU32, media: Cache, peak: Arc<AtomicU32>, peak_hold: Arc<AtomicU32>,
     // the loop's wraps; the click; the tap test (its click's frame at the last buffer start, the taps' offsets in s);
     // the recording delay (s) for this output device; the device's own report of its output delay (us)
     wraps: Arc<AtomicU64>, click_on: AtomicBool, testing: AtomicBool, tpos: Arc<AtomicI64>, taps: Mutex<Vec<f64>>,
     rec_lat: Mutex<f64>, out_lat: Arc<AtomicU32>, device: String,
+    // the hands: the resolver for the scene now playing, and where its record came from (the scene's own or the basic one) with its words
+    hands: Mutex<Option<Resolver>>, hands_from: Mutex<(String, Vec<String>)>,
 }
 
 // ---- the Studio home: projects/<name>/, timbres/<id>.json, studio.json (the last project) ----
@@ -103,7 +105,11 @@ fn own_id() -> String {
 /// media file is not a refusal: its clip is silent until the file is back).
 fn checker(sr: f32, lib: Vec<Timbre>, dir: PathBuf, cache: Cache) -> impl Fn(&Scene) -> Result<(), String> {
     let media = resolver(dir, cache);
-    move |s: &Scene| { let b = build_scene(s, sr, &lib)?; hs_session::compile_with(s, &b.map(), &media).map(|_| ()) }
+    move |s: &Scene| {
+        let b = build_scene(s, sr, &lib)?;
+        if let Some(h) = &s.hands { Resolver::new(h, s, &b.map()).map_err(|e| format!("hands: {e}"))?; }
+        hs_session::compile_with(s, &b.map(), &media).map(|_| ())
+    }
 }
 /// The song of `s` compiled against `m`; a song that does not compile (an old project) plays as silence, never stops the sound.
 fn song_of(s: &Scene, m: &Map, media: &dyn Fn(&str) -> Option<Arc<Media>>) -> Compiled {
@@ -113,12 +119,13 @@ fn time_of(c: &Compiled, s: &Scene) -> Time {
     let brace = s.song.as_ref().and_then(|g| g.brace).filter(|b| b.on).map(|b| (b.from, b.to));
     Time { clock: c.clock.clone(), metre: c.metre.clone(), brace, frames: c.brace(), sr: c.sr() }
 }
-/// An edit that touches only the song (paths under /song): the engine stays, the song is compiled again.
-fn song_only(e: &Edit) -> bool {
-    let p = |x: &str| x == "/song" || x.starts_with("/song/");
+/// An edit that touches only what lies under `root` (e.g. /song: the engine stays, the song is compiled again).
+fn only_under(e: &Edit, root: &str) -> bool {
+    let p = |x: &str| x == root || x.strip_prefix(root).is_some_and(|r| r.starts_with('/'));
     match e { Edit::Set { path, .. } | Edit::Unset { path } | Edit::Insert { path, .. } | Edit::Remove { path, .. } => p(path),
-              Edit::Group { edits } => !edits.is_empty() && edits.iter().all(song_only) }
+              Edit::Group { edits } => !edits.is_empty() && edits.iter().all(|x| only_under(x, root)) }
 }
+fn song_only(e: &Edit) -> bool { only_under(e, "/song") }
 
 /// The edits that carry timbre `id` into `s` (when missing), from the library.
 fn carry_one(s: &Scene, lib: &[Timbre], id: &str, at: usize) -> Result<Option<Edit>, String> {
@@ -202,7 +209,7 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
     let (swaps, progs) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicU32::new(0))); let (sw2, pg2) = (swaps.clone(), progs.clone());
     let (pos, at, playing, songs) = (Arc::new(AtomicI64::new(0)), Arc::new(AtomicU64::new(0)), Arc::new(AtomicBool::new(false)), Arc::new(AtomicU32::new(0)));
     let (pos2, at2, pl2, sg2) = (pos.clone(), at.clone(), playing.clone(), songs.clone()); let t0 = Instant::now();
-    let peak = Arc::new(AtomicU32::new(0)); let pk2 = peak.clone();
+    let peak = Arc::new(AtomicU32::new(0)); let pk2 = peak.clone(); let peak_hold = Arc::new(AtomicU32::new(0)); let ph2 = peak_hold.clone();
     let (wraps, tpos, out_lat) = (Arc::new(AtomicU64::new(0)), Arc::new(AtomicI64::new(0)), Arc::new(AtomicU32::new(0)));
     let (wr2, tp2, ol2) = (wraps.clone(), tpos.clone(), out_lat.clone());
     let (tclock, tmetre) = (Clock::constant(TAP_BPM), Metre::new(&[])); let mut tap: Option<i64> = None; let mut cl = vec![0f32; 16384];
@@ -257,7 +264,8 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
             for i in 0..n { l[i] += cl[i]; r[i] += cl[i]; } *tf += n as i64;
         }
         pos2.store(player.position(), Ordering::Relaxed); pl2.store(player.playing(), Ordering::Relaxed); wr2.store(player.wraps(), Ordering::Relaxed);
-        pk2.store(l[..n].iter().chain(r[..n].iter()).fold(0f32, |m, v| m.max(v.abs())).to_bits(), Ordering::Relaxed); // before the self-test's mute
+        let pk = l[..n].iter().chain(r[..n].iter()).fold(0f32, |m, v| m.max(v.abs()));
+        pk2.store(pk.to_bits(), Ordering::Relaxed); ph2.fetch_max(pk.to_bits(), Ordering::Relaxed); // before the self-test's mute; non-negative floats order as their bits
         if mute { l[..n].fill(0.0); r[..n].fill(0.0); }
         for i in 0..n { let f = &mut data[i * ch..(i + 1) * ch]; f[0] = l[i]; if ch > 1 { f[1] = r[i]; } for x in f.iter_mut().skip(2) { *x = 0.0; } }
         l2.store((tb.elapsed().as_secs_f64() / (n as f64 / sr as f64) * 1000.0) as u32, Ordering::Relaxed);
@@ -266,8 +274,9 @@ fn start_audio(mute: bool) -> (Live, cpal::Stream) {
     stream.play().expect("could not start the output");
     (Live { lat, tx: Mutex::new(tx), trash: Mutex::new(trash_rx), load, voices, sr, frames, swaps, progs, project: Mutex::new(project), map: Mutex::new(map),
             rec_lat: Mutex::new(prefs(&home)["latency"][&device].as_f64().unwrap_or(0.0) / 1000.0),
-            lib: Mutex::new(lib), home, pos, at, playing, songs, t0, time: Mutex::new(time), rec: Mutex::new(None), play_set: AtomicU32::new(0), media: cache, peak,
-            wraps, click_on: AtomicBool::new(false), testing: AtomicBool::new(false), tpos, taps: Mutex::new(vec![]), out_lat, device }, stream)
+            lib: Mutex::new(lib), home, pos, at, playing, songs, t0, time: Mutex::new(time), rec: Mutex::new(None), play_set: AtomicU32::new(0), media: cache, peak, peak_hold,
+            wraps, click_on: AtomicBool::new(false), testing: AtomicBool::new(false), tpos, taps: Mutex::new(vec![]), out_lat, device,
+            hands: Mutex::new(None), hands_from: Mutex::new((String::new(), vec![])) }, stream)
 }
 
 impl Live {
@@ -288,6 +297,7 @@ impl Live {
     fn sound_in(&self, dir: &Path, after: &Scene, e: &Edit) -> Result<&'static str, String> {
         self.empty_trash();
         if song_only(e) { self.send_song(dir, after)?; return Ok("song"); }
+        if only_under(e, "/hands") { self.hands_build(after); return Ok("hands"); }
         if self.live(after, e) { if after.song.is_some() { self.send_song(dir, after)?; } return Ok("live"); } // a tempo or level moves the song's frames too
         self.rebuild(dir, after)?; Ok("rebuilt")
     }
@@ -302,7 +312,29 @@ impl Live {
         let m = b.map(); let c = song_of(s, &m, &self.media_in(dir.to_path_buf()));
         *self.time.lock().unwrap() = time_of(&c, s);
         *self.map.lock().unwrap() = m; self.lat.store(b.engine.latency(), Ordering::Relaxed);
-        self.tx.lock().unwrap().try_send(Msg::Swap(Box::new(b), Box::new(c))).map_err(|_| "the audio thread is busy — try again".to_string())
+        self.tx.lock().unwrap().try_send(Msg::Swap(Box::new(b), Box::new(c))).map_err(|_| "the audio thread is busy — try again".to_string())?;
+        self.hands_build(s); Ok(())
+    }
+    /// The hands for `s` against the engine now playing: the scene's own record, else the basic one (the set the keys
+    /// play, the first two scene macros that have an id). Notes the old resolver held end; a record that does not fit
+    /// is named in words and nothing plays by hand.
+    fn hands_build(&self, s: &Scene) {
+        let m = self.map.lock().unwrap().clone();
+        let mut ev = vec![]; let mut pl = vec![];
+        if let Some(mut old) = self.hands.lock().unwrap().take() { old.release_all(&mut ev, &mut pl); }
+        for e in ev { self.send(e.kind); }
+        let set_n = self.play_set.load(Ordering::Relaxed) as u16;
+        let set = m.sets.iter().find(|x| x.1 == set_n).or(m.sets.first()).map(|x| x.0.clone());
+        let (rec, from) = match (&s.hands, set) {
+            (Some(h), _) => (h.clone(), "scene"),
+            (None, Some(set)) => { let ms: Vec<(&str, f32)> = s.macros.iter().filter(|x| !x.id.is_empty()).map(|x| (x.id.as_str(), x.value)).collect();
+                                   (hs_model::hands::basic(&set, &ms, 440.0), "basic") }
+            (None, None) => { *self.hands_from.lock().unwrap() = ("none".into(), vec!["the scene has no layer set: nothing to play by hand".into()]); return; }
+        };
+        match Resolver::new(&rec, s, &m) {
+            Ok(r) => { *self.hands_from.lock().unwrap() = (from.into(), r.words.clone()); *self.hands.lock().unwrap() = Some(r); }
+            Err(e) => { *self.hands_from.lock().unwrap() = (from.into(), vec![e]); }
+        }
     }
     fn transport(&self, t: Tr) { let _ = self.tx.lock().unwrap().try_send(Msg::Transport(t)); }
     /// Frames since the audio thread's last buffer began (at most one buffer).
@@ -335,7 +367,7 @@ impl Live {
     fn finish_take(&self) -> Result<Option<View>, String> {
         let Some(mut rec) = self.rec.lock().unwrap().as_mut().map(|r| Rec { track: r.track.clone(), held: std::mem::take(&mut r.held), notes: std::mem::take(&mut r.notes), w0: r.w0 }) else { return Ok(None) };
         let now = self.beat_now(); let brace = self.time.lock().unwrap().brace;
-        for (_, b, hz, v) in rec.held.drain(..) { rec.notes.push((b, now - b, hz, v)); }
+        for (_, b, hz, v, g) in rec.held.drain(..) { rec.notes.push((b, now - b, hz, v, g)); }
         if rec.notes.is_empty() { return Ok(None); }
         let s = self.project.lock().unwrap().scene.clone();
         let Some(t) = s.song.as_ref().and_then(|g| g.track(&rec.track)) else {
@@ -343,12 +375,16 @@ impl Live {
         };
         // one Set of the whole list: an empty list is not written to the file, so the key may be absent
         let mut k = t.notes.len() + 1; let mut all = t.notes.clone(); let n0 = all.len();
-        for (b, len, hz, vel) in rec.notes {
+        // a chord played by hand becomes a group of its own in this track (a name no note of the track carries yet)
+        let mut groups: HashMap<u64, String> = HashMap::new(); let mut gk = 1;
+        for (b, len, hz, vel, chord) in rec.notes {
+            let group = if chord == 0 { String::new() } else { groups.entry(chord).or_insert_with(|| {
+                while t.notes.iter().any(|n| n.group == format!("c{gk}")) { gk += 1; } gk += 1; format!("c{}", gk - 1) }).clone() };
             // a note held across the loop's seam ends at the seam
             let len = if len > 0.0 { len } else { brace.map(|(_, to)| to - b).unwrap_or(0.0) };
             if !(len > 0.0) { continue; }
             while t.notes.iter().any(|n| n.id == format!("r{k}")) { k += 1; }
-            let n = hs_model::Note { id: format!("r{k}"), beat: (b * 1e6).round() / 1e6, len: (len * 1e6).round() / 1e6, hz, vel, ..Default::default() };
+            let n = hs_model::Note { id: format!("r{k}"), beat: (b * 1e6).round() / 1e6, len: (len * 1e6).round() / 1e6, hz, vel, group, ..Default::default() };
             all.push(n); k += 1;
         }
         if all.len() == n0 { return Ok(None); }
@@ -373,13 +409,48 @@ impl Live {
     let hz = 440.0 * ((key - 69.0) / 12.0).exp2(); // key may be fractional: any tuning
     live.send(EventKind::NoteOn { id, set: live.play_set.load(Ordering::Relaxed) as u16, hz, vel });
     if live.playing.load(Ordering::Relaxed) { let w0 = live.rec.lock().unwrap().as_ref().map(|r| r.w0);
-        if let Some(w0) = w0 { let b = live.beat_rec(w0); if let Some(r) = live.rec.lock().unwrap().as_mut() { r.held.push((id, b, hz, vel)); } } }
+        if let Some(w0) = w0 { let b = live.beat_rec(w0); if let Some(r) = live.rec.lock().unwrap().as_mut() { r.held.push((id, b, hz, vel, 0)); } } }
 }
 #[tauri::command] fn note_off(live: tauri::State<Live>, id: u64) {
     live.send(EventKind::NoteOff { id });
     let Some(w0) = live.rec.lock().unwrap().as_ref().map(|r| r.w0) else { return };
     let b = live.beat_rec(w0);
-    if let Some(r) = live.rec.lock().unwrap().as_mut() { if let Some(i) = r.held.iter().position(|h| h.0 == id) { let h = r.held.remove(i); r.notes.push((h.1, b - h.1, h.2, h.3)); } }
+    if let Some(r) = live.rec.lock().unwrap().as_mut() { if let Some(i) = r.held.iter().position(|h| h.0 == id) { let h = r.held.remove(i); r.notes.push((h.1, b - h.1, h.2, h.3, h.4)); } }
+}
+// ---- the hands: a tracker frame → notes and control moves; what the hands play while recording joins the take ----
+#[derive(serde::Deserialize)] struct HandJ { seen: bool, x: f32, y: f32, z: f32, pinch: [bool; 4] }
+#[derive(serde::Serialize)] struct HandsOut { values: Vec<f32>, sounding: usize }
+/// One frame from the tracker (`t` in seconds on the page's steady clock; hands 0 left, 1 right).
+#[tauri::command] fn hands_frame(live: tauri::State<Live>, t: f64, hands: [HandJ; 2]) -> HandsOut {
+    let h = |j: &HandJ| HandIn { seen: j.seen, x: j.x, y: j.y, z: j.z, pinch: j.pinch };
+    let f = HandFrame { t, hands: [h(&hands[0]), h(&hands[1])] };
+    let (mut ev, mut pl) = (Vec::with_capacity(64), Vec::with_capacity(16));
+    let out = { let mut g = live.hands.lock().unwrap(); let Some(r) = g.as_mut() else { return HandsOut { values: vec![], sounding: 0 } };
+                r.frame(&f, &mut ev, &mut pl); HandsOut { values: r.values(), sounding: r.sounding() } };
+    for e in ev { live.send(e.kind); }
+    if !pl.is_empty() && live.playing.load(Ordering::Relaxed) {
+        // the lock is let go before the beat is read and the take is written (an `if let` would hold it: a deadlock)
+        let w0 = live.rec.lock().unwrap().as_ref().map(|r| r.w0);
+        if let Some(w0) = w0 {
+            let b = live.beat_rec(w0);
+            if let Some(r) = live.rec.lock().unwrap().as_mut() { for p in pl { match p {
+                Played::On { id, hz, vel, group } => r.held.push((id, b, hz, vel, group)),
+                Played::Off { id } => if let Some(i) = r.held.iter().position(|h| h.0 == id) { let h = r.held.remove(i); r.notes.push((h.1, b - h.1, h.2, h.3, h.4)); },
+                Played::Hz { .. } => {} // a slide is heard, not yet written (bends from the hands come with the editor)
+            } } }
+        }
+    }
+    out
+}
+#[derive(serde::Serialize)] struct HandsV { from: String, record: Option<hs_model::HandMap>, words: Vec<String>, values: Vec<f32> }
+/// The assignments in force: the scene's own («scene»), else the basic ones («basic»), with their words.
+#[tauri::command] fn hands_view(live: tauri::State<Live>) -> HandsV {
+    let s = live.project.lock().unwrap().scene.clone(); let (from, words) = live.hands_from.lock().unwrap().clone();
+    let record = s.hands.clone().or_else(|| {
+        let m = live.map.lock().unwrap(); let set_n = live.play_set.load(Ordering::Relaxed) as u16;
+        m.sets.iter().find(|x| x.1 == set_n).or(m.sets.first()).map(|x| { let ms: Vec<(&str, f32)> = s.macros.iter().filter(|x| !x.id.is_empty()).map(|x| (x.id.as_str(), x.value)).collect(); hs_model::hands::basic(&x.0, &ms, 440.0) })
+    });
+    HandsV { from, record, words, values: live.hands.lock().unwrap().as_ref().map(|r| r.values()).unwrap_or_default() }
 }
 /// HS_SELFTEST=1: the page measures itself, reports through `report`, and the program ends (sound muted).
 #[tauri::command] fn selftest() -> bool { std::env::var("HS_SELFTEST").is_ok() }
@@ -400,11 +471,16 @@ impl Live {
 // ---- the song: transport, a track, a take recorded from the keys, export ----
 
 /// play / stop / seek (to `beat`). Stop writes the take being recorded (one step) and returns the view.
+/// The loudest sample since the last call (every buffer counted: a 30 ms click is never missed between two looks).
+#[tauri::command] fn peak_take(live: tauri::State<Live>) -> f32 { f32::from_bits(live.peak_hold.swap(0, Ordering::Relaxed)) }
 #[tauri::command] fn transport(live: tauri::State<Live>, cmd: String, beat: Option<f64>) -> Result<View, String> {
     match cmd.as_str() {
         "play" => { if live.testing.load(Ordering::Relaxed) { return Err("the tap test is running: finish it first".into()); }
                     live.transport(Tr::Play); if let Some(r) = live.rec.lock().unwrap().as_mut() { r.w0 = live.now().1; } }
-        "stop" => { live.transport(Tr::Stop); if let Some(v) = live.finish_take()? { return Ok(v); } }
+        "stop" => { live.transport(Tr::Stop);
+                    // returns once the audio thread has stopped (at most 250 ms): what follows sees it stopped
+                    let t = Instant::now(); while live.playing.load(Ordering::Relaxed) && t.elapsed().as_millis() < 250 { std::thread::sleep(std::time::Duration::from_millis(1)); }
+                    if let Some(v) = live.finish_take()? { return Ok(v); } }
         "seek" => { let b = beat.ok_or("seek needs a beat")?.max(0.0); let t = live.time.lock().unwrap(); let f = t.clock.frame(b, t.sr); drop(t);
                     live.pos.store(f, Ordering::Relaxed); live.transport(Tr::Seek(f)); }
         _ => return Err(format!("«{cmd}»: play, stop or seek")),
@@ -421,6 +497,7 @@ impl Live {
         None => 0,
     };
     live.play_set.store(set as u32, Ordering::Relaxed);
+    { let s = live.project.lock().unwrap().scene.clone(); if s.hands.is_none() { live.hands_build(&s); } }
     let w0 = live.now().1; *live.rec.lock().unwrap() = track.map(|t| Rec { track: t, held: vec![], notes: vec![], w0 });
     if let Some(v) = took { return Ok(v); }
     let p = live.project.lock().unwrap(); Ok(live.view(&p, ""))
@@ -725,12 +802,33 @@ impl Live {
     live.switch(Project::create(&dir, s).map_err(|m| m.0)?)
 }
 
+/// The hand model's files (MediaPipe, the very copy Handsong's apps ship: `core/vendor/mediapipe/<version>/`, in the licence
+/// register) served from inside this program as http://hsv.localhost/mediapipe/… — nothing comes from a network. Read from
+/// HS_VENDOR, else `vendor/mediapipe` beside the program, else the repository this program was built from.
+fn vendor_dir() -> PathBuf {
+    if let Some(d) = std::env::var_os("HS_VENDOR") { return PathBuf::from(d); }
+    if let Some(d) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.join("vendor").join("mediapipe"))).filter(|d| d.is_dir()) { return d; }
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../core/vendor/mediapipe/0.10.35")
+}
+fn vendor_file(path: &str) -> tauri::http::Response<Vec<u8>> {
+    let resp = |code: u16, kind: &str, body: Vec<u8>| tauri::http::Response::builder().status(code).header("Content-Type", kind)
+        .header("Access-Control-Allow-Origin", "*").body(body).unwrap();
+    let Some(rel) = path.strip_prefix("/mediapipe/") else { return resp(404, "text/plain", b"not here".to_vec()) };
+    // a plain relative name only: no way out of the folder
+    if rel.is_empty() || rel.contains("..") || !rel.chars().all(|c| c.is_ascii_alphanumeric() || "._-/".contains(c)) { return resp(404, "text/plain", b"not here".to_vec()); }
+    let kind = match rel.rsplit('.').next() { Some("mjs") | Some("js") => "text/javascript", Some("wasm") => "application/wasm", _ => "application/octet-stream" };
+    match std::fs::read(vendor_dir().join(rel)) { Ok(b) => resp(200, kind, b), Err(_) => resp(404, "text/plain", b"not found".to_vec()) }
+}
+
 fn main() {
     let (live, stream) = start_audio(std::env::var("HS_SELFTEST").is_ok());
+    { let s = live.project.lock().unwrap().scene.clone(); live.hands_build(&s); }
     tauri::Builder::default().manage(live)
+        .register_uri_scheme_protocol("hsv", |_ctx, req| vendor_file(req.uri().path()))
         .invoke_handler(tauri::generate_handler![ping, note_on, note_off, stats, selftest, report, project, preview, edit, change, move_fx, undo, redo, save,
                                                  slot_timbre, slot_add, slot_remove, timbre_save_as, chain_save_as, chain_insert, project_new, project_open, project_save_as,
-                                                 transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export, click, latency_test, latency_tap, latency_set])
+                                                 transport, rec_arm, song_track_add, song_export, audio_import, midi_import, midi_export, click, latency_test, latency_tap, latency_set,
+                                                 hands_frame, hands_view, peak_take])
         .run(tauri::generate_context!()).expect("the window could not start");
     drop(stream);
 }

@@ -188,13 +188,53 @@ const timbreEditor = (t, V) => {
   return box;
 };
 
+// ---- the hands: what each pinch and axis does, in words (the tracker comes next; the new window draws this later) ----
+const FING = { index: 'index', middle: 'middle', ring: 'ring', little: 'little' };
+const drawHands = async () => {
+  const H = await inv('hands_view'); const R = H.record;
+  $('handsFrom').textContent = H.from === 'scene' ? '· this scene\'s own' : H.from === 'basic' ? '· basic (the scene has none of its own)' : '';
+  const line = t => el('div', { textContent: t });
+  const tgt = t => t.scene_macro ? `macro «${t.scene_macro}»` : t.macro !== undefined ? `timbre macro ${t.macro + 1} of «${t.slot}»` : t.fx ? `${t.param} of ${t.fx}` : `level of ${t.gain}`;
+  const rows = [];
+  for (const p of R?.plays || []) rows.push(line(`${p.hand} hand, thumb + ${FING[p.finger]}: plays «${p.sets.join('» + «')}»` + (p.chord?.length ? `, chords (steps 0, ${p.chord.join(', ')})` : ', single notes')
+    + ` · ${p.field.hi - p.field.lo + 1} cells along ${p.field.axis}` + (p.slide !== 'off' ? `, slide: ${p.slide}` : '') + (p.expr?.length ? ` · ${p.expr.map(x => `${x.axis} → expression ${x.dim}`).join(', ')}` : '')));
+  for (const [i, c] of (R?.controls || []).entries()) rows.push(line(`${c.hand} hand` + (c.finger !== 'none' ? `, thumb + ${FING[c.finger]}` : '') + `, ${c.axis} (${c.mode === 'rel' ? 'grab' : 'follow'}) → `
+    + c.targets.map(tgt).join(', ') + (H.values[i] !== undefined ? ` · now ${H.values[i].toFixed(2)}` : '')));
+  for (const w of H.words) rows.push(el('div', { className: 'warn', textContent: w }));
+  $('hands').replaceChildren(...rows);
+};
+
+// the camera: every frame's hands go to the engine; the picture shows the field's cells, each hand's thumb and its pinches
+let TRACK = null;
+$('handsOn').onclick = async () => {
+  if (TRACK) { TRACK.stop(); TRACK = null; $('handsOn').textContent = 'Play by hand (camera)'; $('handsView').hidden = true;
+               await inv('hands_frame', { t: performance.now() / 1000 + 10, hands: [0, 1].map(() => ({ seen: false, x: 0, y: 0, z: 0, pinch: [false, false, false, false] })) }); return; }
+  $('handsOut').textContent = 'starting the camera and the hand model…';
+  try {
+    const T = await import('./tracker.js'); const cv = $('handsView'), g = cv.getContext('2d'); cv.hidden = false;
+    const R = (await inv('hands_view')).record; const cells = R?.plays?.[0] ? R.plays[0].field.hi - R.plays[0].field.lo + 1 : 0;
+    let vals = []; const t0 = performance.now();
+    const video = el('video', { muted: true, playsInline: true });
+    TRACK = await T.start(video, f => inv('hands_frame', f).then(o => { vals = o.values; }), (r, hands) => {
+      g.fillStyle = '#111'; g.fillRect(0, 0, cv.width, cv.height);
+      g.strokeStyle = '#333'; for (let i = 1; i < cells; i++) { const x = i / cells * cv.width; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, cv.height); g.stroke(); }
+      hands.forEach((h, side) => { if (!h.seen) return; const x = h.x * cv.width, y = h.y * cv.height;
+        g.fillStyle = h.pinch.some(p => p) ? '#f59e0b' : side ? '#60a5fa' : '#34d399'; g.beginPath(); g.arc(x, y, 6 + 10 * h.z, 0, 7); g.fill();
+        g.fillStyle = '#ddd'; g.fillText((side ? 'R ' : 'L ') + h.pinch.map((p, i) => p ? 'IMRL'[i] : '·').join(''), x + 14, y); });
+      const secs = (performance.now() - t0) / 1000;
+      $('handsOut').textContent = `${(TRACK ? TRACK.frames() / Math.max(secs, 0.001) : 0).toFixed(0)} frames/s · model ${TRACK?.speed().toFixed(1) ?? '?'} ms a frame` + (vals.length ? ` · controls ${vals.map(v => v.toFixed(2)).join(' ')}` : '');
+    });
+    $('handsOn').textContent = 'Stop playing by hand';
+  } catch (e) { $('handsOut').textContent = 'hands: ' + e; TRACK = null; }
+};
+
 // ---- the page from a view ----
 const open = new Set(); // timbre panels the person opened (kept across redraws)
 const draw = V => {
   const S = V.scene; DIV = V.divisions;
   $('tempo').value = S.tempo ?? 120; $('tempo').onchange = () => act(inv('edit', { path: '/tempo', value: +$('tempo').value }));
   $('lat').textContent = V.latency ? `· engine delay ${V.latency} samples (oversampling; every path waits for it)` : '';
-  drawSong(V);
+  drawSong(V); drawHands();
   $('undo').disabled = !V.can_undo; $('redo').disabled = !V.can_redo;
   $('projHow').textContent = V.how ? `· last change: ${V.how}` : '';
   $('projDir').textContent = `folder: ${V.dir}` + (V.notes.length ? ` — ${V.notes.join('; ')}` : '');
@@ -460,9 +500,10 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
                        : `; midi MISMATCH (${mx.notes} ${JSON.stringify(bn.map(n => [n.beat, n.len, n.hz, n.vel, n.bend]))} words ${mi.words.join(' / ')} undo ${muk})`;
       // the click: heard while playing an empty track, silent when off
       const l1 = await inv('song_track_add', { set: set0, name: 'Delay' }); const lt = l1.scene.song.tracks.at(-1).id;
-      const peakFor = async ms => { let pk = 0; const t = performance.now(); while (performance.now() - t < ms) { pk = Math.max(pk, (await inv('stats')).peak); await wait(20); } return pk; };
+      // the loudest sample over a stretch, every buffer counted (a look now and then could fall between two clicks)
+      const peakFor = async ms => { await inv('peak_take'); await wait(ms); return inv('peak_take'); };
       await inv('click', { on: true }); await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' }); const pkOn = await peakFor(700);
-      await inv('click', { on: false }); const pkOff = await peakFor(700); await inv('transport', { cmd: 'stop' });
+      await inv('click', { on: false }); await wait(60); const pkOff = await peakFor(700); await inv('transport', { cmd: 'stop' });
       // the tap test: one tap finds where the click lies, then 13 taps 40 ms after the clicks; CONTROL: taps 150 ms either side are refused
       const taps = async late => {
         await inv('latency_test', { cmd: 'start' }); await wait(400);
@@ -482,6 +523,49 @@ $('ping').onclick = async () => { $('pingOut').textContent = await measure(); };
         && Math.abs(bA - bB - 0.2) < 0.1 && JSON.stringify(lu[2].scene) === JSON.stringify(z0.scene);
       jr += lok ? `; latency: the click heard (peak ${pkOn.toFixed(3)}, off ${pkOff.toFixed(3)}), taps 40 ms late read ${even.ms} ms (spread ${even.spread_ms}), uneven taps refused, a take with 100 ms moved ${(bA - bB).toFixed(3)} beats earlier, undo ×3: OK`
                 : `; latency MISMATCH (click ${pkOn} / ${pkOff}, even ${JSON.stringify(even)}, uneven ${JSON.stringify(uneven)}, takes ${bA} ${bB}, undo ${JSON.stringify(lu[2].scene) === JSON.stringify(z0.scene)})`;
+    }
+    { // the hands (basic assignments: the scene has none): the index pinch plays a note through every layer, the middle a
+      // chord (3 notes × 3 layers), a left-hand grab moves the first macro by the motion; a chord recorded by hand is one
+      // group of three; the scene's own record replaces the basic one without a new engine; a wrong set is refused; undo ×3
+      const H = (x, y, f = -1, seen = true) => ({ seen, x, y, z: 0.5, pinch: [0, 1, 2, 3].map(i => i === f) }), N = H(0, 0, -1, false);
+      let ht = 0; const fr = (l, r) => { ht += 0.033; return inv('hands_frame', { t: ht, hands: [l, r] }); };
+      const h0 = await inv('project'), hv = await inv('hands_view'); await wait(1500); const v0 = (await inv('stats')).voices;
+      const f1 = await fr(N, H(0.5, 0.5, 0)); await wait(300); const v1 = (await inv('stats')).voices; await fr(N, H(0.5, 0.5)); await wait(1500); const v2 = (await inv('stats')).voices;
+      const f3 = await fr(N, H(0.3, 0.5, 1)); await wait(300); const v3 = (await inv('stats')).voices; await fr(N, H(0.3, 0.5)); await wait(1500);
+      const g0 = (await inv('hands_view')).values[0];
+      await fr(H(0.3, 0.5, 0), N); for (let i = 0; i < 12; i++) await fr(H(0.6, 0.5, 0), N); await fr(H(0.6, 0.5), N); const gv = await fr(H(0.9, 0.5), N); // released: frozen
+      const hs = await inv('song_track_add', { set: h0.scene.sets[0].id, name: 'Hands' }); const htid = hs.scene.song.tracks.at(-1).id;
+      await inv('rec_arm', { track: htid }); await inv('transport', { cmd: 'seek', beat: 0 }); await inv('transport', { cmd: 'play' }); await wait(300);
+      await fr(N, H(0.5, 0.5, 1)); await wait(300); await fr(N, H(0.5, 0.5)); await wait(100);
+      const hr = await inv('transport', { cmd: 'stop' }); await inv('rec_arm', { track: null });
+      const hn = hr.scene.song.tracks.find(t => t.id === htid).notes || [], c4 = 440 * 2 ** (-9 / 12);
+      const w0 = (await inv('stats')).swaps;
+      const he = await inv('edit', { path: '/hands', value: hv.record }); const hv2 = await inv('hands_view');
+      let hbad = ''; try { await inv('edit', { path: '/hands/plays/0/sets', value: ['nope'] }); } catch (e) { hbad = String(e); }
+      const w1 = (await inv('stats')).swaps;
+      const hu = []; for (let i = 0; i < 3; i++) hu.push(await inv('undo'));
+      const hok = hv.from === 'basic' && hv.record.plays.length === 2 && hv.record.controls.length === 2 && f1.sounding === 1 && v1 - v0 === 3 && v2 === v0 && f3.sounding === 3 && v3 - v0 === 9
+        && Math.abs(gv.values[0] - g0 - 0.3) < 2e-3 && hn.length === 3 && hn[0].group && hn.every(n => n.group === hn[0].group)
+        && [0, 4, 7].every((st, i) => Math.abs(hn[i].hz / (c4 * 2 ** (st / 12)) - 1) < 1e-9) && he.how === 'hands' && hv2.from === 'scene' && /no layer set «nope»/.test(hbad) && w1 === w0
+        && JSON.stringify(hu[2].scene) === JSON.stringify(h0.scene);
+      jr += hok ? `; hands: a pinch ${v1 - v0} voices, a chord ${v3 - v0}, a grab moved «${hv.record.controls[0].targets[0].scene_macro}» by ${(gv.values[0] - g0).toFixed(3)}, a chord recorded by hand = 3 notes in group «${hn[0].group}», the scene's own record without a new engine, a wrong set refused, undo ×3: OK`
+                : `; hands MISMATCH (${hv.from} ${hv.record?.plays?.length}/${hv.record?.controls?.length} sounding ${f1.sounding}/${f3.sounding} voices ${v0} ${v1} ${v2} ${v3} grab ${g0}→${gv.values[0]} take ${JSON.stringify(hn.map(n => [n.hz, n.group]))} ${he.how} ${hv2.from} «${hbad}» swaps ${w1 - w0} undo ${JSON.stringify(hu[2].scene) === JSON.stringify(h0.scene)})`;
+    }
+    { // the hand model loads from inside the program (no camera in a self-test): a blank picture has no hands; the pinch
+      // maths: a pinch at 0.15 of the palm, held at 0.22 (between the thresholds) only when it was already held
+      const T = await import('./tracker.js'); const m0 = performance.now();
+      const { FilesetResolver, HandLandmarker } = await import('http://hsv.localhost/mediapipe/vision_bundle.mjs');
+      const fs = await FilesetResolver.forVisionTasks('http://hsv.localhost/mediapipe/wasm');
+      const hl = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'http://hsv.localhost/mediapipe/hand_landmarker.task', delegate: 'CPU' }, runningMode: 'IMAGE', numHands: 2 });
+      const blank = el('canvas', { width: 320, height: 240 }); const bx = blank.getContext('2d'); bx.fillStyle = '#777'; bx.fillRect(0, 0, 320, 240);
+      const res = hl.detect(blank); const mms = performance.now() - m0; hl.close();
+      let outside = ''; try { const r = await fetch('http://hsv.localhost/mediapipe/..%2f..%2fCargo.toml'); outside = String(r.status); } catch (e) { outside = 'refused'; }
+      const lm = r => { const p = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5, z: 0 })); p[0] = { x: 0.5, y: 0.8, z: 0 }; p[5] = { x: 0.5, y: 0.6, z: 0 }; p[9] = { x: 0.5, y: 0.58, z: 0 };
+        p[4] = { x: 0.3, y: 0.4, z: 0 }; [8, 12, 16, 20].forEach(t => { p[t] = { x: 0.9, y: 0.4, z: 0 }; }); p[8] = { x: 0.3 + 0.2 * r, y: 0.4, z: 0 }; return p; };
+      const a = T.features(lm(0.15)), b = T.features(lm(0.22), [true, false, false, false]), c = T.features(lm(0.22), null);
+      const tok = res.landmarks.length === 0 && a.pinch[0] && !a.pinch[1] && b.pinch[0] && !c.pinch[0] && Math.abs(a.x - 0.7) < 1e-9 && outside !== '200';
+      jr += tok ? `; hand model: loaded from inside the program in ${(mms / 1000).toFixed(1)} s, a blank picture has no hands, pinch 0.15 on / 0.22 held only when held, a path out of its folder refused (${outside}): OK`
+                : `; hand model MISMATCH (${res.landmarks.length} hands, pinch ${a.pinch} ${b.pinch} ${c.pinch}, x ${a.x}, outside ${outside})`;
     }
   } catch (e) { jr += 'ERROR ' + e + ' at ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
   inv('report', { text: `[studio selftest] ${ping}; chord: ${s.voices} voices sounding (expect 9 = 3 notes × 3 timbres), engine ${s.sr} Hz, ${s.frames}-frame buffers, load ${s.load.toFixed(1)} %; ${jr}; WebView ${navigator.userAgent.match(/Edg\/[\d.]+/)?.[0] || '?'}` });

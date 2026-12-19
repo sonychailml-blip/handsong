@@ -141,6 +141,7 @@
  ],
  "macros": [
   {
+   "id": "brightness",
    "name": {
     "en": "Brightness",
     "ru": "Яркость"

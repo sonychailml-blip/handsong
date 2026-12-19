@@ -89,6 +89,8 @@ impl Voice {
         let was_active = self.active;
         self.active = true; self.note_id = note_id; self.hz = hz.max(1.0); self.vel = vel.clamp(0.0, 1.0);
         self.rnd = rng.bipolar();
+        // expression belongs to a note: a reused voice must not keep the last note's
+        self.expr = [0.0; 4];
         if !was_active || p.glide_s == 0.0 { self.pitch = (self.hz / 440.0).log2(); }
         for (i, o) in p.osc.iter().enumerate() {
             self.oscs[i].setup(o.unison, o.detune, o.spread);

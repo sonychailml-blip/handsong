@@ -122,11 +122,19 @@ Read: `docs/engine/PLAN.md` (the plan; its Russian summary is for the founder), 
   a take = the playhead minus the delay, round the loop to its end once playing has gone round (`now()` also wraps its
   one-buffer guess at the seam). Found by the new block: since ENGINE-11 a stop wrote the take and DISARMED the track while
   the page still showed it armed — the track now stays armed; a removed armed track disarms with words. Self-test ×3 15/15.
-- The founder's E5 answers (2026-12-19): gestures stay (three axes + thumb pinch); anything can be assigned to any finger and
-  axis (effect parameters, one or several timbres per finger); the window's design: several variants first (Light as a
-  possible base; effects as blocks; a chain on one timbre, a group or everything).
-- Next: the Studio design variants (mockups for the founder's choice), then the assignment model (source -> target) and the
-  window built on the chosen design; streaming long files from disk; clip editing lands in the new design.
+- `ENGINE-15` (2026-12-19, night): E5's core — the assignments (the founder: «absolute freedom»; design: variant 2 + 1 as two
+  windows, timbre picture cards, chords only a mode). `handsong/hands` v1 (`hs-model/src/hands.rs`, a scene's `hands`): PLAYS (a pinch
+  → one or several layer sets; a note field of cents in a period = any tuning, rows; chords as steps, one `group`; slide off/step/
+  glide; axes → per-note expression) and CONTROLS (any hand/finger/axis/pinch → any targets with range, abs or grab, dead zone, curve,
+  one-pole smoothing in real time, rest). `hs-session::hands::Resolver`: frames → events + `Played` (deterministic; grace for dropped
+  frames). `Note.group`, `Track::chords(tol)`. Engine fix: a reused voice kept the last note's expression (demo 03 changed, the rest
+  identical). Factory scene macros got ids. Studio: `hands_frame`, `hands_view`, the basic assignments when a scene has none, hand
+  takes recorded with chord groups, «Hands» panel in words; the hand tracker (`ui/tracker.js`: MediaPipe from
+  `core/vendor/mediapipe/0.10.35/` served inside the program as `http://hsv.localhost/mediapipe/`, no copy, no network; pinch 0.20 on /
+  0.25 off as in Full) behind «Play by hand». Self-test fixes: «stop» waits for the audio thread; `peak_take` (every buffer counted)
+  replaced a sampled peak. cargo test 105; self-test ×3 17/17. Not yet tried with a real camera and hands.
+- Next: the founder plays by hand (which hand is which, pinch feel, latency); Full's tunings ported (parity); then the new window
+  (variants 2 + 1, timbre cards), E6 on the same assignments; streaming long files.
 
 ## Known limits
 - VST3: a state loaded while playing that changes the latency does not tell the host (only CLAP asks for a restart); the host reads

@@ -5,7 +5,7 @@
 //! (`timbres`), so a saved scene still plays where the id is unknown (rule #37).
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use crate::{ModelError, Names, Song, Timbre};
+use crate::{HandMap, ModelError, Names, Song, Timbre};
 
 pub const SCENE_FORMAT: &str = "handsong/scene";
 pub const SCENE_VERSION: u32 = 1;
@@ -27,12 +27,14 @@ pub struct Scene {
     #[serde(skip_serializing_if = "is_120")] pub tempo: f32,
     /// What plays over time on this sound (tracks, tempo map, loop brace); a scene without one is played by hand only.
     #[serde(skip_serializing_if = "Option::is_none")] pub song: Option<Song>,
+    /// How the hands play this sound (pinches → notes, axes → any targets); setup data, not song data.
+    #[serde(skip_serializing_if = "Option::is_none")] pub hands: Option<HandMap>,
 }
 fn is_120(t: &f32) -> bool { *t == 120.0 }
 impl Default for Scene {
     fn default() -> Self {
         Scene { format: SCENE_FORMAT.into(), version: SCENE_VERSION, id: String::new(), name: Names::new(), master: MasterRec::default(),
-                buses: vec![], slots: vec![], sets: vec![], macros: vec![], timbres: vec![], tempo: 120.0, song: None }
+                buses: vec![], slots: vec![], sets: vec![], macros: vec![], timbres: vec![], tempo: 120.0, song: None, hands: None }
     }
 }
 
@@ -102,6 +104,7 @@ impl Scene {
         if t.version > SCENE_VERSION { return Err(ModelError(format!("scene «{}» is version {}, this engine reads up to {} — update Handsong", t.id, t.version, SCENE_VERSION))); }
         if t.id.is_empty() { return Err(ModelError("scene without an id".into())); }
         if let Some(s) = &t.song { s.check().map_err(|x| ModelError(format!("scene «{}», song: {}", t.id, x.0)))?; }
+        if let Some(h) = &t.hands { h.check().map_err(|x| ModelError(format!("scene «{}», hands: {}", t.id, x.0)))?; }
         Ok(t)
     }
     pub fn to_json(&self) -> String { serde_json::to_string_pretty(self).unwrap() }

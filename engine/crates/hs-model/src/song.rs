@@ -101,8 +101,10 @@ pub struct Note {
     #[serde(skip_serializing_if = "Vec::is_empty")] pub expr: Vec<NoteCurve>,
     /// Bend in cents: steps at beats from the note's start.
     #[serde(skip_serializing_if = "Vec::is_empty")] pub bend: Vec<[f64; 2]>,
+    /// Notes played as one chord share a group (the editor moves them together); for the sound it changes nothing.
+    #[serde(skip_serializing_if = "String::is_empty")] pub group: String,
 }
-impl Default for Note { fn default() -> Self { Note { id: String::new(), beat: 0.0, len: 1.0, hz: 440.0, vel: 0.8, expr: vec![], bend: vec![] } } }
+impl Default for Note { fn default() -> Self { Note { id: String::new(), beat: 0.0, len: 1.0, hz: 440.0, vel: 0.8, expr: vec![], bend: vec![], group: String::new() } } }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default)]
@@ -127,6 +129,41 @@ pub struct LaneTarget {
     #[serde(skip_serializing_if = "String::is_empty")] pub fx: String,
     #[serde(skip_serializing_if = "String::is_empty")] pub param: String,
     #[serde(skip_serializing_if = "String::is_empty")] pub gain: String,
+}
+
+impl Track {
+    /// The chords of a note track, as lists of note indices (each sorted by pitch, chords by time): notes sharing a
+    /// `group`, and among the notes without one, two or more that start within `tol` beats of the chord's first note
+    /// (a played or imported chord). The editor selects and moves each as a whole; the sound is untouched.
+    pub fn chords(&self, tol: f64) -> Vec<Vec<usize>> {
+        let mut out: Vec<Vec<usize>> = vec![];
+        let mut by: std::collections::BTreeMap<&str, Vec<usize>> = Default::default();
+        let mut free: Vec<usize> = vec![];
+        for (i, n) in self.notes.iter().enumerate() { if n.group.is_empty() { free.push(i); } else { by.entry(n.group.as_str()).or_default().push(i); } }
+        out.extend(by.into_values().filter(|g| g.len() > 1));
+        free.sort_by(|&a, &b| self.notes[a].beat.total_cmp(&self.notes[b].beat));
+        let mut k = 0;
+        while k < free.len() {
+            let b0 = self.notes[free[k]].beat; let mut j = k + 1;
+            while j < free.len() && self.notes[free[j]].beat - b0 <= tol { j += 1; }
+            if j - k > 1 { out.push(free[k..j].to_vec()); }
+            k = j;
+        }
+        for c in &mut out { c.sort_by(|&a, &b| self.notes[a].hz.total_cmp(&self.notes[b].hz)); }
+        out.sort_by(|a, b| { let s = |c: &Vec<usize>| c.iter().map(|&i| self.notes[i].beat).fold(f64::MAX, f64::min); s(a).total_cmp(&s(b)) });
+        out
+    }
+}
+
+impl LaneTarget {
+    /// Exactly one kind of target, with what that kind needs (names are checked against a scene later).
+    pub fn check_kind(&self) -> Result<(), String> {
+        let kinds = [!self.scene_macro.is_empty(), self.macro_n.is_some(), !self.fx.is_empty(), !self.gain.is_empty()].iter().filter(|x| **x).count();
+        if kinds != 1 { return Err("name exactly one target (scene_macro, slot + macro, fx + param, gain)".into()); }
+        if self.macro_n.is_some() && self.slot.is_empty() { return Err("a timbre macro needs its slot".into()); }
+        if !self.fx.is_empty() && self.param.is_empty() { return Err("an effect target needs its param".into()); }
+        Ok(())
+    }
 }
 
 fn is_false(b: &bool) -> bool { !*b }
@@ -194,11 +231,7 @@ impl Song {
                 if !sorted(&n.bend) || n.bend.iter().any(|p| p[0] < 0.0) { return Err(w("bend: points rising from 0")); }
             }
             for (li, l) in t.lanes.iter().enumerate() {
-                let g = &l.target;
-                let kinds = [!g.scene_macro.is_empty(), g.macro_n.is_some(), !g.fx.is_empty(), !g.gain.is_empty()].iter().filter(|x| **x).count();
-                if kinds != 1 { return Err(e(format!("track «{}», lane {li}: name exactly one target (scene_macro, slot + macro, fx + param, gain)", t.id))); }
-                if g.macro_n.is_some() && g.slot.is_empty() { return Err(e(format!("track «{}», lane {li}: a timbre macro needs its slot", t.id))); }
-                if !g.fx.is_empty() && g.param.is_empty() { return Err(e(format!("track «{}», lane {li}: an effect lane needs its param", t.id))); }
+                l.target.check_kind().map_err(|m| e(format!("track «{}», lane {li}: {m}", t.id)))?;
                 if l.pts.is_empty() || !sorted(&l.pts) { return Err(e(format!("track «{}», lane {li}: points rising in beats", t.id))); }
             }
         }
@@ -249,5 +282,21 @@ mod tests {
         // a newer version is refused, a wrong format too
         assert!(Song::from_json(&s.to_json().replace("\"version\": 1", "\"version\": 2")).unwrap_err().0.contains("update Handsong"));
         assert!(Song::from_json(&s.to_json().replace("handsong/song", "handsong/scene")).unwrap_err().0.contains("not a song"));
+    }
+
+    #[test]
+    fn chords_are_found_by_their_group_or_by_starting_together() {
+        let n = |id: &str, beat: f64, hz: f64, group: &str| Note { id: id.into(), beat, hz, group: group.into(), ..Default::default() };
+        let t = Track { id: "k".into(), notes: vec![
+            n("a", 0.0, 330.0, ""), n("b", 0.01, 262.0, ""), n("c", 0.02, 392.0, ""),   // a strummed chord, 0.02 beats wide
+            n("d", 1.0, 440.0, ""),                                                   // a single note
+            n("e", 2.0, 500.0, "g1"), n("f", 2.5, 300.0, "g1"),                       // a recorded chord (marked), however it lies
+            n("g", 2.5, 200.0, "g2"),                                                 // a group of one is no chord
+        ], ..Default::default() };
+        assert_eq!(t.chords(0.03), vec![vec![1, 0, 2], vec![5, 4]], "by pitch inside, by time between");
+        // CONTROL: a tolerance narrower than the strum finds none of it
+        assert_eq!(t.chords(0.005), vec![vec![5, 4]]);
+        // marked notes never join a chord by time
+        assert!(t.chords(10.0).iter().all(|c| !(c.contains(&4) && c.contains(&3))));
     }
 }

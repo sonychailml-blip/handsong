@@ -32,7 +32,7 @@ fn class(k: &K) -> u8 { match k { K::Off(_) => 0, K::Step(..) => 1, K::On(_) => 
 struct NoteC { on: i64, off: i64, set: u16, hz: f64, vel: f32, key: u64, c0: u32, c1: u32 }
 
 #[derive(Clone, Debug)]
-enum Tgt { Scene(MacroMap), Macro { slot: u16, index: u8 }, Fx { chain: ChainRef, fx: u8, param: u8 }, Slot(u16), Bus(u16), Tempo }
+pub(crate) enum Tgt { Scene(MacroMap), Macro { slot: u16, index: u8 }, Fx { chain: ChainRef, fx: u8, param: u8 }, Slot(u16), Bus(u16), Tempo }
 
 /// A clip in output frames: where it plays, which media from where at what rate, its level, fades, feed and pan.
 #[derive(Clone, Copy, Debug)]
@@ -85,7 +85,7 @@ fn key_of(track: &str, note: &str) -> u64 {
 }
 
 /// Resolve a lane's target against the scene and its engine's names (as scene macros do; refused in words).
-fn target(t: &LaneTarget, sc: &Scene, m: &Map, w: &str) -> Result<Tgt, String> {
+pub(crate) fn target(t: &LaneTarget, sc: &Scene, m: &Map, w: &str) -> Result<Tgt, String> {
     let slot = |id: &str| m.slots.iter().find(|s| s.0 == id).map(|s| s.1).ok_or_else(|| format!("{w}: no slot «{id}»"));
     let bus = |id: &str| m.buses.iter().find(|s| s.0 == id).map(|s| s.1).ok_or_else(|| format!("{w}: no bus «{id}»"));
     if !t.scene_macro.is_empty() {
